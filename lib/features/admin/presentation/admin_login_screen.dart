@@ -42,10 +42,14 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
     _emailController.addListener(_onEmailChanged);
   }
 
-  void _onEmailChanged() {
+  void _onEmailChanged() async {
     final email = _emailController.text.trim();
     if (email.isNotEmpty) {
-      final status = LoginLockoutService.instance.checkLockout(email);
+      var status = LoginLockoutService.instance.checkLockout(email);
+      if (status.isLocked) {
+        status = await LoginLockoutService.instance.checkLockoutRemote(email);
+        if (!mounted || email != _emailController.text.trim()) return;
+      }
       if (status.isLocked) {
         if (_lockoutStatus?.isLocked != true ||
             _lockoutStatus?.lockedUntil != status.lockedUntil) {
@@ -70,14 +74,20 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
   void _startLockoutCountdown(LockoutStatus initialStatus) {
     _lockoutTimer?.cancel();
     setState(() => _lockoutStatus = initialStatus);
-
-    _lockoutTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+    var refreshing = false;
+    _lockoutTimer = Timer.periodic(const Duration(seconds: 1), (timer) async {
       if (!mounted) {
         timer.cancel();
         return;
       }
+      if (refreshing) return;
       final email = _emailController.text.trim();
-      final currentStatus = LoginLockoutService.instance.checkLockout(email);
+      refreshing = true;
+      final currentStatus = timer.tick % 5 == 0
+          ? await LoginLockoutService.instance.checkLockoutRemote(email)
+          : LoginLockoutService.instance.checkLockout(email);
+      refreshing = false;
+      if (!mounted || !timer.isActive || email != _emailController.text.trim()) return;
       if (!currentStatus.isLocked) {
         timer.cancel();
         setState(() => _lockoutStatus = currentStatus);
@@ -154,6 +164,10 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
         context.go('/admin-home');
       }
     } on AuthException catch (e) {
+      if (!LoginLockoutService.isCredentialFailure(e)) {
+        if (mounted) _showErrorSnackBar(e.message);
+        return;
+      }
       LoginLockoutService.instance.recordFailedAttempt(email);
       final updatedStatus = LoginLockoutService.instance.checkLockout(email);
       if (updatedStatus.isLocked) {

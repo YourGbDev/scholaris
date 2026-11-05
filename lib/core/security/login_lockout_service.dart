@@ -1,4 +1,4 @@
-﻿// lib/core/security/login_lockout_service.dart
+// lib/core/security/login_lockout_service.dart
 //
 // IAS Account Lockout & Audit Trail Service:
 // - Tracks failed login attempts per email.
@@ -49,9 +49,15 @@ class LoginLockoutService {
   }
   static final LoginLockoutService instance = LoginLockoutService._();
 
+  static bool isCredentialFailure(AuthException error) =>
+      error.code == 'invalid_credentials' ||
+      (error.code == null &&
+          error.message.toLowerCase() == 'invalid login credentials');
+
   // In-memory registry of failed attempts and lockouts per email (normalized lowercase).
   final Map<String, int> _failedAttempts = {};
   final Map<String, DateTime> _lockedUntil = {};
+  final Map<String, int> _statusRequestEpoch = {};
 
   // For audit trail fallback/in-memory ledger
   final List<Map<String, dynamic>> _inMemoryAuditLogs = [];
@@ -162,6 +168,9 @@ class LoginLockoutService {
 
   /// Checks lockout status with remote Supabase authoritative fallback.
   Future<LockoutStatus> checkLockoutRemote(String email) async {
+    final requestKey = email.trim().toLowerCase();
+    final epoch = (_statusRequestEpoch[requestKey] ?? 0) + 1;
+    _statusRequestEpoch[requestKey] = epoch;
     final localStatus = checkLockout(email);
     try {
       final client = Supabase.instance.client;
@@ -169,6 +178,7 @@ class LoginLockoutService {
         'get_login_lockout_status',
         params: {'p_email': email.trim().toLowerCase()},
       );
+      if (_statusRequestEpoch[requestKey] != epoch) return checkLockout(email);
       if (res != null && res is Map) {
         final isLocked = res['is_locked'] == true;
         final failedAttempts =
@@ -291,6 +301,7 @@ class LoginLockoutService {
   /// Clears failed attempts after a successful login.
   void recordSuccessfulLogin(String email) {
     final key = email.trim().toLowerCase();
+    _statusRequestEpoch[key] = (_statusRequestEpoch[key] ?? 0) + 1;
     _failedAttempts.remove(key);
     _lockedUntil.remove(key);
     _clearFromPrefs(key);
@@ -315,7 +326,7 @@ class LoginLockoutService {
       await client.from('login_attempts').insert({
         'email': email,
         'success': success,
-        'attempt_time': DateTime.now().toIso8601String(),
+        'attempt_time': DateTime.now().toUtc().toIso8601String(),
       });
     } catch (_) {
       // Non-fatal if offline or table not migrated yet

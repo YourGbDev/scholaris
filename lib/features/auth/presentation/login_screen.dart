@@ -171,6 +171,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
       debugPrint(
         '[LOGIN] AuthException statusCode=${error.statusCode} code=${error.code} message=${error.message}',
       );
+      if (!LoginLockoutService.isCredentialFailure(error)) {
+        ScaffoldMessenger.of(context).showSnackBar(_snackBar(_friendlyError(error)));
+        return;
+      }
       final newStatus = LoginLockoutService.instance.recordFailedAttempt(email);
       if (newStatus.isLocked) {
         _startLockoutCountdown(newStatus);

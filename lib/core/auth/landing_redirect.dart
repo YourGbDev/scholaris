@@ -9,7 +9,7 @@ void redirectToLandingPage() {
 }
 
 /// Signs out the provider from Supabase auth and immediately redirects to the
-/// marketing landing page (`http://localhost:8080` in dev, `/` in prod).
+/// configured marketing landing page, or the platform's default landing URL.
 ///
 /// This prevents GoRouter's unauthenticated redirect from bouncing providers
 /// to the student login screen (`/login`).

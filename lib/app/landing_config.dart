@@ -12,6 +12,17 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 /// Defaults to empty until a public landing URL is deployed and configured.
 const String kPublicLandingUrl = String.fromEnvironment('PUBLIC_LANDING_URL', defaultValue: '');
 
+/// A relative configured landing URL keeps cohosted portal sessions on their origin.
+String providerSignOutLandingTarget(Uri currentUri, {String landingUrl = kPublicLandingUrl}) {
+  if (landingUrl.trim().isNotEmpty) {
+    return currentUri.resolve(landingUrl.trim()).toString();
+  }
+  final hostname = currentUri.host;
+  final isDev = hostname == 'localhost' || hostname == '127.0.0.1' || currentUri.port == 5000;
+  final targetHost = hostname.isNotEmpty ? hostname : 'localhost';
+  return isDev ? 'http://$targetHost:8080' : '/';
+}
+
 /// Whether the provider CTA should be visible in the current environment.
 ///
 /// On web portals, provider registration and management flows are always active.

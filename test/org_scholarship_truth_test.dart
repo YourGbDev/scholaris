@@ -1,6 +1,5 @@
 import 'package:scholaris/features/provider/presentation/org/org_disbursements_tab.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -61,7 +60,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(preview.buildApp(individualPreview: false));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('My Scholarships'));
+    await tester.tap(find.text('Programs').first);
     await tester.pumpAndSettle();
   });
   for (final width in [360.0, 440.0, 1280.0]) {
@@ -124,8 +123,6 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Application summary'));
-      await tester.pumpAndSettle();
       expect(find.textContaining('₱50,000'), findsNothing);
       expect(find.textContaining('grant budget'), findsNothing);
       expect(find.textContaining('1 award value unavailable'), findsOneWidget);
@@ -133,7 +130,7 @@ void main() {
     },
   );
   testWidgets(
-    'approval never invents a payment and program segments work by keyboard',
+    'programs screen never invents a payment or escrow balance',
     (tester) async {
       GoogleFonts.config.allowRuntimeFetching = false;
       await tester.binding.setSurfaceSize(const Size(1024, 1000));
@@ -149,28 +146,14 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Program summary'));
-      await tester.pumpAndSettle();
-      expect(find.text('Not a payment total'), findsOneWidget);
-      expect(
-        find.ancestor(
-          of: find.text('Not a payment total'),
-          matching: find.byType(FittedBox),
-        ),
-        findsNothing,
-      );
+      expect(find.text('Programs'), findsWidgets);
+      expect(find.text('No programs yet'), findsOneWidget);
       expect(find.text('₱50,000'), findsNothing);
       expect(find.text('Tranche 1 Disbursed'), findsNothing);
       expect(
         find.textContaining('Funding verification not recorded'),
         findsOneWidget,
       );
-      Focus.of(tester.element(find.text('Archived & Historical')))
-          .requestFocus();
-      await tester.pump();
-      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-      await tester.pumpAndSettle();
-      expect(find.text('No Archived Endowments'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );

@@ -255,11 +255,19 @@ class _TopBar extends StatelessWidget {
       child: Text('/', style: WsText.small(WsColors.n300)),
     );
     return Container(
-      height: 56,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      constraints: const BoxConstraints(minHeight: 56),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: const BoxDecoration(border: Border(bottom: kWsHairline)),
       child: Row(
         children: [
+          if (!wide)
+            WsIconButton(
+              icon: Icons.arrow_back_rounded,
+              tooltip: 'Back to applications',
+              size: 36,
+              onPressed: () => Navigator.of(context).maybePop(),
+            )
+          else
           WsButton(
             label: 'Applications',
             icon: Icons.arrow_back_rounded,
@@ -679,7 +687,12 @@ class _ApplicationBodyState extends ConsumerState<_ApplicationBody> {
               _JumpNav(sections: sections, onJump: _jump),
               if (widget.inlinePanel != null) ...[
                 const SizedBox(height: 16),
-                Container(decoration: wsPanel(), clipBehavior: Clip.antiAlias, child: widget.inlinePanel),
+                Container(
+                  height: (MediaQuery.sizeOf(context).height * 0.85).clamp(420.0, 760.0),
+                  decoration: wsPanel(),
+                  clipBehavior: Clip.antiAlias,
+                  child: widget.inlinePanel,
+                ),
               ],
               const SizedBox(height: 24),
               KeyedSubtree(
@@ -772,7 +785,8 @@ class _BodyHead extends StatelessWidget {
           ),
         ),
       ),
-      if (meta != null) Text(meta!, style: WsText.small(WsColors.n400)),
+      if (meta != null)
+        Flexible(child: Text(meta!, textAlign: TextAlign.end, style: WsText.small(WsColors.n400))),
     ],
   );
 }
@@ -1582,7 +1596,7 @@ class _PanelTab extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Text(label, style: WsText.label(selected ? WsColors.n950 : WsColors.n600).copyWith(fontSize: 13)),
+                  Flexible(child: Text(label, style: WsText.label(selected ? WsColors.n950 : WsColors.n600).copyWith(fontSize: 13))),
                   if (dot) ...[const SizedBox(width: 6), const WsDot(color: WsColors.brand500)],
                   if (locked) ...[const SizedBox(width: 6), const Icon(Icons.lock_outline_rounded, size: 12, color: WsColors.n400)],
                 ],

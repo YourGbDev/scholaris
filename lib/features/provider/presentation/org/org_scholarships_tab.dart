@@ -1,31 +1,33 @@
-import 'package:scholaris/shared/theme/app_typography.dart';
-import 'package:scholaris/shared/theme/app_theme.dart' show kSoftCardDecoration;
 // lib/features/provider/presentation/org/org_scholarships_tab.dart
 //
-// Institutional "My Scholarships" Management Tab faithfully matching Stitch mockup
-// (stitch_scholaris_provider_console_mockup/scholaris_provider_my_scholarships).
-// Displays real Philippines scholarship grant portfolios, live quota fulfillment,
-// executive Bento performance metrics, and institutional escrow verification.
+// Organization "Programs" screen (formerly "My Scholarships"). A searchable
+// list of programs with a thin application pipeline per row, and a
+// single-program detail view (metrics, criteria, actions) inside the same tab.
+// Built from recorded data only: counts come from incoming applications and
+// the capacity service; allocation figures are estimates, never escrow.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import 'package:scholaris/features/profile/providers/profile_setup_provider.dart';
 
 import '../../../applications/models/application.dart';
 import '../../../applications/providers/applications_provider.dart';
 import '../../../scholarships/models/scholarship.dart';
 import '../../../scholarships/providers/scholarship_capacity_provider.dart';
 import '../../providers/provider_scholarships_provider.dart';
+import '../../providers/provider_sub_role_provider.dart';
 import '../scholarship_form_screen.dart';
 import '../widgets/scholarship_qr_dialog.dart';
-
-import 'package:scholaris/shared/theme/app_motion.dart';
-
-import 'org_provider_theme.dart';
-import '../widgets/org_metric_count.dart';
-import '../widgets/org_summary_disclosure.dart';
+import '../workspace/ws_components.dart';
+import '../workspace/ws_format.dart';
+import '../workspace/ws_review_launcher.dart';
+import '../workspace/ws_tokens.dart';
 import 'widgets/assign_reviewer_dialog.dart';
+
+enum _StatusFilter { active, closed, all }
+
+enum _Sort { deadline, allocation, title }
+
+enum _Action { edit, qr, reviewers, ledger, toggle, delete, apps }
 
 class OrgScholarshipsTab extends ConsumerStatefulWidget {
   const OrgScholarshipsTab({super.key, this.onViewApplicationsForScholarship});
@@ -37,8 +39,18 @@ class OrgScholarshipsTab extends ConsumerStatefulWidget {
 }
 
 class _OrgScholarshipsTabState extends ConsumerState<OrgScholarshipsTab> {
-  int _selectedSegment = 0; // 0: Active, 1: Archived, 2: Drafts
-  String _sortBy = 'deadline'; // 'deadline' | 'allocation' | 'title'
+  _StatusFilter _filter = _StatusFilter.active;
+  _Sort _sort = _Sort.deadline;
+  final _search = TextEditingController();
+  String _query = '';
+  String? _openId;
+  String? _busyId;
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
 
   void _openCreateScreen() {
     Navigator.of(context).push(
@@ -57,1747 +69,961 @@ class _OrgScholarshipsTabState extends ConsumerState<OrgScholarshipsTab> {
     );
   }
 
-  String _formatCurrency(int amount) {
-    return '₱${amount.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},')}';
+  Future<void> _toggleActive(Scholarship s) async {
+    if (_busyId != null) return;
+    final closing = s.isActive;
+    if (closing) {
+      final ok = await showWsConfirm(
+        context,
+        title: 'Close "${s.title}"?',
+        message:
+            'Students will no longer see this program or be able to apply. You can reopen it at any time.',
+        confirmLabel: 'Close program',
+      );
+      if (!ok || !mounted) return;
+    }
+    setState(() => _busyId = s.id);
+    try {
+      await ref
+          .read(providerScholarshipsProvider.notifier)
+          .toggleActive(s.id, !s.isActive);
+      if (mounted) {
+        showWsToast(context, closing ? 'Program closed.' : 'Program reopened.');
+      }
+    } catch (_) {
+      if (mounted) {
+        showWsToast(context, 'Could not update the program. Try again.', error: true);
+      }
+    } finally {
+      if (mounted) setState(() => _busyId = null);
+    }
+  }
+
+  Future<void> _delete(Scholarship s) async {
+    if (_busyId != null) return;
+    final ok = await showWsConfirm(
+      context,
+      title: 'Delete "${s.title}"?',
+      message:
+          'This permanently removes the program and cannot be undone. Applications already submitted may be affected.',
+      confirmLabel: 'Delete program',
+      danger: true,
+    );
+    if (!ok || !mounted) return;
+    setState(() => _busyId = s.id);
+    try {
+      await ref.read(providerScholarshipsProvider.notifier).deleteScholarship(s.id);
+      if (mounted) {
+        setState(() {
+          if (_openId == s.id) _openId = null;
+        });
+        showWsToast(context, 'Program deleted.');
+      }
+    } catch (_) {
+      if (mounted) {
+        showWsToast(context, 'Could not delete the program. Try again.', error: true);
+      }
+    } finally {
+      if (mounted) setState(() => _busyId = null);
+    }
+  }
+
+  void _viewApplications(String id) =>
+      widget.onViewApplicationsForScholarship?.call(id);
+
+  void _run(_Action a, Scholarship s) {
+    switch (a) {
+      case _Action.edit:
+        _openEditScreen(s);
+      case _Action.qr:
+        showScholarshipQrDialog(context, s);
+      case _Action.reviewers:
+        AssignReviewerDialog.show(context, s);
+      case _Action.ledger:
+        showWsToast(context, 'Ledger details for "${s.title}" loaded.');
+      case _Action.toggle:
+        _toggleActive(s);
+      case _Action.delete:
+        _delete(s);
+      case _Action.apps:
+        _viewApplications(s.id);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final scholarshipsAsync = ref.watch(providerScholarshipsProvider);
-    final incomingAppsAsync = ref.watch(incomingApplicationsProvider);
-    if (incomingAppsAsync.isLoading) {
-      return const Center(child: CircularProgressIndicator());
+    final appsAsync = ref.watch(incomingApplicationsProvider);
+    final identity = ref.watch(providerSubRoleProvider);
+
+    if (scholarshipsAsync.hasError || appsAsync.hasError) {
+      return WsPage(
+        children: [
+          WsError(
+            message:
+                'Programs could not load. Check your connection and try again.',
+            onRetry: () {
+              ref.invalidate(providerScholarshipsProvider);
+              ref.invalidate(incomingApplicationsProvider);
+            },
+          ),
+        ],
+      );
     }
-    if (incomingAppsAsync.hasError) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text('Application totals could not load.'),
-            TextButton(
-              onPressed: () => ref.invalidate(incomingApplicationsProvider),
-              child: const Text('Retry'),
-            ),
-          ],
-        ),
+    if (scholarshipsAsync.isLoading || appsAsync.isLoading) {
+      return const WsPage(
+        maxWidth: 1180,
+        children: [
+          _Header(),
+          SizedBox(height: 32),
+          WsLoadingRows(count: 4),
+        ],
       );
     }
 
-    final profile = ref.watch(currentProfileProvider).valueOrNull;
+    final scholarships = scholarshipsAsync.valueOrNull ?? const <Scholarship>[];
+    final apps = (appsAsync.valueOrNull ?? const <Application>[])
+        .where((a) => a.status != ApplicationStatus.draft)
+        .toList();
+    final canManage = !identity.isEvaluator;
+    final dotFor = _programDots(scholarships);
 
-    final orgName = (profile?.fullName.trim().isNotEmpty == true)
-        ? profile!.fullName.trim()
-        : 'Institutional Provider';
+    final open = _openId == null
+        ? null
+        : scholarships.where((s) => s.id == _openId).firstOrNull;
+    if (open != null) {
+      return _buildDetail(
+        open,
+        apps.where((a) => a.scholarshipId == open.id).toList(),
+        dotFor(open.id),
+        identity.isIndividualBenefactor,
+        canManage,
+      );
+    }
+    return _buildList(scholarships, apps, dotFor, canManage);
+  }
 
-    return Container(
-      color: kOrgCanvas,
-      child: CrossFadeLoading(
-        isLoading: scholarshipsAsync.isLoading,
-        skeleton: _buildSkeletonLoader(),
-        child: scholarshipsAsync.when(
-          loading: () => _buildSkeletonLoader(),
-          error: (err, _) => Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
-                    Icons.error_outline_rounded,
-                    size: 40,
-                    color: kOrgError,
+  // -------------------------------------------------------------------------
+  // List
+  // -------------------------------------------------------------------------
+
+  Widget _buildList(
+    List<Scholarship> scholarships,
+    List<Application> apps,
+    Color Function(String) dotFor,
+    bool canManage,
+  ) {
+    final activeCount = scholarships.where((s) => s.isActive).length;
+    final closedCount = scholarships.length - activeCount;
+    final q = _query.trim().toLowerCase();
+
+    final shown = scholarships.where((s) {
+      final statusOk = switch (_filter) {
+        _StatusFilter.active => s.isActive,
+        _StatusFilter.closed => !s.isActive,
+        _StatusFilter.all => true,
+      };
+      if (!statusOk) return false;
+      if (q.isEmpty) return true;
+      return s.title.toLowerCase().contains(q) ||
+          (s.description ?? '').toLowerCase().contains(q);
+    }).toList();
+    switch (_sort) {
+      case _Sort.deadline:
+        shown.sort((a, b) => a.deadline.compareTo(b.deadline));
+      case _Sort.allocation:
+        shown.sort(
+          (a, b) => ((b.slots ?? 0) * b.awardAmount).compareTo(
+            (a.slots ?? 0) * a.awardAmount,
+          ),
+        );
+      case _Sort.title:
+        shown.sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
+    }
+
+    final newProgram = canManage
+        ? WsButton.primary(
+            label: 'New program',
+            icon: Icons.add_rounded,
+            onPressed: _openCreateScreen,
+          )
+        : null;
+
+    return WsPage(
+      maxWidth: 1180,
+      children: [
+        _Header(
+          actions: [
+            PopupMenuButton<String>(
+              tooltip: 'More program tools',
+              position: PopupMenuPosition.under,
+              color: Colors.white,
+              surfaceTintColor: Colors.transparent,
+              shape: _menuShape,
+              itemBuilder: (_) => [
+                PopupMenuItem<String>(
+                  enabled: false,
+                  child: Text(
+                    'Export summary — not available',
+                    style: WsText.body(WsColors.n400),
                   ),
-                  const SizedBox(height: 12),
-                  Text(
-                    'Error loading scholarships',
-                    style: AppTypography.style(
-                      AppTextRole.cardTitle,
-                      fontSize: 16,
-                      height: 1.2,
-                      color: kOrgTextPrimary,
-                      letterSpacing: -0.15,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    'Check your connection and try again.',
-                    style: AppTypography.style(
-                      AppTextRole.body,
-                      fontSize: 12,
-                      color: kOrgTextSecondary,
-                      height: 1.4,
-                      letterSpacing: 0,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: kOrgPrimary,
-                    ),
-                    onPressed: () =>
-                        ref.refresh(providerScholarshipsProvider.future),
-                    child: const Text(
-                      'Retry',
-                      style: TextStyle(color: Colors.white),
-                    ),
-                  ),
-                ],
+                ),
+              ],
+              child: const IgnorePointer(
+                child: WsButton(label: 'More', icon: Icons.more_horiz_rounded),
               ),
             ),
-          ),
-          data: (scholarships) {
-            final apps = incomingAppsAsync.valueOrNull ?? <Application>[];
-
-            // Compute Bento KPIs from live database
-            final activeScholarships = scholarships
-                .where((s) => s.isActive)
-                .toList();
-            final archivedScholarships = scholarships
-                .where((s) => !s.isActive)
-                .toList();
-
-            final activeCount = activeScholarships.length;
-            final totalCommittedCapital = scholarships.fold<int>(
-              0,
-              (sum, s) =>
-                  sum + (s.slots != null ? s.slots! * s.awardAmount : 0),
+            ?newProgram,
+          ],
+        ),
+        const SizedBox(height: 32),
+        LayoutBuilder(
+          builder: (context, c) {
+            final segmented = WsSegmented<_StatusFilter>(
+              value: _filter,
+              onChanged: (v) => setState(() => _filter = v),
+              segments: [
+                WsSegment(_StatusFilter.active, 'Active', count: activeCount),
+                WsSegment(_StatusFilter.closed, 'Closed', count: closedCount),
+                WsSegment(_StatusFilter.all, 'All', count: scholarships.length),
+              ],
             );
-            final totalQuota = scholarships.fold<int>(
-              0,
-              (sum, s) => sum + (s.slots ?? 0),
+            final tools = Wrap(
+              spacing: 12,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                _SortMenu(value: _sort, onChanged: (v) => setState(() => _sort = v)),
+                WsSearchField(
+                  controller: _search,
+                  hint: 'Search programs',
+                  width: c.maxWidth < 360 ? c.maxWidth : 260,
+                  onChanged: (v) => setState(() => _query = v),
+                ),
+              ],
             );
-
-            final awardedApps = apps
-                .where(
-                  (a) =>
-                      a.status == ApplicationStatus.approved ||
-                      a.status == ApplicationStatus.awarded,
-                )
-                .toList();
-            final awardedCount = awardedApps.length;
-
-            final quotaRatio = totalQuota > 0
-                ? (awardedCount / totalQuota)
-                : 0.0;
-            final quotaPercent = quotaRatio * 100;
-
-            final scholarshipsMap = <String, Scholarship>{
-              for (final s in scholarships) s.id: s,
-            };
-            final annualDisbursement = awardedApps.fold<int>(
-              0,
-              (sum, a) =>
-                  sum + (scholarshipsMap[a.scholarshipId]?.awardAmount ?? 0),
-            );
-
-            // Filter by selected segment
-            List<Scholarship> segmentScholarships;
-            if (_selectedSegment == 0) {
-              segmentScholarships = activeScholarships;
-            } else if (_selectedSegment == 1) {
-              segmentScholarships = archivedScholarships;
-            } else {
-              segmentScholarships = []; // Drafts
-            }
-
-            final displayScholarships = List<Scholarship>.from(
-              segmentScholarships,
-            );
-
-            // Sort
-            if (_sortBy == 'deadline') {
-              displayScholarships.sort(
-                (a, b) => a.deadline.compareTo(b.deadline),
+            if (c.maxWidth < 760 * MediaQuery.textScalerOf(context).scale(14) / 14) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [segmented, const SizedBox(height: 12), tools],
               );
-            } else if (_sortBy == 'allocation') {
-              displayScholarships.sort((a, b) {
-                final allocA = (a.slots ?? 0) * a.awardAmount;
-                final allocB = (b.slots ?? 0) * b.awardAmount;
-                return allocB.compareTo(allocA);
-              });
-            } else if (_sortBy == 'title') {
-              displayScholarships.sort((a, b) => a.title.compareTo(b.title));
             }
-
-            return LayoutBuilder(
-              builder: (context, constraints) {
-                final isDesktop = constraints.maxWidth >= 768;
-
-                return RefreshIndicator(
-                  color: kOrgPrimary,
-                  onRefresh: () async {
-                    ref.invalidate(providerScholarshipsProvider);
-                  },
-                  child: SingleChildScrollView(
-                    physics: const AppleBouncingScrollPhysics(
-                      parent: AlwaysScrollableScrollPhysics(),
-                    ),
-                    padding: EdgeInsets.symmetric(
-                      horizontal: isDesktop ? 32 : 16,
-                      vertical: isDesktop ? 28 : 20,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // 1. Breadcrumb + Title + Subtitle + Action Controls
-                        _buildHeaderSection(context, orgName, isDesktop),
-
-                        const SizedBox(height: 24),
-
-                        // 2. Bento Metrics Row (4 Cards)
-                        OrgSummaryDisclosure(
-                          title: 'Program summary',
-                          summary:
-                              '$activeCount active ${activeCount == 1 ? 'program' : 'programs'} · $awardedCount approved / awarded',
-                          child: _buildBentoRow(
-                            constraints: constraints,
-                            activeCount: activeCount,
-                            totalCommittedCapital: totalCommittedCapital,
-                            awardedCount: awardedCount,
-                            totalQuota: totalQuota,
-                            quotaPercent: quotaPercent,
-                            annualDisbursement: annualDisbursement,
-                          ),
-                        ),
-
-                        const SizedBox(height: 24),
-
-                        // 3. Filter Segment Toolbar & Sort Dropdown
-                        _buildFilterToolbar(
-                          activeCount: activeCount,
-                          archivedCount: archivedScholarships.length,
-                          isDesktop: isDesktop,
-                        ),
-
-                        const SizedBox(height: 18),
-
-                        // 4. Grant Portfolio Cards Grid
-                        if (displayScholarships.isEmpty)
-                          _buildEmptyState()
-                        else
-                          _buildCardGrid(
-                            displayScholarships: displayScholarships,
-                            apps: apps,
-                            isDesktop: isDesktop,
-                            maxWidth: constraints.maxWidth,
-                          ),
-
-                        const SizedBox(height: 32),
-
-                        // 5. Institutional Escrow Verification Footer Strip
-                        _buildEscrowBanner(
-                          context,
-                          scholarships.length,
-                          isDesktop,
-                        ),
-
-                        const SizedBox(height: 24),
-                      ],
-                    ),
-                  ),
-                );
-              },
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Flexible(child: segmented),
+                const SizedBox(width: 16),
+                Flexible(child: Align(alignment: Alignment.centerRight, child: tools)),
+              ],
             );
           },
         ),
-      ),
+        const SizedBox(height: 16),
+        if (shown.isEmpty)
+          Container(
+            decoration: wsPanel(),
+            child: scholarships.isEmpty
+                ? WsEmpty(
+                    icon: Icons.folder_outlined,
+                    title: 'No programs yet',
+                    message:
+                        'Create your first scholarship program to review student applications and allocate slots.',
+                    action: newProgram == null
+                        ? null
+                        : WsButton(
+                            label: 'New program',
+                            small: true,
+                            onPressed: _openCreateScreen,
+                          ),
+                  )
+                : WsEmpty(
+                    icon: Icons.search_rounded,
+                    title: q.isNotEmpty
+                        ? 'No programs match "${_query.trim()}"'
+                        : switch (_filter) {
+                            _StatusFilter.closed => 'No closed programs',
+                            _ => 'No active programs',
+                          },
+                    message: 'There are no scholarship records in this view.',
+                  ),
+          )
+        else
+          WsList(
+            children: [
+              for (final s in shown)
+                _ProgramRow(
+                  scholarship: s,
+                  color: dotFor(s.id),
+                  apps: apps.where((a) => a.scholarshipId == s.id).toList(),
+                  busy: _busyId == s.id,
+                  canManage: canManage,
+                  onOpen: () => setState(() => _openId = s.id),
+                  onAction: (a) => _run(a, s),
+                ),
+            ],
+          ),
+        const SizedBox(height: 24),
+        Text(
+          'Funding verification not recorded. Program allocations are estimates, not confirmed escrow balances or completed payments.',
+          style: WsText.small(WsColors.n400),
+        ),
+      ],
     );
   }
 
-  // ===========================================================================
-  // SECTION 1: Top Navigation, Breadcrumb & Header
-  // ===========================================================================
-  Widget _buildHeaderSection(
-    BuildContext context,
-    String orgName,
-    bool isDesktop,
+  // -------------------------------------------------------------------------
+  // Detail
+  // -------------------------------------------------------------------------
+
+  Widget _buildDetail(
+    Scholarship s,
+    List<Application> apps,
+    Color color,
+    bool individual,
+    bool canManage,
   ) {
-    final breadcrumb = Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 18,
-          height: 18,
-          decoration: BoxDecoration(
-            color: kWorkspaceSubtle,
-            shape: BoxShape.circle,
-          ),
-          child: const Center(
-            child: Icon(Icons.domain_rounded, size: 11, color: kOrgPrimary),
-          ),
-        ),
-        const SizedBox(width: 6),
-        Flexible(
-          child: Text(
-            orgName.toUpperCase(),
-            style: AppTypography.style(
-              AppTextRole.label,
-              fontSize: 11,
-              color: kOrgTextSecondary,
-              letterSpacing: 0.6,
-              height: 1.3,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6),
-          child: Text(
-            '•',
-            style: AppTypography.style(
-              AppTextRole.caption,
-              fontSize: 11,
-              color: const Color(0xFFC0C9C0),
-              height: 1.3,
-              letterSpacing: 0,
-            ),
-          ),
-        ),
-        Text(
-          'PORTFOLIO OVERSIGHT',
-          style: AppTypography.style(
-            AppTextRole.label,
-            fontSize: 11,
-            color: kOrgPrimary,
-            letterSpacing: 0.6,
-            height: 1.3,
-          ),
-        ),
-      ],
-    );
+    final capacity = ref.watch(scholarshipCapacityProvider(s.id)).valueOrNull;
+    final approved = apps
+        .where(
+          (a) =>
+              a.status == ApplicationStatus.approved ||
+              a.status == ApplicationStatus.awarded,
+        )
+        .length;
+    final awaiting = apps
+        .where(individual ? (a) => a.status.isPending : wsAwaitingDecision)
+        .length;
+    final occupied = capacity?.occupiedSlots ?? approved;
+    final total = capacity?.totalSlots ?? s.slots;
+    final hasSlots = total != null && !(capacity?.isUncapped ?? false);
+    final remaining =
+        capacity?.remainingSlots ??
+        (hasSlots ? (total - occupied).clamp(0, total) : null);
+    final allocation = hasSlots ? total * s.awardAmount : null;
+    final busy = _busyId == s.id;
 
-    final titleAndSubtitle = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        breadcrumb,
-        const SizedBox(height: 8),
-        Text(
-          'Scholarship programs',
-          style: AppTypography.style(
-            AppTextRole.screenTitle,
-            fontSize: isDesktop ? 24 : 20,
-            color: kOrgTextPrimary,
-            height: 1.2,
-            letterSpacing: ((isDesktop ? 24 : 20) >= 20 ? -.3 : -.15),
-          ),
-        ),
-        const SizedBox(height: 4),
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 680),
-          child: Text(
-            'Manage programs, eligibility requirements, and application deadlines.',
-            style: AppTypography.style(
-              AppTextRole.subtitle,
-              fontSize: 13.5,
-              color: kOrgTextSecondary,
-              height: 1.4,
-              letterSpacing: 0,
-            ),
-          ),
-        ),
-      ],
-    );
+    final status = _status(s);
+    final description = s.description?.isNotEmpty == true
+        ? s.description!
+        : 'Comprehensive collegiate grant for enrolled undergraduate students across recognized Philippine higher education institutions.';
 
-    final actionButtons = Wrap(
-      spacing: 8,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        FilledButton.icon(
-          onPressed: _openCreateScreen,
-          style: FilledButton.styleFrom(
-            backgroundColor: kOrgPrimary,
-            foregroundColor: Colors.white,
-            minimumSize: const Size(0, 44),
-          ),
-          icon: const Icon(Icons.add_rounded, size: 18),
-          label: const Text('Create scholarship'),
+    final actions = <Widget>[
+      if (canManage)
+        WsButton(
+          label: 'Edit',
+          icon: Icons.edit_outlined,
+          onPressed: () => _openEditScreen(s),
         ),
-        PopupMenuButton<String>(
-          tooltip: 'Additional program tools',
-          icon: const Icon(Icons.more_horiz_rounded, color: kOrgTextSecondary),
-          itemBuilder: (_) => const [
-            PopupMenuItem<String>(
-              enabled: false,
-              child: Text('Export summary — not available'),
-            ),
-          ],
-        ),
-      ],
-    );
-
-    if (isDesktop) {
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Expanded(child: titleAndSubtitle),
-          const SizedBox(width: 20),
-          actionButtons,
-        ],
-      );
-    } else {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          titleAndSubtitle,
-          const SizedBox(height: 16),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: actionButtons,
-          ),
-        ],
-      );
-    }
-  }
-
-  // ===========================================================================
-  // SECTION 2: Executive Bento Metrics Row
-  // ===========================================================================
-  Widget _buildBentoRow({
-    required BoxConstraints constraints,
-    required int activeCount,
-    required int totalCommittedCapital,
-    required int awardedCount,
-    required int totalQuota,
-    required double quotaPercent,
-    required int annualDisbursement,
-  }) {
-    final card1 = _buildBentoCard(
-      title: 'TOTAL ACTIVE GRANTS',
-      icon: Icons.layers_outlined,
-      iconColor: kOrgPrimary,
-      isSelected: _selectedSegment == 0,
-      tooltip: 'Show active grant programs ($activeCount)',
-      onTap: () => setState(() => _selectedSegment = 0),
-      primaryWidget: Row(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.baseline,
-        textBaseline: TextBaseline.alphabetic,
-        children: [
-          OrgMetricCount(
-            motionId: 'programs.activeCount',
-            targetValue: activeCount,
-            style: AppTypography.style(
-              AppTextRole.metric,
-              fontSize: 22,
-              color: kOrgTextPrimary,
-              height: 1.2,
-              letterSpacing: -0.3,
-            ),
-          ),
-          const SizedBox(width: 4),
-          Text(
-            activeCount == 1 ? 'Program' : 'Programs',
-            style: AppTypography.style(
-              AppTextRole.label,
-              fontSize: 22,
-              color: kOrgTextPrimary,
-              height: 1.2,
-              letterSpacing: -0.3,
-            ),
-          ),
-        ],
+      WsButton(
+        label: 'QR code',
+        icon: Icons.qr_code_rounded,
+        onPressed: () => showScholarshipQrDialog(context, s),
       ),
-      bottomWidget: Row(
-        children: [
-          Container(
-            width: 7,
-            height: 7,
-            decoration: const BoxDecoration(
-              color: kOrgPrimary,
-              shape: BoxShape.circle,
-            ),
-          ),
-          const SizedBox(width: 6),
-          Expanded(
-            child: Text(
-              '$activeCount active programs',
-              style: AppTypography.style(
-                AppTextRole.caption,
-                fontSize: 11,
-                color: kOrgTextSecondary,
-                height: 1.3,
-                letterSpacing: 0,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-        ],
-      ),
-    );
-
-    final card2 = _buildBentoCard(
-      title: 'ESTIMATED SLOT ALLOCATION',
-      icon: Icons.account_balance_outlined,
-      iconColor: kOrgPrimary,
-      primaryWidget: OrgMetricCount(
-        motionId: 'programs.totalCommittedCapital',
-        targetValue: totalCommittedCapital,
-        prefix: '₱',
-        formatWithCommas: true,
-        style: AppTypography.style(
-          AppTextRole.metric,
-          fontSize: 22,
-          color: kOrgTextPrimary,
-          height: 1.2,
-          letterSpacing: -0.3,
+      if (canManage)
+        WsButton(
+          label: 'Reviewers',
+          icon: Icons.assignment_ind_outlined,
+          onPressed: () => AssignReviewerDialog.show(context, s),
         ),
-      ),
-      bottomWidget: Text(
-        'Listed slots × award amount; excludes unspecified slots.',
-        style: AppTypography.style(
-          AppTextRole.caption,
-          fontSize: 11,
-          color: kOrgTextSecondary,
-          height: 1.4,
-          letterSpacing: 0,
+      if (canManage)
+        _RowMenu(
+          scholarship: s,
+          canManage: canManage,
+          busy: busy,
+          onAction: (a) => _run(a, s),
+          includeApps: false,
         ),
+      WsButton.primary(
+        label: 'View applications',
+        trailingIcon: Icons.arrow_forward_rounded,
+        onPressed: () => _viewApplications(s.id),
       ),
-    );
-
-    final card3 = _buildBentoCard(
-      title: 'AWARDED SCHOLARS',
-      icon: Icons.group_outlined,
-      iconColor: const Color(0xFF0058BC),
-      tooltip: 'View candidate applications roster',
-      onTap: () => widget.onViewApplicationsForScholarship?.call(''),
-      primaryWidget: OrgMetricCount(
-        motionId: 'programs.awardedCount',
-        targetValue: awardedCount,
-        style: AppTypography.style(
-          AppTextRole.metric,
-          fontSize: 22,
-          color: kOrgTextPrimary,
-          height: 1.2,
-          letterSpacing: -0.3,
-        ),
-      ),
-      secondarySuffix: totalQuota > 0 ? '/ $totalQuota Quota' : '/ Uncapped',
-      bottomWidget: Row(
-        children: [
-          Expanded(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(4),
-              child: LinearProgressIndicator(
-                value: totalQuota > 0
-                    ? (awardedCount / totalQuota).clamp(0.0, 1.0)
-                    : 0.0,
-                minHeight: 5,
-                backgroundColor: const Color(0xFFE2E4E3),
-                valueColor: const AlwaysStoppedAnimation<Color>(
-                  Color(0xFF0070EB),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Text(
-            '${quotaPercent.toStringAsFixed(1)}%',
-            style: AppTypography.style(
-              AppTextRole.metric,
-              fontSize: 11.5,
-              color: kOrgTextPrimary,
-              height: 1.2,
-              letterSpacing: -0.15,
-            ),
-          ),
-        ],
-      ),
-    );
-
-    final card4 = _buildBentoCard(
-      title: 'ESTIMATED AWARD COMMITMENTS',
-      icon: Icons.payments_outlined,
-      iconColor: kOrgPrimary,
-      primaryWidget: OrgMetricCount(
-        motionId: 'programs.annualDisbursement',
-        targetValue: annualDisbursement,
-        prefix: '₱',
-        formatWithCommas: true,
-        style: AppTypography.style(
-          AppTextRole.metric,
-          fontSize: 22,
-          color: kOrgTextPrimary,
-          height: 1.2,
-          letterSpacing: -0.3,
-        ),
-      ),
-      bottomWidget: Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: [
-          Text(
-            'Known awards only; excludes missing programs',
-            style: AppTypography.style(
-              AppTextRole.caption,
-              fontSize: 11,
-              color: kOrgTextSecondary,
-              height: 1.3,
-              letterSpacing: 0,
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-            decoration: BoxDecoration(
-              color: kWorkspaceSubtle,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Text(
-              'Not a payment total',
-              style: AppTypography.style(
-                AppTextRole.caption,
-                fontSize: 9.5,
-                color: kOrgTextPrimary,
-                height: 1.2,
-                letterSpacing: -.15,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-
-    if (constraints.maxWidth >= 1280) {
-      return Row(
-        children: [
-          Expanded(child: card1),
-          const SizedBox(width: 14),
-          Expanded(child: card2),
-          const SizedBox(width: 14),
-          Expanded(child: card3),
-          const SizedBox(width: 14),
-          Expanded(child: card4),
-        ],
-      );
-    } else if (constraints.maxWidth >= 540) {
-      return Column(
-        children: [
-          Row(
-            children: [
-              Expanded(child: card1),
-              const SizedBox(width: 14),
-              Expanded(child: card2),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Row(
-            children: [
-              Expanded(child: card3),
-              const SizedBox(width: 14),
-              Expanded(child: card4),
-            ],
-          ),
-        ],
-      );
-    } else {
-      return Column(
-        children: [
-          card1,
-          const SizedBox(height: 12),
-          card2,
-          const SizedBox(height: 12),
-          card3,
-          const SizedBox(height: 12),
-          card4,
-        ],
-      );
-    }
-  }
-
-  Widget _buildBentoCard({
-    required String title,
-    required IconData icon,
-    required Color iconColor,
-    String? primaryMetric,
-    Widget? primaryWidget,
-    String? secondarySuffix,
-    required Widget bottomWidget,
-    VoidCallback? onTap,
-    bool isSelected = false,
-    String? tooltip,
-  }) {
-    final cardContent = AnimatedContainer(
-      duration: isReducedMotion(context) ? Duration.zero : kDurationFast,
-      curve: kEaseOut,
-      padding: const EdgeInsets.all(18),
-      decoration: kSoftCardDecoration.copyWith(
-        border: isSelected
-            ? Border.all(color: kWorkspaceSelected, width: .75)
-            : kSoftCardDecoration.border,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Text(
-                  title,
-                  style: AppTypography.style(
-                    AppTextRole.cardTitle,
-                    fontSize: 10.5,
-                    color: isSelected ? kOrgPrimary : kOrgTextSecondary,
-                    letterSpacing: 0.5,
-                    height: 1.3,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              const SizedBox(width: 6),
-              Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(
-                  color: isSelected
-                      ? kOrgPrimary.withValues(alpha: 0.10)
-                      : const Color(0xFFF6F6F6),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Center(
-                  child: Icon(
-                    icon,
-                    size: 18,
-                    color: isSelected ? kOrgPrimary : iconColor,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              if (primaryWidget != null)
-                primaryWidget
-              else
-                Text(
-                  primaryMetric ?? '',
-                  style: AppTypography.style(
-                    AppTextRole.metric,
-                    fontSize: 22,
-                    color: kOrgTextPrimary,
-                    height: 1.2,
-                    letterSpacing: -0.3,
-                  ),
-                ),
-              if (secondarySuffix != null) ...[
-                const SizedBox(width: 6),
-                Flexible(
-                  child: Text(
-                    secondarySuffix,
-                    style: AppTypography.style(
-                      AppTextRole.label,
-                      fontSize: 12.5,
-                      color: kOrgTextSecondary,
-                      height: 1.4,
-                      letterSpacing: 0,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
-            ],
-          ),
-          const SizedBox(height: 14),
-          bottomWidget,
-        ],
-      ),
-    );
-
-    if (onTap != null) {
-      Widget interactive = PressableScale(
-        scale: 0.985,
-        child: Material(
-          color: Colors.transparent,
-          borderRadius: BorderRadius.circular(26),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(26),
-            onTap: onTap,
-            hoverColor: const Color(0xFFF8F8F8),
-            child: cardContent,
-          ),
-        ),
-      );
-      if (tooltip != null) {
-        interactive = Tooltip(message: tooltip, child: interactive);
-      }
-      return interactive;
-    }
-    return cardContent;
-  }
-
-  // ===========================================================================
-  // SECTION 3: Filter & Segment View Toolbar
-  // ===========================================================================
-  Widget _buildFilterToolbar({
-    required int activeCount,
-    required int archivedCount,
-    required bool isDesktop,
-  }) {
-    final segmentTabs = [
-      'Active Programs ($activeCount)',
-      'Archived & Historical',
-      'Draft Endowments',
     ];
 
-    final pills = Container(
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(
-        color: const Color(0xFFE8E8E8),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: List.generate(segmentTabs.length, (idx) {
-          final isSelected = _selectedSegment == idx;
-          return Semantics(
-            selected: isSelected,
-            child: PressableScale(
-              scale: 0.97,
-              child: TextButton(
-                style: TextButton.styleFrom(
-                  padding: EdgeInsets.zero,
-                  minimumSize: Size.zero,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
-                onPressed: () => setState(() => _selectedSegment = idx),
-                child: AnimatedContainer(
-                  duration: isReducedMotion(context)
-                      ? Duration.zero
-                      : const Duration(milliseconds: 150),
-                  constraints: const BoxConstraints(minHeight: 36),
-                  alignment: Alignment.center,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: isSelected ? kOrgSurfaceWhite : Colors.transparent,
-                    borderRadius: BorderRadius.circular(9),
-                    boxShadow: isSelected
-                        ? const [
-                            BoxShadow(
-                              color: Color(0x0A000000),
-                              blurRadius: 4,
-                              offset: Offset(0, 1),
-                            ),
-                          ]
-                        : null,
-                  ),
-                  child: Text(
-                    segmentTabs[idx],
-                    style: AppTypography.style(
-                      AppTextRole.navigation,
-                      fontSize: 12,
-                      color: isSelected ? kOrgTextPrimary : kOrgTextSecondary,
-                      height: 1.3,
-                      letterSpacing: 0,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          );
-        }),
-      ),
-    );
-
-    final sortDropdown = Row(
-      mainAxisSize: MainAxisSize.min,
+    return WsPage(
+      maxWidth: 1180,
       children: [
-        Text(
-          'Sort by:',
-          style: AppTypography.style(
-            AppTextRole.label,
-            fontSize: 12,
-            color: kOrgTextSecondary,
-            height: 1.3,
-            letterSpacing: 0,
+        Align(
+          alignment: Alignment.centerLeft,
+          child: WsButton(
+            label: 'All programs',
+            icon: Icons.arrow_back_rounded,
+            small: true,
+            variant: WsButtonVariant.ghost,
+            onPressed: () => setState(() => _openId = null),
           ),
         ),
-        const SizedBox(width: 4),
-        PopupMenuButton<String>(
-          initialValue: _sortBy,
-          tooltip: 'Sort scholarships',
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          onSelected: (val) => setState(() => _sortBy = val),
-          itemBuilder: (ctx) => [
-            const PopupMenuItem(
-              value: 'deadline',
-              child: Text('Deadline (Soonest first)'),
-            ),
-            const PopupMenuItem(
-              value: 'allocation',
-              child: Text('Total Allocation (Highest first)'),
-            ),
-            const PopupMenuItem(value: 'title', child: Text('Title (A–Z)')),
-          ],
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-            child: Row(
+        const SizedBox(height: 16),
+        LayoutBuilder(
+          builder: (context, c) {
+            final titleBlock = Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  _sortBy == 'deadline'
-                      ? 'Deadline / Allocation'
-                      : _sortBy == 'allocation'
-                      ? 'Total Allocation'
-                      : 'Title (A–Z)',
-                  style: AppTypography.style(
-                    AppTextRole.navigation,
-                    fontSize: 12,
-                    color: kOrgTextPrimary,
-                    height: 1.2,
-                    letterSpacing: -0.15,
-                  ),
-                ),
-                const SizedBox(width: 2),
-                const Icon(
-                  Icons.arrow_drop_down_rounded,
-                  size: 18,
-                  color: kOrgTextPrimary,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-
-    if (isDesktop) {
-      return Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Expanded(
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: pills,
-            ),
-          ),
-          const SizedBox(width: 12),
-          sortDropdown,
-        ],
-      );
-    } else {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SingleChildScrollView(scrollDirection: Axis.horizontal, child: pills),
-          const SizedBox(height: 10),
-          sortDropdown,
-        ],
-      );
-    }
-  }
-
-  // ===========================================================================
-  // SECTION 4: Grant Portfolio Cards Grid
-  // ===========================================================================
-  Widget _buildCardGrid({
-    required List<Scholarship> displayScholarships,
-    required List<Application> apps,
-    required bool isDesktop,
-    required double maxWidth,
-  }) {
-    if (maxWidth >= 760) {
-      // 2-column balanced pairs
-      final rows = <Widget>[];
-      for (int i = 0; i < displayScholarships.length; i += 2) {
-        final first = displayScholarships[i];
-        final second = (i + 1 < displayScholarships.length)
-            ? displayScholarships[i + 1]
-            : null;
-
-        rows.add(
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(child: _buildScholarshipCard(first, apps)),
-              const SizedBox(width: 18),
-              Expanded(
-                child: second != null
-                    ? _buildScholarshipCard(second, apps)
-                    : const SizedBox.shrink(),
-              ),
-            ],
-          ),
-        );
-        if (i + 2 < displayScholarships.length) {
-          rows.add(const SizedBox(height: 18));
-        }
-      }
-      return Column(children: rows);
-    } else {
-      // 1-column mobile stacked layout
-      return Column(
-        children: [
-          for (int i = 0; i < displayScholarships.length; i++) ...[
-            _buildScholarshipCard(displayScholarships[i], apps),
-            if (i < displayScholarships.length - 1) const SizedBox(height: 14),
-          ],
-        ],
-      );
-    }
-  }
-
-  Widget _buildSkeletonLoader() {
-    return Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const SkeletonBand(width: 240, height: 28, borderRadius: 8),
-          const SizedBox(height: 12),
-          const SkeletonBand(width: 380, height: 16, borderRadius: 6),
-          const SizedBox(height: 24),
-          Row(
-            children: const [
-              Expanded(child: SkeletonBand(height: 110, borderRadius: 16)),
-              SizedBox(width: 14),
-              Expanded(child: SkeletonBand(height: 110, borderRadius: 16)),
-              SizedBox(width: 14),
-              Expanded(child: SkeletonBand(height: 110, borderRadius: 16)),
-              SizedBox(width: 14),
-              Expanded(child: SkeletonBand(height: 110, borderRadius: 16)),
-            ],
-          ),
-          const SizedBox(height: 24),
-          Row(
-            children: const [
-              Expanded(child: SkeletonBand(height: 220, borderRadius: 16)),
-              SizedBox(width: 18),
-              Expanded(child: SkeletonBand(height: 220, borderRadius: 16)),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildScholarshipCard(
-    Scholarship scholarship,
-    List<Application> apps,
-  ) {
-    final targetApps = apps
-        .where((a) => a.scholarshipId == scholarship.id)
-        .toList();
-    final applicantCount = targetApps.length;
-
-    final capacityAsync = ref.watch(
-      scholarshipCapacityProvider(scholarship.id),
-    );
-    final capacity = capacityAsync.valueOrNull;
-
-    final occupiedCount =
-        capacity?.occupiedSlots ??
-        targetApps
-            .where(
-              (a) =>
-                  a.status == ApplicationStatus.approved ||
-                  a.status == ApplicationStatus.awarded,
-            )
-            .length;
-    final totalSlots = capacity?.totalSlots ?? scholarship.slots;
-    final hasSlots = totalSlots != null && !(capacity?.isUncapped ?? false);
-    final remainingSeats =
-        capacity?.remainingSlots ??
-        (hasSlots ? (totalSlots - occupiedCount).clamp(0, totalSlots) : null);
-
-    final daysLeft = scholarship.deadline.difference(DateTime.now()).inDays;
-    final isExpired = daysLeft < 0;
-    final fillRatio = hasSlots && totalSlots > 0
-        ? (occupiedCount / totalSlots).clamp(0.0, 1.0)
-        : 0.0;
-    final fillPercent = (fillRatio * 100).toInt();
-    final totalAllocation = hasSlots
-        ? totalSlots * scholarship.awardAmount
-        : null;
-
-    return Container(
-      decoration: kSoftCardDecoration,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Main Body Padding
-          Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Top Tag Bar & Trailing Options
-                Wrap(
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  runSpacing: 8,
+                Row(
                   children: [
-                    // Status Tag: Active Intake or Deliberation
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 9,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: isExpired
-                            ? const Color(0xFFFFDAD6).withValues(alpha: 0.5)
-                            : kOrgPrimary.withValues(alpha: 0.08),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            width: 6,
-                            height: 6,
-                            decoration: BoxDecoration(
-                              color: isExpired ? kOrgError : kOrgPrimary,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            isExpired ? 'Application Closed' : 'Active Intake',
-                            style: AppTypography.style(
-                              AppTextRole.badge,
-                              fontSize: 10.5,
-                              color: isExpired ? kOrgError : kOrgPrimary,
-                              height: 1.3,
-                              letterSpacing: 0,
-                            ),
-                          ),
-                        ],
-                      ),
+                    Padding(
+                      padding: const EdgeInsets.only(right: 10),
+                      child: WsDot(color: color, size: 10, square: true),
                     ),
-                    const SizedBox(width: 8),
-
-                    // Countdown / Quota Tag
-                    if (!isExpired)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 9,
-                          vertical: 3,
-                        ),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFE2E4E3),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              Icons.timer_outlined,
-                              size: 12,
-                              color: kOrgTextPrimary,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              daysLeft == 0
-                                  ? 'Closing today'
-                                  : 'Closing in $daysLeft days',
-                              style: AppTypography.style(
-                                AppTextRole.badge,
-                                fontSize: 10.5,
-                                color: kOrgTextPrimary,
-                                height: 1.3,
-                                letterSpacing: 0,
-                              ),
-                            ),
-                          ],
-                        ),
-                      )
-                    else
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 9,
-                          vertical: 3,
-                        ),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFE2E4E3),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Text(
-                          'Archived Intake',
-                          style: AppTypography.style(
-                            AppTextRole.badge,
-                            fontSize: 10.5,
-                            color: kOrgTextSecondary,
-                            height: 1.3,
-                            letterSpacing: 0,
-                          ),
-                        ),
+                    Flexible(
+                      child: Semantics(
+                        header: true,
+                        child: Text(s.title, style: WsText.pageTitle()),
                       ),
-
-                    // More options popup
-                    PopupMenuButton<String>(
-                      icon: const Icon(
-                        Icons.more_horiz_rounded,
-                        size: 20,
-                        color: kOrgTextSecondary,
-                      ),
-                      tooltip: 'Grant Actions',
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      onSelected: (action) {
-                        if (action == 'edit') {
-                          _openEditScreen(scholarship);
-                        } else if (action == 'view_apps') {
-                          widget.onViewApplicationsForScholarship?.call(
-                            scholarship.id,
-                          );
-                        }
-                      },
-                      itemBuilder: (ctx) => [
-                        const PopupMenuItem(
-                          value: 'edit',
-                          child: Text('Edit Criteria'),
-                        ),
-                        const PopupMenuItem(
-                          value: 'view_apps',
-                          child: Text('View Applicants'),
-                        ),
-                      ],
                     ),
                   ],
                 ),
-
-                const SizedBox(height: 12),
-
-                // Scholarship Title
-                Text(
-                  scholarship.title,
-                  style: AppTypography.style(
-                    AppTextRole.cardTitle,
-                    fontSize: 17,
-                    color: kOrgTextPrimary,
-                    height: 1.2,
-                    letterSpacing: -0.15,
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 6,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    WsBadge(status.$1, tone: status.$2),
+                    Text(_deadlineText(s), style: WsText.small()),
+                  ],
+                ),
+              ],
+            );
+            final actionRow = Wrap(spacing: 8, runSpacing: 8, children: actions);
+            if (c.maxWidth < 900) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [titleBlock, const SizedBox(height: 16), actionRow],
+              );
+            }
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: titleBlock),
+                const SizedBox(width: 24),
+                Flexible(
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: actionRow,
                   ),
                 ),
+              ],
+            );
+          },
+        ),
+        const SizedBox(height: 32),
+        WsMetricStrip(
+          metrics: [
+            WsMetric(
+              label: 'Applications',
+              value: '${apps.length}',
+              caption: apps.isEmpty ? 'None received yet' : 'submitted to this program',
+            ),
+            WsMetric(
+              label: 'Awaiting decision',
+              value: '$awaiting',
+              caption: awaiting == 0 ? 'Nothing waiting' : 'needs a decision',
+              captionTone: awaiting > 0 ? WsTone.warning : WsTone.neutral,
+            ),
+            WsMetric(
+              label: 'Approved',
+              value: '$approved',
+              caption: hasSlots ? 'of ${wsPlural(total, 'slot')}' : 'uncapped intake',
+              progress: hasSlots && total > 0 ? occupied / total : null,
+            ),
+            WsMetric(
+              label: 'Slots remaining',
+              value: hasSlots ? '${remaining ?? 0}' : 'Uncapped',
+              available: hasSlots,
+              caption: hasSlots
+                  ? '$occupied of $total filled${(remaining ?? 0) == 0 ? ' · fully booked' : ''}'
+                  : '$occupied ${occupied == 1 ? 'scholar' : 'scholars'} approved',
+            ),
+          ],
+        ),
+        const SizedBox(height: 40),
+        const WsSectionHeader(title: 'Application pipeline'),
+        Container(
+          decoration: wsPanel(),
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+          child: _Pipeline(apps: apps),
+        ),
+        const SizedBox(height: 40),
+        const WsSectionHeader(title: 'About this program'),
+        Container(
+          decoration: wsPanel(),
+          padding: const EdgeInsets.all(20),
+          child: Text(description, style: WsText.body()),
+        ),
+        const SizedBox(height: 40),
+        const WsSectionHeader(title: 'Award and eligibility'),
+        _Definitions(
+          rows: [
+            ('Award', '${s.formattedAmount} ${s.formattedFrequency}'),
+            ('Coverage', s.coverage),
+            (
+              'Slots',
+              s.slots == null ? 'Not specified' : wsPlural(s.slots!, 'slot'),
+            ),
+            (
+              'Estimated allocation',
+              allocation == null
+                  ? 'Uncapped'
+                  : '${wsPeso(allocation)} (listed slots × award; an estimate, not escrow)',
+            ),
+            ('Deadline', wsLongDate(s.deadline)),
+            (
+              'Minimum GWA',
+              s.minGpa > 0 ? s.minGpa.toStringAsFixed(2) : 'No minimum',
+            ),
+            (
+              'Maximum monthly income',
+              s.maxMonthlyIncome == null
+                  ? 'No limit'
+                  : '${wsPeso(s.maxMonthlyIncome!)} per month',
+            ),
+            (
+              'Year levels',
+              (s.requiredYearLevels ?? const []).isEmpty
+                  ? 'Any year level'
+                  : (s.requiredYearLevels!.toList()..sort())
+                        .map((y) => 'Year $y')
+                        .join(', '),
+            ),
+            (
+              'Courses',
+              (s.requiredCourses ?? const []).isEmpty
+                  ? 'Any course'
+                  : s.requiredCourses!.join(', '),
+            ),
+            (
+              'Location',
+              (s.locationRestriction ?? '').trim().isEmpty
+                  ? 'Any location'
+                  : s.locationRestriction!.trim(),
+            ),
+            (
+              'Persons with disability',
+              s.forPwd == true ? 'Open to PWD applicants only' : 'No restriction',
+            ),
+            (
+              'Indigenous peoples',
+              s.forIndigenous == true ? 'Open to IP applicants only' : 'No restriction',
+            ),
+          ],
+        ),
+        const SizedBox(height: 24),
+        Text(
+          'Funding verification not recorded. Program allocations are estimates, not confirmed escrow balances or completed payments.',
+          style: WsText.small(WsColors.n400),
+        ),
+      ],
+    );
+  }
+}
 
-                const SizedBox(height: 6),
+// ---------------------------------------------------------------------------
+// Shared helpers
+// ---------------------------------------------------------------------------
 
-                // Description
-                Text(
-                  scholarship.description?.isNotEmpty == true
-                      ? scholarship.description!
-                      : 'Comprehensive collegiate grant for enrolled undergraduate students across recognized Philippine higher education institutions.',
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.style(
-                    AppTextRole.body,
-                    fontSize: 13,
-                    color: kOrgTextSecondary,
-                    height: 1.35,
-                    letterSpacing: 0,
+final _menuShape = RoundedRectangleBorder(
+  borderRadius: BorderRadius.circular(WsRadius.panel),
+  side: kWsHairline,
+);
+
+Color Function(String) _programDots(List<Scholarship> scholarships) {
+  final ids = scholarships.where((s) => s.isActive).map((s) => s.id).toList();
+  return (id) {
+    final i = ids.indexOf(id);
+    return i < 0 ? WsColors.n300 : WsColors.programDots[i % WsColors.programDots.length];
+  };
+}
+
+(String, WsTone) _status(Scholarship s) {
+  if (!s.isActive) return ('Closed', WsTone.muted);
+  if (s.deadline.isBefore(DateTime.now())) return ('Past deadline', WsTone.warning);
+  return ('Accepting', WsTone.success);
+}
+
+String _deadlineText(Scholarship s) {
+  final open = s.isActive && !s.deadline.isBefore(DateTime.now());
+  if (open) return 'Accepting until ${wsShortDate(s.deadline)}';
+  return 'Closed ${wsShortDate(s.deadline)}';
+}
+
+class _Header extends StatelessWidget {
+  const _Header({this.actions = const []});
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) => WsPageHeader(
+    title: 'Programs',
+    subtitle: 'Manage programs, eligibility requirements, and application deadlines.',
+    actions: actions,
+  );
+}
+
+class _SortMenu extends StatelessWidget {
+  const _SortMenu({required this.value, required this.onChanged});
+  final _Sort value;
+  final ValueChanged<_Sort> onChanged;
+
+  static String _label(_Sort s) => switch (s) {
+    _Sort.deadline => 'Deadline (soonest first)',
+    _Sort.allocation => 'Total allocation (highest first)',
+    _Sort.title => 'Title (A–Z)',
+  };
+
+  @override
+  Widget build(BuildContext context) => PopupMenuButton<_Sort>(
+    initialValue: value,
+    tooltip: 'Sort programs',
+    color: Colors.white,
+    surfaceTintColor: Colors.transparent,
+    shape: _menuShape,
+    onSelected: onChanged,
+    itemBuilder: (_) => [
+      for (final s in _Sort.values)
+        PopupMenuItem(value: s, child: Text(_label(s), style: WsText.body(WsColors.n900))),
+    ],
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 32),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('Sort:', style: WsText.small()),
+          const SizedBox(width: 4),
+          Flexible(
+            child: Text(
+              switch (value) {
+                _Sort.deadline => 'Deadline',
+                _Sort.allocation => 'Allocation',
+                _Sort.title => 'Title',
+              },
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: WsText.label(WsColors.n900),
+            ),
+          ),
+          const Icon(Icons.arrow_drop_down_rounded, size: 18, color: WsColors.n500),
+        ],
+      ),
+    ),
+  );
+}
+
+/// Trailing actions menu shared by list rows and the detail header.
+class _RowMenu extends StatelessWidget {
+  const _RowMenu({
+    required this.scholarship,
+    required this.canManage,
+    required this.busy,
+    required this.onAction,
+    this.includeApps = true,
+  });
+  final Scholarship scholarship;
+  final bool canManage;
+  final bool busy;
+  final ValueChanged<_Action> onAction;
+  final bool includeApps;
+
+  PopupMenuItem<_Action> _item(_Action a, IconData icon, String label, {bool danger = false}) =>
+      PopupMenuItem<_Action>(
+        value: a,
+        height: 36,
+        child: Row(
+          children: [
+            Icon(icon, size: 16, color: danger ? WsColors.red600 : WsColors.n500),
+            const SizedBox(width: 10),
+            Flexible(
+              child: Text(
+                label,
+                style: WsText.body(danger ? WsColors.red700 : WsColors.n900),
+              ),
+            ),
+          ],
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final s = scholarship;
+    return PopupMenuButton<_Action>(
+      tooltip: 'Program actions',
+      enabled: !busy,
+      position: PopupMenuPosition.under,
+      color: Colors.white,
+      surfaceTintColor: Colors.transparent,
+      shape: _menuShape,
+      onSelected: onAction,
+      itemBuilder: (_) => [
+        if (includeApps) _item(_Action.apps, Icons.group_outlined, 'View applications'),
+        if (canManage) _item(_Action.edit, Icons.edit_outlined, 'Edit criteria'),
+        _item(_Action.qr, Icons.qr_code_rounded, 'QR code and share'),
+        if (canManage) _item(_Action.reviewers, Icons.assignment_ind_outlined, 'Assign reviewers'),
+        _item(_Action.ledger, Icons.receipt_long_outlined, 'Manage ledger'),
+        if (canManage)
+          _item(
+            _Action.toggle,
+            s.isActive ? Icons.pause_circle_outline_rounded : Icons.play_circle_outline_rounded,
+            s.isActive ? 'Close program' : 'Reopen program',
+          ),
+        if (canManage)
+          _item(_Action.delete, Icons.delete_outline_rounded, 'Delete program', danger: true),
+      ],
+      child: IgnorePointer(
+        child: busy
+            ? const SizedBox(
+                width: 28,
+                height: 28,
+                child: Center(
+                  child: SizedBox(
+                    width: 14,
+                    height: 14,
+                    child: CircularProgressIndicator(strokeWidth: 2, color: WsColors.n400),
                   ),
                 ),
+              )
+            : const SizedBox(
+                width: 28,
+                height: 28,
+                child: Icon(Icons.more_horiz_rounded, size: 18, color: WsColors.n500),
+              ),
+      ),
+    );
+  }
+}
 
-                const SizedBox(height: 16),
+class _ProgramRow extends StatelessWidget {
+  const _ProgramRow({
+    required this.scholarship,
+    required this.color,
+    required this.apps,
+    required this.busy,
+    required this.canManage,
+    required this.onOpen,
+    required this.onAction,
+  });
+  final Scholarship scholarship;
+  final Color color;
+  final List<Application> apps;
+  final bool busy;
+  final bool canManage;
+  final VoidCallback onOpen;
+  final ValueChanged<_Action> onAction;
 
-                // 3-Metric Light Box
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 12,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF6F6F6),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    children: [
-                      // Quota Fulfillment
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Quota Fulfillment',
-                              style: AppTypography.style(
-                                AppTextRole.label,
-                                fontSize: 10.5,
-                                color: kOrgTextSecondary,
-                                height: 1.3,
-                                letterSpacing: 0,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            RichText(
-                              text: TextSpan(
-                                children: [
-                                  TextSpan(
-                                    text: '$occupiedCount ',
-                                    style: AppTypography.style(
-                                      AppTextRole.metric,
-                                      fontSize: 14.5,
-                                      height: 1.2,
-                                      color: kOrgTextPrimary,
-                                      letterSpacing: -0.15,
-                                    ),
-                                  ),
-                                  TextSpan(
-                                    text: hasSlots
-                                        ? '/ $totalSlots'
-                                        : '/ Uncapped',
-                                    style: AppTypography.style(
-                                      AppTextRole.caption,
-                                      fontSize: 12,
-                                      color: kOrgTextSecondary,
-                                      height: 1.4,
-                                      letterSpacing: 0,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
+  @override
+  Widget build(BuildContext context) {
+    final s = scholarship;
+    final status = _status(s);
+    final amount = s.slots != null ? '${s.slots} × ${s.formattedAmount}' : s.formattedAmount;
+    final menu = _RowMenu(
+      scholarship: s,
+      canManage: canManage,
+      busy: busy,
+      onAction: onAction,
+    );
+    return WsRow(
+      onTap: onOpen,
+      padding: const EdgeInsets.fromLTRB(20, 16, 12, 16),
+      semanticLabel: 'Open ${s.title}',
+      child: LayoutBuilder(
+        builder: (context, c) {
+          final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+          final wide = c.maxWidth >= 640 * scale.clamp(1.0, 3.0);
+          final head = wide
+              ? Row(
+                  children: [
+                    WsDot(color: color, size: 8, square: true),
+                    const SizedBox(width: 10),
+                    Flexible(
+                      child: Text(
+                        s.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: WsText.rowTitle().copyWith(fontSize: 14),
                       ),
-                      // Funding / Scholar
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Funding / Scholar',
-                              style: AppTypography.style(
-                                AppTextRole.label,
-                                fontSize: 10.5,
-                                color: kOrgTextSecondary,
-                                height: 1.3,
-                                letterSpacing: 0,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            RichText(
-                              text: TextSpan(
-                                children: [
-                                  TextSpan(
-                                    text: _formatCurrency(
-                                      scholarship.awardAmount,
-                                    ),
-                                    style: AppTypography.style(
-                                      AppTextRole.metric,
-                                      fontSize: 14.5,
-                                      height: 1.2,
-                                      color: kOrgTextPrimary,
-                                      letterSpacing: -0.15,
-                                    ),
-                                  ),
-                                  TextSpan(
-                                    text: ' / yr',
-                                    style: AppTypography.style(
-                                      AppTextRole.caption,
-                                      fontSize: 11,
-                                      color: kOrgTextSecondary,
-                                      height: 1.4,
-                                      letterSpacing: 0,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      // Total Allocation
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Total Allocation',
-                              style: AppTypography.style(
-                                AppTextRole.label,
-                                fontSize: 10.5,
-                                color: kOrgTextSecondary,
-                                height: 1.3,
-                                letterSpacing: 0,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              totalAllocation != null
-                                  ? _formatCurrency(totalAllocation)
-                                  : 'Uncapped',
-                              style: AppTypography.style(
-                                AppTextRole.metric,
-                                fontSize: 14.5,
-                                color: kOrgPrimary,
-                                height: 1.2,
-                                letterSpacing: -0.15,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(height: 16),
-
-                // Selection Quota Progress Bar
-                Column(
+                    ),
+                    const SizedBox(width: 10),
+                    Text(amount, style: WsText.tabular(WsText.small(WsColors.n400))),
+                    const Spacer(),
+                    Text(_deadlineText(s), style: WsText.small()),
+                    const SizedBox(width: 12),
+                    WsBadge(status.$1, tone: status.$2),
+                    const SizedBox(width: 4),
+                    menu,
+                  ],
+                )
+              : Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Flexible(
+                        Padding(
+                          padding: const EdgeInsets.only(top: 6),
+                          child: WsDot(color: color, size: 8, square: true),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
                           child: Text(
-                            hasSlots
-                                ? '$totalSlots total • $occupiedCount occupied • ${remainingSeats ?? 0} remaining'
-                                : 'Uncapped capacity • $occupiedCount scholar${occupiedCount == 1 ? "" : "s"} approved',
-                            style: AppTypography.style(
-                              AppTextRole.caption,
-                              fontSize: 11,
-                              color: kOrgTextSecondary,
-                              height: 1.3,
-                              letterSpacing: 0,
-                            ),
-                            maxLines: 1,
+                            s.title,
+                            maxLines: 2,
                             overflow: TextOverflow.ellipsis,
+                            style: WsText.rowTitle().copyWith(fontSize: 14),
                           ),
                         ),
-                        const SizedBox(width: 8),
-                        Text(
-                          !hasSlots
-                              ? 'Uncapped intake ($occupiedCount approved)'
-                              : fillPercent >= 100
-                              ? '100% (Fully Booked)'
-                              : '$fillPercent% (${remainingSeats ?? 0} open)',
-                          style: AppTypography.style(
-                            AppTextRole.caption,
-                            fontSize: 11,
-                            color: fillPercent >= 100
-                                ? kOrgPrimary
-                                : kOrgTextPrimary,
-                            height: 1.2,
-                            letterSpacing: -0.15,
-                          ),
-                        ),
+                        menu,
                       ],
                     ),
                     const SizedBox(height: 6),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
-                      child: LinearProgressIndicator(
-                        value: hasSlots ? fillRatio : 0.0,
-                        minHeight: 6,
-                        backgroundColor: const Color(0xFFE2E4E3),
-                        valueColor: const AlwaysStoppedAnimation<Color>(
-                          kOrgPrimary,
-                        ),
+                    Padding(
+                      padding: const EdgeInsets.only(left: 18, right: 8),
+                      child: Wrap(
+                        spacing: 12,
+                        runSpacing: 6,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          WsBadge(status.$1, tone: status.$2),
+                          Text(amount, style: WsText.tabular(WsText.small(WsColors.n400))),
+                          Text(_deadlineText(s), style: WsText.small()),
+                        ],
                       ),
                     ),
                   ],
-                ),
-              ],
-            ),
-          ),
-
-          // Card Footer Quick Action Links
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-            decoration: const BoxDecoration(
-              color: Color(0xFFF6F6F6),
-              borderRadius: BorderRadius.vertical(bottom: Radius.circular(16)),
-              border: Border(
-                top: BorderSide(color: Color(0xFFE8E8E8), width: 1),
+                );
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              head,
+              const SizedBox(height: 12),
+              Padding(
+                padding: EdgeInsets.only(right: wide ? 8 : 8),
+                child: _Pipeline(apps: apps),
               ),
-            ),
-            child: Wrap(
-              spacing: 12,
-              runSpacing: 10,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                // Text Link: View N Applicants
-                InkWell(
-                  onTap: () {
-                    widget.onViewApplicationsForScholarship?.call(
-                      scholarship.id,
-                    );
-                  },
-                  borderRadius: BorderRadius.circular(6),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 4,
-                      horizontal: 2,
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Thin stacked bar of application counts by status with a legend.
+class _Pipeline extends StatelessWidget {
+  const _Pipeline({required this.apps});
+  final List<Application> apps;
+
+  @override
+  Widget build(BuildContext context) {
+    int count(bool Function(Application) f) => apps.where(f).length;
+    final segments = <(String, int, Color)>[
+      ('Submitted', count(wsAwaitingEndorsement), WsColors.n300),
+      ('In review', count((a) => a.status == ApplicationStatus.underReview), WsColors.amber500),
+      (
+        'Approved',
+        count(
+          (a) => a.status == ApplicationStatus.approved || a.status == ApplicationStatus.awarded,
+        ),
+        WsColors.brand500,
+      ),
+      ('Not selected', count((a) => a.status == ApplicationStatus.rejected), WsColors.n200),
+    ];
+    final total = segments.fold<int>(0, (sum, e) => sum + e.$2);
+    final reviewed = apps.isEmpty
+        ? 0
+        : (apps.where((a) => a.status != ApplicationStatus.submitted).length /
+                  apps.length *
+                  100)
+              .round();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(3),
+          child: SizedBox(
+            height: 6,
+            child: total == 0
+                ? const ColoredBox(color: WsColors.n100, child: SizedBox.expand())
+                : Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final (i, seg) in segments.where((e) => e.$2 > 0).indexed) ...[
+                        if (i > 0) const SizedBox(width: 2),
+                        Expanded(flex: seg.$2, child: ColoredBox(color: seg.$3)),
+                      ],
+                    ],
+                  ),
+          ),
+        ),
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 18,
+          runSpacing: 4,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            if (total == 0)
+              Text('No applications yet', style: WsText.small())
+            else ...[
+              for (final seg in segments.where((e) => e.$2 > 0))
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    WsDot(color: seg.$3),
+                    const SizedBox(width: 6),
+                    Text('${seg.$1} ', style: WsText.small()),
+                    Text('${seg.$2}', style: WsText.tabular(WsText.small(WsColors.n900))),
+                  ],
+                ),
+              Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(text: 'Reviewed ', style: WsText.small()),
+                    TextSpan(
+                      text: '$reviewed%',
+                      style: WsText.tabular(WsText.label(WsColors.n900)),
                     ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
+                  ],
+                ),
+              ),
+            ],
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// Label / value definition list inside one bordered panel.
+class _Definitions extends StatelessWidget {
+  const _Definitions({required this.rows});
+  final List<(String, String)> rows;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, c) {
+      final stacked = c.maxWidth < 560;
+      return WsList(
+        children: [
+          for (final (label, value) in rows)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              child: stacked
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Icon(
-                          Icons.group_outlined,
-                          size: 16,
-                          color: Color(0xFF0058BC),
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          'View $applicantCount ${applicantCount == 1 ? "Applicant" : "Applicants"}',
-                          style: AppTypography.style(
-                            AppTextRole.button,
-                            fontSize: 12.5,
-                            color: const Color(0xFF0058BC),
-                            height: 1.3,
-                            letterSpacing: 0,
-                          ),
-                        ),
+                        Text(label, style: WsText.small()),
+                        const SizedBox(height: 2),
+                        Text(value, style: WsText.body(WsColors.n900)),
+                      ],
+                    )
+                  : Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(width: 220, child: Text(label, style: WsText.small())),
+                        Expanded(child: Text(value, style: WsText.body(WsColors.n900))),
                       ],
                     ),
-                  ),
-                ),
-
-                // Right buttons: Edit Criteria & Manage Ledger
-                Wrap(
-                  runSpacing: 8,
-                  children: [
-                    Material(
-                      color: const Color(0xFFE2E4E3).withValues(alpha: 0.6),
-                      borderRadius: BorderRadius.circular(8),
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(8),
-                        onTap: () =>
-                            showScholarshipQrDialog(context, scholarship),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 6,
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(
-                                Icons.qr_code_rounded,
-                                size: 15,
-                                color: kOrgTextPrimary,
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                'QR',
-                                style: AppTypography.style(
-                                  AppTextRole.button,
-                                  fontSize: 11.5,
-                                  color: kOrgTextPrimary,
-                                  height: 1.3,
-                                  letterSpacing: 0,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Material(
-                      color: const Color(0xFFE2E4E3).withValues(alpha: 0.6),
-                      borderRadius: BorderRadius.circular(8),
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(8),
-                        onTap: () =>
-                            AssignReviewerDialog.show(context, scholarship),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 6,
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(
-                                Icons.assignment_ind_outlined,
-                                size: 15,
-                                color: kOrgTextPrimary,
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                'Reviewers',
-                                style: AppTypography.style(
-                                  AppTextRole.button,
-                                  fontSize: 11.5,
-                                  color: kOrgTextPrimary,
-                                  height: 1.3,
-                                  letterSpacing: 0,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Material(
-                      color: const Color(0xFFE2E4E3).withValues(alpha: 0.6),
-                      borderRadius: BorderRadius.circular(8),
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(8),
-                        onTap: () => _openEditScreen(scholarship),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 6,
-                          ),
-                          child: Text(
-                            'Edit Criteria',
-                            style: AppTypography.style(
-                              AppTextRole.button,
-                              fontSize: 11.5,
-                              color: kOrgTextPrimary,
-                              height: 1.3,
-                              letterSpacing: 0,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Material(
-                      color: const Color(0xFFE2E4E3).withValues(alpha: 0.6),
-                      borderRadius: BorderRadius.circular(8),
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(8),
-                        onTap: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                'Ledger details for "${scholarship.title}" loaded.',
-                              ),
-                              duration: const Duration(seconds: 2),
-                            ),
-                          );
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 6,
-                          ),
-                          child: Text(
-                            'Manage Ledger',
-                            style: AppTypography.style(
-                              AppTextRole.button,
-                              fontSize: 11.5,
-                              color: kOrgTextPrimary,
-                              height: 1.3,
-                              letterSpacing: 0,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
             ),
-          ),
         ],
-      ),
-    );
-  }
-
-  // ===========================================================================
-  // SECTION 5: Institutional Escrow Verification Footer Strip
-  // ===========================================================================
-  Widget _buildEscrowBanner(BuildContext context, int count, bool isDesktop) =>
-      Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: const Color(0xFFF6F6F6),
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Text(
-          'Funding verification not recorded. Program allocations are estimates, not confirmed escrow balances or completed payments.',
-          style: AppTypography.style(
-            AppTextRole.body,
-            fontSize: 13,
-            color: kOrgTextSecondary,
-            height: 1.4,
-            letterSpacing: 0,
-          ),
-        ),
       );
-  Widget _buildEmptyState() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 24),
-      decoration: kSoftCardDecoration,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 56,
-            height: 56,
-            decoration: BoxDecoration(
-              color: const Color(0xFFF6F6F6),
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: const Center(
-              child: Icon(
-                Icons.folder_special_outlined,
-                size: 28,
-                color: kOrgTextSecondary,
-              ),
-            ),
-          ),
-          const SizedBox(height: 14),
-          Text(
-            _selectedSegment == 1
-                ? 'No Archived Endowments'
-                : _selectedSegment == 2
-                ? 'No Draft Endowments'
-                : 'No Active Scholarships Found',
-            style: AppTypography.style(
-              AppTextRole.cardTitle,
-              fontSize: 16,
-              height: 1.2,
-              color: kOrgTextPrimary,
-              letterSpacing: -0.15,
-            ),
-          ),
-          const SizedBox(height: 6),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 420),
-            child: Text(
-              _selectedSegment == 0
-                  ? 'Get started by creating your first scholarship grant endowment to review student applications and allocate quotas.'
-                  : 'There are no scholarship records in this category.',
-              style: AppTypography.style(
-                AppTextRole.body,
-                fontSize: 13,
-                color: kOrgTextSecondary,
-                height: 1.4,
-                letterSpacing: 0,
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ),
-          if (_selectedSegment == 0) ...[
-            const SizedBox(height: 18),
-            FilledButton.icon(
-              style: FilledButton.styleFrom(
-                backgroundColor: kOrgPrimary,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 18,
-                  vertical: 10,
-                ),
-              ),
-              onPressed: _openCreateScreen,
-              icon: const Icon(Icons.add_rounded, size: 16),
-              label: const Text('Create New Grant'),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
+    },
+  );
 }

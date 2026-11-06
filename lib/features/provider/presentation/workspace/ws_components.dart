@@ -411,7 +411,8 @@ class WsBadge extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (dot) ...[WsDot(color: dotColor), const SizedBox(width: 6)],
-          Text(
+          Flexible(
+            child: Text(
             label,
             style: AppTypography.style(
               AppTextRole.badge,
@@ -419,6 +420,7 @@ class WsBadge extends StatelessWidget {
               height: 1.4,
               color: fg,
             ),
+          ),
           ),
         ],
       ),
@@ -571,9 +573,16 @@ class WsSectionHeader extends StatelessWidget {
             child: Text(title, style: WsText.section()),
           ),
         ),
-        if (meta != null) Text(meta!, style: WsText.tabular(WsText.small(WsColors.n400))),
+        if (meta != null)
+          Flexible(
+            child: Text(
+              meta!,
+              textAlign: TextAlign.end,
+              style: WsText.tabular(WsText.small(WsColors.n400)),
+            ),
+          ),
         if (actionLabel != null)
-          WsLink(label: actionLabel!, onTap: onAction),
+          Flexible(child: WsLink(label: actionLabel!, onTap: onAction)),
       ],
     ),
   );
@@ -1004,8 +1013,8 @@ class _SegmentButtonState extends State<_SegmentButton> {
           onTap: widget.onTap,
           child: AnimatedContainer(
             duration: WsMotion.hover,
-            height: 28,
-            padding: const EdgeInsets.symmetric(horizontal: 10),
+            constraints: const BoxConstraints(minHeight: 28),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
               color: selected ? Colors.white : Colors.transparent,
               borderRadius: BorderRadius.circular(7),
@@ -1014,7 +1023,8 @@ class _SegmentButtonState extends State<_SegmentButton> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
+                Flexible(
+                  child: Text(
                   widget.label,
                   style: AppTypography.style(
                     AppTextRole.label,
@@ -1022,6 +1032,7 @@ class _SegmentButtonState extends State<_SegmentButton> {
                     height: 1.2,
                     color: selected || _hover ? WsColors.n900 : WsColors.n500,
                   ),
+                ),
                 ),
                 if (widget.count != null) ...[
                   const SizedBox(width: 6),

@@ -26,7 +26,12 @@ class WsOverview extends ConsumerWidget {
     this.onProgram,
     this.onActivity,
     this.onFunding,
+    this.mascotAsset,
   });
+
+  /// Individual providers get a friendly greeting with their gender-matched
+  /// mascot (Ariel / Ari); organizations keep the plain professional header.
+  final String? mascotAsset;
 
   final bool individual;
   final VoidCallback onApplications;
@@ -167,6 +172,29 @@ class WsOverview extends ConsumerWidget {
     return WsPage(
       maxWidth: 1180,
       children: [
+        if (mascotAsset != null)
+          _MascotGreeting(
+            asset: mascotAsset!,
+            date: wsLongDate(now),
+            title: '${wsGreeting(now)}, $firstName',
+            message: queue.isEmpty
+                ? 'Nothing is waiting for you right now. Your programs are open and we will let you know when students apply.'
+                : 'You have ${wsPlural(queue.length, 'application')} waiting. Take them one at a time; every decision is saved with care.',
+            actions: [
+              if (onNewProgram != null)
+                WsButton(label: 'New program', icon: Icons.add_rounded, onPressed: onNewProgram),
+              if (onFunding != null)
+                WsButton(label: 'Budget & support', onPressed: onFunding),
+              WsButton.primary(
+                label: queue.isEmpty ? 'View programs' : 'Review applications',
+                trailingIcon: Icons.arrow_forward_rounded,
+                onPressed: queue.isEmpty
+                    ? onPrograms
+                    : () => openApplicantReview(context, ref, queue.first, queue: queue),
+              ),
+            ],
+          )
+        else ...[
         Text(wsLongDate(now), style: WsText.small().copyWith(fontSize: 13)),
         const SizedBox(height: 4),
         WsPageHeader(
@@ -185,6 +213,7 @@ class WsOverview extends ConsumerWidget {
             ),
           ],
         ),
+        ],
         const SizedBox(height: 32),
         WsMetricStrip(
           metrics: [
@@ -351,6 +380,74 @@ Color Function(String) _programDots(List<Scholarship> scholarships) {
   };
 }
 
+/// Friendly header for individual providers: mascot portrait beside the
+/// greeting, on a soft brand-tinted panel. Static (no looping motion).
+class _MascotGreeting extends StatelessWidget {
+  const _MascotGreeting({
+    required this.asset,
+    required this.date,
+    required this.title,
+    required this.message,
+    required this.actions,
+  });
+  final String asset;
+  final String date;
+  final String title;
+  final String message;
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, c) {
+      final compact = c.maxWidth < 620;
+      final portrait = Image.asset(
+        asset,
+        width: compact ? 96 : 132,
+        height: compact ? 96 : 132,
+        fit: BoxFit.contain,
+        filterQuality: FilterQuality.high,
+        excludeFromSemantics: true,
+      );
+      final copy = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(date, style: WsText.small(WsColors.brand700).copyWith(fontSize: 13)),
+          const SizedBox(height: 4),
+          Semantics(header: true, child: Text(title, style: WsText.greeting())),
+          const SizedBox(height: 6),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: Text(message, style: WsText.subtitle(WsColors.n600)),
+          ),
+          const SizedBox(height: 16),
+          Wrap(spacing: 8, runSpacing: 8, children: actions),
+        ],
+      );
+      return Container(
+        padding: EdgeInsets.fromLTRB(compact ? 20 : 28, 20, compact ? 20 : 28, 20),
+        decoration: BoxDecoration(
+          color: WsColors.brand50,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: WsColors.brand100),
+        ),
+        child: compact
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [portrait, const SizedBox(height: 8), copy],
+              )
+            : Row(
+                children: [
+                  portrait,
+                  const SizedBox(width: 24),
+                  Expanded(child: copy),
+                ],
+              ),
+      );
+    },
+  );
+}
+
 class _Attention {
   const _Attention({
     required this.icon,
@@ -380,31 +477,52 @@ class _AttentionRow extends StatelessWidget {
       WsTone.info => (WsColors.sky50, WsColors.sky600),
       _ => (WsColors.n100, WsColors.n700),
     };
+    final icon = Container(
+      width: 32,
+      height: 32,
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(8)),
+      child: Icon(item.icon, size: 16, color: fg),
+    );
+    final copy = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(item.title, style: WsText.rowTitle().copyWith(fontSize: 14)),
+        const SizedBox(height: 2),
+        Text(item.body, style: WsText.small().copyWith(fontSize: 13, height: 1.5)),
+      ],
+    );
+    final button = WsButton(label: item.action, small: true, onPressed: item.onTap);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 32,
-            height: 32,
-            decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(8)),
-            child: Icon(item.icon, size: 16, color: fg),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
+      child: LayoutBuilder(
+        builder: (context, c) {
+          final scale = MediaQuery.textScalerOf(context).scale(1);
+          if (c.maxWidth / scale < 440) {
+            return Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(item.title, style: WsText.rowTitle().copyWith(fontSize: 14)),
-                const SizedBox(height: 2),
-                Text(item.body, style: WsText.small().copyWith(fontSize: 13, height: 1.5)),
+                icon,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [copy, const SizedBox(height: 10), button],
+                  ),
+                ),
               ],
-            ),
-          ),
-          const SizedBox(width: 16),
-          WsButton(label: item.action, small: true, onPressed: item.onTap),
-        ],
+            );
+          }
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              icon,
+              const SizedBox(width: 16),
+              Expanded(child: copy),
+              const SizedBox(width: 16),
+              button,
+            ],
+          );
+        },
       ),
     );
   }
@@ -462,32 +580,34 @@ class _ProgramRow extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          Wrap(
+            spacing: 10,
+            runSpacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              WsDot(color: color, size: 8, square: true),
-              const SizedBox(width: 10),
-              Flexible(
-                child: Text(
-                  s.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: WsText.rowTitle().copyWith(fontSize: 14),
-                ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  WsDot(color: color, size: 8, square: true),
+                  const SizedBox(width: 10),
+                  Flexible(
+                    child: Text(
+                      s.title,
+                      style: WsText.rowTitle().copyWith(fontSize: 14),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(width: 10),
               Text(
                 s.slots != null ? '${s.slots} × ${s.formattedAmount}' : s.formattedAmount,
                 style: WsText.tabular(WsText.small(WsColors.n400)),
               ),
-              const Spacer(),
               Text(
                 open
                     ? 'Accepting until ${wsShortDate(s.deadline)}'
                     : 'Closed ${wsShortDate(s.deadline)}',
                 style: WsText.small(),
               ),
-              const SizedBox(width: 8),
-              const Icon(Icons.north_east_rounded, size: 14, color: WsColors.n300),
             ],
           ),
           const SizedBox(height: 12),
@@ -520,22 +640,33 @@ class _ProgramRow extends StatelessWidget {
                       Text('No applications yet', style: WsText.small())
                     else
                       for (final seg in segments.where((e) => e.$2 > 0))
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
+                        Text.rich(
+                          TextSpan(
+                            children: [
+                              WidgetSpan(
+                                alignment: PlaceholderAlignment.middle,
+                                child: Padding(
+                                  padding: const EdgeInsets.only(right: 6),
+                                  child: WsDot(color: seg.$3),
+                                ),
+                              ),
+                              TextSpan(text: '${seg.$1} ', style: WsText.small()),
+                              TextSpan(text: '${seg.$2}', style: WsText.tabular(WsText.small(WsColors.n900))),
+                            ],
+                          ),
+                        ),
+                    if (total > 0)
+                      Text.rich(
+                        TextSpan(
                           children: [
-                            WsDot(color: seg.$3),
-                            const SizedBox(width: 6),
-                            Text('${seg.$1} ', style: WsText.small()),
-                            Text('${seg.$2}', style: WsText.tabular(WsText.small(WsColors.n900))),
+                            TextSpan(text: 'Reviewed ', style: WsText.small()),
+                            TextSpan(text: '$reviewed%', style: WsText.tabular(WsText.label(WsColors.n900))),
                           ],
                         ),
+                      ),
                   ],
                 ),
               ),
-              if (total > 0) ...[
-                Text('Reviewed ', style: WsText.small()),
-                Text('$reviewed%', style: WsText.tabular(WsText.label(WsColors.n900))),
-              ],
             ],
           ),
         ],

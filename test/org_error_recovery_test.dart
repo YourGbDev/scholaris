@@ -27,7 +27,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.textContaining('private diagnostic'), findsNothing);
-    await tester.tap(find.text('Retry'));
+    await tester.tap(find.text('Try again'));
     await tester.pumpAndSettle();
     expect(attempts, 2);
     expect(find.text('Could not load team roster'), findsNothing);

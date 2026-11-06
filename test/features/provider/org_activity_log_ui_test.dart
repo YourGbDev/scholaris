@@ -74,13 +74,13 @@ void main() {
       await tester.pumpWidget(createWidget());
       await tester.pumpAndSettle();
 
-      expect(find.text('Organization Activity Log'), findsOneWidget);
-      expect(find.text('All Actions'), findsOneWidget);
+      expect(find.text('Activity log'), findsOneWidget);
+      expect(find.text('All actions'), findsOneWidget);
       expect(find.text('Approvals'), findsOneWidget);
       expect(find.text('Assignments'), findsOneWidget);
 
-      expect(find.text('Dr. Santos (Org Admin)'), findsNWidgets(2));
-      expect(find.text('Prof. Reyes (Reviewer)'), findsOneWidget);
+      expect(find.textContaining('Dr. Santos (Org Admin)'), findsNWidgets(2));
+      expect(find.textContaining('Prof. Reyes (Reviewer)'), findsOneWidget);
     });
 
     testWidgets('Tapping filter chip filters displayed log entries', (tester) async {
@@ -95,8 +95,8 @@ void main() {
       await tester.tap(find.text('Approvals'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Prof. Reyes (Reviewer)'), findsOneWidget);
-      expect(find.text('Dr. Santos (Org Admin)'), findsNothing);
+      expect(find.textContaining('Prof. Reyes (Reviewer)'), findsOneWidget);
+      expect(find.textContaining('Dr. Santos (Org Admin)'), findsNothing);
     });
 
     testWidgets('Search query filters log records', (tester) async {
@@ -113,8 +113,8 @@ void main() {
       await tester.enterText(searchField, 'Reyes');
       await tester.pumpAndSettle();
 
-      expect(find.text('Prof. Reyes (Reviewer)'), findsOneWidget);
-      expect(find.text('Dr. Santos (Org Admin)'), findsNothing);
+      expect(find.textContaining('Prof. Reyes (Reviewer)'), findsOneWidget);
+      expect(find.textContaining('Dr. Santos (Org Admin)'), findsNothing);
     });
 
     testWidgets('Responsive rendering: Zero overflow on narrow mobile (360x800)', (tester) async {
@@ -126,7 +126,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
-      expect(find.text('Organization Activity Log'), findsOneWidget);
+      expect(find.text('Activity log'), findsOneWidget);
     });
 
     testWidgets('Responsive rendering: Zero overflow on large mobile (440x956)', (tester) async {
@@ -138,7 +138,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
-      expect(find.text('Organization Activity Log'), findsOneWidget);
+      expect(find.text('Activity log'), findsOneWidget);
     });
   });
 }

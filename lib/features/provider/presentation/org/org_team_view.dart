@@ -364,17 +364,15 @@ class _MemberRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Flexible(
-                      child: Text(
-                        _roleLabel(m),
-                        style: WsText.small(WsColors.n700),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                    Text(
+                      _roleLabel(m),
+                      style: WsText.small(WsColors.n700),
                     ),
-                    const SizedBox(width: 8),
                     status,
                   ],
                 ),

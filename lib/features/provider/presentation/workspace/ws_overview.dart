@@ -697,6 +697,7 @@ class _QueueRow extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
     semanticLabel: 'Review $name',
     child: Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         WsAvatar(name: name, size: 30),
         const SizedBox(width: 12),
@@ -704,7 +705,23 @@ class _QueueRow extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: WsText.rowTitle()),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: WsText.rowTitle(),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    meta,
+                    style: WsText.small(highlight ? WsColors.brand700 : WsColors.n400).copyWith(fontSize: 12),
+                  ),
+                ],
+              ),
               const SizedBox(height: 2),
               Row(
                 children: [
@@ -722,11 +739,6 @@ class _QueueRow extends StatelessWidget {
               ),
             ],
           ),
-        ),
-        const SizedBox(width: 8),
-        Text(
-          meta,
-          style: WsText.small(highlight ? WsColors.brand700 : WsColors.n400).copyWith(fontSize: 12),
         ),
       ],
     ),

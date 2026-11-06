@@ -963,14 +963,23 @@ class _Pipeline extends StatelessWidget {
               Text('No applications yet', style: WsText.small())
             else ...[
               for (final seg in segments.where((e) => e.$2 > 0))
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    WsDot(color: seg.$3),
-                    const SizedBox(width: 6),
-                    Text('${seg.$1} ', style: WsText.small()),
-                    Text('${seg.$2}', style: WsText.tabular(WsText.small(WsColors.n900))),
-                  ],
+                Text.rich(
+                  TextSpan(
+                    children: [
+                      WidgetSpan(
+                        alignment: PlaceholderAlignment.middle,
+                        child: Padding(
+                          padding: const EdgeInsets.only(right: 6),
+                          child: WsDot(color: seg.$3),
+                        ),
+                      ),
+                      TextSpan(text: '${seg.$1} ', style: WsText.small()),
+                      TextSpan(
+                        text: '${seg.$2}',
+                        style: WsText.tabular(WsText.small(WsColors.n900)),
+                      ),
+                    ],
+                  ),
                 ),
               Text.rich(
                 TextSpan(

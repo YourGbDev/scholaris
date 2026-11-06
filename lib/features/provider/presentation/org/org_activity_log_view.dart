@@ -235,8 +235,15 @@ class _LogRow extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: 12),
-              Text(time, style: WsText.tabular(WsText.small(WsColors.n400))),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  time,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: WsText.tabular(WsText.small(WsColors.n400)),
+                ),
+              ),
               if (hasDetails) ...[
                 const SizedBox(width: 4),
                 Icon(

@@ -31,11 +31,74 @@ import 'package:scholaris/features/scholarships/repositories/scholarship_reposit
 import 'package:scholaris/dev/provider_preview/fake_application_data_source.dart';
 import 'package:scholaris/dev/provider_preview/fake_profile_data_source.dart';
 import 'package:scholaris/dev/provider_preview/fake_scholarship_data_source.dart';
+import 'package:scholaris/dev/provider_preview/data_toggle.dart';
+import 'package:scholaris/dev/provider_preview/preview_url_stub.dart'
+    if (dart.library.js_interop) 'package:scholaris/dev/provider_preview/preview_url_web.dart';
+import 'package:scholaris/dev/provider_preview/worst_case_fixtures.dart';
 
 import 'package:scholaris/features/provider/presentation/individual/individual_provider_shell.dart';
 
 void main() => runApp(buildApp());
-Widget buildApp({bool? individualPreview}) {
+
+/// `?data=demo|worst|empty|one|huge` swaps the fictional records (see
+/// worst_case_fixtures.dart). [data], [tab] and [showDataToggle] exist for
+/// tests; in the browser they come from the URL and the bottom-center toggle.
+Widget buildApp({
+  bool? individualPreview,
+  PreviewData? data,
+  int? tab,
+  bool? showDataToggle,
+}) => _PreviewApp(
+  individualPreview: individualPreview,
+  initialData:
+      data ??
+      (individualPreview == null
+          ? PreviewData.parse(Uri.base.queryParameters['data'])
+          : PreviewData.demo),
+  tab: tab,
+  showDataToggle: showDataToggle ?? individualPreview == null,
+);
+
+class _PreviewApp extends StatefulWidget {
+  const _PreviewApp({
+    required this.individualPreview,
+    required this.initialData,
+    required this.tab,
+    required this.showDataToggle,
+  });
+  final bool? individualPreview;
+  final PreviewData initialData;
+  final int? tab;
+  final bool showDataToggle;
+
+  @override
+  State<_PreviewApp> createState() => _PreviewAppState();
+}
+
+class _PreviewAppState extends State<_PreviewApp> {
+  late PreviewData _data = widget.initialData;
+
+  @override
+  Widget build(BuildContext context) => _buildScope(
+    individualPreview: widget.individualPreview,
+    data: _data,
+    tab: widget.tab,
+    onData: widget.showDataToggle
+        ? (d) {
+            writeDataParam(d.name);
+            setState(() => _data = d);
+          }
+        : null,
+  );
+}
+
+Widget _buildScope({
+  bool? individualPreview,
+  required PreviewData data,
+  int? tab,
+  ValueChanged<PreviewData>? onData,
+}) {
+  final fixtures = previewFixtures(data);
   final individual =
       individualPreview ?? (Uri.base.queryParameters['type'] == 'individual');
   // Browser-only accessibility/error probes; this entry point uses fictional data.
@@ -59,56 +122,34 @@ Widget buildApp({bool? individualPreview}) {
   fakeProfileDs.rows['prov-1'] = {
     'id': 'prov-1',
     'email': 'ayala.provider@scholaris.ph',
-    'full_name': individual ? 'Elena Reyes' : 'Bukas Foundation',
+    'full_name': individual ? fixtures.personName : fixtures.orgName,
     'role': 'provider',
     'status': 'active',
     'setup_complete': true,
     'region': 'NCR',
     'provider_type': individual ? 'individual' : 'organization',
   };
-  fakeProfileDs.rows['stud-1'] = {
-    'id': 'stud-1',
-    'email': 'sofia@example.com',
-    'full_name': 'Sofia Cruz',
-    'role': 'student',
-    'status': 'active',
-    'setup_complete': true,
-    'school': 'University of Santo Tomas',
-    'course': 'BS Nursing',
-    'gpa': 1.30,
-    'year_level': 3,
-    'region': 'NCR',
-  };
+  for (final row in fixtures.applicants) {
+    fakeProfileDs.rows[row['id'] as String] = row;
+  }
 
   final fakeAppDs = _PreviewApplications(support);
-  fakeAppDs.scholarshipIndex['sch-1'] = {
-    'id': 'sch-1',
-    'title': 'Next Chapter Scholarship',
-    'created_by': 'prov-1',
-    'award_amount': 50000,
-  };
-  fakeAppDs.insertApplication('stud-1', {
-    'user_id': 'stud-1',
-    'scholarship_id': 'sch-1',
-    'status': 'submitted',
-  });
-
-  final fakeScholDs = FakeScholarshipDataSource([
-    {
-      'id': 'sch-1',
-      'title': 'Next Chapter Scholarship',
-      'description': 'Test description',
-      'min_gpa': 2.0,
-      'amount': 50000,
-      'award_amount': 50000,
-      'deadline': '2026-12-31T00:00:00Z',
-      'tags': ['STEM'],
-      'is_active': true,
+  for (final s in fixtures.scholarships) {
+    fakeAppDs.scholarshipIndex[s['id'] as String] = {
+      'id': s['id'],
+      'title': s['title'],
       'created_by': 'prov-1',
-    },
-  ]);
+      'award_amount': s['award_amount'],
+    };
+  }
+  for (final a in fixtures.applications) {
+    fakeAppDs.insertApplication(a['user_id'] as String, a);
+  }
+
+  final fakeScholDs = FakeScholarshipDataSource(fixtures.scholarships);
 
   return ProviderScope(
+    key: ValueKey(data),
     overrides: [
       applicationDocumentsProvider.overrideWith(
         _PreviewApplicationDocuments.new,
@@ -122,13 +163,13 @@ Widget buildApp({bool? individualPreview}) {
         if (probe['errors'] == 'true') {
           throw StateError('Fictional roster failure');
         }
-        return [];
+        return fixtures.roster;
       }),
       organizationActivityLogsProvider.overrideWith((ref) async {
         if (probe['errors'] == 'true') {
           throw StateError('Fictional activity failure');
         }
-        return [];
+        return fixtures.activity;
       }),
       organizationMembershipProvider.overrideWith(
         (ref) async => individual
@@ -158,13 +199,31 @@ Widget buildApp({bool? individualPreview}) {
     ],
     child: MaterialApp(
       debugShowCheckedModeBanner: false,
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(
-          textScaler: textScale == null ? null : TextScaler.linear(textScale),
-          disableAnimations: probe['reducedMotion'] == 'true' ? true : null,
-        ),
-        child: child!,
-      ),
+      builder: (context, child) {
+        final content = MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            textScaler: textScale == null ? null : TextScaler.linear(textScale),
+            disableAnimations: probe['reducedMotion'] == 'true' ? true : null,
+          ),
+          child: child!,
+        );
+        if (onData == null) return content;
+        return Stack(
+          children: [
+            Positioned.fill(child: content),
+            Positioned(
+              left: 12,
+              right: 12,
+              bottom: 0,
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                heightFactor: 1,
+                child: PreviewDataToggle(value: data, onChanged: onData),
+              ),
+            ),
+          ],
+        );
+      },
       theme: applyScholarisTypography(ThemeData(
         fontFamily: AppTypography.familyFor(14),
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF0F4D2E)),
@@ -173,10 +232,10 @@ Widget buildApp({bool? individualPreview}) {
           ? const Scaffold(body: SupportConcernsScreen())
           : individual
           ? IndividualProviderShell(
-              initialIndex: int.tryParse(probe['tab'] ?? '') ?? 3,
+              initialIndex: tab ?? int.tryParse(probe['tab'] ?? '') ?? 3,
             )
           : OrgProviderShell(
-              initialTab: int.tryParse(probe['tab'] ?? '') ?? 8,
+              initialTab: tab ?? int.tryParse(probe['tab'] ?? '') ?? 8,
             ),
     ),
   );

@@ -311,8 +311,10 @@ class WsIconButton extends StatelessWidget {
 
 String wsInitials(String name) {
   final parts = name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty);
-  final letters = parts.map((p) => p[0].toUpperCase()).toList();
-  if (letters.isEmpty) return '—';
+  if (parts.isEmpty) return '—';
+  final letters = parts
+      .map((p) => String.fromCharCode(p.runes.first).toUpperCase())
+      .toList();
   return letters.length == 1 ? letters.first : '${letters.first}${letters.last}';
 }
 
@@ -570,25 +572,40 @@ class WsSectionHeader extends StatelessWidget {
         Expanded(
           child: Semantics(
             header: true,
-            child: Text(title, style: WsText.section()),
+            child: Text(
+              title,
+              style: WsText.section(),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
         ),
         // Trailing items keep their natural width (capped) so the title, not
         // the trailing text, absorbs the free space.
-        if (meta != null)
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 200),
-            child: Text(
-              meta!,
-              textAlign: TextAlign.end,
-              style: WsText.tabular(WsText.small(WsColors.n400)),
+        if (meta != null) ...[
+          const SizedBox(width: 8),
+          Flexible(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 200),
+              child: Text(
+                meta!,
+                textAlign: TextAlign.end,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: WsText.tabular(WsText.small(WsColors.n400)),
+              ),
             ),
           ),
-        if (actionLabel != null)
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 200),
-            child: WsLink(label: actionLabel!, onTap: onAction),
+        ],
+        if (actionLabel != null) ...[
+          const SizedBox(width: 8),
+          Flexible(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 200),
+              child: WsLink(label: actionLabel!, onTap: onAction),
+            ),
           ),
+        ],
       ],
     ),
   );

@@ -1,3 +1,4 @@
+import 'package:scholaris/features/provider/presentation/workspace/ws_components.dart';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -349,7 +350,7 @@ void main() {
       await tester.tap(navItem('Analytics'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Reports & Analytics'), findsOneWidget);
+      expect(find.descendant(of: find.byType(WsPageHeader), matching: find.text('Analytics')), findsOneWidget);
     });
 
     testWidgets('switching to Audit Logs tab renders system audit ledger', (

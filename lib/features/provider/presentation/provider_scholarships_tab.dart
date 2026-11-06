@@ -158,7 +158,7 @@ class _ProviderScholarshipsTabState
       } catch (e) {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not delete scholarship: $e')),
+          SnackBar(content: Text('Could not delete this scholarship. Check your connection and try again.')),
         );
       }
     }

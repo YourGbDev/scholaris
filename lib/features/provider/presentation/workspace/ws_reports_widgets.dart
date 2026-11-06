@@ -44,7 +44,6 @@ class WsReportSection extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Expanded(
-              flex: 3,
               child: Semantics(
                 header: true,
                 child: Text(title, style: WsText.section()),
@@ -52,8 +51,8 @@ class WsReportSection extends StatelessWidget {
             ),
             if (meta != null) ...[
               const SizedBox(width: 12),
-              Flexible(
-                flex: 2,
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 240),
                 child: Text(
                   meta!,
                   textAlign: TextAlign.right,

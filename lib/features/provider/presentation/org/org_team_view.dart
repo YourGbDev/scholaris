@@ -184,12 +184,19 @@ class _OrgTeamViewState extends ConsumerState<OrgTeamView> {
       if (filtered.isEmpty)
         Container(
           decoration: wsPanel(),
-          child: const WsEmpty(
-            icon: Icons.group_off_rounded,
-            title: 'No members found',
-            message:
-                'No team members match the search query or selected role filter.',
-          ),
+          // Describe the real state: an empty team is not a filter miss.
+          child: _searchQuery.trim().isEmpty && _selectedRoleFilter == null
+              ? const WsEmpty(
+                  icon: Icons.group_outlined,
+                  title: 'No team members yet',
+                  message: 'Evaluators and finance staff added to your organization will appear here.',
+                )
+              : const WsEmpty(
+                  icon: Icons.group_off_rounded,
+                  title: 'No members found',
+                  message:
+                      'No team members match the search or the selected role.',
+                ),
         )
       else
         LayoutBuilder(
@@ -228,8 +235,10 @@ class _TableHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget h(String t, double w) =>
-        SizedBox(width: w, child: Text(t, style: WsText.label()));
+    Widget h(String t, double w) => SizedBox(
+      width: w,
+      child: Text(t, style: WsText.label()),
+    );
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
       child: Row(

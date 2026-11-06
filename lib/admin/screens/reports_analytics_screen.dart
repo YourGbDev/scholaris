@@ -328,7 +328,7 @@ class _ReportsAnalyticsScreenState
   }
 
   Widget _header({bool refreshing = false}) => WsPageHeader(
-    title: 'Reports & Analytics',
+    title: 'Analytics',
     subtitle:
         'Live platform summaries across applications, profiles and listings.',
     actions: [

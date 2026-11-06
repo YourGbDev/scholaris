@@ -124,7 +124,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Reports & Analytics'), findsOneWidget);
+    expect(find.text('Analytics'), findsOneWidget);
     expect(find.text('Applications by status'), findsOneWidget);
     expect(find.text('Declared award value'), findsOneWidget);
     expect(find.text('Listed scholarships'), findsOneWidget);

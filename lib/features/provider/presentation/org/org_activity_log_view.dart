@@ -140,7 +140,7 @@ class _OrgActivityLogViewState extends ConsumerState<OrgActivityLogView> {
             icon: Icons.receipt_long_outlined,
             title: 'No activity recorded',
             message:
-                'Administrative and review decisions will automatically stream into this immutable audit log.',
+                'Decisions, endorsements and reviewer assignments will appear here as they happen.',
           ),
         ),
       ];

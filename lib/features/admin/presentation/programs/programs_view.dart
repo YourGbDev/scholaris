@@ -160,7 +160,7 @@ class _AdminProgramsViewState extends ConsumerState<AdminProgramsView> {
           _header(const []),
           const SizedBox(height: WsSpace.x8),
           WsError(
-            message: 'The programs list could not be loaded. $err',
+            message: 'The programs list could not be loaded. Check your connection and try again.',
             onRetry: () {
               ref.invalidate(adminScholarshipsProvider);
               ref.invalidate(adminScholarshipDemandProvider);

@@ -166,8 +166,7 @@ class _ReviewAnalyticsPanelState extends State<ReviewAnalyticsPanel> {
       children: [
         WsPageHeader(
           title: 'Reports',
-          subtitle:
-              'Monitor application status, compare programs, and track review progress.',
+          subtitle: 'Monitor application status, compare programs, and track review progress.',
           actions: [
             WsButton(
               label: 'Copy report (CSV)',
@@ -206,7 +205,8 @@ class _ReviewAnalyticsPanelState extends State<ReviewAnalyticsPanel> {
                   ('', 'All programs'),
                   for (final s in widget.scholarships) (s.id, s.title),
                 ],
-                onChanged: (v) => setState(() => _program = v.isEmpty ? null : v),
+                onChanged: (v) =>
+                    setState(() => _program = v.isEmpty ? null : v),
               ),
             ],
           ),
@@ -271,8 +271,7 @@ class _ReviewAnalyticsPanelState extends State<ReviewAnalyticsPanel> {
                   child: const WsEmpty(
                     icon: Icons.school_outlined,
                     title: 'No programs yet',
-                    message:
-                        'Create a scholarship program to start comparing intake.',
+                    message: 'Create a scholarship program to start comparing intake.',
                   ),
                 )
               : LayoutBuilder(
@@ -312,14 +311,21 @@ class _ProgramHeader extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
     child: Row(
       children: [
-        Expanded(flex: 5, child: Text('Program', style: WsText.label())),
-        Expanded(flex: 2, child: Text('Applications', style: WsText.label())),
-        Expanded(
-          flex: 2,
-          child: Text('Approved / awarded', style: WsText.label()),
-        ),
-        Expanded(flex: 2, child: Text('Total slots', style: WsText.label())),
-        Expanded(flex: 3, child: Text('Offered support', style: WsText.label())),
+        // Right padding keeps long headers from running into the next column.
+        for (final (flex, label) in const [
+          (5, 'Program'),
+          (2, 'Applications'),
+          (2, 'Approved / awarded'),
+          (2, 'Total slots'),
+          (3, 'Offered support'),
+        ])
+          Expanded(
+            flex: flex,
+            child: Padding(
+              padding: const EdgeInsets.only(right: 12),
+              child: Text(label, style: WsText.label()),
+            ),
+          ),
       ],
     ),
   );

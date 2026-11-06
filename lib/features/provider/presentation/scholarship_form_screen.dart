@@ -262,7 +262,7 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('Failed to save scholarship: $e')));
+      ).showSnackBar(SnackBar(content: Text('Could not save this scholarship. Check your connection and try again.')));
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }
@@ -1292,7 +1292,7 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
                           ScaffoldMessenger.of(dialogCtx).showSnackBar(
                             SnackBar(
                               backgroundColor: Colors.red.shade700,
-                              content: Text('Failed to add institution: $err'),
+                              content: Text('Could not add this institution. Check your connection and try again.'),
                             ),
                           );
                         }

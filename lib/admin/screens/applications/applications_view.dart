@@ -153,7 +153,7 @@ class _ApplicationsViewState extends ConsumerState<ApplicationsView> {
           _header(null),
           const SizedBox(height: WsSpace.x8),
           WsError(
-            message: 'The applications list could not be loaded. $err',
+            message: 'The applications list could not be loaded. Check your connection and try again.',
             onRetry: () => ref.invalidate(adminApplicationsProvider),
           ),
         ],

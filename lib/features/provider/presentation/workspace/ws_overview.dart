@@ -399,12 +399,18 @@ class _MascotGreeting extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, c) {
+      // Open white hero, like the student Home: the mascot stands on the
+      // canvas itself instead of inside a tinted box.
+      final scale = MediaQuery.textScalerOf(context).scale(1);
       final compact = c.maxWidth < 620;
+      final stacked = c.maxWidth / scale < 300;
+      final size = compact ? 104.0 : 148.0;
       final portrait = Image.asset(
         asset,
-        width: compact ? 96 : 132,
-        height: compact ? 96 : 132,
+        width: size,
+        height: size,
         fit: BoxFit.contain,
+        alignment: Alignment.bottomCenter,
         filterQuality: FilterQuality.high,
         excludeFromSemantics: true,
       );
@@ -412,7 +418,7 @@ class _MascotGreeting extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(date, style: WsText.small(WsColors.brand700).copyWith(fontSize: 13)),
+          Text(date, style: WsText.small().copyWith(fontSize: 13)),
           const SizedBox(height: 4),
           Semantics(header: true, child: Text(title, style: WsText.greeting())),
           const SizedBox(height: 6),
@@ -424,25 +430,19 @@ class _MascotGreeting extends StatelessWidget {
           Wrap(spacing: 8, runSpacing: 8, children: actions),
         ],
       );
-      return Container(
-        padding: EdgeInsets.fromLTRB(compact ? 20 : 28, 20, compact ? 20 : 28, 20),
-        decoration: BoxDecoration(
-          color: WsColors.brand50,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: WsColors.brand100),
-        ),
-        child: compact
-            ? Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [portrait, const SizedBox(height: 8), copy],
-              )
-            : Row(
-                children: [
-                  portrait,
-                  const SizedBox(width: 24),
-                  Expanded(child: copy),
-                ],
-              ),
+      if (stacked) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [portrait, const SizedBox(height: 12), copy],
+        );
+      }
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          portrait,
+          SizedBox(width: compact ? 16 : 28),
+          Expanded(child: copy),
+        ],
       );
     },
   );

@@ -212,7 +212,10 @@ Widget buildAdminPreview({bool errorPreview = false}) {
           ),
         ),
       ),
-      home: const AdminHomeScreen(),
+      home: AdminHomeScreen(
+        initialTab: int.tryParse(Uri.base.queryParameters['tab'] ?? ''),
+        initialProviderReviewId: Uri.base.queryParameters['review'],
+      ),
     ),
   );
 }

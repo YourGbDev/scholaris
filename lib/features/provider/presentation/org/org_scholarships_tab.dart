@@ -624,41 +624,34 @@ class _OrgScholarshipsTabState extends ConsumerState<OrgScholarshipsTab> {
           letterSpacing: -0.3,
         ),
       ),
-      bottomWidget: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      bottomWidget: Wrap(
+        spacing: 8,
+        runSpacing: 8,
         children: [
-          Expanded(
-            child: Text(
-              'Known awards only; excludes missing programs',
-              style: AppTypography.style(
-                AppTextRole.caption,
-                fontSize: 11,
-                color: kOrgTextSecondary,
-                height: 1.3,
-                letterSpacing: 0,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+          Text(
+            'Known awards only; excludes missing programs',
+            style: AppTypography.style(
+              AppTextRole.caption,
+              fontSize: 11,
+              color: kOrgTextSecondary,
+              height: 1.3,
+              letterSpacing: 0,
             ),
           ),
-          const SizedBox(width: 4),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-              decoration: BoxDecoration(
-                color: const Color(0xFFE8E8E8),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Text(
-                'Not a payment total',
-                style: AppTypography.style(
-                  AppTextRole.caption,
-                  fontSize: 9.5,
-                  color: kOrgTextPrimary,
-                  height: 1.2,
-                  letterSpacing: -0.15,
-                ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+            decoration: BoxDecoration(
+              color: kWorkspaceSubtle,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Text(
+              'Not a payment total',
+              style: AppTypography.style(
+                AppTextRole.caption,
+                fontSize: 9.5,
+                color: kOrgTextPrimary,
+                height: 1.2,
+                letterSpacing: -.15,
               ),
             ),
           ),
@@ -729,22 +722,10 @@ class _OrgScholarshipsTabState extends ConsumerState<OrgScholarshipsTab> {
       duration: isReducedMotion(context) ? Duration.zero : kDurationFast,
       curve: kEaseOut,
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: kOrgSurfaceWhite,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isSelected ? kOrgPrimary : const Color(0xFFE8E8E8),
-          width: isSelected ? 1.5 : 1.0,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: isSelected
-                ? kOrgPrimary.withValues(alpha: 0.12)
-                : const Color(0x06000000),
-            blurRadius: isSelected ? 10 : 6,
-            offset: isSelected ? const Offset(0, 3) : const Offset(0, 1),
-          ),
-        ],
+      decoration: kSoftCardDecoration.copyWith(
+        border: isSelected
+            ? Border.all(color: kWorkspaceSelected, width: .75)
+            : kSoftCardDecoration.border,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -834,9 +815,9 @@ class _OrgScholarshipsTabState extends ConsumerState<OrgScholarshipsTab> {
         scale: 0.985,
         child: Material(
           color: Colors.transparent,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(26),
           child: InkWell(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(26),
             onTap: onTap,
             hoverColor: const Color(0xFFF8F8F8),
             child: cardContent,
@@ -1039,19 +1020,11 @@ class _OrgScholarshipsTabState extends ConsumerState<OrgScholarshipsTab> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: StaggeredListItem(
-                  index: i,
-                  child: _buildScholarshipCard(first, apps),
-                ),
-              ),
+              Expanded(child: _buildScholarshipCard(first, apps)),
               const SizedBox(width: 18),
               Expanded(
                 child: second != null
-                    ? StaggeredListItem(
-                        index: i + 1,
-                        child: _buildScholarshipCard(second, apps),
-                      )
+                    ? _buildScholarshipCard(second, apps)
                     : const SizedBox.shrink(),
               ),
             ],
@@ -1067,10 +1040,7 @@ class _OrgScholarshipsTabState extends ConsumerState<OrgScholarshipsTab> {
       return Column(
         children: [
           for (int i = 0; i < displayScholarships.length; i++) ...[
-            StaggeredListItem(
-              index: i,
-              child: _buildScholarshipCard(displayScholarships[i], apps),
-            ),
+            _buildScholarshipCard(displayScholarships[i], apps),
             if (i < displayScholarships.length - 1) const SizedBox(height: 14),
           ],
         ],

@@ -398,21 +398,18 @@ void main() {
         await tester.tap(reviewBtn);
         await tester.pumpAndSettle();
 
-        // Verify review dialog appeared
-        expect(find.byType(Dialog), findsOneWidget);
+        // Verify review pane appeared
+        expect(find.byKey(const ValueKey('provider-review-pane')), findsOneWidget);
         expect(find.text('Organization review'), findsOneWidget);
 
-        // Tap close button on Dialog
-        final closeBtn = find.descendant(
-          of: find.byType(Dialog),
-          matching: find.byTooltip('Close review'),
-        );
+        // Tap close button
+        final closeBtn = find.byTooltip('Back to queue');
         expect(closeBtn, findsOneWidget);
         await tester.tap(closeBtn);
         await tester.pumpAndSettle();
 
-        // Dialog dismissed and provider review button still exists
-        expect(find.byType(Dialog), findsNothing);
+        // Review pane dismissed and provider review button still exists
+        expect(find.byKey(const ValueKey('provider-review-pane')), findsNothing);
         expect(find.text('Review'), findsOneWidget);
       },
     );
@@ -435,8 +432,8 @@ void main() {
         await tester.tap(reviewBtn);
         await tester.pumpAndSettle();
 
-        // Verify review dialog appeared
-        expect(find.byType(Dialog), findsOneWidget);
+        // Verify review pane appeared
+        expect(find.byKey(const ValueKey('provider-review-pane')), findsOneWidget);
         expect(find.text('Organization review'), findsOneWidget);
 
         await tester.enterText(
@@ -445,7 +442,7 @@ void main() {
         );
         // Confirm the decision
         final approveBtn = find.descendant(
-          of: find.byType(Dialog),
+          of: find.byKey(const ValueKey('provider-review-pane')),
           matching: find.text('Approve'),
         );
         expect(approveBtn, findsOneWidget);
@@ -456,7 +453,7 @@ void main() {
         await tester.tap(find.text('Confirm Approve'));
         await tester.pumpAndSettle();
         // The request completed; the repository does not return a verified record.
-        expect(find.byType(Dialog), findsNothing);
+        expect(find.byKey(const ValueKey('provider-review-pane')), findsNothing);
         expect(
           find.textContaining('Decision recorded: APPROVED for DOST-SEI'),
           findsOneWidget,

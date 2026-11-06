@@ -70,9 +70,7 @@ class IndividualSupportTab extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  'Check your connection and try again. This workspace also requires the support-ledger database update.',
-                ),
+                const Text('Check your connection and try again.'),
                 TextButton(
                   onPressed: () {
                     ref.invalidate(supportLedgerProvider);

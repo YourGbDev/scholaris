@@ -68,18 +68,6 @@ final homeTabIndexProvider = NotifierProvider<HomeTabIndexNotifier, int>(
 const double kStudentNavBaseFontSize = 10.5;
 const Color kStudentNavSelectedGreen = Color(0xFF1F6338);
 
-// Expand the fixed Cupertino glyph silhouette by .22px per side. Its font
-// has no variable weight axis, so Icon.weight would leave these strokes thin.
-List<Shadow> _studentIconStroke(Color ink) => [
-  for (final offset in const [
-    Offset(-.22, 0),
-    Offset(.22, 0),
-    Offset(0, -.22),
-    Offset(0, .22),
-  ])
-    Shadow(color: ink, offset: offset),
-];
-
 /// Size of the standalone Quick Action '+' button in accessible layout.
 const double kStudentPlusButtonSize = 52.0;
 
@@ -93,7 +81,7 @@ const double kStudentPlusGap = 8.0;
 const double kStudentNavGlassTintOpacity = 0.44;
 const double kStudentNavGlassBlur = 6.5;
 const double kStudentNavDockGlassBlur = kStudentNavGlassBlur;
-const double kStudentNavDockGlassTintOpacity = kStudentNavGlassTintOpacity;
+const double kStudentNavDockGlassTintOpacity = .82;
 const List<BoxShadow> kStudentNavDockGlassShadow = [
   BoxShadow(color: Color(0x14000000), blurRadius: 24, offset: Offset(0, 8)),
 ];
@@ -187,25 +175,25 @@ const List<_StudentNavTabItemData> _kStudentNavTabs = [
   _StudentNavTabItemData(
     keyName: 'student-nav-home',
     icon: CupertinoIcons.house_alt,
-    selectedIcon: CupertinoIcons.house_alt,
+    selectedIcon: CupertinoIcons.house_alt_fill,
     label: 'Home',
   ),
   _StudentNavTabItemData(
     keyName: 'student-nav-discover',
     icon: CupertinoIcons.compass,
-    selectedIcon: CupertinoIcons.compass,
+    selectedIcon: CupertinoIcons.compass_fill,
     label: 'Discover',
   ),
   _StudentNavTabItemData(
     keyName: 'student-nav-tracker',
     icon: CupertinoIcons.doc_text,
-    selectedIcon: CupertinoIcons.doc_text,
+    selectedIcon: CupertinoIcons.doc_text_fill,
     label: 'Tracker',
   ),
   _StudentNavTabItemData(
     keyName: 'student-nav-profile',
     icon: CupertinoIcons.person,
-    selectedIcon: CupertinoIcons.person,
+    selectedIcon: CupertinoIcons.person_fill,
     label: 'Profile',
   ),
 ];
@@ -810,12 +798,6 @@ class StudentBottomNav extends StatelessWidget {
           final cellWidth = expandedPillWidth / 4;
           final labels = ['Home', 'Discover', 'Tracker', 'Profile'];
           final keys = ['home', 'discover', 'tracker', 'profile'];
-          final icons = [
-            CupertinoIcons.house_alt,
-            CupertinoIcons.compass,
-            CupertinoIcons.doc_text,
-            CupertinoIcons.person,
-          ];
           final fading = (1 - progress * 2).clamp(0.0, 1.0);
           return Stack(
             key: const ValueKey('student-nav-expanded-row'),
@@ -858,8 +840,8 @@ class StudentBottomNav extends StatelessWidget {
                           child: _StudentNavItem(
                             key: ValueKey('student-nav-${keys[i]}'),
                             targetKey: tourTargets?[i],
-                            icon: icons[i],
-                            selectedIcon: icons[i],
+                            icon: _kStudentNavTabs[i].icon,
+                            selectedIcon: _kStudentNavTabs[i].selectedIcon,
                             label: labels[i],
                             selected: tabIndex == i,
                             onTap: () => onSelectTab(i),
@@ -908,7 +890,7 @@ class StudentBottomNav extends StatelessWidget {
                         key: const ValueKey('student-nav-home'),
                         targetKey: tourTargets?[0],
                         icon: CupertinoIcons.house_alt,
-                        selectedIcon: CupertinoIcons.house_alt,
+                        selectedIcon: CupertinoIcons.house_alt_fill,
                         label: 'Home',
                         selected: tabIndex == 0,
                         onTap: () => onSelectTab(0),
@@ -925,7 +907,7 @@ class StudentBottomNav extends StatelessWidget {
                       key: const ValueKey('student-nav-discover'),
                       targetKey: tourTargets?[1],
                       icon: CupertinoIcons.compass,
-                      selectedIcon: CupertinoIcons.compass,
+                      selectedIcon: CupertinoIcons.compass_fill,
                       label: 'Discover',
                       selected: tabIndex == 1,
                       onTap: () => onSelectTab(1),
@@ -946,7 +928,7 @@ class StudentBottomNav extends StatelessWidget {
                       key: const ValueKey('student-nav-tracker'),
                       targetKey: tourTargets?[2],
                       icon: CupertinoIcons.doc_text,
-                      selectedIcon: CupertinoIcons.doc_text,
+                      selectedIcon: CupertinoIcons.doc_text_fill,
                       label: 'Tracker',
                       selected: tabIndex == 2,
                       onTap: () => onSelectTab(2),
@@ -961,7 +943,7 @@ class StudentBottomNav extends StatelessWidget {
                       key: const ValueKey('student-nav-profile'),
                       targetKey: tourTargets?[3],
                       icon: CupertinoIcons.person,
-                      selectedIcon: CupertinoIcons.person,
+                      selectedIcon: CupertinoIcons.person_fill,
                       label: 'Profile',
                       selected: tabIndex == 3,
                       onTap: () => onSelectTab(3),
@@ -1184,7 +1166,6 @@ class _StudentNavCompactControlState extends State<_StudentNavCompactControl> {
                     widget.selectedIcon,
                     size: 20.5,
                     color: kStudentNavSelectedGreen,
-                    shadows: _studentIconStroke(kStudentNavSelectedGreen),
                   ),
                 ),
               ),
@@ -1368,10 +1349,7 @@ class _StudentNavItemState extends State<_StudentNavItem>
                               size: widget.isAccessible ? 18.0 : 20.5,
                               color: widget.selected
                                   ? ink
-                                  : const Color(0xFF25282B),
-                              shadows: _studentIconStroke(
-                                widget.selected ? ink : const Color(0xFF25282B),
-                              ),
+                                  : kTextSupporting,
                             ),
                           ),
                           SizedBox(height: widget.isAccessible ? 1.0 : 3.5),
@@ -1447,7 +1425,6 @@ class _StudentQuickActionButtonState extends State<_StudentQuickActionButton> {
         widget.isOpen ? Icons.close_rounded : Icons.add_rounded,
         color: const Color(0xFF1C1C1E),
         size: 21,
-        shadows: _studentIconStroke(const Color(0xFF1C1C1E)),
       ),
     );
 
@@ -1470,7 +1447,7 @@ class _StudentQuickActionButtonState extends State<_StudentQuickActionButton> {
           )
         : LiquidGlassPill(
             key: const ValueKey('student-nav-quick-action'),
-            tintOpacity: kStudentNavGlassTintOpacity,
+            tintOpacity: kStudentNavDockGlassTintOpacity,
             child: content,
           );
 

@@ -161,18 +161,24 @@ class _AdminScholarshipsTabState extends ConsumerState<AdminScholarshipsTab> {
               if (statusFilter == 'flagged') {
                 // Programs with zero slots declared or closed deadlines
                 final isClosed = s.deadline.isBefore(DateTime.now());
-                if (!isClosed && (s.slots != null && s.slots! > 0)) return false;
+                if (!isClosed && (s.slots != null && s.slots! > 0)) {
+                  return false;
+                }
               }
 
               // 2. Scope filter
               if (_selectedScope != 'all') {
                 final loc = (s.locationRestriction ?? '').toLowerCase();
-                if (_selectedScope == 'ncr' && !loc.contains('ncr')) return false;
+                if (_selectedScope == 'ncr' && !loc.contains('ncr')) {
+                  return false;
+                }
                 if (_selectedScope == 'regional' &&
                     (loc.isEmpty || loc.contains('ncr'))) {
                   return false;
                 }
-                if (_selectedScope == 'nationwide' && loc.isNotEmpty) return false;
+                if (_selectedScope == 'nationwide' && loc.isNotEmpty) {
+                  return false;
+                }
               }
 
               // 3. Provider Type filter
@@ -224,18 +230,6 @@ class _AdminScholarshipsTabState extends ConsumerState<AdminScholarshipsTab> {
                     demandMap,
                   ),
                   const SizedBox(height: 24),
-                  _buildMetricGrid(
-                    context,
-                    totalGrants: totalGrants,
-                    activeGrants: activeGrants,
-                    pausedGrants: pausedGrants,
-                    totalCapital: totalCapital,
-                    totalSlots: totalSlots,
-                    totalApplications: totalApplicationsReceived,
-                  ),
-                  const SizedBox(height: 20),
-                  _buildComplianceBanner(context),
-                  const SizedBox(height: 20),
                   _buildFilterBar(
                     context,
                     totalCount: totalGrants,
@@ -253,6 +247,18 @@ class _AdminScholarshipsTabState extends ConsumerState<AdminScholarshipsTab> {
                     demandMap,
                   ),
                   const SizedBox(height: 32),
+                  _buildMetricGrid(
+                    context,
+                    totalGrants: totalGrants,
+                    activeGrants: activeGrants,
+                    pausedGrants: pausedGrants,
+                    totalCapital: totalCapital,
+                    totalSlots: totalSlots,
+                    totalApplications: totalApplicationsReceived,
+                  ),
+                  const SizedBox(height: 20),
+                  _buildComplianceBanner(context),
+                  const SizedBox(height: 20),
                   _buildBottomAnalyticsPanel(context, allScholarships),
                 ],
               ),
@@ -299,7 +305,7 @@ class _AdminScholarshipsTabState extends ConsumerState<AdminScholarshipsTab> {
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 820),
               child: Text(
-                'Platform-wide governance across active grant listings. Monitor quota fulfillment and verified philanthropic capital allocation.',
+                'Find programs, inspect requirements and manage listing status.',
                 style: AppTypography.style(
                   AppTextRole.subtitle,
                   color: kSeqOnSurfaceVariant,
@@ -422,84 +428,72 @@ class _AdminScholarshipsTabState extends ConsumerState<AdminScholarshipsTab> {
       return '₱$formatted';
     }
 
-    final card1 = StaggeredListItem(
-      index: 0,
-      child: _buildSquircleMetricCard(
-        title: 'Monitored Grants',
-        icon: Icons.school_rounded,
-        iconColor: kSeqPrimaryContainer,
-        iconBg: kWorkspaceSubtle,
-        value: '$totalGrants',
-        numericValue: totalGrants,
-        badge: 'Live Catalog',
-        badgeBg: kSeqPrimaryFixed,
-        badgeFg: kSeqOnPrimaryFixedVariant,
-        subtitle: '$activeGrants Active Intake • $pausedGrants Paused',
-        progress: totalGrants > 0 ? (activeGrants / totalGrants) : 1.0,
-        progressColor: kSeqPrimaryContainer,
-      ),
+    final card1 = _buildSquircleMetricCard(
+      title: 'Monitored Grants',
+      icon: Icons.school_rounded,
+      iconColor: kSeqPrimaryContainer,
+      iconBg: kWorkspaceSubtle,
+      value: '$totalGrants',
+      numericValue: totalGrants,
+      badge: 'Live Catalog',
+      badgeBg: kSeqPrimaryFixed,
+      badgeFg: kSeqOnPrimaryFixedVariant,
+      subtitle: '$activeGrants Active Intake • $pausedGrants Paused',
+      progress: totalGrants > 0 ? (activeGrants / totalGrants) : 1.0,
+      progressColor: kSeqPrimaryContainer,
     );
 
-    final card2 = StaggeredListItem(
-      index: 1,
-      child: _buildSquircleMetricCard(
-        title: 'Total Listed Value',
-        icon: Icons.account_balance_wallet_rounded,
-        iconColor: kSeqSecondary,
-        iconBg: kWorkspaceSubtle,
-        value: formatCapital(totalCapital),
-        numericValue: totalCapital.round(),
-        prefix: '₱',
-        badge: 'Listed Value',
-        badgeBg: kSeqSecondaryFixed,
-        badgeFg: kSeqOnSecondaryFixedVariant,
-        subtitle: 'Sum of stated program amounts; not escrow or paid funds',
-        progress: 1.0,
-        progressColor: kSeqSecondary,
-      ),
+    final card2 = _buildSquircleMetricCard(
+      title: 'Total Listed Value',
+      icon: Icons.account_balance_wallet_rounded,
+      iconColor: kSeqSecondary,
+      iconBg: kWorkspaceSubtle,
+      value: formatCapital(totalCapital),
+      numericValue: totalCapital.round(),
+      prefix: '₱',
+      badge: 'Listed Value',
+      badgeBg: kSeqSecondaryFixed,
+      badgeFg: kSeqOnSecondaryFixedVariant,
+      subtitle: 'Sum of stated program amounts; not escrow or paid funds',
+      progress: 1.0,
+      progressColor: kSeqSecondary,
     );
 
-    final card3 = StaggeredListItem(
-      index: 2,
-      child: _buildSquircleMetricCard(
-        title: 'Total Capacity Slots',
-        icon: Icons.groups_rounded,
-        iconColor: kSeqPrimary,
-        iconBg: kSeqSurfaceContainerHigh,
-        value: totalSlots.toString().replaceAllMapped(
-          RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
-          (Match m) => '${m[1]},',
-        ),
-        numericValue: totalSlots,
-        badge: 'Scholar Intake',
-        badgeBg: kSeqSurfaceContainerHigh,
-        badgeFg: kSeqOnSurface,
-        subtitle: '$totalApplications received applications recorded',
-        progress: 0.65,
-        progressColor: kSeqPrimary,
+    final card3 = _buildSquircleMetricCard(
+      title: 'Total Capacity Slots',
+      icon: Icons.groups_rounded,
+      iconColor: kSeqPrimary,
+      iconBg: kSeqSurfaceContainerHigh,
+      value: totalSlots.toString().replaceAllMapped(
+        RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+        (Match m) => '${m[1]},',
       ),
+      numericValue: totalSlots,
+      badge: 'Scholar Intake',
+      badgeBg: kSeqSurfaceContainerHigh,
+      badgeFg: kSeqOnSurface,
+      subtitle: '$totalApplications received applications recorded',
+      progress: 0.65,
+      progressColor: kSeqPrimary,
     );
 
-    final card4 = StaggeredListItem(
-      index: 3,
-      child: _buildSquircleMetricCard(
-        title: 'Moderation Attention',
-        icon: Icons.assignment_late_rounded,
-        iconColor: pausedGrants > 0 ? kSeqError : kSeqTertiaryContainer,
-        iconBg: pausedGrants > 0 ? kSeqErrorContainer : kWorkspaceSubtle,
-        value: '$pausedGrants',
-        numericValue: pausedGrants,
-        badge: pausedGrants > 0 ? 'Requires Action' : 'All Clear',
-        badgeBg: pausedGrants > 0 ? kSeqErrorContainer : kSeqPrimaryFixed,
-        badgeFg: pausedGrants > 0
-            ? kSeqOnErrorContainer
-            : kSeqOnPrimaryFixedVariant,
-        subtitle: pausedGrants > 0
-            ? '$pausedGrants listings currently paused / inactive'
-            : 'Zero listing escalations pending',
-        progress: pausedGrants > 0 ? 0.35 : 1.0,
-        progressColor: pausedGrants > 0 ? kSeqError : kSeqPrimaryContainer,
-      ),
+    final card4 = _buildSquircleMetricCard(
+      title: 'Moderation Attention',
+      icon: Icons.assignment_late_rounded,
+      iconColor: pausedGrants > 0 ? kSeqError : kSeqTertiaryContainer,
+      iconBg: pausedGrants > 0 ? kSeqErrorContainer : kWorkspaceSubtle,
+      value: '$pausedGrants',
+      numericValue: pausedGrants,
+      badge: pausedGrants > 0 ? 'Requires Action' : 'All Clear',
+      badgeBg: pausedGrants > 0 ? kSeqErrorContainer : kSeqPrimaryFixed,
+      badgeFg: pausedGrants > 0
+          ? kSeqOnErrorContainer
+          : kSeqOnPrimaryFixedVariant,
+      subtitle: pausedGrants > 0
+          ? '$pausedGrants listings currently paused / inactive'
+          : 'Zero listing escalations pending',
+      progress: pausedGrants > 0 ? 0.35 : 1.0,
+      progressColor: pausedGrants > 0 ? kSeqError : kSeqPrimaryContainer,
     );
 
     if (width >= 1100) {
@@ -605,10 +599,11 @@ class _AdminScholarshipsTabState extends ConsumerState<AdminScholarshipsTab> {
             spacing: 8,
             runSpacing: 4,
             children: [
-              FittedBox(
-                fit: BoxFit.scaleDown,
+              Align(
+                widthFactor: 1,
                 child: numericValue != null
                     ? CountUpAnimation(
+                        immediate: true,
                         targetValue: numericValue,
                         prefix: prefix ?? '',
                         suffix: suffix ?? '',
@@ -1078,11 +1073,8 @@ class _AdminScholarshipsTabState extends ConsumerState<AdminScholarshipsTab> {
         final pInfo = s.createdBy != null ? providersMap[s.createdBy] : null;
         final v = s.createdBy != null ? verifMap[s.createdBy] : null;
         final demand = demandMap[s.id] ?? 0;
-        return StaggeredListItem(
-          index: i,
-          child: PressableScale(
-            child: _buildGrantCard(context, s, pInfo, v, demand),
-          ),
+        return PressableScale(
+          child: _buildGrantCard(context, s, pInfo, v, demand),
         );
       },
     );
@@ -1105,6 +1097,79 @@ class _AdminScholarshipsTabState extends ConsumerState<AdminScholarshipsTab> {
 
     final isAccredited = v?.status == 'approved';
 
+    if (width >= 1100 && MediaQuery.textScalerOf(context).scale(14) < 24) {
+      return Container(
+        padding: const EdgeInsets.all(20),
+        decoration: kAdminCardDecoration,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              flex: 3,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    s.title,
+                    style: AppTypography.style(
+                      AppTextRole.cardTitle,
+                      fontSize: 18,
+                    ),
+                  ),
+                  Text(
+                    providerDisplayName.toString(),
+                    style: AppTypography.style(
+                      AppTextRole.bodyEmphasis,
+                      fontSize: 11,
+                    ),
+                  ),
+                  Text(
+                    s.isActive ? 'Active Intake' : 'Paused / Inactive',
+                    style: AppTypography.style(
+                      AppTextRole.badge,
+                      color: s.isActive ? kSeqPrimaryContainer : kSeqError,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              flex: 2,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    s.formattedAmount,
+                    style: AppTypography.style(
+                      AppTextRole.metric,
+                      fontSize: 18,
+                    ),
+                  ),
+                  Text(
+                    s.formattedFrequency,
+                    style: AppTypography.style(
+                      AppTextRole.subtitle,
+                      fontSize: 11,
+                    ),
+                  ),
+                  Text(
+                    'Deadline: ${s.deadline.toIso8601String().split('T').first}',
+                    style: AppTypography.style(AppTextRole.caption),
+                  ),
+                  Text(
+                    '$demand applications',
+                    style: AppTypography.style(AppTextRole.caption),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(flex: 2, child: _buildCardActionCluster(context, s)),
+          ],
+        ),
+      );
+    }
     // Icon choice based on courses/title
     IconData categoryIcon = Icons.school_rounded;
     Color iconBg = kWorkspaceSubtle;
@@ -1420,8 +1485,8 @@ class _AdminScholarshipsTabState extends ConsumerState<AdminScholarshipsTab> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        FittedBox(
-          fit: BoxFit.scaleDown,
+        Align(
+          widthFactor: 1,
           alignment: Alignment.centerLeft,
           child: Text(
             label,
@@ -1435,8 +1500,8 @@ class _AdminScholarshipsTabState extends ConsumerState<AdminScholarshipsTab> {
           ),
         ),
         const SizedBox(height: 2),
-        FittedBox(
-          fit: BoxFit.scaleDown,
+        Align(
+          widthFactor: 1,
           alignment: Alignment.centerLeft,
           child: Text(
             value,
@@ -1451,8 +1516,8 @@ class _AdminScholarshipsTabState extends ConsumerState<AdminScholarshipsTab> {
             ),
           ),
         ),
-        FittedBox(
-          fit: BoxFit.scaleDown,
+        Align(
+          widthFactor: 1,
           alignment: Alignment.centerLeft,
           child: Text(
             sub,
@@ -2000,8 +2065,8 @@ class _AdminScholarshipsTabState extends ConsumerState<AdminScholarshipsTab> {
       ),
       child: Column(
         children: [
-          FittedBox(
-            fit: BoxFit.scaleDown,
+          Align(
+            widthFactor: 1,
             child: Text(
               label,
               style: AppTypography.style(
@@ -2014,8 +2079,8 @@ class _AdminScholarshipsTabState extends ConsumerState<AdminScholarshipsTab> {
             ),
           ),
           const SizedBox(height: 2),
-          FittedBox(
-            fit: BoxFit.scaleDown,
+          Align(
+            widthFactor: 1,
             child: Text(
               value,
               style: AppTypography.style(
@@ -2027,8 +2092,8 @@ class _AdminScholarshipsTabState extends ConsumerState<AdminScholarshipsTab> {
               ),
             ),
           ),
-          FittedBox(
-            fit: BoxFit.scaleDown,
+          Align(
+            widthFactor: 1,
             child: Text(
               sub,
               style: AppTypography.style(

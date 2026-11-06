@@ -141,12 +141,9 @@ void main() {
       expect(indicator, findsOneWidget);
       final fill =
           (tester.widget<DecoratedBox>(indicator).decoration as BoxDecoration)
-              .color!;
-      expect(
-        fill.a,
-        closeTo(.11, .005),
-        reason: 'Selection uses translucent neutral gray without a hard ring.',
-      );
+              .gradient! as LinearGradient;
+      expect(fill.colors, [const Color(0xFFF0F2F1), const Color(0xFFE4E8E5)],
+        reason: 'Selection keeps a quiet neutral surface behind the active icon.');
       final first = tester.getTopLeft(indicator).dx;
       final restingWidth = tester.getSize(indicator).width;
       await tester.pumpWidget(host(3));
@@ -192,7 +189,7 @@ void main() {
         ),
       );
       await tester.pumpWidget(host(false));
-      final icon = find.byIcon(CupertinoIcons.doc_text);
+      final icon = find.byIcon(CupertinoIcons.doc_text_fill);
       final plus = find.byIcon(Icons.add_rounded);
       final start = tester.getCenter(icon).dx;
       final plusStart = tester.getCenter(plus);

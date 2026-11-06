@@ -369,18 +369,6 @@ class _ApplicationsOversightScreenState
                   _buildHeaderBar(context, totalCount: totalCount),
                   const SizedBox(height: 18),
 
-                  // Live Telemetry KPI Summary Strip
-                  _buildTelemetryStrip(
-                    context,
-                    totalCount: totalCount,
-                    submittedCount: statusCounts['submitted'] ?? 0,
-                    underReviewCount: statusCounts['under_review'] ?? 0,
-                    approvedCount:
-                        (statusCounts['approved'] ?? 0) +
-                        (statusCounts['awarded'] ?? 0),
-                  ),
-                  const SizedBox(height: 18),
-
                   // 3b & 3c. Filter and Search Shelf
                   _buildFilterAndSearchShelf(
                     context,
@@ -398,6 +386,18 @@ class _ApplicationsOversightScreenState
                     )
                   else
                     _buildApplicationsList(context, filtered),
+                  // Live Telemetry KPI Summary Strip
+                  _buildTelemetryStrip(
+                    context,
+                    totalCount: totalCount,
+                    submittedCount: statusCounts['submitted'] ?? 0,
+                    underReviewCount: statusCounts['under_review'] ?? 0,
+                    approvedCount:
+                        (statusCounts['approved'] ?? 0) +
+                        (statusCounts['awarded'] ?? 0),
+                  ),
+                  const SizedBox(height: 18),
+
                   const SizedBox(height: 32),
                 ],
               ),
@@ -479,53 +479,41 @@ class _ApplicationsOversightScreenState
     final width = MediaQuery.sizeOf(context).width;
 
     final cards = [
-      StaggeredListItem(
-        index: 0,
-        child: _buildKpiCard(
-          title: 'TOTAL INTAKE REGISTRY',
-          value: '$totalCount',
-          numericValue: totalCount,
-          subtitle: 'All live applications',
-          icon: Icons.assignment_outlined,
-          color: kSeqOnSurface,
-          containerBg: kWorkspaceSubtle,
-        ),
+      _buildKpiCard(
+        title: 'TOTAL INTAKE REGISTRY',
+        value: '$totalCount',
+        numericValue: totalCount,
+        subtitle: 'All live applications',
+        icon: Icons.assignment_outlined,
+        color: kSeqOnSurface,
+        containerBg: kWorkspaceSubtle,
       ),
-      StaggeredListItem(
-        index: 1,
-        child: _buildKpiCard(
-          title: 'SUBMITTED INTAKE',
-          value: '$submittedCount',
-          numericValue: submittedCount,
-          subtitle: 'Awaiting evaluation',
-          icon: Icons.send_rounded,
-          color: kSeqSecondary,
-          containerBg: kWorkspaceSubtle,
-        ),
+      _buildKpiCard(
+        title: 'SUBMITTED INTAKE',
+        value: '$submittedCount',
+        numericValue: submittedCount,
+        subtitle: 'Awaiting evaluation',
+        icon: Icons.send_rounded,
+        color: kSeqSecondary,
+        containerBg: kWorkspaceSubtle,
       ),
-      StaggeredListItem(
-        index: 2,
-        child: _buildKpiCard(
-          title: 'UNDER COMMITTEE REVIEW',
-          value: '$underReviewCount',
-          numericValue: underReviewCount,
-          subtitle: 'In-flight assessment',
-          icon: Icons.schedule_rounded,
-          color: kSeqTertiaryContainer,
-          containerBg: kWorkspaceSubtle,
-        ),
+      _buildKpiCard(
+        title: 'UNDER COMMITTEE REVIEW',
+        value: '$underReviewCount',
+        numericValue: underReviewCount,
+        subtitle: 'In-flight assessment',
+        icon: Icons.schedule_rounded,
+        color: kSeqTertiaryContainer,
+        containerBg: kWorkspaceSubtle,
       ),
-      StaggeredListItem(
-        index: 3,
-        child: _buildKpiCard(
-          title: 'APPROVED & AWARDED',
-          value: '$approvedCount',
-          numericValue: approvedCount,
-          subtitle: 'Approved applications',
-          icon: Icons.check_circle_rounded,
-          color: kSeqPrimaryContainer,
-          containerBg: kWorkspaceSubtle,
-        ),
+      _buildKpiCard(
+        title: 'APPROVED & AWARDED',
+        value: '$approvedCount',
+        numericValue: approvedCount,
+        subtitle: 'Approved applications',
+        icon: Icons.check_circle_rounded,
+        color: kSeqPrimaryContainer,
+        containerBg: kWorkspaceSubtle,
       ),
     ];
 
@@ -620,6 +608,7 @@ class _ApplicationsOversightScreenState
           const SizedBox(height: 8),
           numericValue != null
               ? CountUpAnimation(
+                  immediate: true,
                   targetValue: numericValue,
                   style: seqTabularFigures(
                     AppTypography.style(
@@ -866,10 +855,7 @@ class _ApplicationsOversightScreenState
       physics: const NeverScrollableScrollPhysics(),
       itemCount: list.length,
       separatorBuilder: (_, _) => const SizedBox(height: 10),
-      itemBuilder: (ctx, index) => StaggeredListItem(
-        index: index,
-        child: _buildApplicationCard(ctx, list[index]),
-      ),
+      itemBuilder: (ctx, index) => _buildApplicationCard(ctx, list[index]),
     );
   }
 
@@ -894,10 +880,91 @@ class _ApplicationsOversightScreenState
               .join()
         : 'AP';
 
+    if (MediaQuery.sizeOf(context).width >= 1100 &&
+        MediaQuery.textScalerOf(context).scale(14) < 24) {
+      return Container(
+        decoration: kAdminCardDecoration,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                flex: 3,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      applicantDisplayName,
+                      style: AppTypography.style(
+                        AppTextRole.cardTitle,
+                        fontSize: 16,
+                      ),
+                    ),
+                    Text(
+                      schoolDisplayName,
+                      style: AppTypography.style(
+                        AppTextRole.subtitle,
+                        fontSize: 13,
+                      ),
+                    ),
+                    if (courseYearText != null)
+                      Text(
+                        courseYearText,
+                        style: AppTypography.style(
+                          AppTextRole.caption,
+                          fontSize: 11,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                flex: 3,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      scholarshipTitleText,
+                      style: AppTypography.style(
+                        AppTextRole.bodyEmphasis,
+                        fontSize: 14,
+                      ),
+                    ),
+                    Text(
+                      'Applied: $appliedAtText',
+                      style: AppTypography.style(
+                        AppTextRole.caption,
+                        fontSize: 11,
+                      ),
+                    ),
+                    Text(
+                      'Updated: $updatedAtText',
+                      style: AppTypography.style(
+                        AppTextRole.caption,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(flex: 2, child: StatusBadge(status: item.status)),
+              const SizedBox(width: 12),
+              TextButton(
+                onPressed: () => _showApplicationDetail(context, item),
+                child: const Text('Inspect Dossier'),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     return PressableScale(
       child: InkWell(
         onTap: () => _showApplicationDetail(context, item),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: kAdminCardRadius,
         child: Container(
           padding: const EdgeInsets.all(16),
           decoration: kAdminCardDecoration,
@@ -1826,8 +1893,8 @@ class StatusBadge extends StatelessWidget {
         break;
     }
 
-    return FittedBox(
-      fit: BoxFit.scaleDown,
+    return Align(
+      widthFactor: 1,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         decoration: BoxDecoration(

@@ -502,11 +502,80 @@ class _DisbursementsOversightScreenState
         ? record.referenceNumber!
         : '—';
 
+    if (MediaQuery.sizeOf(context).width >= 1100 &&
+        MediaQuery.textScalerOf(context).scale(14) < 24) {
+      return Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        decoration: kAdminCardDecoration,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                flex: 3,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      recipient,
+                      style: AppTypography.style(
+                        AppTextRole.cardTitle,
+                        fontSize: 17,
+                      ),
+                    ),
+                    Text(
+                      scholarship,
+                      style: AppTypography.style(AppTextRole.subtitle),
+                    ),
+                    Text(
+                      dateStr,
+                      style: AppTypography.style(AppTextRole.caption),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                flex: 2,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      amountStr,
+                      style: AppTypography.style(
+                        AppTextRole.metric,
+                        fontSize: 17,
+                      ),
+                    ),
+                    Text(
+                      paymentMethodStr,
+                      style: AppTypography.style(AppTextRole.caption),
+                    ),
+                    Text(
+                      'Reference: $refStr',
+                      style: AppTypography.style(AppTextRole.caption),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(flex: 2, child: _buildStatusChip(record.status)),
+              const SizedBox(width: 12),
+              TextButton(
+                onPressed: () => _showDisbursementDetail(context, record),
+                child: const Text('View record'),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: kAdminCardDecoration,
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: kAdminCardRadius,
         onTap: () => _showDisbursementDetail(context, record),
         child: Padding(
           padding: const EdgeInsets.all(16),

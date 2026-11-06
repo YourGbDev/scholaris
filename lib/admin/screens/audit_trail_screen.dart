@@ -1,3 +1,4 @@
+import 'package:scholaris/shared/widgets/state_views.dart';
 // lib/admin/screens/audit_trail_screen.dart
 //
 // Admin Console: System Audit Trail (Screen 4 Rebuild)
@@ -195,48 +196,12 @@ class _AuditTrailScreenState extends ConsumerState<AuditTrailScreen> {
         skeleton: _buildSkeletonLoader(context),
         child: logsAsync.when(
           loading: () => _buildSkeletonLoader(context),
-          error: (err, _) => Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.error_outline, size: 48, color: kSeqError),
-                  const SizedBox(height: 12),
-                  Text(
-                    'Failed to load audit logs',
-                    style: AppTypography.style(
-                      AppTextRole.sectionTitle,
-                      color: kSeqOnSurface,
-                      fontSize: 17,
-                      height: 1.25,
-                      letterSpacing: -.15,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    err.toString(),
-                    style: AppTypography.style(
-                      AppTextRole.body,
-                      color: kSeqOnSurfaceVariant,
-                      fontSize: 14,
-                      height: 1.4,
-                      letterSpacing: 0,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 16),
-                  ElevatedButton.icon(
-                    onPressed: () => ref.invalidate(auditTrailLogsProvider),
-                    icon: const Icon(Icons.refresh),
-                    label: const Text('Retry'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: kSeqPrimary,
-                      foregroundColor: kSeqOnPrimary,
-                    ),
-                  ),
-                ],
-              ),
+          error: (err, _) => SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: ErrorView(
+              title: 'Failed to load audit logs',
+              message: 'Check your connection and try again.',
+              onRetry: () => ref.invalidate(auditTrailLogsProvider),
             ),
           ),
           data: (allLogs) {
@@ -862,10 +827,7 @@ class _AuditTrailScreenState extends ConsumerState<AuditTrailScreen> {
       children: [
         for (int i = 0; i < logs.length; i++) ...[
           if (i > 0) const SizedBox(height: 8),
-          StaggeredListItem(
-            index: i,
-            child: PressableScale(child: _buildLogRow(context, entry: logs[i])),
-          ),
+          PressableScale(child: _buildLogRow(context, entry: logs[i])),
         ],
       ],
     );
@@ -875,32 +837,13 @@ class _AuditTrailScreenState extends ConsumerState<AuditTrailScreen> {
     final width = MediaQuery.sizeOf(context).width;
     final isDesktop = width >= 800;
 
-    final role = entry.actorRole.toLowerCase();
-    Color actionColor;
-    if (role.contains('provider')) {
-      actionColor = const Color(0xFF2E7D32); // Green for provider
-    } else if (role.contains('user') || role.contains('student')) {
-      actionColor = const Color(0xFF1976D2); // Blue for user
-    } else {
-      actionColor = const Color(0xFFF57C00); // Amber for system
-    }
+    const actionColor = kSeqOnSurfaceVariant;
 
     return InkWell(
       onTap: () => _showDetailDrawer(context, entry: entry),
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: kAdminCardRadius,
       child: Container(
-        decoration: BoxDecoration(
-          color: kSeqSurfaceContainerLowest,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: kSeqOutlineVariant.withValues(alpha: 0.35)),
-          boxShadow: [
-            BoxShadow(
-              color: actionColor.withValues(alpha: 0.04),
-              blurRadius: 6,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
+        decoration: kAdminCardDecoration,
         clipBehavior: Clip.antiAlias,
         child: IntrinsicHeight(
           child: Row(

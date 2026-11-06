@@ -41,10 +41,12 @@ class AdminHomeScreen extends ConsumerStatefulWidget {
     super.key,
     this.initialTab,
     this.inspectApproved = false,
+    this.initialProviderReviewId,
   });
 
   final int? initialTab;
   final bool inspectApproved;
+  final String? initialProviderReviewId;
 
   @override
   ConsumerState<AdminHomeScreen> createState() => _AdminHomeScreenState();
@@ -57,7 +59,7 @@ class _AdminHomeScreenState extends ConsumerState<AdminHomeScreen> {
       onReports: () => ref.read(adminTabIndexProvider.notifier).selectTab(9),
     ),
     const AdminScholarshipsTab(),
-    const AdminProvidersTab(),
+    AdminProvidersTab(initialSelectedUserId: widget.initialProviderReviewId),
     AdminApplicantsTab(initialInspectApproved: widget.inspectApproved),
     const DisbursementsOversightScreen(),
     const AdminUsersTab(),

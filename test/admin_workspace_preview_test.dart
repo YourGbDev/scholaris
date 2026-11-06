@@ -7,6 +7,37 @@ import 'package:scholaris/admin/screens/reports_safety_screen.dart';
 
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
+  for (final width in [320.0, 360.0, 1280.0]) {
+    for (final destination in [
+      'Users',
+      'Scholarships',
+      'Student applications',
+      'Payment records',
+      'Audit Logs',
+    ]) {
+      testWidgets('records reflow at $width with enlarged text: $destination', (
+        tester,
+      ) async {
+        tester.view.physicalSize = Size(width, 900);
+        tester.view.devicePixelRatio = 1;
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await tester.pumpWidget(preview.buildAdminPreview());
+        await tester.pumpAndSettle();
+        if (width < 768) {
+          await tester.tap(find.byTooltip('Open navigation drawer'));
+          await tester.pumpAndSettle();
+        }
+        final target = find.text(destination).first;
+        await tester.ensureVisible(target);
+        await tester.tap(target);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
   for (final size in [
     const Size(360, 800),
     const Size(440, 956),

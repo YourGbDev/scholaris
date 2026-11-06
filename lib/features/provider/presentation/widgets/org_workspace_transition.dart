@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../../shared/widgets/workspace_smooth_scroll.dart';
-
 import '../../../../shared/theme/app_motion.dart';
 
 /// Short, interruptible workspace changes. Outgoing views are visual only.
@@ -19,7 +17,7 @@ class OrgWorkspaceTransition extends StatelessWidget {
     if (reduced) {
       return KeyedSubtree(
         key: activeKey,
-        child: WorkspaceSmoothScroll(child: child),
+        child: child,
       );
     }
     return AnimatedSwitcher(
@@ -59,7 +57,7 @@ class OrgWorkspaceTransition extends StatelessWidget {
       ),
       child: KeyedSubtree(
         key: activeKey,
-        child: WorkspaceSmoothScroll(child: child),
+        child: child,
       ),
     );
   }

@@ -47,6 +47,8 @@ These rules apply to every contributor and agent, including Codex and Archi. Rea
 
 ## Preserve unrelated work
 
+- User-confirmed November 5: the canonical landing page is the latest approved `codex/auth-tour-polish` version in `C:/Users/Windows 11/.codex/worktrees/auth-tour-polish/scholaris/landing` (approved baseline `a6600ee`). Serve that checkout and verify its branch/commit before opening the landing page. The superseded `C:/scholaris/landing` server launcher was intentionally removed at the owner's request. Do not restore or serve that older copy, recreate approved screenshots/mascots, or substitute another branch's landing files. Preserve separate Home/navigation work.
+
 - Before releasing a UI-only change, verify the latest intended product UI baseline and matched screens. A font migration must preserve newer product changes rather than inherit an outdated release checkout.
 
 - Stage and commit only the authorized task's files. Preserve unrelated landing work, readiness/coordination reports, generated assets and IPA/ZIP archives.

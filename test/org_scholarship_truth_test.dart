@@ -1,3 +1,4 @@
+import 'package:scholaris/features/provider/presentation/org/org_disbursements_tab.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -31,6 +32,25 @@ class _Applications extends IncomingApplicationsNotifier {
 }
 
 void main() {
+  testWidgets('treasury metrics preserve requested text size', (tester) async {
+    GoogleFonts.config.allowRuntimeFetching = false;
+    await tester.binding.setSurfaceSize(const Size(1280, 1000));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          providerScholarshipsProvider.overrideWith(_Programs.new),
+          incomingApplicationsProvider.overrideWith(_Applications.new),
+          providerApplicantProfilesProvider.overrideWith((ref) async => {}),
+          currentProfileProvider.overrideWith((ref) async => null),
+        ],
+        child: const MaterialApp(home: Scaffold(body: OrgDisbursementsTab())),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(FittedBox), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
   testWidgets('organization program card actions fit the desktop workspace', (
     tester,
   ) async {
@@ -132,6 +152,13 @@ void main() {
       await tester.tap(find.text('Program summary'));
       await tester.pumpAndSettle();
       expect(find.text('Not a payment total'), findsOneWidget);
+      expect(
+        find.ancestor(
+          of: find.text('Not a payment total'),
+          matching: find.byType(FittedBox),
+        ),
+        findsNothing,
+      );
       expect(find.text('₱50,000'), findsNothing);
       expect(find.text('Tranche 1 Disbursed'), findsNothing);
       expect(

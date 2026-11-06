@@ -15,11 +15,19 @@ void main() {
     LoginLockoutService.instance.resetState();
   });
 
-  Widget buildApp(FakeProfileDataSource fakeProfileDs, {bool failSignup = false}) {
+  Widget buildApp(
+    FakeProfileDataSource fakeProfileDs, {
+    bool failSignup = false,
+  }) {
     return ProviderScope(
       overrides: [
         currentUserIdProvider.overrideWithValue('admin-1'),
-        adminSignupProvider.overrideWithValue(({required email, required fullName, required role, captchaToken}) async {
+        adminSignupProvider.overrideWithValue(({
+          required email,
+          required fullName,
+          required role,
+          captchaToken,
+        }) async {
           if (failSignup) throw StateError('signup failed');
           return '10000000-0000-0000-0000-000000000099';
         }),
@@ -30,9 +38,7 @@ void main() {
           ),
         ),
       ],
-      child: const MaterialApp(
-        home: Scaffold(body: AdminUsersTab()),
-      ),
+      child: const MaterialApp(home: Scaffold(body: AdminUsersTab())),
     );
   }
 
@@ -68,7 +74,21 @@ void main() {
     return ds;
   }
 
-  testWidgets('AdminUsersTab renders accounts, role filters, and search', (tester) async {
+  testWidgets('directory working set precedes secondary statistics', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(1280, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(buildApp(makeSampleDataSource()));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getTopLeft(find.text('Admin User')).dy,
+      lessThan(tester.getTopLeft(find.text('Total Users')).dy),
+    );
+  });
+  testWidgets('AdminUsersTab renders accounts, role filters, and search', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1280, 900);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -102,7 +122,9 @@ void main() {
     expect(find.text('Provider Org'), findsNothing);
   });
 
-  testWidgets('AdminUsersTab inspect dialog displays full user attributes', (tester) async {
+  testWidgets('AdminUsersTab inspect dialog displays full user attributes', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1280, 900);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -117,9 +139,27 @@ void main() {
     await tester.tap(find.text('Inspect').first);
     await tester.pumpAndSettle();
 
-    expect(find.descendant(of: find.byType(AlertDialog), matching: find.text('Account ID')), findsOneWidget);
-    expect(find.descendant(of: find.byType(AlertDialog), matching: find.text('user-1-uuid')), findsOneWidget);
-    expect(find.descendant(of: find.byType(AlertDialog), matching: find.text('admin@scholaris.ph')), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('Account ID'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('user-1-uuid'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('admin@scholaris.ph'),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('NCR'), findsOneWidget);
     expect(find.text('Edit Role / Status'), findsOneWidget);
 
@@ -129,59 +169,84 @@ void main() {
     expect(find.byType(AlertDialog), findsNothing);
   });
 
-  testWidgets('AdminUsersTab creates a new user account with audit event logging', (tester) async {
-    tester.view.physicalSize = const Size(1280, 900);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+  testWidgets(
+    'AdminUsersTab creates a new user account with audit event logging',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
 
-    final fakeProfileDs = makeSampleDataSource();
+      final fakeProfileDs = makeSampleDataSource();
 
-    await tester.pumpWidget(buildApp(fakeProfileDs));
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(buildApp(fakeProfileDs));
+      await tester.pumpAndSettle();
 
-    // Tap Provision Identity button
-    await tester.tap(find.text('Provision Identity'));
-    await tester.pumpAndSettle();
+      // Tap Provision Identity button
+      await tester.tap(find.text('Provision Identity'));
+      await tester.pumpAndSettle();
 
-    expect(find.text('Provision Platform Identity'), findsOneWidget);
+      expect(find.text('Provision Platform Identity'), findsOneWidget);
 
-    // Fill form
-    await tester.enterText(find.widgetWithText(TextFormField, 'Full Name *'), 'Elena Santos');
-    await tester.enterText(find.widgetWithText(TextFormField, 'Email Address *'), 'elena@scholaris.ph');
+      // Fill form
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Full Name *'),
+        'Elena Santos',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Email Address *'),
+        'elena@scholaris.ph',
+      );
 
-    // Tap Create Account button
-    await tester.tap(find.widgetWithText(FilledButton, 'Create Account'));
-    await tester.pumpAndSettle();
+      // Tap Create Account button
+      await tester.tap(find.widgetWithText(FilledButton, 'Create Account'));
+      await tester.pumpAndSettle();
 
-    // Verify user was created in data source
-    expect(find.text('Elena Santos'), findsOneWidget);
+      // Verify user was created in data source
+      expect(find.text('Elena Santos'), findsOneWidget);
 
-    // Verify audit log was recorded
-    final logs = LoginLockoutService.instance.inMemoryAuditLogs;
-    expect(logs.any((l) => l['action'] == 'user_created' && l['target_type'] == 'user'), isTrue);
-  });
+      // Verify audit log was recorded
+      final logs = LoginLockoutService.instance.inMemoryAuditLogs;
+      expect(
+        logs.any(
+          (l) => l['action'] == 'user_created' && l['target_type'] == 'user',
+        ),
+        isTrue,
+      );
+    },
+  );
 
-  testWidgets('a failed signup cannot create a simulated user or show success', (tester) async {
-    tester.view.physicalSize = const Size(1280, 900);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    final fakeProfileDs = makeSampleDataSource();
-    await tester.pumpWidget(buildApp(fakeProfileDs, failSignup: true));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Provision Identity'));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextFormField, 'Full Name *'), 'Test Person');
-    await tester.enterText(find.widgetWithText(TextFormField, 'Email Address *'), 'person@example.test');
-    await tester.tap(find.widgetWithText(FilledButton, 'Create Account'));
-    await tester.pumpAndSettle();
-    expect(fakeProfileDs.rows.length, 3);
-    expect(find.text('User account created successfully.'), findsNothing);
-    expect(find.textContaining('could not be confirmed'), findsOneWidget);
-  });
+  testWidgets(
+    'a failed signup cannot create a simulated user or show success',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final fakeProfileDs = makeSampleDataSource();
+      await tester.pumpWidget(buildApp(fakeProfileDs, failSignup: true));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Provision Identity'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Full Name *'),
+        'Test Person',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Email Address *'),
+        'person@example.test',
+      );
+      await tester.tap(find.widgetWithText(FilledButton, 'Create Account'));
+      await tester.pumpAndSettle();
+      expect(fakeProfileDs.rows.length, 3);
+      expect(find.text('User account created successfully.'), findsNothing);
+      expect(find.textContaining('could not be confirmed'), findsOneWidget);
+    },
+  );
 
-  testWidgets('AdminUsersTab edits role and status with audit event logging', (tester) async {
+  testWidgets('AdminUsersTab edits role and status with audit event logging', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1280, 900);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -211,7 +276,9 @@ void main() {
     expect(logs.any((l) => l['action'] == 'role_and_status_updated'), isTrue);
   });
 
-  testWidgets('AdminUsersTab deactivates user with audit event logging', (tester) async {
+  testWidgets('AdminUsersTab deactivates user with audit event logging', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1280, 900);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -244,7 +311,9 @@ void main() {
     expect(logs.any((l) => l['action'] == 'user_deactivated'), isTrue);
   });
 
-  testWidgets('AdminUsersTab deletes user with audit event logging', (tester) async {
+  testWidgets('AdminUsersTab deletes user with audit event logging', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1280, 900);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -263,7 +332,10 @@ void main() {
     await tester.tap(find.text('Delete Account'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Are you sure you want to permanently delete'), findsOneWidget);
+    expect(
+      find.textContaining('Are you sure you want to permanently delete'),
+      findsOneWidget,
+    );
 
     // Confirm Delete
     await tester.tap(find.widgetWithText(FilledButton, 'Delete Permanently'));
@@ -277,67 +349,96 @@ void main() {
     expect(logs.any((l) => l['action'] == 'user_deleted'), isTrue);
   });
 
-  testWidgets('AdminUsersTab renders fluid card feed on mobile viewport (< 768px)', (tester) async {
-    tester.view.physicalSize = const Size(360, 800);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+  testWidgets(
+    'AdminUsersTab renders fluid card feed on mobile viewport (< 768px)',
+    (tester) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
 
-    final fakeProfileDs = makeSampleDataSource();
+      final fakeProfileDs = makeSampleDataSource();
 
-    await tester.pumpWidget(buildApp(fakeProfileDs));
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(buildApp(fakeProfileDs));
+      await tester.pumpAndSettle();
 
-    expect(find.text('User Directory & Access Control'), findsOneWidget);
-    expect(find.byType(Card), findsNWidgets(3));
-    expect(find.text('Admin User'), findsOneWidget);
-    expect(find.text('Provider Org'), findsOneWidget);
-    expect(find.text('Student Applicant'), findsOneWidget);
-  });
+      expect(find.text('User Directory & Access Control'), findsOneWidget);
+      expect(find.byType(Card), findsNWidgets(3));
+      expect(find.text('Admin User'), findsOneWidget);
+      expect(find.text('Provider Org'), findsOneWidget);
+      expect(find.text('Student Applicant'), findsOneWidget);
+    },
+  );
 
-  testWidgets('AdminUsersTab displays locked badge and unlocks user with authoritative audit logging', (tester) async {
-    tester.view.physicalSize = const Size(1280, 900);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+  testWidgets(
+    'AdminUsersTab displays locked badge and unlocks user with authoritative audit logging',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
 
-    // Simulate 3 failed login attempts for student@up.edu.ph
-    LoginLockoutService.instance.recordFailedAttempt('student@up.edu.ph');
-    LoginLockoutService.instance.recordFailedAttempt('student@up.edu.ph');
-    final lockout = LoginLockoutService.instance.recordFailedAttempt('student@up.edu.ph');
-    expect(lockout.isLocked, isTrue);
-    expect(LoginLockoutService.instance.isAccountLocked('student@up.edu.ph'), isTrue);
+      // Simulate 3 failed login attempts for student@up.edu.ph
+      LoginLockoutService.instance.recordFailedAttempt('student@up.edu.ph');
+      LoginLockoutService.instance.recordFailedAttempt('student@up.edu.ph');
+      final lockout = LoginLockoutService.instance.recordFailedAttempt(
+        'student@up.edu.ph',
+      );
+      expect(lockout.isLocked, isTrue);
+      expect(
+        LoginLockoutService.instance.isAccountLocked('student@up.edu.ph'),
+        isTrue,
+      );
 
-    final fakeProfileDs = makeSampleDataSource();
-    await tester.pumpWidget(buildApp(fakeProfileDs));
-    await tester.pumpAndSettle();
+      final fakeProfileDs = makeSampleDataSource();
+      await tester.pumpWidget(buildApp(fakeProfileDs));
+      await tester.pumpAndSettle();
 
-    // Verify Locked badge is displayed
-    expect(find.text('Locked (3+ Failed Logins)'), findsOneWidget);
+      // Verify Locked badge is displayed
+      expect(find.text('Locked (3+ Failed Logins)'), findsOneWidget);
 
-    // Open popup menu on student user (3rd user)
-    await tester.tap(find.byTooltip('User actions').at(2));
-    await tester.pumpAndSettle();
+      // Open popup menu on student user (3rd user)
+      await tester.tap(find.byTooltip('User actions').at(2));
+      await tester.pumpAndSettle();
 
-    // Tap Unlock Account menu item
-    await tester.tap(find.text('Unlock Account'));
-    await tester.pumpAndSettle();
+      // Tap Unlock Account menu item
+      await tester.tap(find.text('Unlock Account'));
+      await tester.pumpAndSettle();
 
-    // Verify confirmation dialog
-    expect(find.textContaining('Are you sure you want to clear failed login attempts and unlock'), findsOneWidget);
+      // Verify confirmation dialog
+      expect(
+        find.textContaining(
+          'Are you sure you want to clear failed login attempts and unlock',
+        ),
+        findsOneWidget,
+      );
 
-    // Confirm unlock
-    await tester.tap(find.widgetWithText(FilledButton, 'Unlock Account'));
-    await tester.pumpAndSettle();
+      // Confirm unlock
+      await tester.tap(find.widgetWithText(FilledButton, 'Unlock Account'));
+      await tester.pumpAndSettle();
 
-    // Verify SnackBar notice
-    expect(find.textContaining('Account lockout cleared for'), findsOneWidget);
+      // Verify SnackBar notice
+      expect(
+        find.textContaining('Account lockout cleared for'),
+        findsOneWidget,
+      );
 
-    // Verify account is now unlocked
-    expect(LoginLockoutService.instance.isAccountLocked('student@up.edu.ph'), isFalse);
+      // Verify account is now unlocked
+      expect(
+        LoginLockoutService.instance.isAccountLocked('student@up.edu.ph'),
+        isFalse,
+      );
 
-    // Verify authoritative audit trail recorded event
-    final logs = LoginLockoutService.instance.inMemoryAuditLogs;
-    expect(logs.any((l) => l['action'] == 'ADMIN_USER_UNLOCKED' && l['target_id'] == 'student@up.edu.ph'), isTrue);
-  });
+      // Verify authoritative audit trail recorded event
+      final logs = LoginLockoutService.instance.inMemoryAuditLogs;
+      expect(
+        logs.any(
+          (l) =>
+              l['action'] == 'ADMIN_USER_UNLOCKED' &&
+              l['target_id'] == 'student@up.edu.ph',
+        ),
+        isTrue,
+      );
+    },
+  );
 }

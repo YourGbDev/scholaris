@@ -133,10 +133,10 @@ For a connected supported mobile device, inspect `flutter devices` and use `flut
 In a separate terminal:
 
 ```sh
-node landing/serve.mjs
+node "C:/Users/Windows 11/.codex/worktrees/auth-tour-polish/scholaris/landing/serve.mjs"
 ```
 
-Open `http://localhost:8080`. The server serves static files and redirects configured application entry routes to the Flutter web server on port `5000`. `PORT`, `FLUTTER_PORT`, and `FLUTTER_HOST` can override the local server settings. This is a development server, not a hosting deployment configuration. Check existing listeners before starting or stopping a server used by another agent.
+Open `http://localhost:8080`. Use the latest approved `codex/auth-tour-polish` checkout above; verify its branch/commit before starting. The obsolete `C:/scholaris/landing/serve.mjs` launcher was intentionally removed on November 5, 2026. The server serves static files and redirects configured application entry routes to the Flutter web server on port `5000`. `PORT`, `FLUTTER_PORT`, and `FLUTTER_HOST` can override the local server settings. This is a development server, not a hosting deployment configuration. Check existing listeners before starting or stopping a server used by another agent.
 
 ## Verification
 

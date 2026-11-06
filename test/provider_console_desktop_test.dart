@@ -67,14 +67,18 @@ void main() {
         'tags': ['STEM'],
         'is_active': true,
         'created_by': 'prov-1',
-      }
+      },
     ]);
 
     return ProviderScope(
       overrides: [
-        organizationMembershipProvider.overrideWith((ref) async => {
-          'user_id': 'prov-1', 'organization_id': 'prov-1', 'role': 'org_admin',
-        }),
+        organizationMembershipProvider.overrideWith(
+          (ref) async => {
+            'user_id': 'prov-1',
+            'organization_id': 'prov-1',
+            'role': 'org_admin',
+          },
+        ),
         currentUserIdProvider.overrideWithValue('prov-1'),
         profileRepositoryProvider.overrideWith(
           (ref) => ProfileRepository(
@@ -83,9 +87,7 @@ void main() {
           ),
         ),
         scholarshipRepositoryProvider.overrideWith(
-          (ref) => ScholarshipRepository(
-            dataSource: fakeScholDs,
-          ),
+          (ref) => ScholarshipRepository(dataSource: fakeScholDs),
         ),
         applicationRepositoryProvider.overrideWith(
           (ref) => ApplicationRepository(
@@ -94,13 +96,13 @@ void main() {
           ),
         ),
       ],
-      child: const MaterialApp(
-        home: OrgProviderShell(),
-      ),
+      child: const MaterialApp(home: OrgProviderShell()),
     );
   }
 
-  testWidgets('OrgProviderShell renders at 1920x1080 desktop width', (tester) async {
+  testWidgets('OrgProviderShell renders at 1920x1080 desktop width', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1920, 1080);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -109,90 +111,103 @@ void main() {
     await tester.pumpAndSettle();
 
     // Top bar and workspace
-    expect(find.text('Organization overview'), findsOneWidget, reason: tester.widgetList<Text>(find.byType(Text)).map((t) => t.data).join(' | '));
+    expect(
+      find.text('Organization overview'),
+      findsOneWidget,
+      reason: tester
+          .widgetList<Text>(find.byType(Text))
+          .map((t) => t.data)
+          .join(' | '),
+    );
     await tester.tap(find.text('Applications').first);
     await tester.pumpAndSettle();
     expect(find.text('Incoming Applications'), findsOneWidget);
-    await tester.tap(find.byTooltip('Additional application tools'));
-    await tester.pumpAndSettle();
-    expect(find.text('Export CSV — not available'), findsOneWidget);
-    expect(tester.widget<PopupMenuItem<String>>(find.ancestor(of: find.text('Export CSV — not available'), matching: find.byType(PopupMenuItem<String>))).enabled, isFalse);
-    await tester.tapAt(const Offset(280, 500));
-    await tester.pumpAndSettle();
-    expect(find.text('ORG ADMIN'), findsOneWidget);
-    expect(find.text('New Grant'), findsOneWidget);
-    expect(find.byIcon(Icons.logout_rounded), findsNWidgets(2));
+    expect(find.text('New Grant'), findsNothing);
+    expect(find.byIcon(Icons.logout_rounded), findsOneWidget);
 
     // KPI cards
     await tester.tap(find.text('Application summary'));
     await tester.pumpAndSettle();
     expect(find.text('Total Intake'), findsOneWidget);
-    expect(find.text('Under Review'), findsNWidgets(2));
+    expect(find.text('Under Review'), findsOneWidget);
     expect(find.text('Approved / Awarded'), findsWidgets);
     expect(find.text('Confirmed Awardees'), findsNothing);
 
     // Applicant data
     expect(find.text('Sofia Cruz'), findsOneWidget);
-    expect(find.text('Review Dossier'), findsOneWidget);
+    expect(find.byTooltip('Review application'), findsOneWidget);
     await tester.tap(find.text('Analytics').first);
     await tester.pumpAndSettle();
     expect(find.text('Application analytics'), findsOneWidget);
     expect(find.text('Copy report (CSV)'), findsOneWidget);
   });
 
-  testWidgets('OrgProviderShell renders at 1366x768 common laptop desktop width', (tester) async {
-    tester.view.physicalSize = const Size(1366, 768);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.resetPhysicalSize);
+  testWidgets(
+    'OrgProviderShell renders at 1366x768 common laptop desktop width',
+    (tester) async {
+      tester.view.physicalSize = const Size(1366, 768);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
 
-    await tester.pumpWidget(buildApp());
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(buildApp());
+      await tester.pumpAndSettle();
 
-    expect(find.text('Organization overview'), findsOneWidget, reason: tester.widgetList<Text>(find.byType(Text)).map((t) => t.data).join(' | '));
-    await tester.tap(find.text('Applications').first);
-    await tester.pumpAndSettle();
-    expect(find.text('Incoming Applications'), findsOneWidget);
-    expect(find.text('ORG ADMIN'), findsOneWidget);
-    expect(find.text('New Grant'), findsOneWidget);
-    expect(find.text('Sofia Cruz'), findsOneWidget);
-    expect(find.text('Review Dossier'), findsOneWidget);
-  });
+      expect(
+        find.text('Organization overview'),
+        findsOneWidget,
+        reason: tester
+            .widgetList<Text>(find.byType(Text))
+            .map((t) => t.data)
+            .join(' | '),
+      );
+      await tester.tap(find.text('Applications').first);
+      await tester.pumpAndSettle();
+      expect(find.text('Incoming Applications'), findsOneWidget);
+      expect(find.text('Organization workspace'), findsOneWidget);
+      expect(find.text('New Grant'), findsNothing);
+      expect(find.text('Sofia Cruz'), findsOneWidget);
+      expect(find.byTooltip('Review application'), findsOneWidget);
+    },
+  );
 
-  testWidgets('OrgProviderShell renders at 1280x800 desktop console viewport with Approved / Awarded KPI', (tester) async {
-    tester.view.physicalSize = const Size(1280, 800);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.resetPhysicalSize);
+  testWidgets(
+    'OrgProviderShell renders at 1280x800 desktop console viewport with Approved / Awarded KPI',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
 
-    await tester.pumpWidget(
-      MediaQuery(
-        data: const MediaQueryData(
-          size: Size(1280, 800),
-          textScaler: TextScaler.linear(1.15),
+      await tester.pumpWidget(
+        MediaQuery(
+          data: const MediaQueryData(
+            size: Size(1280, 800),
+            textScaler: TextScaler.linear(1.15),
+          ),
+          child: buildApp(),
         ),
-        child: buildApp(),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.text('Organization overview'), findsOneWidget);
-    await tester.tap(find.text('Applications').first);
-    await tester.pumpAndSettle();
+      expect(find.text('Organization overview'), findsOneWidget);
+      await tester.tap(find.text('Applications').first);
+      await tester.pumpAndSettle();
 
-    expect(find.text('Incoming Applications'), findsOneWidget);
-    expect(find.text('ORG ADMIN'), findsOneWidget);
-    expect(find.text('New Grant'), findsOneWidget);
+      expect(find.text('Incoming Applications'), findsOneWidget);
+      expect(find.text('Organization workspace'), findsOneWidget);
+      expect(find.text('New Grant'), findsNothing);
 
-    // KPI cards
-    await tester.tap(find.text('Application summary'));
-    await tester.pumpAndSettle();
-    expect(find.text('Total Intake'), findsOneWidget);
-    expect(find.text('Under Review'), findsNWidgets(2));
-    expect(find.text('Approved / Awarded'), findsWidgets);
-    expect(find.text('Confirmed Awardees'), findsNothing);
+      // KPI cards
+      await tester.tap(find.text('Application summary'));
+      await tester.pumpAndSettle();
+      expect(find.text('Total Intake'), findsOneWidget);
+      expect(find.text('Under Review'), findsOneWidget);
+      expect(find.text('Approved / Awarded'), findsWidgets);
+      expect(find.text('Confirmed Awardees'), findsNothing);
 
-    // Applicant data
-    expect(find.text('Sofia Cruz'), findsOneWidget);
-    expect(find.text('Review Dossier'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+      // Applicant data
+      expect(find.text('Sofia Cruz'), findsOneWidget);
+      expect(find.byTooltip('Review application'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

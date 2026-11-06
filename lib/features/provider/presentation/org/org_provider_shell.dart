@@ -92,6 +92,7 @@ class _OrgProviderShellState extends ConsumerState<OrgProviderShell> {
     showDialog<void>(
       context: context,
       barrierColor: const Color(0x33000000),
+      animationStyle: AnimationStyle.noAnimation,
       builder: (dialogCtx) {
         return _OrgCommandPaletteDialog(
           onSelectTab: (tabIndex) {
@@ -353,209 +354,36 @@ class _OrgProviderShellState extends ConsumerState<OrgProviderShell> {
     );
   }
 
-  Widget _buildTopBar(BuildContext context, ProviderIdentityInfo identity) {
-    final screenWidth = MediaQuery.sizeOf(context).width;
-    return Container(
-      height: 56,
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(bottom: BorderSide(color: kOrgHairline, width: 1)),
-      ),
-      child: Row(
-        children: [
-          // Search box with Apple styling (NO window dots)
-          Expanded(
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: PressableScale(
-                scale: 0.985,
-                child: Material(
-                  color: Colors.transparent,
-                  borderRadius: BorderRadius.circular(10),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(10),
-                    onTap: () => _openCommandPalette(context),
-                    hoverColor: const Color(0xFFE8E8E8),
-                    child: Container(
-                      constraints: const BoxConstraints(maxWidth: 280),
-                      height: 36,
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFF6F6F6),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: kOrgHairline),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(
-                            Icons.search_rounded,
-                            size: 18,
-                            color: kOrgTextSecondary,
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              '⌘K Search applicants...',
-                              style: AppTypography.style(
-                                AppTextRole.placeholder,
-                                fontSize: 13,
-                                color: kOrgTextSecondary.withValues(alpha: 0.8),
-                                height: 1.4,
-                                letterSpacing: 0,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          // Dynamic Top Header Eyebrow Tag (Evaluator vs Finance Desk)
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-            decoration: BoxDecoration(
-              color: identity.isFinance
-                  ? const Color(0xFFE8F5E9)
-                  : const Color(0xFFF6F6F6),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: identity.isFinance
-                    ? const Color(0xFFB3F1C6)
-                    : kOrgHairline,
-              ),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  identity.isFinance
-                      ? Icons.account_balance_wallet_rounded
-                      : Icons.verified_user_rounded,
-                  size: 13,
-                  color: identity.isFinance
-                      ? const Color(0xFF0F4D2E)
-                      : kOrgPrimary,
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  identity.topEyebrow,
-                  style: AppTypography.style(
-                    AppTextRole.label,
-                    fontSize: 11,
-                    color: identity.isFinance
-                        ? const Color(0xFF0F4D2E)
-                        : kOrgTextPrimary,
-                    letterSpacing: 0.3,
-                    height: 1.3,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 12),
-          // Action button depending on role
-          if (identity.isOrgAdmin && screenWidth >= 980) ...[
-            ElevatedButton.icon(
-              onPressed: () {
-                setState(() => _selectedTab = 2);
-              },
-              icon: const Icon(
-                Icons.add_rounded,
-                size: 16,
-                color: Colors.white,
-              ),
-              label: Text(
-                'New Grant',
+  Widget _buildTopBar(BuildContext context, ProviderIdentityInfo identity) =>
+      Container(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          border: Border(bottom: BorderSide(color: kOrgHairline)),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Organization workspace',
                 style: AppTypography.style(
-                  AppTextRole.button,
-                  fontSize: 12.5,
-                  color: Colors.white,
+                  AppTextRole.navigation,
+                  fontSize: 13,
                   height: 1.3,
+                  color: kOrgTextSecondary,
                   letterSpacing: 0,
                 ),
               ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: kOrgPrimary,
-                elevation: 0,
-                minimumSize: const Size(0, 36),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 8,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-              ),
             ),
-            const SizedBox(width: 8),
-          ] else if (identity.isFinance && screenWidth >= 980) ...[
-            ElevatedButton.icon(
-              onPressed: () {
-                setState(() => _selectedTab = 4);
-              },
-              icon: const Icon(
-                Icons.payments_rounded,
-                size: 16,
-                color: Colors.white,
-              ),
-              label: Text(
-                'Disbursements',
-                style: AppTypography.style(
-                  AppTextRole.button,
-                  fontSize: 12.5,
-                  color: Colors.white,
-                  height: 1.3,
-                  letterSpacing: 0,
-                ),
-              ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF0F4D2E),
-                elevation: 0,
-                minimumSize: const Size(0, 36),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 8,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-              ),
+            const SizedBox(width: 12),
+            IconButton(
+              tooltip: 'Search (⌘K)',
+              onPressed: () => _openCommandPalette(context),
+              icon: const Icon(Icons.search_rounded, color: kOrgTextSecondary),
             ),
-            const SizedBox(width: 8),
           ],
-          // Sign out button
-          IconButton(
-            tooltip: 'Sign out',
-            icon: const Icon(Icons.logout_rounded, size: 20, color: kOrgError),
-            onPressed: () => _handleSignOut(context),
-          ),
-          const SizedBox(width: 8),
-          // Profile initials avatar
-          CircleAvatar(
-            radius: 16,
-            backgroundColor: kOrgPrimary,
-            child: Text(
-              identity.initials,
-              style: AppTypography.style(
-                AppTextRole.label,
-                fontSize: 11,
-                color: Colors.white,
-                height: 1.3,
-                letterSpacing: 0,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+        ),
+      );
 
   Widget _buildSidebarContent(
     BuildContext context,
@@ -597,39 +425,6 @@ class _OrgProviderShellState extends ConsumerState<OrgProviderShell> {
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 2.5,
-                  ),
-                  decoration: BoxDecoration(
-                    color: identity.isFinance
-                        ? const Color(0xFFE8F5E9)
-                        : const Color(0xFFE2E4E3),
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(
-                      color: identity.isFinance
-                          ? const Color(0xFFB3F1C6)
-                          : Colors.transparent,
-                    ),
-                  ),
-                  child: Text(
-                    identity.isOrgAdmin
-                        ? 'ORG ADMIN'
-                        : identity.isEvaluator
-                        ? 'REVIEWER'
-                        : 'FINANCE',
-                    style: AppTypography.style(
-                      AppTextRole.badge,
-                      fontSize: 8.5,
-                      color: identity.isFinance
-                          ? const Color(0xFF0F4D2E)
-                          : const Color(0xFF404942),
-                      height: 1.3,
-                      letterSpacing: 0,
-                    ),
                   ),
                 ),
                 if (isDrawer) ...[
@@ -811,46 +606,6 @@ class _OrgProviderShellState extends ConsumerState<OrgProviderShell> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Flexible(
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(6),
-                        onTap: () {
-                          setState(() => _selectedTab = 5);
-                          if (isDrawer) Navigator.of(context).pop();
-                        },
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 4,
-                            vertical: 4,
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(
-                                Icons.settings_outlined,
-                                size: 14,
-                                color: kOrgTextSecondary,
-                              ),
-                              const SizedBox(width: 4),
-                              Flexible(
-                                child: Text(
-                                  'Preferences',
-                                  style: AppTypography.style(
-                                    AppTextRole.button,
-                                    fontSize: 11.5,
-                                    color: kOrgTextSecondary,
-                                    height: 1.3,
-                                    letterSpacing: 0,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
                     Flexible(
                       child: InkWell(
                         borderRadius: BorderRadius.circular(6),
@@ -1488,7 +1243,10 @@ class _OrgCommandPaletteDialogState
                     ),
                     border: Border(top: BorderSide(color: kOrgHairline)),
                   ),
-                  child: Row(
+                  child: Wrap(
+                    spacing: 4,
+                    runSpacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Container(
                         padding: const EdgeInsets.symmetric(
@@ -1585,17 +1343,6 @@ class _OrgCommandPaletteDialogState
                           letterSpacing: 0,
                         ),
                       ),
-                      const Spacer(),
-                      Text(
-                        'Provider Command Center',
-                        style: AppTypography.style(
-                          AppTextRole.label,
-                          fontSize: 11,
-                          color: kOrgPrimary,
-                          height: 1.3,
-                          letterSpacing: 0,
-                        ),
-                      ),
                     ],
                   ),
                 ),
@@ -1634,8 +1381,7 @@ class _OrgCommandPaletteDialogState
   }) {
     return MouseRegion(
       onEnter: (_) => onHover?.call(),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 100),
+      child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
         decoration: BoxDecoration(
           color: isSelected

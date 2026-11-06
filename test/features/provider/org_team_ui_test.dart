@@ -1,3 +1,4 @@
+import 'package:scholaris/features/provider/presentation/org/org_provider_theme.dart';
 // test/features/provider/org_team_ui_test.dart
 //
 // UI Test Suite: OrgTeamView
@@ -86,37 +87,86 @@ void main() {
   }
 
   group('OrgTeamView UI Suite', () {
-    testWidgets('Renders KPI bento cards, role filter chips, and roster entries', (tester) async {
-      tester.view.physicalSize = const Size(1280, 800);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
+    testWidgets(
+      'Renders KPI bento cards, role filter chips, and roster entries',
+      (tester) async {
+        tester.view.physicalSize = const Size(1280, 800);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
 
-      await tester.pumpWidget(createWidget());
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(createWidget());
+        await tester.pumpAndSettle();
 
-      expect(find.text('Team & Reviewers'), findsOneWidget);
-      await tester.tap(find.text('Team summary'));
-      await tester.pumpAndSettle();
-      expect(find.text('TOTAL STAFF'), findsOneWidget);
-      expect(find.text('EVALUATORS'), findsOneWidget);
-      expect(find.text('DISBURSING'), findsOneWidget);
-      expect(find.text('ADMINS'), findsOneWidget);
+        expect(find.text('Team & Reviewers'), findsOneWidget);
+        await tester.tap(find.text('Team summary'));
+        await tester.pumpAndSettle();
+        expect(find.text('TOTAL STAFF'), findsOneWidget);
+        expect(find.text('EVALUATORS'), findsOneWidget);
+        expect(find.text('DISBURSING'), findsOneWidget);
+        expect(find.text('ADMINS'), findsOneWidget);
 
-      expect(find.text('All Roles'), findsOneWidget);
-      expect(find.text('Evaluators'), findsOneWidget);
-      expect(find.text('Finance'), findsOneWidget);
-      expect(find.text('Org Admins'), findsOneWidget);
+        expect(find.text('All Roles'), findsOneWidget);
+        expect(find.text('Evaluators'), findsOneWidget);
+        expect(find.text('Finance'), findsOneWidget);
+        expect(find.text('Org Admins'), findsOneWidget);
 
-      expect(find.text('Dr. Maria Santos'), findsOneWidget);
-      expect(find.text('Prof. Juan Reyes'), findsOneWidget);
-      expect(find.text('Elena Cruz'), findsOneWidget);
-      expect(find.text('Carlos Diaz'), findsOneWidget);
+        expect(find.text('Dr. Maria Santos'), findsOneWidget);
+        expect(find.text('Prof. Juan Reyes'), findsOneWidget);
+        expect(find.text('Elena Cruz'), findsOneWidget);
+        expect(find.text('Carlos Diaz'), findsOneWidget);
 
-      // 'Assign Grants' button should appear for active reviewer Prof. Juan Reyes
-      expect(find.text('Assign Grants'), findsOneWidget);
-    });
+        // 'Assign Grants' button should appear for active reviewer Prof. Juan Reyes
+        expect(find.text('Assign Grants'), findsOneWidget);
+      },
+    );
 
-    testWidgets('Tapping role filter chip filters displayed staff', (tester) async {
+    testWidgets(
+      'role metadata stays neutral while active states keep their meaning',
+      (tester) async {
+        tester.view.physicalSize = const Size(1280, 900);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        await tester.pumpWidget(createWidget());
+        await tester.pumpAndSettle();
+        for (final label in [
+          'ORGANIZATION ADMIN',
+          'ACADEMIC EVALUATOR',
+          'DISBURSING OFFICER',
+        ]) {
+          for (final element in find.text(label).evaluate()) {
+            expect((element.widget as Text).style!.color, kWorkspaceInk);
+            final containers = find.ancestor(
+              of: find.byWidget(element.widget),
+              matching: find.byType(Container),
+            );
+            expect(
+              tester
+                  .widgetList<Container>(containers)
+                  .any(
+                    (c) =>
+                        c.decoration is BoxDecoration &&
+                        (c.decoration! as BoxDecoration).color ==
+                            kWorkspaceSubtle,
+                  ),
+              isTrue,
+            );
+          }
+        }
+        expect(
+          tester
+              .widgetList<CircleAvatar>(find.byType(CircleAvatar))
+              .every((avatar) => avatar.backgroundColor == kWorkspaceSelected),
+          isTrue,
+        );
+        expect(find.text('ACTIVE'), findsNWidgets(3));
+        expect(find.text('INACTIVE'), findsOneWidget);
+      },
+    );
+
+    testWidgets('Tapping role filter chip filters displayed staff', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(1280, 800);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -153,7 +203,9 @@ void main() {
       expect(find.text('Dr. Maria Santos'), findsNothing);
     });
 
-    testWidgets('Tapping Assign Grants opens grant selector dialog', (tester) async {
+    testWidgets('Tapping Assign Grants opens grant selector dialog', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(1280, 800);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -167,32 +219,41 @@ void main() {
       await tester.tap(assignBtn);
       await tester.pumpAndSettle();
 
-      expect(find.text('Select Grant Program for Prof. Juan Reyes'), findsOneWidget);
+      expect(
+        find.text('Select Grant Program for Prof. Juan Reyes'),
+        findsOneWidget,
+      );
       expect(find.text('Ayala Future Leaders STEM Grant'), findsOneWidget);
     });
 
-    testWidgets('Responsive rendering: Zero overflow on narrow mobile (360x800)', (tester) async {
-      tester.view.physicalSize = const Size(360, 800);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
+    testWidgets(
+      'Responsive rendering: Zero overflow on narrow mobile (360x800)',
+      (tester) async {
+        tester.view.physicalSize = const Size(360, 800);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
 
-      await tester.pumpWidget(createWidget(size: const Size(360, 800)));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(createWidget(size: const Size(360, 800)));
+        await tester.pumpAndSettle();
 
-      expect(tester.takeException(), isNull);
-      expect(find.text('Team & Reviewers'), findsOneWidget);
-    });
+        expect(tester.takeException(), isNull);
+        expect(find.text('Team & Reviewers'), findsOneWidget);
+      },
+    );
 
-    testWidgets('Responsive rendering: Zero overflow on large mobile (440x956)', (tester) async {
-      tester.view.physicalSize = const Size(440, 956);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
+    testWidgets(
+      'Responsive rendering: Zero overflow on large mobile (440x956)',
+      (tester) async {
+        tester.view.physicalSize = const Size(440, 956);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
 
-      await tester.pumpWidget(createWidget(size: const Size(440, 956)));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(createWidget(size: const Size(440, 956)));
+        await tester.pumpAndSettle();
 
-      expect(tester.takeException(), isNull);
-      expect(find.text('Team & Reviewers'), findsOneWidget);
-    });
+        expect(tester.takeException(), isNull);
+        expect(find.text('Team & Reviewers'), findsOneWidget);
+      },
+    );
   });
 }

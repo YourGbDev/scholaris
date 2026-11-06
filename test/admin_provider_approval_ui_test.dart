@@ -102,6 +102,7 @@ void main() {
     Size size = const Size(1280, 800),
     double scale = 1,
     bool settle = true,
+    String? initialSelectedUserId,
   }) async {
     await t.binding.setSurfaceSize(size);
     addTearDown(() => t.binding.setSurfaceSize(null));
@@ -117,7 +118,7 @@ void main() {
                 .copyWith(textScaler: TextScaler.linear(scale)),
             child: child!,
           ),
-          home: const Scaffold(body: AdminProvidersTab()),
+          home: Scaffold(body: AdminProvidersTab(initialSelectedUserId: initialSelectedUserId)),
         ),
       ),
     );
@@ -139,6 +140,40 @@ void main() {
       expect(find.text('New person'), findsOneWidget);
     },
   );
+  testWidgets('desktop review keeps filtered queue and returns in place', (
+    t,
+  ) async {
+    await open(t, ReviewRepo());
+    await t.tap(find.widgetWithText(ChoiceChip, 'Organization'));
+    await t.pumpAndSettle();
+    await t.ensureVisible(find.byKey(const ValueKey('review-old')));
+    await t.tap(find.byKey(const ValueKey('review-old')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const ValueKey('provider-review-pane')), findsOneWidget);
+    expect(find.byType(Dialog), findsNothing);
+    expect(find.widgetWithText(ChoiceChip, 'Organization'), findsOneWidget);
+    expect(find.text('New person'), findsNothing);
+    await t.tap(find.byTooltip('Back to queue'));
+    await t.pumpAndSettle();
+    expect(find.byKey(const ValueKey('provider-review-pane')), findsNothing);
+    expect(
+      t
+          .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Organization'))
+          .selected,
+      isTrue,
+    );
+    expect(find.byKey(const ValueKey('review-old')), findsOneWidget);
+  });
+  testWidgets('preselected review can close without reopening on rebuild', (t) async {
+    await open(t, ReviewRepo(), initialSelectedUserId: 'old');
+    expect(find.byKey(const ValueKey('provider-review-pane')), findsOneWidget);
+    await t.tap(find.byTooltip('Back to queue'));
+    await t.pumpAndSettle();
+    expect(find.byKey(const ValueKey('provider-review-pane')), findsNothing);
+    await t.tap(find.widgetWithText(ChoiceChip, 'Individual'));
+    await t.pumpAndSettle();
+    expect(find.byKey(const ValueKey('provider-review-pane')), findsNothing);
+  });
   for (final decision in ['Approve', 'Reject']) {
     testWidgets(
       '$decision requires note and confirmation and uses real session',
@@ -204,7 +239,9 @@ void main() {
       await t.pumpAndSettle();
       await t.tap(find.byKey(const ValueKey('review-old')));
       await t.pumpAndSettle();
-      await t.ensureVisible(find.widgetWithText(OutlinedButton, 'Request changes'));
+      await t.ensureVisible(
+        find.widgetWithText(OutlinedButton, 'Request changes'),
+      );
       await t.tap(find.widgetWithText(OutlinedButton, 'Request changes'));
       await t.pumpAndSettle();
       expect(repo.calls, 0);
@@ -218,7 +255,9 @@ void main() {
         find.byType(TextField).last,
         'Please submit official BIR 2303 registration certificate.',
       );
-      await t.ensureVisible(find.widgetWithText(OutlinedButton, 'Request changes'));
+      await t.ensureVisible(
+        find.widgetWithText(OutlinedButton, 'Request changes'),
+      );
       await t.tap(find.widgetWithText(OutlinedButton, 'Request changes'));
       await t.pumpAndSettle();
       expect(repo.calls, 0);
@@ -227,7 +266,10 @@ void main() {
       expect(repo.calls, 1);
       expect(repo.actor, 'real-admin');
       expect(repo.decision, 'changes_requested');
-      expect(repo.note, 'Please submit official BIR 2303 registration certificate.');
+      expect(
+        repo.note,
+        'Please submit official BIR 2303 registration certificate.',
+      );
     },
   );
   testWidgets('failure preserves notes and permits retry', (t) async {

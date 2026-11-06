@@ -238,8 +238,8 @@ class PlatformOverviewScreen extends ConsumerWidget {
             color: kSeqSurfaceContainerHighest.withValues(alpha: 0.8),
             borderRadius: BorderRadius.circular(999),
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
+          child: Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Container(
                 width: 6,
@@ -331,10 +331,7 @@ class PlatformOverviewScreen extends ConsumerWidget {
         children: [
           for (int i = 0; i < heroCards.length; i++) ...[
             if (i > 0) const SizedBox(height: 12),
-            StaggeredListItem(
-              index: i,
-              child: _buildHeroCard(context, item: heroCards[i]),
-            ),
+            _buildHeroCard(context, item: heroCards[i]),
           ],
         ],
       );
@@ -344,12 +341,7 @@ class PlatformOverviewScreen extends ConsumerWidget {
       children: [
         for (int i = 0; i < heroCards.length; i++) ...[
           if (i > 0) const SizedBox(width: 16),
-          Expanded(
-            child: StaggeredListItem(
-              index: i,
-              child: _buildHeroCard(context, item: heroCards[i]),
-            ),
-          ),
+          Expanded(child: _buildHeroCard(context, item: heroCards[i])),
         ],
       ],
     );
@@ -411,6 +403,7 @@ class PlatformOverviewScreen extends ConsumerWidget {
                     const SizedBox(width: 2),
                     Expanded(
                       child: CountUpAnimation(
+                        immediate: true,
                         targetValue: item.targetValue,
                         duration: const Duration(milliseconds: 800),
                         style: seqTabularFigures(
@@ -427,6 +420,7 @@ class PlatformOverviewScreen extends ConsumerWidget {
                   ],
                 )
               : CountUpAnimation(
+                  immediate: true,
                   targetValue: item.targetValue,
                   duration: const Duration(milliseconds: 800),
                   style: seqTabularFigures(
@@ -490,10 +484,7 @@ class PlatformOverviewScreen extends ConsumerWidget {
         children: [
           for (int i = 0; i < secondaryCards.length; i++) ...[
             if (i > 0) const SizedBox(height: 12),
-            StaggeredListItem(
-              index: 3 + i,
-              child: _buildSecondaryCard(context, item: secondaryCards[i]),
-            ),
+            _buildSecondaryCard(context, item: secondaryCards[i]),
           ],
         ],
       );
@@ -504,10 +495,7 @@ class PlatformOverviewScreen extends ConsumerWidget {
         for (int i = 0; i < secondaryCards.length; i++) ...[
           if (i > 0) const SizedBox(width: 16),
           Expanded(
-            child: StaggeredListItem(
-              index: 3 + i,
-              child: _buildSecondaryCard(context, item: secondaryCards[i]),
-            ),
+            child: _buildSecondaryCard(context, item: secondaryCards[i]),
           ),
         ],
       ],
@@ -551,6 +539,7 @@ class PlatformOverviewScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 6),
                 CountUpAnimation(
+                  immediate: true,
                   targetValue: item.count,
                   duration: const Duration(milliseconds: 800),
                   style: seqTabularFigures(
@@ -622,10 +611,7 @@ class PlatformOverviewScreen extends ConsumerWidget {
         children: [
           for (int i = 0; i < systemCards.length; i++) ...[
             if (i > 0) const SizedBox(height: 10),
-            StaggeredListItem(
-              index: 5 + i,
-              child: _buildSystemCard(context, item: systemCards[i]),
-            ),
+            _buildSystemCard(context, item: systemCards[i]),
           ],
         ],
       );
@@ -635,12 +621,7 @@ class PlatformOverviewScreen extends ConsumerWidget {
       children: [
         for (int i = 0; i < systemCards.length; i++) ...[
           if (i > 0) const SizedBox(width: 12),
-          Expanded(
-            child: StaggeredListItem(
-              index: 5 + i,
-              child: _buildSystemCard(context, item: systemCards[i]),
-            ),
-          ),
+          Expanded(child: _buildSystemCard(context, item: systemCards[i])),
         ],
       ],
     );
@@ -691,6 +672,7 @@ class PlatformOverviewScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 8),
           CountUpAnimation(
+            immediate: true,
             targetValue: item.count,
             duration: const Duration(milliseconds: 800),
             style: seqTabularFigures(

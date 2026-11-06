@@ -1074,7 +1074,9 @@ class _OrgDisbursementsTabState extends ConsumerState<OrgDisbursementsTab> {
         final idMatch =
             app.id.toLowerCase().contains(q) ||
             app.userId.toLowerCase().contains(q);
-        if (!nameMatch && !schoolMatch && !courseMatch && !idMatch) return false;
+        if (!nameMatch && !schoolMatch && !courseMatch && !idMatch) {
+          return false;
+        }
       }
 
       return true;
@@ -1408,227 +1410,215 @@ class _OrgDisbursementsTabState extends ConsumerState<OrgDisbursementsTab> {
         ? (disbursedYtd / totalCommitted)
         : 0.0;
 
-    final card1 = StaggeredListItem(
-      index: 0,
-      child: _buildTreasuryCard(
-        title: 'TOTAL COMMITTED BUDGET',
-        value: _formatCurrency(totalCommitted),
-        numericValue: totalCommitted,
-        prefix: '₱',
-        icon: Icons.account_balance_outlined,
-        iconBg: const Color(0xFFF6F6F6),
-        iconColor: kOrgPrimary,
-        bottomWidget: Wrap(
-          spacing: 6,
-          runSpacing: 4,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-              decoration: BoxDecoration(
-                color: const Color(0xFFE8E8E8),
-                borderRadius: BorderRadius.circular(12),
+    final card1 = _buildTreasuryCard(
+      title: 'TOTAL COMMITTED BUDGET',
+      value: _formatCurrency(totalCommitted),
+      numericValue: totalCommitted,
+      prefix: '₱',
+      icon: Icons.account_balance_outlined,
+      iconBg: const Color(0xFFF6F6F6),
+      iconColor: kOrgPrimary,
+      bottomWidget: Wrap(
+        spacing: 6,
+        runSpacing: 4,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+            decoration: BoxDecoration(
+              color: const Color(0xFFE8E8E8),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Text(
+              '2 Planned Tranches',
+              style: AppTypography.style(
+                AppTextRole.badge,
+                fontSize: 10.5,
+                color: kOrgTextSecondary,
+                height: 1.4,
+                letterSpacing: 0,
               ),
-              child: Text(
-                '2 Planned Tranches',
+            ),
+          ),
+          Text(
+            'Endowment Allocation',
+            style: AppTypography.style(
+              AppTextRole.label,
+              fontSize: 11,
+              color: kOrgTextSecondary,
+              height: 1.4,
+              letterSpacing: 0,
+            ),
+          ),
+        ],
+      ),
+    );
+
+    final card2 = _buildTreasuryCard(
+      title: 'DISBURSED YEAR-TO-DATE',
+      value: _formatCurrency(disbursedYtd),
+      numericValue: disbursedYtd,
+      prefix: '₱',
+      valueColor: kOrgPrimary,
+      icon: Icons.check_circle_rounded,
+      iconBg: const Color(0xFFB3F1C6).withValues(alpha: 0.4),
+      iconColor: kOrgPrimary,
+      bottomWidget: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: 6,
+            runSpacing: 4,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                '${(pctExecuted * 100).toStringAsFixed(1)}% Executed',
                 style: AppTypography.style(
                   AppTextRole.badge,
+                  fontSize: 10.5,
+                  color: kOrgPrimary,
+                  height: 1.4,
+                  letterSpacing: 0,
+                ),
+              ),
+              Text(
+                '${_formatCompactCurrency(disbursedYtd)} / ${_formatCompactCurrency(totalCommitted)}',
+                style: AppTypography.style(
+                  AppTextRole.metric,
                   fontSize: 10.5,
                   color: kOrgTextSecondary,
                   height: 1.4,
                   letterSpacing: 0,
                 ),
               ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: Container(
+              height: 6,
+              width: double.infinity,
+              color: const Color(0xFFE8E8E8),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: FractionallySizedBox(
+                  widthFactor: pctExecuted.clamp(0.0, 1.0),
+                  child: Container(color: kOrgPrimary),
+                ),
+              ),
             ),
-            Text(
-              'Endowment Allocation',
+          ),
+        ],
+      ),
+    );
+
+    final card3 = _buildTreasuryCard(
+      title: 'UPCOMING MIDTERM RELEASE',
+      value: _formatCurrency(upcomingMidterm),
+      numericValue: upcomingMidterm,
+      prefix: '₱',
+      icon: Icons.pending_actions_rounded,
+      iconBg: const Color(0xFFD8E2FF).withValues(alpha: 0.5),
+      iconColor: const Color(0xFF0058BC),
+      bottomWidget: Wrap(
+        spacing: 6,
+        runSpacing: 4,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFDDBB),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Text(
+              'Scheduled: Nov 15',
               style: AppTypography.style(
-                AppTextRole.label,
-                fontSize: 11,
-                color: kOrgTextSecondary,
+                AppTextRole.badge,
+                fontSize: 10,
+                color: const Color(0xFF623A00),
                 height: 1.4,
                 letterSpacing: 0,
               ),
             ),
-          ],
-        ),
+          ),
+          Text(
+            'Tranche 2',
+            style: AppTypography.style(
+              AppTextRole.label,
+              fontSize: 11,
+              color: kOrgTextSecondary,
+              height: 1.4,
+              letterSpacing: 0,
+            ),
+          ),
+        ],
       ),
     );
 
-    final card2 = StaggeredListItem(
-      index: 1,
-      child: _buildTreasuryCard(
-        title: 'DISBURSED YEAR-TO-DATE',
-        value: _formatCurrency(disbursedYtd),
-        numericValue: disbursedYtd,
-        prefix: '₱',
-        valueColor: kOrgPrimary,
-        icon: Icons.check_circle_rounded,
-        iconBg: const Color(0xFFB3F1C6).withValues(alpha: 0.4),
-        iconColor: kOrgPrimary,
-        bottomWidget: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Wrap(
-              spacing: 6,
-              runSpacing: 4,
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Text(
-                  '${(pctExecuted * 100).toStringAsFixed(1)}% Executed',
-                  style: AppTypography.style(
-                    AppTextRole.badge,
-                    fontSize: 10.5,
-                    color: kOrgPrimary,
-                    height: 1.4,
-                    letterSpacing: 0,
+    final card4 = _buildTreasuryCard(
+      title: 'CONFIRMED SCHOLARS FUNDED',
+      value: '$totalScholars ${totalScholars == 1 ? 'Scholar' : 'Scholars'}',
+      numericValue: totalScholars,
+      icon: Icons.school_outlined,
+      iconBg: const Color(0xFFF6F6F6),
+      iconColor: kOrgTextPrimary,
+      bottomWidget: Wrap(
+        spacing: 6,
+        runSpacing: 4,
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 24,
+                height: 24,
+                decoration: const BoxDecoration(
+                  color: kOrgPrimary,
+                  shape: BoxShape.circle,
+                ),
+                child: Center(
+                  child: Text(
+                    'SC',
+                    style: AppTypography.style(
+                      AppTextRole.label,
+                      fontSize: 10,
+                      color: Colors.white,
+                      height: 1.4,
+                      letterSpacing: 0,
+                    ),
                   ),
                 ),
+              ),
+              const SizedBox(width: 6),
+              if (totalScholars > 1)
                 Text(
-                  '${_formatCompactCurrency(disbursedYtd)} / ${_formatCompactCurrency(totalCommitted)}',
+                  '+${totalScholars - 1}',
                   style: AppTypography.style(
-                    AppTextRole.metric,
-                    fontSize: 10.5,
+                    AppTextRole.badge,
+                    fontSize: 11,
                     color: kOrgTextSecondary,
                     height: 1.4,
                     letterSpacing: 0,
                   ),
                 ),
-              ],
+            ],
+          ),
+          Text(
+            '100% Enrollment Verified',
+            style: AppTypography.style(
+              AppTextRole.badge,
+              fontSize: 10.5,
+              color: kOrgPrimary,
+              height: 1.4,
+              letterSpacing: 0,
             ),
-            const SizedBox(height: 6),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(4),
-              child: Container(
-                height: 6,
-                width: double.infinity,
-                color: const Color(0xFFE8E8E8),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: FractionallySizedBox(
-                    widthFactor: pctExecuted.clamp(0.0, 1.0),
-                    child: Container(color: kOrgPrimary),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-
-    final card3 = StaggeredListItem(
-      index: 2,
-      child: _buildTreasuryCard(
-        title: 'UPCOMING MIDTERM RELEASE',
-        value: _formatCurrency(upcomingMidterm),
-        numericValue: upcomingMidterm,
-        prefix: '₱',
-        icon: Icons.pending_actions_rounded,
-        iconBg: const Color(0xFFD8E2FF).withValues(alpha: 0.5),
-        iconColor: const Color(0xFF0058BC),
-        bottomWidget: Wrap(
-          spacing: 6,
-          runSpacing: 4,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-              decoration: BoxDecoration(
-                color: const Color(0xFFFFDDBB),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Text(
-                'Scheduled: Nov 15',
-                style: AppTypography.style(
-                  AppTextRole.badge,
-                  fontSize: 10,
-                  color: const Color(0xFF623A00),
-                  height: 1.4,
-                  letterSpacing: 0,
-                ),
-              ),
-            ),
-            Text(
-              'Tranche 2',
-              style: AppTypography.style(
-                AppTextRole.label,
-                fontSize: 11,
-                color: kOrgTextSecondary,
-                height: 1.4,
-                letterSpacing: 0,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-
-    final card4 = StaggeredListItem(
-      index: 3,
-      child: _buildTreasuryCard(
-        title: 'CONFIRMED SCHOLARS FUNDED',
-        value: '$totalScholars ${totalScholars == 1 ? 'Scholar' : 'Scholars'}',
-        numericValue: totalScholars,
-        icon: Icons.school_outlined,
-        iconBg: const Color(0xFFF6F6F6),
-        iconColor: kOrgTextPrimary,
-        bottomWidget: Wrap(
-          spacing: 6,
-          runSpacing: 4,
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 24,
-                  height: 24,
-                  decoration: const BoxDecoration(
-                    color: kOrgPrimary,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Center(
-                    child: Text(
-                      'SC',
-                      style: AppTypography.style(
-                        AppTextRole.label,
-                        fontSize: 10,
-                        color: Colors.white,
-                        height: 1.4,
-                        letterSpacing: 0,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 6),
-                if (totalScholars > 1)
-                  Text(
-                    '+${totalScholars - 1}',
-                    style: AppTypography.style(
-                      AppTextRole.badge,
-                      fontSize: 11,
-                      color: kOrgTextSecondary,
-                      height: 1.4,
-                      letterSpacing: 0,
-                    ),
-                  ),
-              ],
-            ),
-            Text(
-              '100% Enrollment Verified',
-              style: AppTypography.style(
-                AppTextRole.badge,
-                fontSize: 10.5,
-                color: kOrgPrimary,
-                height: 1.4,
-                letterSpacing: 0,
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
 
@@ -1720,37 +1710,33 @@ class _OrgDisbursementsTabState extends ConsumerState<OrgDisbursementsTab> {
             ],
           ),
           const SizedBox(height: 12),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: numericValue != null
-                ? OrgMetricCount(
-                    motionId: 'disbursements.$title',
-                    targetValue: numericValue,
-                    prefix: prefix ?? '',
-                    style: orgTabularFigures(
-                      AppTypography.style(
-                        AppTextRole.metric,
-                        fontSize: 22,
-                        color: valueColor ?? kOrgTextPrimary,
-                        letterSpacing: -0.5,
-                        height: 1.4,
-                      ),
-                    ),
-                  )
-                : Text(
-                    value,
-                    style: orgTabularFigures(
-                      AppTypography.style(
-                        AppTextRole.metric,
-                        fontSize: 22,
-                        color: valueColor ?? kOrgTextPrimary,
-                        letterSpacing: -0.5,
-                        height: 1.4,
-                      ),
+          numericValue != null
+              ? OrgMetricCount(
+                  motionId: 'disbursements.$title',
+                  targetValue: numericValue,
+                  prefix: prefix ?? '',
+                  style: orgTabularFigures(
+                    AppTypography.style(
+                      AppTextRole.metric,
+                      fontSize: 22,
+                      color: valueColor ?? kOrgTextPrimary,
+                      letterSpacing: -0.5,
+                      height: 1.4,
                     ),
                   ),
-          ),
+                )
+              : Text(
+                  value,
+                  style: orgTabularFigures(
+                    AppTypography.style(
+                      AppTextRole.metric,
+                      fontSize: 22,
+                      color: valueColor ?? kOrgTextPrimary,
+                      letterSpacing: -0.5,
+                      height: 1.4,
+                    ),
+                  ),
+                ),
           const SizedBox(height: 12),
           bottomWidget,
         ],
@@ -2423,7 +2409,9 @@ class _OrgDisbursementsTabState extends ConsumerState<OrgDisbursementsTab> {
                             letterSpacing: 0,
                           ),
                           onChanged: (val) {
-                            if (val != null) setState(() => _selectedGrantTrack = val);
+                            if (val != null) {
+                              setState(() => _selectedGrantTrack = val);
+                            }
                           },
                           items: [
                             const DropdownMenuItem(

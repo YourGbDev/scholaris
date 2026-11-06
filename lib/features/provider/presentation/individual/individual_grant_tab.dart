@@ -13,6 +13,7 @@ import '../../../applications/providers/applications_provider.dart';
 import '../../../scholarships/models/scholarship.dart';
 import '../../providers/provider_scholarships_provider.dart';
 import '../org/org_provider_theme.dart';
+import '../../../../shared/theme/app_theme.dart' show kSoftCardDecoration;
 import '../scholarship_form_screen.dart';
 
 import 'package:scholaris/shared/theme/app_motion.dart';
@@ -149,11 +150,7 @@ class IndividualGrantTab extends ConsumerWidget {
                   if (scholarships.isEmpty)
                     Container(
                       padding: const EdgeInsets.all(32),
-                      decoration: BoxDecoration(
-                        color: kOrgSurfaceWhite,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: kOrgBorder),
-                      ),
+                      decoration: kSoftCardDecoration,
                       child: Column(
                         children: [
                           const Icon(
@@ -210,7 +207,6 @@ class IndividualGrantTab extends ConsumerWidget {
                     )
                   else
                     ...scholarships.asMap().entries.map((entry) {
-                      final index = entry.key;
                       final s = entry.value;
                       final targetApps = apps
                           .where((a) => a.scholarshipId == s.id)
@@ -236,255 +232,235 @@ class IndividualGrantTab extends ConsumerWidget {
                           ? 'Expired'
                           : 'Active Grant';
 
-                      return StaggeredListItem(
-                        index: index,
-                        child: Container(
-                          margin: const EdgeInsets.only(bottom: 14),
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            color: kOrgSurfaceWhite,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: kOrgBorder),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.02),
-                                offset: const Offset(0, 2),
-                                blurRadius: 4,
-                              ),
-                            ],
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Wrap(
-                                alignment: WrapAlignment.spaceBetween,
-                                spacing: 24,
-                                runSpacing: 16,
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                      vertical: 4,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: kOrgBadgeApprovedBg,
-                                      borderRadius: BorderRadius.circular(4),
-                                    ),
-                                    child: Text(
-                                      status,
-                                      style: AppTypography.style(
-                                        AppTextRole.badge,
-                                        fontSize: 10,
-                                        color: kOrgBadgeApprovedText,
-                                        height: 1.3,
-                                        letterSpacing: 0,
-                                      ),
-                                    ),
+                      return Container(
+                        margin: const EdgeInsets.only(bottom: 14),
+                        padding: const EdgeInsets.all(16),
+                        decoration: kSoftCardDecoration,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Wrap(
+                              alignment: WrapAlignment.spaceBetween,
+                              spacing: 24,
+                              runSpacing: 16,
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 4,
                                   ),
-                                  Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      PressableScale(
-                                        scale: 0.95,
-                                        child: IconButton(
-                                          icon: const Icon(
-                                            Icons.qr_code_rounded,
-                                            size: 18,
-                                            color: kOrgPrimary,
-                                          ),
-                                          tooltip: 'Show QR Code',
-                                          onPressed: () =>
-                                              showScholarshipQrDialog(
-                                                context,
-                                                s,
-                                              ),
-                                        ),
-                                      ),
-                                      PressableScale(
-                                        scale: 0.95,
-                                        child: IconButton(
-                                          icon: const Icon(
-                                            Icons.edit_outlined,
-                                            size: 16,
-                                            color: kOrgTextMuted,
-                                          ),
-                                          tooltip: 'Edit Grant',
-                                          onPressed: () =>
-                                              _openEditScreen(context, s),
-                                        ),
-                                      ),
-                                    ],
+                                  decoration: BoxDecoration(
+                                    color: kOrgBadgeApprovedBg,
+                                    borderRadius: BorderRadius.circular(4),
                                   ),
-                                ],
-                              ),
-                              const SizedBox(height: 6),
-                              Text(
-                                s.title,
-                                style: AppTypography.style(
-                                  AppTextRole.cardTitle,
-                                  fontSize: 16,
-                                  height: 1.2,
-                                  color: kOrgTextPrimary,
-                                  letterSpacing: -0.15,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                s.description ?? '',
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppTypography.style(
-                                  AppTextRole.body,
-                                  fontSize: 12,
-                                  color: kOrgTextSecondary,
-                                  height: 1.4,
-                                  letterSpacing: 0,
-                                ),
-                              ),
-                              const SizedBox(height: 12),
-                              Wrap(
-                                alignment: WrapAlignment.spaceBetween,
-                                spacing: 24,
-                                runSpacing: 16,
-                                children: [
-                                  Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        'GRANT STIPEND',
-                                        style: AppTypography.style(
-                                          AppTextRole.label,
-                                          fontSize: 9,
-                                          color: kOrgTextMuted,
-                                          height: 1.3,
-                                          letterSpacing: 0,
-                                        ),
-                                      ),
-                                      Text(
-                                        '${s.formattedAmount} ${s.formattedFrequency}',
-                                        style: AppTypography.style(
-                                          AppTextRole.metric,
-                                          fontSize: 16,
-                                          color: kOrgPrimary,
-                                          height: 1.2,
-                                          letterSpacing: -0.15,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  Column(
-                                    crossAxisAlignment: CrossAxisAlignment.end,
-                                    children: [
-                                      Text(
-                                        'SCHOLAR CAPACITY',
-                                        style: AppTypography.style(
-                                          AppTextRole.label,
-                                          fontSize: 9,
-                                          color: kOrgTextMuted,
-                                          height: 1.3,
-                                          letterSpacing: 0,
-                                        ),
-                                      ),
-                                      if (incomingAppsAsync.isLoading)
-                                        const Text('Checking capacity…')
-                                      else if (incomingAppsAsync.hasError)
-                                        Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.end,
-                                          children: [
-                                            const Text('Capacity unavailable'),
-                                            TextButton(
-                                              onPressed: () => ref.invalidate(
-                                                incomingApplicationsProvider,
-                                              ),
-                                              child: const Text(
-                                                'Retry capacity',
-                                              ),
-                                            ),
-                                          ],
-                                        )
-                                      else if (totalSlots == null)
-                                        Text(
-                                          '$approvedCount approved · Capacity not set',
-                                        )
-                                      else
-                                        Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Text(
-                                              '$approvedCount',
-                                              style: AppTypography.style(
-                                                AppTextRole.metric,
-                                                fontSize: 14,
-                                                height: 1.2,
-                                                color: kOrgTextPrimary,
-                                                letterSpacing: -0.15,
-                                              ),
-                                            ),
-                                            Text(
-                                              ' / $totalSlots Slot${totalSlots == 1 ? '' : 's'}',
-                                              style: AppTypography.style(
-                                                AppTextRole.caption,
-                                                fontSize: 14,
-                                                height: 1.2,
-                                                color: kOrgTextPrimary,
-                                                letterSpacing: -0.15,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 8),
-                              if (!incomingAppsAsync.isLoading &&
-                                  !incomingAppsAsync.hasError &&
-                                  totalSlots != null)
-                                ClipRRect(
-                                  borderRadius: BorderRadius.circular(4),
-                                  child: LinearProgressIndicator(
-                                    value: fillRatio,
-                                    minHeight: 6,
-                                    backgroundColor: kOrgBorder,
-                                    valueColor:
-                                        const AlwaysStoppedAnimation<Color>(
-                                          kOrgPrimary,
-                                        ),
-                                  ),
-                                ),
-                              const SizedBox(height: 12),
-                              Wrap(
-                                alignment: WrapAlignment.spaceBetween,
-                                spacing: 16,
-                                runSpacing: 8,
-                                children: [
-                                  Text(
-                                    'GWA ≤ ${s.minGpa.toStringAsFixed(2)} requirement',
+                                  child: Text(
+                                    status,
                                     style: AppTypography.style(
-                                      AppTextRole.caption,
-                                      fontSize: 11,
-                                      color: kOrgTextSecondary,
-                                      height: 1.4,
+                                      AppTextRole.badge,
+                                      fontSize: 10,
+                                      color: kOrgBadgeApprovedText,
+                                      height: 1.3,
                                       letterSpacing: 0,
                                     ),
                                   ),
-                                  if (status == 'Active Grant' && daysLeft >= 0)
+                                ),
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    PressableScale(
+                                      scale: 0.95,
+                                      child: IconButton(
+                                        icon: const Icon(
+                                          Icons.qr_code_rounded,
+                                          size: 18,
+                                          color: kOrgPrimary,
+                                        ),
+                                        tooltip: 'Show QR Code',
+                                        onPressed: () =>
+                                            showScholarshipQrDialog(context, s),
+                                      ),
+                                    ),
+                                    PressableScale(
+                                      scale: 0.95,
+                                      child: IconButton(
+                                        icon: const Icon(
+                                          Icons.edit_outlined,
+                                          size: 16,
+                                          color: kOrgTextMuted,
+                                        ),
+                                        tooltip: 'Edit Grant',
+                                        onPressed: () =>
+                                            _openEditScreen(context, s),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              s.title,
+                              style: AppTypography.style(
+                                AppTextRole.cardTitle,
+                                fontSize: 16,
+                                height: 1.2,
+                                color: kOrgTextPrimary,
+                                letterSpacing: -0.15,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              s.description ?? '',
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.style(
+                                AppTextRole.body,
+                                fontSize: 12,
+                                color: kOrgTextSecondary,
+                                height: 1.4,
+                                letterSpacing: 0,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            Wrap(
+                              alignment: WrapAlignment.spaceBetween,
+                              spacing: 24,
+                              runSpacing: 16,
+                              children: [
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
                                     Text(
-                                      '$daysLeft days left',
+                                      'GRANT STIPEND',
                                       style: AppTypography.style(
-                                        AppTextRole.badge,
-                                        fontSize: 10,
-                                        color: kOrgPrimary,
+                                        AppTextRole.label,
+                                        fontSize: 9,
+                                        color: kOrgTextMuted,
                                         height: 1.3,
                                         letterSpacing: 0,
                                       ),
                                     ),
-                                ],
+                                    Text(
+                                      '${s.formattedAmount} ${s.formattedFrequency}',
+                                      style: AppTypography.style(
+                                        AppTextRole.metric,
+                                        fontSize: 16,
+                                        color: kOrgPrimary,
+                                        height: 1.2,
+                                        letterSpacing: -0.15,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    Text(
+                                      'SCHOLAR CAPACITY',
+                                      style: AppTypography.style(
+                                        AppTextRole.label,
+                                        fontSize: 9,
+                                        color: kOrgTextMuted,
+                                        height: 1.3,
+                                        letterSpacing: 0,
+                                      ),
+                                    ),
+                                    if (incomingAppsAsync.isLoading)
+                                      const Text('Checking capacity…')
+                                    else if (incomingAppsAsync.hasError)
+                                      Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.end,
+                                        children: [
+                                          const Text('Capacity unavailable'),
+                                          TextButton(
+                                            onPressed: () => ref.invalidate(
+                                              incomingApplicationsProvider,
+                                            ),
+                                            child: const Text('Retry capacity'),
+                                          ),
+                                        ],
+                                      )
+                                    else if (totalSlots == null)
+                                      Text(
+                                        '$approvedCount approved · Capacity not set',
+                                      )
+                                    else
+                                      Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Text(
+                                            '$approvedCount',
+                                            style: AppTypography.style(
+                                              AppTextRole.metric,
+                                              fontSize: 14,
+                                              height: 1.2,
+                                              color: kOrgTextPrimary,
+                                              letterSpacing: -0.15,
+                                            ),
+                                          ),
+                                          Text(
+                                            ' / $totalSlots Slot${totalSlots == 1 ? '' : 's'}',
+                                            style: AppTypography.style(
+                                              AppTextRole.caption,
+                                              fontSize: 14,
+                                              height: 1.2,
+                                              color: kOrgTextPrimary,
+                                              letterSpacing: -0.15,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            if (!incomingAppsAsync.isLoading &&
+                                !incomingAppsAsync.hasError &&
+                                totalSlots != null)
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(4),
+                                child: LinearProgressIndicator(
+                                  value: fillRatio,
+                                  minHeight: 6,
+                                  backgroundColor: kOrgBorder,
+                                  valueColor:
+                                      const AlwaysStoppedAnimation<Color>(
+                                        kOrgPrimary,
+                                      ),
+                                ),
                               ),
-                            ],
-                          ),
+                            const SizedBox(height: 12),
+                            Wrap(
+                              alignment: WrapAlignment.spaceBetween,
+                              spacing: 16,
+                              runSpacing: 8,
+                              children: [
+                                Text(
+                                  'GWA ≤ ${s.minGpa.toStringAsFixed(2)} requirement',
+                                  style: AppTypography.style(
+                                    AppTextRole.caption,
+                                    fontSize: 11,
+                                    color: kOrgTextSecondary,
+                                    height: 1.4,
+                                    letterSpacing: 0,
+                                  ),
+                                ),
+                                if (status == 'Active Grant' && daysLeft >= 0)
+                                  Text(
+                                    '$daysLeft days left',
+                                    style: AppTypography.style(
+                                      AppTextRole.badge,
+                                      fontSize: 10,
+                                      color: kOrgPrimary,
+                                      height: 1.3,
+                                      letterSpacing: 0,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ],
                         ),
                       );
                     }),
@@ -515,11 +491,7 @@ class IndividualGrantTab extends ConsumerWidget {
           (i) => Container(
             margin: const EdgeInsets.only(bottom: 14),
             padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: kOrgSurfaceWhite,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: kOrgBorder),
-            ),
+            decoration: kSoftCardDecoration,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: const [

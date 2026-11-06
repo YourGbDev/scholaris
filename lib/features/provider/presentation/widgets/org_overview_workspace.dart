@@ -322,29 +322,6 @@ class OrgOverviewWorkspace extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 28),
-                LayoutBuilder(
-                  builder: (context, metricsBox) => Wrap(
-                    spacing: 16,
-                    runSpacing: 16,
-                    children: [
-                      for (final metric in [
-                        _metric('Applications received', applicationCount),
-                        _metric('Decisions recorded', decidedCount),
-                        _metric(
-                          'Active programs',
-                          scholarships.where((s) => s.isActive).length,
-                        ),
-                      ])
-                        SizedBox(
-                          width: compact
-                              ? metricsBox.maxWidth
-                              : (metricsBox.maxWidth - 32) / 3,
-                          child: metric,
-                        ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 28),
                 ProviderOverviewCard(
                   padding: const EdgeInsets.all(24),
                   child: Column(
@@ -393,7 +370,30 @@ class OrgOverviewWorkspace extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(height: 36),
+                const SizedBox(height: 24),
+                LayoutBuilder(
+                  builder: (context, metricsBox) => Wrap(
+                    spacing: 16,
+                    runSpacing: 16,
+                    children: [
+                      for (final metric in [
+                        _metric('Applications received', applicationCount),
+                        _metric('Decisions recorded', decidedCount),
+                        _metric(
+                          'Active programs',
+                          scholarships.where((s) => s.isActive).length,
+                        ),
+                      ])
+                        SizedBox(
+                          width: compact
+                              ? metricsBox.maxWidth
+                              : (metricsBox.maxWidth - 32) / 3,
+                          child: metric,
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 32),
                 if (compact) ...[
                   programs,
                   const SizedBox(height: 32),
@@ -415,28 +415,32 @@ class OrgOverviewWorkspace extends StatelessWidget {
     },
   );
 
-  Widget _metric(String label, int count) => ProviderOverviewCard(
-    heading: Text(
-      label,
-      style: AppTypography.style(
-        AppTextRole.label,
-        fontSize: 13,
-        color: kOrgTextSecondary,
-        height: 1.4,
-        letterSpacing: 0,
+  Widget _metric(String label, int count) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        label,
+        style: AppTypography.style(
+          AppTextRole.label,
+          fontSize: 13,
+          color: kOrgTextSecondary,
+          height: 1.4,
+          letterSpacing: 0,
+        ),
       ),
-    ),
-    child: OrgMetricCount(
-      motionId: 'overview.$label',
-      targetValue: count,
-      style: AppTypography.style(
-        AppTextRole.metric,
-        fontSize: 28,
-        height: 1.2,
-        color: kOrgTextPrimary,
-        letterSpacing: -0.3,
+      const SizedBox(height: 6),
+      OrgMetricCount(
+        motionId: 'overview.$label',
+        targetValue: count,
+        style: AppTypography.style(
+          AppTextRole.metric,
+          fontSize: 28,
+          height: 1.2,
+          color: kOrgTextPrimary,
+          letterSpacing: -0.3,
+        ),
       ),
-    ),
+    ],
   );
   Widget _sectionHeading(String title, [Widget? action]) => Wrap(
     crossAxisAlignment: WrapCrossAlignment.center,

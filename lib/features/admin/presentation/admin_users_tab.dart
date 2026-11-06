@@ -166,14 +166,18 @@ class _AdminUsersTabState extends ConsumerState<AdminUsersTab> {
                 filtered = filtered.where((u) {
                   if (u.status == 'deactivated') return false;
                   if (u.role == 'student') return u.setupComplete;
-                  if (u.role == 'provider') return verifMap[u.id]?.status == 'approved';
+                  if (u.role == 'provider') {
+                    return verifMap[u.id]?.status == 'approved';
+                  }
                   return true;
                 }).toList();
               } else if (_selectedStatus == 'pending') {
                 filtered = filtered.where((u) {
                   if (u.status == 'deactivated') return false;
                   if (u.role == 'student') return !u.setupComplete;
-                  if (u.role == 'provider') return verifMap[u.id]?.status == 'pending';
+                  if (u.role == 'provider') {
+                    return verifMap[u.id]?.status == 'pending';
+                  }
                   return false;
                 }).toList();
               }
@@ -232,20 +236,6 @@ class _AdminUsersTabState extends ConsumerState<AdminUsersTab> {
           _buildTopIdentityBar(context, filtered, verifMap),
           const SizedBox(height: 24),
 
-          // 2. Metrics Grid (4 Squircle Cards)
-          _buildMetricsGrid(
-            context,
-            totalCount: totalCount,
-            studentCount: studentCount,
-            providerCount: providerCount,
-            adminCount: adminCount,
-            setupCompleteCount: setupCompleteCount,
-            studentPendingCount: studentPendingCount,
-            approvedProvidersCount: approvedProvidersCount,
-            pendingProvidersCount: pendingProvidersCount,
-          ),
-          const SizedBox(height: 24),
-
           // 3. Filter & Control Section
           _buildFilterControlSection(
             context,
@@ -261,6 +251,20 @@ class _AdminUsersTabState extends ConsumerState<AdminUsersTab> {
           // 4. Data Table / List Container
           _buildTableCardContainer(context, filtered, verifMap),
           const SizedBox(height: 28),
+
+          // 2. Metrics Grid (4 Squircle Cards)
+          _buildMetricsGrid(
+            context,
+            totalCount: totalCount,
+            studentCount: studentCount,
+            providerCount: providerCount,
+            adminCount: adminCount,
+            setupCompleteCount: setupCompleteCount,
+            studentPendingCount: studentPendingCount,
+            approvedProvidersCount: approvedProvidersCount,
+            pendingProvidersCount: pendingProvidersCount,
+          ),
+          const SizedBox(height: 24),
 
           // 5. Supplementary Insights Bento (Bottom 3 Cards)
           _buildSupplementaryBento(
@@ -303,7 +307,7 @@ class _AdminUsersTabState extends ConsumerState<AdminUsersTab> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    isMobile ? 'REGISTRY & GOVERNANCE' : 'REGISTRY & GOVERNANCE • LIVE PLATFORM USER DIRECTORY',
+                    'PLATFORM RECORDS',
                     style: AppTypography.style(
                       AppTextRole.label,
                       color: kSeqOutline,
@@ -340,7 +344,7 @@ class _AdminUsersTabState extends ConsumerState<AdminUsersTab> {
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 680),
               child: Text(
-                'Central identity directory across student scholars, accredited grant providers, and platform administrators.',
+                'Find accounts, inspect profiles and manage permitted access changes.',
                 style: AppTypography.style(
                   AppTextRole.subtitle,
                   color: kSeqOnSurfaceVariant,
@@ -1202,10 +1206,7 @@ class _AdminUsersTabState extends ConsumerState<AdminUsersTab> {
               itemBuilder: (context, i) {
                 final u = filtered[i];
                 final v = verifMap[u.id];
-                return StaggeredListItem(
-                  index: i,
-                  child: _buildDesktopTableRow(context, u, v),
-                );
+                return _buildDesktopTableRow(context, u, v);
               },
             ),
           ] else ...[
@@ -1219,11 +1220,8 @@ class _AdminUsersTabState extends ConsumerState<AdminUsersTab> {
               itemBuilder: (context, i) {
                 final u = filtered[i];
                 final v = verifMap[u.id];
-                return StaggeredListItem(
-                  index: i,
-                  child: PressableScale(
-                    child: _buildMobileUserCard(context, u, v),
-                  ),
+                return PressableScale(
+                  child: _buildMobileUserCard(context, u, v),
                 );
               },
             ),
@@ -1561,131 +1559,132 @@ class _AdminUsersTabState extends ConsumerState<AdminUsersTab> {
         ? u.fullName
         : (v?.orgName ?? u.email ?? 'Unnamed User');
 
-    return Card(
-      elevation: 0,
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(
-          color: kSeqOutlineVariant.withValues(alpha: 0.3),
-          width: 1,
+    return Container(
+      decoration: kAdminCardDecoration,
+      child: Card(
+        color: Colors.white,
+        elevation: 0,
+        margin: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
+        shape: const RoundedRectangleBorder(
+          borderRadius: kAdminCardRadius,
+          side: kHairlineBorderSide,
         ),
-      ),
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        color: kSeqSurfaceContainerLowest,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                _buildUserAvatar(u, v, size: 32),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        displayName,
-                        style: AppTypography.style(
-                          AppTextRole.cardTitle,
-                          fontSize: 13,
-                          height: 1.4,
-                          color: kSeqOnSurface,
-                          letterSpacing: 0,
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          color: kSeqSurfaceContainerLowest,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  _buildUserAvatar(u, v, size: 32),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          displayName,
+                          style: AppTypography.style(
+                            AppTextRole.cardTitle,
+                            fontSize: 13,
+                            height: 1.4,
+                            color: kSeqOnSurface,
+                            letterSpacing: 0,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      Text(
-                        u.email ?? u.id,
-                        style: AppTypography.style(
-                          AppTextRole.caption,
-                          fontSize: 10,
-                          color: kSeqOutline,
-                          height: 1.4,
-                          letterSpacing: 0,
+                        Text(
+                          u.email ?? u.id,
+                          style: AppTypography.style(
+                            AppTextRole.caption,
+                            fontSize: 10,
+                            color: kSeqOutline,
+                            height: 1.4,
+                            letterSpacing: 0,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-                _buildActionPopupMenu(context, u),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                _buildRoleBadge(u.role),
-                _buildVerificationBadge(u, v),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              '${_getAffiliationPrimary(u, v)} • ${_getAffiliationSecondary(u, v)}',
-              style: AppTypography.style(
-                AppTextRole.subtitle,
-                color: kSeqOnSurfaceVariant,
-                fontSize: 13,
-                height: 1.4,
-                letterSpacing: 0,
+                  _buildActionPopupMenu(context, u),
+                ],
               ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            const SizedBox(height: 10),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Text(
-                    '${_getAttributeLabel(u)}: ${_getAttributeValue(u, v)}',
-                    style: seqTabularFigures(
-                      AppTypography.style(
-                        AppTextRole.caption,
-                        color: kSeqOutline,
-                        fontSize: 11,
-                        height: 1.4,
-                        letterSpacing: 0,
-                      ),
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  _buildRoleBadge(u.role),
+                  _buildVerificationBadge(u, v),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(
+                '${_getAffiliationPrimary(u, v)} • ${_getAffiliationSecondary(u, v)}',
+                style: AppTypography.style(
+                  AppTextRole.subtitle,
+                  color: kSeqOnSurfaceVariant,
+                  fontSize: 13,
+                  height: 1.4,
+                  letterSpacing: 0,
                 ),
-                const SizedBox(width: 8),
-                PressableScale(
-                  child: TextButton(
-                    style: TextButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 6,
-                      ),
-                      minimumSize: const Size(0, 36),
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
-                    onPressed: () => _showUserDetails(context, u, v),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(height: 10),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
                     child: Text(
-                      'Inspect Dossier',
-                      style: AppTypography.style(
-                        AppTextRole.button,
-                        color: kSeqPrimaryContainer,
-                        fontSize: 11,
-                        height: 1.4,
-                        letterSpacing: 0,
+                      '${_getAttributeLabel(u)}: ${_getAttributeValue(u, v)}',
+                      style: seqTabularFigures(
+                        AppTypography.style(
+                          AppTextRole.caption,
+                          color: kSeqOutline,
+                          fontSize: 11,
+                          height: 1.4,
+                          letterSpacing: 0,
+                        ),
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  PressableScale(
+                    child: TextButton(
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
+                        minimumSize: const Size(0, 36),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      onPressed: () => _showUserDetails(context, u, v),
+                      child: Text(
+                        'Inspect Dossier',
+                        style: AppTypography.style(
+                          AppTextRole.button,
+                          color: kSeqPrimaryContainer,
+                          fontSize: 11,
+                          height: 1.4,
+                          letterSpacing: 0,
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
-            ),
-          ],
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -1701,7 +1700,9 @@ class _AdminUsersTabState extends ConsumerState<AdminUsersTab> {
     if (name.isEmpty && u.email != null && u.email!.trim().isNotEmpty) {
       name = u.email!.trim();
     }
-    if (name.isEmpty) return u.role == 'admin' ? 'AD' : (u.role == 'provider' ? 'PR' : 'ST');
+    if (name.isEmpty) {
+      return u.role == 'admin' ? 'AD' : (u.role == 'provider' ? 'PR' : 'ST');
+    }
     final parts = name
         .split(RegExp(r'\s+'))
         .where((p) => p.isNotEmpty)
@@ -1803,8 +1804,8 @@ class _AdminUsersTabState extends ConsumerState<AdminUsersTab> {
       label = 'Student Scholar';
     }
 
-    return FittedBox(
-      fit: BoxFit.scaleDown,
+    return Align(
+      widthFactor: 1,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         decoration: BoxDecoration(
@@ -1830,8 +1831,8 @@ class _AdminUsersTabState extends ConsumerState<AdminUsersTab> {
       u.email ?? '',
     );
     if (isLocked) {
-      return FittedBox(
-        fit: BoxFit.scaleDown,
+      return Align(
+        widthFactor: 1,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
           decoration: BoxDecoration(
@@ -1839,8 +1840,10 @@ class _AdminUsersTabState extends ConsumerState<AdminUsersTab> {
             borderRadius: BorderRadius.circular(999),
             border: Border.all(color: const Color(0xFFFFB74D), width: 0.8),
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
+          child: Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 5,
+            runSpacing: 4,
             children: [
               const Icon(
                 Icons.lock_rounded,
@@ -1877,16 +1880,18 @@ class _AdminUsersTabState extends ConsumerState<AdminUsersTab> {
     const pendingDot = Color(0xFFFFA000);
 
     if (u.status == 'deactivated') {
-      return FittedBox(
-        fit: BoxFit.scaleDown,
+      return Align(
+        widthFactor: 1,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
           decoration: BoxDecoration(
             color: suspendedBg,
             borderRadius: BorderRadius.circular(999),
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
+          child: Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 5,
+            runSpacing: 4,
             children: [
               Container(
                 width: 6,
@@ -1942,16 +1947,18 @@ class _AdminUsersTabState extends ConsumerState<AdminUsersTab> {
         label = 'Pending Review';
       }
 
-      return FittedBox(
-        fit: BoxFit.scaleDown,
+      return Align(
+        widthFactor: 1,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
           decoration: BoxDecoration(
             color: bg,
             borderRadius: BorderRadius.circular(999),
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
+          child: Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 5,
+            runSpacing: 4,
             children: [
               Container(
                 width: 6,
@@ -1984,16 +1991,18 @@ class _AdminUsersTabState extends ConsumerState<AdminUsersTab> {
       final fg = isComplete ? activeFg : pendingFg;
       final dotColor = isComplete ? activeDot : pendingDot;
 
-      return FittedBox(
-        fit: BoxFit.scaleDown,
+      return Align(
+        widthFactor: 1,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
           decoration: BoxDecoration(
             color: bg,
             borderRadius: BorderRadius.circular(999),
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
+          child: Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 5,
+            runSpacing: 4,
             children: [
               Container(
                 width: 6,
@@ -2021,16 +2030,18 @@ class _AdminUsersTabState extends ConsumerState<AdminUsersTab> {
     }
 
     // Admin role
-    return FittedBox(
-      fit: BoxFit.scaleDown,
+    return Align(
+      widthFactor: 1,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         decoration: BoxDecoration(
           color: activeBg,
           borderRadius: BorderRadius.circular(999),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
+        child: Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 5,
+          runSpacing: 4,
           children: [
             Container(
               width: 6,
@@ -2637,8 +2648,12 @@ class _AdminUsersTabState extends ConsumerState<AdminUsersTab> {
                         hintText: 'e.g. maria@scholaris.ph',
                       ),
                       validator: (val) {
-                        if (val == null || val.trim().isEmpty) return 'Enter an email';
-                        if (!val.contains('@') || !val.contains('.')) return 'Enter a valid email';
+                        if (val == null || val.trim().isEmpty) {
+                          return 'Enter an email';
+                        }
+                        if (!val.contains('@') || !val.contains('.')) {
+                          return 'Enter a valid email';
+                        }
                         return null;
                       },
                     ),

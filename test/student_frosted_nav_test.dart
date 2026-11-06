@@ -49,7 +49,7 @@ void main() {
       expect(surfaces, hasLength(2));
       for (final glass in surfaces) {
         expect(glass.coreBlur, 6.5);
-        expect(glass.tintOpacity, .44);
+        expect(glass.tintOpacity, .82);
       }
       final filters = find.descendant(
         of: find.byType(LiquidGlassPill),
@@ -87,15 +87,15 @@ void main() {
       expect(label.style!.letterSpacing, -.1);
       final plus = tester.widget<Icon>(find.byIcon(Icons.add_rounded));
       expect(plus.size, 21);
-      expect(plus.shadows, hasLength(4));
+      expect(plus.shadows, isNull);
       expect(plus.color, const Color(0xFF1C1C1E));
       final selection = tester.widget<DecoratedBox>(
         find.byKey(const ValueKey('student-nav-moving-indicator')),
       );
       final lens = selection.decoration as BoxDecoration;
-      expect(lens.gradient, isNull);
-      expect(lens.color, const Color(0x1C555555));
-      expect(lens.border, isNull);
+      expect(lens.gradient, isA<LinearGradient>());
+      expect(lens.color, isNull);
+      expect(lens.border, isNotNull);
       expect(lens.borderRadius, BorderRadius.circular(999));
     },
   );

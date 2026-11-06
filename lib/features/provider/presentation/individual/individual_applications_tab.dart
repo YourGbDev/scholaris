@@ -409,7 +409,7 @@ class _IndividualApplicationsTabState
                     runSpacing: 8,
                     children: [
                       Text(
-                        'Applicant Feed',
+                        'Review queue',
                         style: AppTypography.style(
                           AppTextRole.sectionTitle,
                           fontSize: 16,
@@ -514,11 +514,7 @@ class _IndividualApplicationsTabState
                   if (filteredApps.isEmpty)
                     Container(
                       padding: const EdgeInsets.all(32),
-                      decoration: BoxDecoration(
-                        color: kOrgSurfaceWhite,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: kOrgBorder),
-                      ),
+                      decoration: kSoftCardDecoration,
                       child: Column(
                         children: [
                           const Icon(
@@ -553,263 +549,265 @@ class _IndividualApplicationsTabState
                       ),
                     )
                   else
-                    ...filteredApps.asMap().entries.map((entry) {
-                      final index = entry.key;
-                      final app = entry.value;
-                      final profile = profiles[app.userId];
-                      final scholarship = scholarshipsMap[app.scholarshipId];
-
-                      final studentName = profile?.fullName.isNotEmpty == true
-                          ? profile!.fullName
-                          : 'Applicant #${app.id.substring(0, 5).toUpperCase()}';
-
-                      final studentSchool = profile?.school?.isNotEmpty == true
-                          ? profile!.school!
-                          : 'Higher Education Institution';
-
-                      final studentCourse = profile?.course.isNotEmpty == true
-                          ? profile!.course
-                          : 'Degree Program';
-
-                      final hasGwa = profile != null && profile.gpa > 0;
-                      final gwa = hasGwa
-                          ? profile.gpa.toStringAsFixed(2)
-                          : 'N/A';
-
-                      final isApproved =
-                          app.status == ApplicationStatus.approved ||
-                          app.status == ApplicationStatus.awarded;
-
-                      return StaggeredListItem(
-                        index: index,
-                        child: Container(
-                          margin: const EdgeInsets.only(bottom: 12),
-                          padding: const EdgeInsets.all(14),
-                          decoration: BoxDecoration(
-                            color: kOrgSurfaceWhite,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: kOrgBorder),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                    Container(
+                      decoration: kSoftCardDecoration,
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          final wide =
+                              constraints.maxWidth >= 700 &&
+                              MediaQuery.textScalerOf(context).scale(1) <= 1.3;
+                          return Column(
                             children: [
-                              Row(
-                                children: [
-                                  CircleAvatar(
-                                    radius: 18,
-                                    backgroundColor: kWorkspaceSelected,
-                                    child: Text(
-                                      studentName.isNotEmpty
-                                          ? studentName[0].toUpperCase()
-                                          : 'S',
-                                      style: AppTypography.style(
-                                        AppTextRole.label,
-                                        fontSize: 13,
-                                        color: Colors.white,
-                                        height: 1.2,
-                                        letterSpacing: -0.15,
-                                      ),
-                                    ),
+                              if (wide)
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 12,
                                   ),
-                                  const SizedBox(width: 10),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          studentName,
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        flex: 4,
+                                        child: Text(
+                                          'Applicant',
                                           style: AppTypography.style(
-                                            AppTextRole.cardTitle,
-                                            fontSize: 14,
-                                            height: 1.2,
-                                            color: kOrgTextPrimary,
-                                            letterSpacing: -0.15,
-                                          ),
-                                        ),
-                                        Text(
-                                          '$studentCourse • $studentSchool',
-                                          overflow: TextOverflow.ellipsis,
-                                          style: AppTypography.style(
-                                            AppTextRole.caption,
-                                            fontSize: 11,
+                                            AppTextRole.label,
+                                            fontSize: 12,
                                             color: kOrgTextSecondary,
-                                            height: 1.4,
-                                            letterSpacing: 0,
                                           ),
                                         ),
-                                      ],
-                                    ),
-                                  ),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                      vertical: 2,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: isApproved
-                                          ? kOrgBadgeApprovedBg
-                                          : kOrgBadgePendingBg,
-                                      borderRadius: BorderRadius.circular(4),
-                                    ),
-                                    child: Text(
-                                      _statusLabel(app.status),
-                                      style: AppTypography.style(
-                                        AppTextRole.badge,
-                                        fontSize: 10,
-                                        color: isApproved
-                                            ? kOrgBadgeApprovedText
-                                            : kOrgBadgePendingText,
-                                        height: 1.3,
-                                        letterSpacing: 0,
                                       ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 10),
-                              Row(
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 6,
-                                      vertical: 2,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: hasGwa
-                                          ? kWorkspaceSubtle
-                                          : kOrgBadgePendingBg,
-                                      borderRadius: BorderRadius.circular(4),
-                                    ),
-                                    child: Text(
-                                      hasGwa ? 'GWA $gwa' : 'GWA Pending',
-                                      style: AppTypography.style(
-                                        AppTextRole.badge,
-                                        fontSize: 10,
-                                        color: hasGwa
-                                            ? kOrgTextSecondary
-                                            : kOrgBadgePendingText,
-                                        height: 1.3,
-                                        letterSpacing: 0,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 6),
-                                  if (profile?.incomeBracket != null)
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 6,
-                                        vertical: 2,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: kOrgCanvas,
-                                        borderRadius: BorderRadius.circular(4),
-                                        border: Border.all(color: kOrgBorder),
-                                      ),
-                                      child: Text(
-                                        '${profile!.incomeBracket!.toUpperCase()} Tier',
-                                        style: AppTypography.style(
-                                          AppTextRole.badge,
-                                          fontSize: 10,
-                                          color: kOrgTextMuted,
-                                          height: 1.3,
-                                          letterSpacing: 0,
+                                      Expanded(
+                                        flex: 3,
+                                        child: Text(
+                                          'Program',
+                                          style: AppTypography.style(
+                                            AppTextRole.label,
+                                            fontSize: 12,
+                                            color: kOrgTextSecondary,
+                                          ),
                                         ),
                                       ),
-                                    ),
-                                  const Spacer(),
-                                  Text(
-                                    scholarship != null
-                                        ? _formatCurrency(
-                                            _getAwardAmount(scholarship),
-                                          )
-                                        : 'Grant pending',
-                                    style: AppTypography.style(
-                                      AppTextRole.metric,
-                                      fontSize: 13,
-                                      color: kOrgPrimary,
-                                      height: 1.2,
-                                      letterSpacing: -0.15,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 10),
-                              // Deliberation Note / Essay Snippet
-                              if (app.notes?.isNotEmpty == true)
-                                Container(
-                                  width: double.infinity,
-                                  padding: const EdgeInsets.all(10),
-                                  margin: const EdgeInsets.only(bottom: 10),
-                                  decoration: BoxDecoration(
-                                    color: kOrgCanvas,
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Text(
-                                    '"${app.notes!.trim()}"',
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: AppTypography.style(
-                                      AppTextRole.body,
-                                      fontSize: 11,
-                                      color: kOrgTextSecondary,
-                                      height: 1.4,
-                                      letterSpacing: 0,
-                                    ),
+                                      Expanded(
+                                        flex: 2,
+                                        child: Text(
+                                          'Status',
+                                          style: AppTypography.style(
+                                            AppTextRole.label,
+                                            fontSize: 12,
+                                            color: kOrgTextSecondary,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 108),
+                                    ],
                                   ),
                                 ),
-                              SizedBox(
-                                width: double.infinity,
-                                child: PressableScale(
-                                  scale: 0.97,
-                                  child: FilledButton.icon(
-                                    style: FilledButton.styleFrom(
-                                      backgroundColor: kOrgPrimary,
-                                      foregroundColor: Colors.white,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(8),
-                                      ),
-                                      padding: const EdgeInsets.symmetric(
-                                        vertical: 12,
-                                      ),
-                                    ),
-                                    onPressed: () {
-                                      ApplicantReviewDrawer.show(
-                                        context,
-                                        application: app,
-                                        scholarship: scholarship,
-                                        applicantProfile: profile,
-                                        onStatusChanged: () {
-                                          ref
-                                              .read(
-                                                incomingApplicationsProvider
-                                                    .notifier,
-                                              )
-                                              .refresh();
-                                        },
-                                      );
-                                    },
-                                    icon: const Icon(
-                                      Icons.rate_review_outlined,
-                                      size: 15,
-                                    ),
-                                    label: const Text(
-                                      'Review Application & Decide',
-                                    ),
-                                  ),
+                              for (final app in filteredApps) ...[
+                                if (wide || app != filteredApps.first)
+                                  const Divider(height: 1, color: kOrgBorder),
+                                _applicationRecord(
+                                  context,
+                                  app,
+                                  profiles[app.userId],
+                                  scholarshipsMap[app.scholarshipId],
+                                  wide,
                                 ),
-                              ),
+                              ],
                             ],
-                          ),
-                        ),
-                      );
-                    }),
+                          );
+                        },
+                      ),
+                    ),
                 ],
               ),
             );
           },
         ),
       ),
+    );
+  }
+
+  Widget _applicationRecord(
+    BuildContext context,
+    Application app,
+    ApplicantProfile? profile,
+    Scholarship? scholarship,
+    bool wide,
+  ) {
+    final name = profile?.fullName.isNotEmpty == true
+        ? profile!.fullName
+        : 'Applicant #${app.id.substring(0, app.id.length.clamp(0, 5)).toUpperCase()}';
+    final applicant = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          name,
+          style: AppTypography.style(
+            AppTextRole.cardTitle,
+            fontSize: 14,
+            height: 1.2,
+            color: kOrgTextPrimary,
+            letterSpacing: -.15,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          [
+            if (profile?.course.isNotEmpty == true) profile!.course,
+            if (profile?.school?.isNotEmpty == true) profile!.school!,
+          ].join(' • '),
+          style: AppTypography.style(
+            AppTextRole.caption,
+            fontSize: 11,
+            height: 1.4,
+            color: kOrgTextSecondary,
+            letterSpacing: 0,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          profile != null && profile.gpa > 0
+              ? 'GWA ${profile.gpa.toStringAsFixed(2)}'
+              : 'GWA Pending',
+          style: AppTypography.style(
+            AppTextRole.badge,
+            fontSize: 10,
+            height: 1.3,
+            color: kOrgTextSecondary,
+            letterSpacing: 0,
+          ),
+        ),
+      ],
+    );
+    final program = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          scholarship?.title ?? 'Program unavailable',
+          style: AppTypography.style(
+            AppTextRole.body,
+            fontSize: 12,
+            height: 1.4,
+            color: kOrgTextPrimary,
+            letterSpacing: 0,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          scholarship == null
+              ? 'Grant pending'
+              : _formatCurrency(_getAwardAmount(scholarship)),
+          style: AppTypography.style(
+            AppTextRole.metric,
+            fontSize: 13,
+            height: 1.2,
+            color: kOrgPrimary,
+            letterSpacing: -.15,
+          ),
+        ),
+      ],
+    );
+    final approved =
+        app.status == ApplicationStatus.approved ||
+        app.status == ApplicationStatus.awarded;
+    final status = Align(
+      alignment: Alignment.centerLeft,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        decoration: BoxDecoration(
+          color: approved ? kOrgBadgeApprovedBg : kOrgBadgePendingBg,
+          borderRadius: BorderRadius.circular(4),
+        ),
+        child: Text(
+          _statusLabel(app.status),
+          style: AppTypography.style(
+            AppTextRole.badge,
+            fontSize: 10,
+            height: 1.3,
+            color: approved ? kOrgBadgeApprovedText : kOrgBadgePendingText,
+            letterSpacing: 0,
+          ),
+        ),
+      ),
+    );
+    final action = Semantics(
+      label: 'Review application from $name',
+      child: FilledButton.icon(
+        onPressed: () {
+          ApplicantReviewDrawer.show(
+            context,
+            application: app,
+            scholarship: scholarship,
+            applicantProfile: profile,
+            onStatusChanged: () {
+              ref.read(incomingApplicationsProvider.notifier).refresh();
+            },
+          );
+        },
+        icon: const Icon(Icons.rate_review_outlined, size: 15),
+        label: const Text('Review'),
+        style: FilledButton.styleFrom(
+          backgroundColor: kOrgPrimary,
+          foregroundColor: Colors.white,
+          minimumSize: const Size(0, 44),
+        ),
+      ),
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 16),
+      child: wide
+          ? Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(
+                  flex: 4,
+                  child: Padding(
+                    padding: const EdgeInsets.only(right: 16),
+                    child: applicant,
+                  ),
+                ),
+                Expanded(
+                  flex: 3,
+                  child: Padding(
+                    padding: const EdgeInsets.only(right: 16),
+                    child: program,
+                  ),
+                ),
+                Expanded(
+                  flex: 2,
+                  child: Padding(
+                    padding: const EdgeInsets.only(right: 12),
+                    child: status,
+                  ),
+                ),
+                SizedBox(width: 108, child: action),
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                applicant,
+                const SizedBox(height: 12),
+                program,
+                const SizedBox(height: 12),
+                status,
+                if (app.notes?.isNotEmpty == true) ...[
+                  const SizedBox(height: 10),
+                  Text(
+                    app.notes!.trim(),
+                    style: AppTypography.style(
+                      AppTextRole.body,
+                      fontSize: 11,
+                      height: 1.4,
+                      color: kOrgTextSecondary,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 12),
+                action,
+              ],
+            ),
     );
   }
 

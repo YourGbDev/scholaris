@@ -17,7 +17,6 @@ import '../../models/support_ledger.dart';
 
 import 'package:flutter/material.dart';
 
-import '../../../../shared/widgets/workspace_smooth_scroll.dart';
 
 import 'package:flutter/physics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -221,7 +220,7 @@ class _ReviewerDrawerRoute<T> extends PopupRoute<T> {
 
 class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
   late final TextEditingController _notesController;
-  late final SmoothWheelScrollController _scrollController;
+  late final ScrollController _scrollController;
   _ReviewerDrawerAnimationController? _routeController;
   bool _isDragActive = false;
   double _rawOvershootPx = 0.0;
@@ -244,7 +243,7 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
   @override
   void initState() {
     super.initState();
-    _scrollController = SmoothWheelScrollController();
+    _scrollController = ScrollController();
     _notesController = TextEditingController();
   }
 
@@ -555,7 +554,6 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
 
   @override
   Widget build(BuildContext context) {
-    _scrollController.reducedMotion = isReducedMotion(context);
     if (widget.application.endorsedBy != null) {
       final evaluation = ref
           .watch(endorsedEvaluationProvider(widget.application.id))

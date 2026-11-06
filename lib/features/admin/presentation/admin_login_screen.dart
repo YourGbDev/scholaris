@@ -1,4 +1,6 @@
 import 'package:scholaris/shared/theme/app_typography.dart';
+import 'package:scholaris/shared/theme/app_theme.dart';
+import 'package:scholaris/shared/widgets/scholaris_logo.dart';
 // lib/features/admin/presentation/admin_login_screen.dart
 //
 // Dedicated Super Admin Login Portal for Scholaris.
@@ -87,7 +89,11 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
           ? await LoginLockoutService.instance.checkLockoutRemote(email)
           : LoginLockoutService.instance.checkLockout(email);
       refreshing = false;
-      if (!mounted || !timer.isActive || email != _emailController.text.trim()) return;
+      if (!mounted ||
+          !timer.isActive ||
+          email != _emailController.text.trim()) {
+        return;
+      }
       if (!currentStatus.isLocked) {
         timer.cancel();
         setState(() => _lockoutStatus = currentStatus);
@@ -224,7 +230,7 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E293B),
+        backgroundColor: Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Row(
           children: [
@@ -234,14 +240,16 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
               size: 24,
             ),
             const SizedBox(width: 10),
-            Text(
-              'Access Restricted',
-              style: AppTypography.style(
-                AppTextRole.sectionTitle,
-                color: Colors.white,
-                fontSize: 18,
-                height: 1.4,
-                letterSpacing: 0,
+            Expanded(
+              child: Text(
+                'Access Restricted',
+                style: AppTypography.style(
+                  AppTextRole.sectionTitle,
+                  color: kTextPrimary,
+                  fontSize: 18,
+                  height: 1.4,
+                  letterSpacing: 0,
+                ),
               ),
             ),
           ],
@@ -250,7 +258,7 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
           'This account does not have Super Administrator privileges.\n\nOnly authorized institutional governance officers can sign in to the Scholaris Admin Console.',
           style: AppTypography.style(
             AppTextRole.body,
-            color: const Color(0xFF94A3B8),
+            color: kTextSecondary,
             fontSize: 13,
             height: 1.5,
             letterSpacing: 0,
@@ -263,7 +271,7 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
               'Acknowledge',
               style: AppTypography.style(
                 AppTextRole.button,
-                color: const Color(0xFF34D399),
+                color: kPrimary,
                 height: 1.4,
                 letterSpacing: 0,
               ),
@@ -274,499 +282,281 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
     );
   }
 
+  void _submitIfAvailable() {
+    if (_isLoading || (_lockoutStatus?.isLocked ?? false)) return;
+    _handleAdminLogin();
+  }
+
+  InputDecoration _inputDecoration(
+    String hint,
+    IconData icon, {
+    Widget? suffix,
+  }) => InputDecoration(
+    hintText: hint,
+    hintStyle: AppTypography.style(
+      AppTextRole.placeholder,
+      fontSize: 13,
+      color: kTextSecondary,
+      height: 1.4,
+      letterSpacing: 0,
+    ),
+    prefixIcon: Icon(icon, size: 19, color: kTextSecondary),
+    suffixIcon: suffix,
+    filled: true,
+    fillColor: Colors.white,
+    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(kRadiusInput),
+      borderSide: const BorderSide(color: kBorderLight),
+    ),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(kRadiusInput),
+      borderSide: const BorderSide(color: kBorderLight),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(kRadiusInput),
+      borderSide: const BorderSide(color: kPrimary, width: 1.5),
+    ),
+    errorMaxLines: 3,
+    errorStyle: AppTypography.style(
+      AppTextRole.caption,
+      fontSize: 12,
+      height: 1.4,
+    ),
+  );
+
+  Widget _fieldLabel(String label) => Text(
+    label,
+    style: AppTypography.style(
+      AppTextRole.label,
+      fontSize: 11,
+      height: 1.4,
+      letterSpacing: 0,
+      color: kTextPrimary,
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final isLocked = _lockoutStatus?.isLocked ?? false;
-
+    final enabled = !_isLoading && !isLocked;
     return Scaffold(
-      backgroundColor: const Color(
-        0xFF0F172A,
-      ), // Deep Slate Governance Background
-      body: Stack(
-        children: [
-          // Background ambient gradient
-          Positioned(
-            top: -120,
-            right: -100,
-            child: Container(
-              width: 500,
-              height: 500,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    const Color(0xFF0F4D2E).withValues(alpha: 0.35),
-                    Colors.transparent,
-                  ],
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            bottom: -150,
-            left: -100,
-            child: Container(
-              width: 550,
-              height: 550,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    const Color(0xFF1E3A5F).withValues(alpha: 0.3),
-                    Colors.transparent,
-                  ],
-                ),
-              ),
-            ),
-          ),
-
-          // Main Center Console Card
-          Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 32),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 480),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF1E293B), // Elevated Command Surface
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(
-                      color: const Color(0xFF334155),
-                      width: 1.2,
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 32),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 480),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Align(
+                    alignment: Alignment.centerLeft,
+                    child: ScholarisLogo(
+                      badgeSize: 32,
+                      fontSize: 20,
+                      compact: true,
                     ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.4),
-                        blurRadius: 32,
-                        offset: const Offset(0, 16),
-                      ),
-                    ],
                   ),
-                  padding: const EdgeInsets.all(36),
-                  child: Form(
-                    key: _formKey,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        // Restricted Access Badge
-                        Center(
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 14,
-                              vertical: 6,
-                            ),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF064E3B)
-                                  .withValues(alpha: 0.6),
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(
-                                color: const Color(0xFF059669)
-                                    .withValues(alpha: 0.5),
-                                width: 1,
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(
-                                  Icons.lock_outline_rounded,
-                                  size: 13,
-                                  color: Color(0xFF34D399),
-                                ),
-                                const SizedBox(width: 8),
-                                Text(
-                                  'RESTRICTED ACCESS • CENTRAL GOVERNANCE & AUDIT',
-                                  style: AppTypography.style(
-                                    AppTextRole.badge,
-                                    fontSize: 10.5,
-                                    letterSpacing: 0.8,
-                                    color: const Color(0xFF34D399),
-                                    height: 1.4,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-
-                        const SizedBox(height: 24),
-
-                        // Title & Shield Icon
-                        Row(
+                  const SizedBox(height: 28),
+                  Container(
+                    decoration: kSoftCardDecoration,
+                    padding: const EdgeInsets.all(36),
+                    child: AutofillGroup(
+                      child: Form(
+                        key: _formKey,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Container(
-                              width: 48,
-                              height: 48,
-                              decoration: BoxDecoration(
-                                color: const Color(0xFF0F4D2E),
-                                borderRadius: BorderRadius.circular(14),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: const Color(0xFF0F4D2E)
-                                        .withValues(alpha: 0.4),
-                                    blurRadius: 12,
-                                    offset: const Offset(0, 4),
-                                  ),
-                                ],
-                              ),
-                              child: const Icon(
-                                Icons.admin_panel_settings_rounded,
-                                color: Colors.white,
-                                size: 28,
+                            Text(
+                              'Admin sign in',
+                              style: AppTypography.style(
+                                AppTextRole.screenTitle,
+                                fontSize: 20,
+                                color: kTextPrimary,
+                                height: 1.4,
+                                letterSpacing: -0.3,
                               ),
                             ),
-                            const SizedBox(width: 16),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'Scholaris Admin Console',
-                                    style: AppTypography.style(
-                                      AppTextRole.screenTitle,
-                                      fontSize: 20,
-                                      color: Colors.white,
-                                      letterSpacing: -0.3,
-                                      height: 1.4,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    'Central Platform Oversight & Grant Disbursement',
-                                    style: AppTypography.style(
-                                      AppTextRole.subtitle,
-                                      fontSize: 12,
-                                      color: const Color(0xFF94A3B8),
-                                      height: 1.4,
-                                      letterSpacing: 0,
-                                    ),
-                                  ),
-                                ],
+                            const SizedBox(height: 8),
+                            Text(
+                              'Access provider reviews, safety reports and platform records.',
+                              style: AppTypography.style(
+                                AppTextRole.body,
+                                fontSize: 13,
+                                height: 1.5,
+                                color: kTextSecondary,
+                                letterSpacing: 0,
                               ),
                             ),
-                          ],
-                        ),
-
-                        const SizedBox(height: 16),
-
-                        // Subtitle
-                        Text(
-                          'Sign in to verify scholarship providers, audit application lifecycle approvals, and authorize official grant disbursements.',
-                          style: AppTypography.style(
-                            AppTextRole.body,
-                            fontSize: 13,
-                            height: 1.5,
-                            color: const Color(0xFFCBD5E1),
-                            letterSpacing: 0,
-                          ),
-                        ),
-
-                        const SizedBox(height: 28),
-
-                        // Lockout Alert Banner
-                        if (isLocked) ...[
-                          Container(
-                            padding: const EdgeInsets.all(14),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF7F1D1D)
-                                  .withValues(alpha: 0.4),
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: const Color(0xFFEF4444),
-                              ),
-                            ),
-                            child: Row(
-                              children: [
-                                const Icon(
-                                  Icons.timer_outlined,
-                                  color: Color(0xFFFCA5A5),
-                                  size: 20,
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: Text(
-                                    _lockoutStatus?.lockoutMessage ??
-                                        'Too many attempts.',
-                                    style: AppTypography.style(
-                                      AppTextRole.body,
-                                      color: const Color(0xFFFCA5A5),
-                                      fontSize: 12.5,
-                                      height: 1.4,
-                                      letterSpacing: 0,
-                                    ),
+                            const SizedBox(height: 28),
+                            if (isLocked) ...[
+                              Container(
+                                padding: const EdgeInsets.all(14),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFFFF3F0),
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: const Color(0xFFC62828),
                                   ),
                                 ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 20),
-                        ],
-
-                        // Email Field
-                        Text(
-                          'ADMINISTRATOR EMAIL',
-                          style: AppTypography.style(
-                            AppTextRole.label,
-                            fontSize: 11,
-                            letterSpacing: 1.0,
-                            color: const Color(0xFF94A3B8),
-                            height: 1.4,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        TextFormField(
-                          controller: _emailController,
-                          enabled: !_isLoading && !isLocked,
-                          style: AppTypography.style(
-                            AppTextRole.input,
-                            color: Colors.white,
-                            fontSize: 14,
-                            height: 1.4,
-                            letterSpacing: 0,
-                          ),
-                          keyboardType: TextInputType.emailAddress,
-                          decoration: InputDecoration(
-                            hintText: 'e.g. admin@scholaris.edu.ph',
-                            hintStyle: AppTypography.style(
-                              AppTextRole.placeholder,
-                              color: const Color(0xFF64748B),
-                              fontSize: 13,
-                              height: 1.4,
-                              letterSpacing: 0,
-                            ),
-                            prefixIcon: const Icon(
-                              Icons.alternate_email_rounded,
-                              color: Color(0xFF94A3B8),
-                              size: 19,
-                            ),
-                            filled: true,
-                            fillColor: const Color(0xFF0F172A),
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 14,
-                            ),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: const BorderSide(
-                                color: Color(0xFF334155),
-                              ),
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: const BorderSide(
-                                color: Color(0xFF334155),
-                              ),
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: const BorderSide(
-                                color: Color(0xFF10B981),
-                                width: 1.5,
-                              ),
-                            ),
-                          ),
-                          validator: (val) {
-                            if (val == null || val.trim().isEmpty) {
-                              return 'Admin email is required';
-                            }
-                            if (!val.contains('@')) {
-                              return 'Please enter a valid email address';
-                            }
-                            return null;
-                          },
-                        ),
-
-                        const SizedBox(height: 20),
-
-                        // Password Field
-                        Text(
-                          'SECURITY CREDENTIAL',
-                          style: AppTypography.style(
-                            AppTextRole.label,
-                            fontSize: 11,
-                            letterSpacing: 1.0,
-                            color: const Color(0xFF94A3B8),
-                            height: 1.4,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        TextFormField(
-                          controller: _passwordController,
-                          enabled: !_isLoading && !isLocked,
-                          obscureText: _obscurePassword,
-                          style: AppTypography.style(
-                            AppTextRole.input,
-                            color: Colors.white,
-                            fontSize: 14,
-                            height: 1.4,
-                            letterSpacing: 0,
-                          ),
-                          decoration: InputDecoration(
-                            hintText: '••••••••••••',
-                            hintStyle: AppTypography.style(
-                              AppTextRole.placeholder,
-                              color: const Color(0xFF64748B),
-                              fontSize: 13,
-                              height: 1.4,
-                              letterSpacing: 0,
-                            ),
-                            prefixIcon: const Icon(
-                              Icons.key_rounded,
-                              color: Color(0xFF94A3B8),
-                              size: 19,
-                            ),
-                            suffixIcon: IconButton(
-                              icon: Icon(
-                                _obscurePassword
-                                    ? Icons.visibility_outlined
-                                    : Icons.visibility_off_outlined,
-                                color: const Color(0xFF94A3B8),
-                                size: 19,
-                              ),
-                              onPressed: () => setState(
-                                () => _obscurePassword = !_obscurePassword,
-                              ),
-                            ),
-                            filled: true,
-                            fillColor: const Color(0xFF0F172A),
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 14,
-                            ),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: const BorderSide(
-                                color: Color(0xFF334155),
-                              ),
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: const BorderSide(
-                                color: Color(0xFF334155),
-                              ),
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: const BorderSide(
-                                color: Color(0xFF10B981),
-                                width: 1.5,
-                              ),
-                            ),
-                          ),
-                          validator: (val) {
-                            if (val == null || val.trim().isEmpty) {
-                              return 'Security password is required';
-                            }
-                            return null;
-                          },
-                        ),
-
-                        const SizedBox(height: 28),
-
-                        // Authorize & Sign In Button
-                        PressableScale(
-                          onTap: (_isLoading || isLocked)
-                              ? null
-                              : _handleAdminLogin,
-                          enabled: !_isLoading && !isLocked,
-                          child: Container(
-                            height: 48,
-                            decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                colors: [Color(0xFF059669), Color(0xFF0F4D2E)],
-                              ),
-                              borderRadius: BorderRadius.circular(12),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: const Color(0xFF059669)
-                                      .withValues(alpha: 0.35),
-                                  blurRadius: 14,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
-                            ),
-                            alignment: Alignment.center,
-                            child: _isLoading
-                                ? const SizedBox(
-                                    width: 22,
-                                    height: 22,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2.2,
-                                      valueColor: AlwaysStoppedAnimation<Color>(
-                                        Colors.white,
-                                      ),
-                                    ),
-                                  )
-                                : Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      const Icon(
-                                        Icons.login_rounded,
-                                        color: Colors.white,
-                                        size: 18,
-                                      ),
-                                      const SizedBox(width: 10),
-                                      Text(
-                                        'Authorize & Sign In',
-                                        style: AppTypography.style(
-                                          AppTextRole.button,
-                                          fontSize: 14,
-                                          color: Colors.white,
-                                          letterSpacing: 0.3,
-                                          height: 1.4,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                          ),
-                        ),
-
-                        const SizedBox(height: 28),
-
-                        // Security Audit Footer
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF0F172A)
-                                .withValues(alpha: 0.6),
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(
-                              color: const Color(0xFF334155)
-                                  .withValues(alpha: 0.5),
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(
-                                Icons.verified_user_outlined,
-                                size: 16,
-                                color: Color(0xFF10B981),
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
                                 child: Text(
-                                  'Protected by Row-Level Security & Immutable Audit Logging (RA 10173).',
+                                  _lockoutStatus?.lockoutMessage ??
+                                      'Too many attempts.',
                                   style: AppTypography.style(
-                                    AppTextRole.caption,
-                                    fontSize: 10.5,
-                                    color: const Color(0xFF64748B),
-                                    height: 1.3,
+                                    AppTextRole.body,
+                                    fontSize: 12.5,
+                                    color: const Color(0xFFC62828),
+                                    height: 1.4,
                                     letterSpacing: 0,
                                   ),
                                 ),
                               ),
+                              const SizedBox(height: 20),
                             ],
-                          ),
+                            _fieldLabel('Email address'),
+                            const SizedBox(height: 8),
+                            TextFormField(
+                              controller: _emailController,
+                              enabled: enabled,
+                              keyboardType: TextInputType.emailAddress,
+                              textInputAction: TextInputAction.next,
+                              autofillHints: const [
+                                AutofillHints.username,
+                                AutofillHints.email,
+                              ],
+                              autocorrect: false,
+                              style: AppTypography.style(
+                                AppTextRole.input,
+                                fontSize: 14,
+                                color: kTextPrimary,
+                                height: 1.4,
+                                letterSpacing: 0,
+                              ),
+                              decoration: _inputDecoration(
+                                'you@example.com',
+                                Icons.alternate_email_rounded,
+                              ),
+                              onFieldSubmitted: (_) =>
+                                  FocusScope.of(context).nextFocus(),
+                              validator: (value) {
+                                if (value == null || value.trim().isEmpty) {
+                                  return 'Admin email is required';
+                                }
+                                if (!value.contains('@')) {
+                                  return 'Please enter a valid email address';
+                                }
+                                return null;
+                              },
+                            ),
+                            const SizedBox(height: 20),
+                            _fieldLabel('Password'),
+                            const SizedBox(height: 8),
+                            TextFormField(
+                              controller: _passwordController,
+                              enabled: enabled,
+                              obscureText: _obscurePassword,
+                              textInputAction: TextInputAction.done,
+                              autofillHints: const [AutofillHints.password],
+                              autocorrect: false,
+                              enableSuggestions: false,
+                              style: AppTypography.style(
+                                AppTextRole.input,
+                                fontSize: 14,
+                                color: kTextPrimary,
+                                height: 1.4,
+                                letterSpacing: 0,
+                              ),
+                              decoration: _inputDecoration(
+                                'Enter your password',
+                                Icons.key_rounded,
+                                suffix: IconButton(
+                                  tooltip: _obscurePassword
+                                      ? 'Show password'
+                                      : 'Hide password',
+                                  onPressed: enabled
+                                      ? () => setState(
+                                          () => _obscurePassword =
+                                              !_obscurePassword,
+                                        )
+                                      : null,
+                                  icon: Icon(
+                                    _obscurePassword
+                                        ? Icons.visibility_outlined
+                                        : Icons.visibility_off_outlined,
+                                    size: 19,
+                                    color: kTextSecondary,
+                                  ),
+                                ),
+                              ),
+                              onFieldSubmitted: (_) => _submitIfAvailable(),
+                              validator: (value) =>
+                                  value == null || value.isEmpty
+                                  ? 'Password is required'
+                                  : null,
+                            ),
+                            const SizedBox(height: 28),
+                            PressableScale(
+                              enabled: enabled,
+                              child: FilledButton(
+                                onPressed: enabled ? _submitIfAvailable : null,
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: kPrimary,
+                                  foregroundColor: Colors.white,
+                                  minimumSize: const Size(0, 48),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                    vertical: 14,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                ),
+                                child: _isLoading
+                                    ? const SizedBox(
+                                        width: 22,
+                                        height: 22,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2.2,
+                                          color: Colors.white,
+                                        ),
+                                      )
+                                    : Text(
+                                        'Sign in',
+                                        textAlign: TextAlign.center,
+                                        style: AppTypography.style(
+                                          AppTextRole.button,
+                                          fontSize: 14,
+                                          height: 1.4,
+                                          letterSpacing: 0.3,
+                                        ),
+                                      ),
+                              ),
+                            ),
+                            const SizedBox(height: 24),
+                            Text(
+                              'Only authorized administrators can access this workspace.',
+                              style: AppTypography.style(
+                                AppTextRole.caption,
+                                fontSize: 10.5,
+                                color: kTextSecondary,
+                                height: 1.4,
+                                letterSpacing: 0,
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                   ),
-                ),
+                ],
               ),
             ),
           ),
-        ],
+        ),
       ),
     );
   }

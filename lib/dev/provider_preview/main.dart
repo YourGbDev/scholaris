@@ -172,8 +172,12 @@ Widget buildApp({bool? individualPreview}) {
       home: showAdminSupport
           ? const Scaffold(body: SupportConcernsScreen())
           : individual
-          ? const IndividualProviderShell()
-          : const OrgProviderShell(),
+          ? IndividualProviderShell(
+              initialIndex: int.tryParse(probe['tab'] ?? '') ?? 3,
+            )
+          : OrgProviderShell(
+              initialTab: int.tryParse(probe['tab'] ?? '') ?? 8,
+            ),
     ),
   );
 }

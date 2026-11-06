@@ -1,11 +1,11 @@
 import 'package:scholaris/shared/theme/app_typography.dart';
+import 'package:scholaris/shared/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../features/admin/presentation/admin_analytics_provider.dart';
-import '../../features/admin/presentation/admin_theme.dart'
-    show kAdminCardDecoration;
+import '../../features/admin/presentation/admin_theme.dart';
 import '../../features/provider/repositories/support_concern_repository.dart';
 import '../../features/safety/data/safety_report_repository.dart';
 import '../../features/safety/models/safety_report.dart';
@@ -516,61 +516,75 @@ class _ReportsSafetyScreenState extends ConsumerState<ReportsSafetyScreen> {
           ),
         ),
       for (final g in filtered)
-        Card(
+        Container(
           margin: const EdgeInsets.only(bottom: 16),
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (g.urgent)
-                  Padding(
-                    padding: EdgeInsets.only(bottom: 8),
-                    child: Text(
-                      'Needs urgent review',
-                      style: AppTypography.style(
-                        AppTextRole.badge,
-                        color: Color(0xFF9A3412),
+          decoration: kAdminCardDecoration,
+          child: Card(
+            margin: EdgeInsets.zero,
+            color: Colors.white,
+            elevation: 0,
+            clipBehavior: Clip.antiAlias,
+            shape: const RoundedRectangleBorder(
+              borderRadius: kAdminCardRadius,
+              side: kHairlineBorderSide,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (g.urgent)
+                    Padding(
+                      padding: EdgeInsets.only(bottom: 8),
+                      child: Text(
+                        'Needs urgent review',
+                        style: AppTypography.style(
+                          AppTextRole.badge,
+                          color: Color(0xFF9A3412),
+                        ),
                       ),
                     ),
+                  Text(
+                    g.scholarshipTitle,
+                    style: AppTypography.style(
+                      AppTextRole.cardTitle,
+                      base: Theme.of(context).textTheme.titleLarge,
+                    ),
                   ),
-                Text(
-                  g.scholarshipTitle,
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(),
-                ),
-                const SizedBox(height: 4),
-                Text(g.providerName),
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 20,
-                  runSpacing: 8,
-                  children: [
-                    Text(
-                      '${g.totalReports} report${g.totalReports == 1 ? '' : 's'}',
-                    ),
-                    Text(
-                      '${g.distinctReporters} distinct reporter${g.distinctReporters == 1 ? '' : 's'}',
-                    ),
-                    Text('${g.openReports} unresolved'),
-                    Text(
-                      '${g.recentDistinctReporters} distinct reporter${g.recentDistinctReporters == 1 ? '' : 's'} in 24h',
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Text('Oldest unresolved: ${_date(g.oldestOpenAt)}'),
-                if (g.recentDistinctReporters >= 3)
-                  const Text('Multiple reporters · review priority'),
-                if (g.scholarshipId == null || g.providerId == null)
-                  const Text(
-                    'Incomplete context. Related records may be unavailable.',
+                  const SizedBox(height: 4),
+                  Text(g.providerName),
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 20,
+                    runSpacing: 8,
+                    children: [
+                      Text(
+                        '${g.totalReports} report${g.totalReports == 1 ? '' : 's'}',
+                      ),
+                      Text(
+                        '${g.distinctReporters} distinct reporter${g.distinctReporters == 1 ? '' : 's'}',
+                      ),
+                      Text('${g.openReports} unresolved'),
+                      Text(
+                        '${g.recentDistinctReporters} distinct reporter${g.recentDistinctReporters == 1 ? '' : 's'} in 24h',
+                      ),
+                    ],
                   ),
-                const SizedBox(height: 12),
-                OutlinedButton(
-                  onPressed: () => _detail(g),
-                  child: const Text('View reports'),
-                ),
-              ],
+                  const SizedBox(height: 8),
+                  Text('Oldest unresolved: ${_date(g.oldestOpenAt)}'),
+                  if (g.recentDistinctReporters >= 3)
+                    const Text('Multiple reporters · review priority'),
+                  if (g.scholarshipId == null || g.providerId == null)
+                    const Text(
+                      'Incomplete context. Related records may be unavailable.',
+                    ),
+                  const SizedBox(height: 12),
+                  OutlinedButton(
+                    onPressed: () => _detail(g),
+                    child: const Text('View reports'),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

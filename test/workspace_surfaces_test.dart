@@ -30,7 +30,7 @@ void main() {
         expect(selected, const Color(0xFF25282A));
         expect(theme.backgroundColor, Colors.white);
         if (individual) {
-          final gradePanels = tester
+          final tablePanels = tester
               .widgetList<Container>(
                 find.ancestor(
                   of: find.text('GWA 1.30'),
@@ -39,8 +39,8 @@ void main() {
               )
               .where((w) => w.decoration is BoxDecoration);
           expect(
-            (gradePanels.first.decoration! as BoxDecoration).color,
-            const Color(0xFFF6F6F6),
+            (tablePanels.first.decoration! as BoxDecoration).color,
+            Colors.white,
           );
         }
 

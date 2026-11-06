@@ -189,7 +189,7 @@ class _IndividualProviderShellState
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             style: AppTypography.style(
-                                              AppTextRole.body,
+                                              AppTextRole.navigation,
                                               fontSize: 13,
                                               color: _currentIndex == item.$1
                                                   ? Colors.white
@@ -360,11 +360,18 @@ class _IndividualProviderShellState
     return Scaffold(
       backgroundColor: kOrgCanvas,
       appBar: AppBar(
+        toolbarHeight: MediaQuery.textScalerOf(context).scale(1) > 1.3 ? 96 : 56,
         backgroundColor: kOrgSidebarLight,
         elevation: 0,
         scrolledUnderElevation: 0,
         shape: const Border(bottom: BorderSide(color: kOrgHairline, width: 1)),
-        title: Row(
+        title: MediaQuery.textScalerOf(context).scale(1) > 1.3
+            ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const ScholarisLogo(compact: true, showWordmark: false),
+                const SizedBox(height: 4),
+                Text('Scholaris', style: AppTypography.style(AppTextRole.label, fontSize: 18, height: 1.1, color: kOrgPrimary, letterSpacing: -.15)),
+              ])
+            : Row(
           children: [
             const ScholarisLogo(badgeSize: 28, fontSize: 18, compact: true),
             const SizedBox(width: 8),
@@ -412,41 +419,113 @@ class _IndividualProviderShellState
           ),
         ],
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: const [3, 0, 1, 4, 2].indexOf(_currentIndex),
-        onDestinationSelected: (index) => setState(() {
-          _showAwaitingReview = false;
-          _currentIndex = const [3, 0, 1, 4, 2][index];
-        }),
-        backgroundColor: kOrgSurfaceWhite,
-        indicatorColor: kOrgPrimary.withValues(alpha: 0.12),
-        elevation: 4,
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            label: 'Overview',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.description_outlined, color: kOrgTextMuted),
-            selectedIcon: Icon(Icons.description_rounded, color: kOrgPrimary),
-            label: 'Applications',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.school_outlined, color: kOrgTextMuted),
-            selectedIcon: Icon(Icons.school_rounded, color: kOrgPrimary),
-            label: 'Scholarships',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.account_balance_wallet_outlined),
-            label: 'Support',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.person_outline_rounded, color: kOrgTextMuted),
-            selectedIcon: Icon(Icons.person_rounded, color: kOrgPrimary),
-            label: 'Profile',
-          ),
-        ],
-      ),
+      bottomNavigationBar: MediaQuery.textScalerOf(context).scale(1) > 1.3
+          ? SafeArea(
+              top: false,
+              child: Container(
+                decoration: const BoxDecoration(
+                  color: kOrgSurfaceWhite,
+                  border: Border(top: BorderSide(color: kOrgBorder)),
+                ),
+                padding: const EdgeInsets.all(8),
+                child: Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 8,
+                  runSpacing: 4,
+                  children: [
+                    for (final item in [
+                      (3, 'Overview', 'Overview', Icons.home_outlined),
+                      (0, 'Review', 'Applications', Icons.description_outlined),
+                      (1, 'Programs', 'My scholarships', Icons.school_outlined),
+                      (
+                        4,
+                        'Support',
+                        'Budget & support',
+                        Icons.account_balance_wallet_outlined,
+                      ),
+                      (
+                        2,
+                        'Profile',
+                        'Profile & settings',
+                        Icons.person_outline_rounded,
+                      ),
+                    ])
+                      Semantics(
+                        label: item.$3,
+                        selected: _currentIndex == item.$1,
+                        child: TextButton.icon(
+                          onPressed: () => setState(() {
+                            _showAwaitingReview = false;
+                            _currentIndex = item.$1;
+                          }),
+                          style: TextButton.styleFrom(
+                            foregroundColor: _currentIndex == item.$1
+                                ? kOrgPrimary
+                                : kOrgTextSecondary,
+                            backgroundColor: _currentIndex == item.$1
+                                ? kOrgPrimary.withValues(alpha: .12)
+                                : Colors.transparent,
+                            textStyle: AppTypography.style(
+                              AppTextRole.navigation,
+                              fontSize: 12,
+                              height: 1.3,
+                            ),
+                          ),
+                          icon: Icon(item.$4, size: 20),
+                          label: Text(item.$2),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            )
+          : NavigationBar(
+              selectedIndex: const [3, 0, 1, 4, 2].indexOf(_currentIndex),
+              onDestinationSelected: (index) => setState(() {
+                _showAwaitingReview = false;
+                _currentIndex = const [3, 0, 1, 4, 2][index];
+              }),
+              backgroundColor: kOrgSurfaceWhite,
+              indicatorColor: kOrgPrimary.withValues(alpha: 0.12),
+              elevation: 4,
+              destinations: const [
+                NavigationDestination(
+                  icon: Icon(Icons.home_outlined),
+                  label: 'Overview',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.description_outlined, color: kOrgTextMuted, semanticLabel: 'Applications'),
+                  selectedIcon: Icon(
+                    Icons.description_rounded,
+                    color: kOrgPrimary,
+                    semanticLabel: 'Applications',
+                  ),
+                  label: 'Review',
+                  tooltip: 'Applications',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.school_outlined, color: kOrgTextMuted, semanticLabel: 'My scholarships'),
+                  selectedIcon: Icon(Icons.school_rounded, color: kOrgPrimary, semanticLabel: 'My scholarships'),
+                  label: 'Programs',
+                  tooltip: 'My scholarships',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.account_balance_wallet_outlined, semanticLabel: 'Budget & support'),
+                  label: 'Support',
+                  tooltip: 'Budget & support',
+                ),
+                NavigationDestination(
+                  icon: Icon(
+                    Icons.person_outline_rounded,
+                    color: kOrgTextMuted,
+                    semanticLabel: 'Profile & settings',
+                  ),
+                  selectedIcon: Icon(Icons.person_rounded, color: kOrgPrimary, semanticLabel: 'Profile & settings'),
+                  label: 'Profile',
+                  tooltip: 'Profile & settings',
+                ),
+              ],
+            ),
     );
   }
 }

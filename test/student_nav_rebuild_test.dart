@@ -107,7 +107,7 @@ void main() {
     print('  - "+" LiquidGlass tintOpacity: ${plusLiquidGlass.tintOpacity}');
 
     expect(plusLiquidGlass.coreBlur, 6.5);
-    expect(plusLiquidGlass.tintOpacity, .44);
+    expect(plusLiquidGlass.tintOpacity, .82);
 
     // Verify no solid opaque Container inside the "+" button tree
     final plusSubtreeContainers = tester.widgetList<Container>(

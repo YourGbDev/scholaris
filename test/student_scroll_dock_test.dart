@@ -70,7 +70,7 @@ void main() {
       final compactFinder = find.byKey(const ValueKey('student-nav-compact-control'));
       expect(find.descendant(
         of: compactFinder,
-        matching: find.byIcon(CupertinoIcons.house_alt),
+        matching: find.byIcon(CupertinoIcons.house_alt_fill),
       ), findsOneWidget);
       expect(find.descendant(
         of: compactFinder,
@@ -240,7 +240,7 @@ void main() {
       final compactFinder = find.byKey(const ValueKey('student-nav-compact-control'));
       expect(find.descendant(
         of: compactFinder,
-        matching: find.byIcon(CupertinoIcons.compass),
+        matching: find.byIcon(CupertinoIcons.compass_fill),
       ), findsOneWidget);
       expect(find.descendant(
         of: compactFinder,

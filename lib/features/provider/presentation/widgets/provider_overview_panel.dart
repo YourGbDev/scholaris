@@ -2,8 +2,6 @@ import 'package:scholaris/shared/theme/app_typography.dart';
 
 import '../../../../shared/theme/app_theme.dart' show kSoftCardDecoration;
 import 'individual_support_summary.dart';
-import '../../../../shared/widgets/mascot_pose_view.dart'
-    show getMascotGreetingAssetPath;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,7 +13,6 @@ import '../../providers/provider_scholarships_provider.dart';
 import '../../providers/provider_sub_role_provider.dart';
 import '../org/org_provider_theme.dart';
 import 'org_overview_workspace.dart';
-import 'org_metric_count.dart';
 import 'provider_overview_card.dart';
 
 /// Uses the existing provider-scoped repositories; no new writes or permissions.
@@ -89,6 +86,9 @@ class ProviderOverview extends ConsumerWidget {
         )
         .length;
     return ProviderOverviewPanel(
+      reviewContext: individual
+          ? _reviewContext(ref, apps, scholarships.valueOrNull ?? [])
+          : null,
       name: identity.name,
       individual: individual,
       scholarships: scholarships.valueOrNull ?? [],
@@ -116,6 +116,29 @@ class ProviderOverview extends ConsumerWidget {
   }
 }
 
+String? _reviewContext(
+  WidgetRef ref,
+  List<Application> apps,
+  List<Scholarship> scholarships,
+) {
+  final pending = apps.where(
+    (a) =>
+        a.status == ApplicationStatus.submitted ||
+        a.status == ApplicationStatus.underReview,
+  );
+  if (pending.isEmpty) return null;
+  final next = pending.first;
+  final profiles = ref.watch(providerApplicantProfilesProvider).valueOrNull;
+  final name = profiles?[next.userId]?.fullName;
+  final program = scholarships
+      .where((s) => s.id == next.scholarshipId)
+      .firstOrNull;
+  return [
+    if (name != null && name.isNotEmpty) name,
+    if (program != null) program.title,
+  ].join(' • ');
+}
+
 class ProviderOverviewPanel extends StatelessWidget {
   const ProviderOverviewPanel({
     super.key,
@@ -132,8 +155,10 @@ class ProviderOverviewPanel extends StatelessWidget {
     this.onSupport,
     this.onPendingApplications,
     this.decidedCount = 0,
+    this.reviewContext,
   });
   final String name;
+  final String? reviewContext;
   final bool individual;
   final List<Scholarship> scholarships;
   final int applicationCount;
@@ -224,7 +249,9 @@ class ProviderOverviewPanel extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                pendingCount == 0
+                reviewContext?.isNotEmpty == true
+                    ? reviewContext!
+                    : pendingCount == 0
                     ? hasActiveScholarship
                           ? 'There are no applications awaiting review.'
                           : 'Visit your scholarships to create an opportunity for students.'
@@ -267,14 +294,6 @@ class ProviderOverviewPanel extends StatelessWidget {
                 children: [
                   LayoutBuilder(
                     builder: (context, header) {
-                      final portrait = Image.asset(
-                        getMascotGreetingAssetPath(gender: 'female'),
-                        width: compact ? 104 : 128,
-                        height: compact ? 96 : 118,
-                        fit: BoxFit.contain,
-                        filterQuality: FilterQuality.high,
-                        excludeFromSemantics: true,
-                      );
                       final copy = Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -303,7 +322,7 @@ class ProviderOverviewPanel extends StatelessWidget {
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            'A little support. A new beginning.',
+                            'Your applications, programs and recorded support.',
                             style: AppTypography.style(
                               AppTextRole.subtitle,
                               fontSize: 14,
@@ -314,82 +333,18 @@ class ProviderOverviewPanel extends StatelessWidget {
                           ),
                         ],
                       );
-                      final stacked =
-                          header.maxWidth < 300 ||
-                          MediaQuery.textScalerOf(context).scale(1) > 1.3;
-                      return stacked
-                          ? Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                portrait,
-                                const SizedBox(height: 12),
-                                copy,
-                              ],
-                            )
-                          : Row(
-                              children: [
-                                portrait,
-                                const SizedBox(width: 20),
-                                Expanded(child: copy),
-                              ],
-                            );
+                      return copy;
                     },
                   ),
                   const SizedBox(height: 24),
                   heroCard,
-                  const SizedBox(height: 28),
-                  Wrap(
-                    spacing: 16,
-                    runSpacing: 16,
-                    children: [
-                      _metric(
-                        'Active scholarships',
-                        scholarships.where((s) => s.isActive).length,
-                        compact,
-                        constraints.maxWidth.clamp(0, 1280).toDouble(),
-                        onScholarships,
-                      ),
-                      _metric(
-                        'Applications received',
-                        applicationCount,
-                        compact,
-                        constraints.maxWidth.clamp(0, 1280).toDouble(),
-                        onApplications,
-                      ),
-                      _metric(
-                        'Awaiting review',
-                        pendingCount,
-                        compact,
-                        constraints.maxWidth.clamp(0, 1280).toDouble(),
-                        onPendingApplications ?? onApplications,
-                      ),
-                    ],
-                  ),
-                  if (individual && onSupport != null) ...[
-                    const SizedBox(height: 24),
-                    IndividualSupportSummary(onOpen: onSupport!),
-                  ],
-                  if (!individual) ...[
-                    const SizedBox(height: 24),
-                    Wrap(
-                      spacing: 12,
-                      runSpacing: 12,
-                      children: [
-                        if (onTeam != null)
-                          OutlinedButton.icon(
-                            onPressed: onTeam,
-                            icon: const Icon(Icons.group_outlined, size: 18),
-                            label: const Text('Manage reviewers'),
-                          ),
-                        if (onActivity != null)
-                          OutlinedButton.icon(
-                            onPressed: onActivity,
-                            icon: const Icon(Icons.history_rounded, size: 18),
-                            label: const Text('View activity'),
-                          ),
-                      ],
+                  const SizedBox(height: 12),
+                  TextButton(
+                    onPressed: onApplications,
+                    child: Text(
+                      '$applicationCount received · $decidedCount decided · ${scholarships.where((s) => s.isActive).length} active programs',
                     ),
-                  ],
+                  ),
                   const SizedBox(height: 36),
                   Wrap(
                     alignment: WrapAlignment.spaceBetween,
@@ -453,59 +408,64 @@ class ProviderOverviewPanel extends StatelessWidget {
                         padding: const EdgeInsets.only(bottom: 12),
                         child: ProviderOverviewCard(
                           padding: const EdgeInsets.all(22),
-                          child: Row(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      scholarship.title,
-                                      style: AppTypography.style(
-                                        AppTextRole.cardTitle,
-                                        fontSize: 15,
-                                        height: 1.2,
-                                        color: kOrgTextPrimary,
-                                        letterSpacing: -0.15,
-                                      ),
+                              Wrap(
+                                spacing: 12,
+                                runSpacing: 8,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: [
+                                  Text(
+                                    scholarship.title,
+                                    style: AppTypography.style(
+                                      AppTextRole.cardTitle,
+                                      fontSize: 15,
+                                      height: 1.2,
+                                      color: kOrgTextPrimary,
+                                      letterSpacing: -.15,
                                     ),
-                                    const SizedBox(height: 8),
-                                    Text(
-                                      '${scholarship.formattedAmount} ${scholarship.formattedFrequency}',
-                                      style: AppTypography.style(
-                                        AppTextRole.metric,
-                                        color: kOrgTextSecondary,
-                                        fontSize: 13.5,
-                                        height: 1.4,
-                                        letterSpacing: 0,
-                                      ),
+                                  ),
+                                  Text(
+                                    !scholarship.isActive
+                                        ? 'Closed'
+                                        : scholarship.deadline.isBefore(
+                                            DateTime.now(),
+                                          )
+                                        ? 'Expired'
+                                        : 'Active',
+                                    style: AppTypography.style(
+                                      AppTextRole.badge,
+                                      fontSize: 12,
+                                      height: 1.3,
+                                      color: scholarship.isActive
+                                          ? kOrgPrimary
+                                          : kOrgTextSecondary,
+                                      letterSpacing: 0,
                                     ),
-                                  ],
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                '${scholarship.formattedAmount} ${scholarship.formattedFrequency}',
+                                style: AppTypography.style(
+                                  AppTextRole.metric,
+                                  fontSize: 13.5,
+                                  height: 1.4,
+                                  color: kOrgTextSecondary,
+                                  letterSpacing: 0,
                                 ),
                               ),
-                              const SizedBox(width: 16),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 6,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: scholarship.isActive
-                                      ? kOrgBadgeApprovedBg
-                                      : const Color(0xFFF2F3F1),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: Text(
-                                  scholarship.isActive ? 'Active' : 'Closed',
-                                  style: AppTypography.style(
-                                    AppTextRole.badge,
-                                    color: scholarship.isActive
-                                        ? kOrgPrimary
-                                        : kOrgTextSecondary,
-                                    fontSize: 12,
-                                    height: 1.3,
-                                    letterSpacing: 0,
-                                  ),
+                              const SizedBox(height: 4),
+                              Text(
+                                'Deadline ${scholarship.deadline.month}/${scholarship.deadline.day}/${scholarship.deadline.year}',
+                                style: AppTypography.style(
+                                  AppTextRole.caption,
+                                  fontSize: 13.5,
+                                  height: 1.4,
+                                  color: kOrgTextSecondary,
+                                  letterSpacing: 0,
                                 ),
                               ),
                             ],
@@ -513,19 +473,10 @@ class ProviderOverviewPanel extends StatelessWidget {
                         ),
                       ),
                     ),
-                  const SizedBox(height: 24),
-                  Text(
-                    individual
-                        ? 'Clear criteria. Thoughtful reviews. Decisions made by people.'
-                        : 'Application and program information reflects recorded activity.',
-                    style: AppTypography.style(
-                      AppTextRole.body,
-                      fontSize: 12,
-                      color: kOrgTextSecondary,
-                      height: 1.4,
-                      letterSpacing: 0,
-                    ),
-                  ),
+                  if (onSupport != null) ...[
+                    const SizedBox(height: 24),
+                    IndividualSupportSummary(onOpen: onSupport!),
+                  ],
                 ],
               ),
             ),
@@ -534,44 +485,4 @@ class ProviderOverviewPanel extends StatelessWidget {
       },
     );
   }
-
-  Widget _metric(
-    String label,
-    int value,
-    bool compact,
-    double width,
-    VoidCallback onTap,
-  ) => Material(
-    color: Colors.transparent,
-    child: InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(26),
-      child: SizedBox(
-        width: compact ? double.infinity : (width - 112) / 3,
-        child: ProviderOverviewCard(
-          heading: Text(
-            label,
-            style: AppTypography.style(
-              AppTextRole.label,
-              fontSize: 12,
-              color: kOrgTextSecondary,
-              height: 1.4,
-              letterSpacing: 0,
-            ),
-          ),
-          child: OrgMetricCount(
-            motionId: 'individual-overview.$label',
-            targetValue: value,
-            style: AppTypography.style(
-              AppTextRole.metric,
-              fontSize: 28,
-              height: 1.2,
-              color: kOrgTextPrimary,
-              letterSpacing: -0.3,
-            ),
-          ),
-        ),
-      ),
-    ),
-  );
 }

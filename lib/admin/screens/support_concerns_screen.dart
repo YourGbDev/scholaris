@@ -1,3 +1,6 @@
+import 'package:scholaris/shared/theme/app_theme.dart';
+
+import '../../features/admin/presentation/admin_theme.dart';
 import '../../shared/theme/app_motion.dart';
 
 import 'package:flutter/material.dart';
@@ -155,58 +158,70 @@ class _ConcernCardState extends ConsumerState<_ConcernCard> {
   Widget build(BuildContext context) {
     final row = widget.row;
     final closed = ['resolved', 'dismissed'].contains(row['status']);
-    return Card(
+    return Container(
       margin: const EdgeInsets.only(bottom: 16),
-      child: ExpansionTile(
-        expansionAnimationStyle: AnimationStyle(
-          duration: isReducedMotion(context)
-              ? Duration.zero
-              : const Duration(milliseconds: 180),
+      decoration: kAdminCardDecoration,
+      child: Card(
+        margin: EdgeInsets.zero,
+        color: Colors.white,
+        elevation: 0,
+        clipBehavior: Clip.antiAlias,
+        shape: const RoundedRectangleBorder(
+          borderRadius: kAdminCardRadius,
+          side: kHairlineBorderSide,
         ),
-        onExpansionChanged: (v) => setState(() => _expanded = v),
-        title: Text(
-          row['category'] == 'payment_record_correction'
-              ? 'Provider payment correction request'
-              : supportConcernCategories[row['category']] ?? 'Support concern',
-        ),
-        subtitle: Text((row['status'] as String).replaceAll('_', ' ')),
-        childrenPadding: const EdgeInsets.all(20),
-        expandedCrossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SelectableText(
-            'Application: ${row['application_id']}\nReporter: ${row['reporter_id']}',
+        child: ExpansionTile(
+          expansionAnimationStyle: AnimationStyle(
+            duration: isReducedMotion(context)
+                ? Duration.zero
+                : const Duration(milliseconds: 180),
           ),
-          const SizedBox(height: 12),
-          SelectableText(row['description'] as String),
-          if (row['resolution_note'] != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: Text('Latest update: ${row['resolution_note']}'),
+          onExpansionChanged: (v) => setState(() => _expanded = v),
+          title: Text(
+            row['category'] == 'payment_record_correction'
+                ? 'Provider payment correction request'
+                : supportConcernCategories[row['category']] ??
+                      'Support concern',
+          ),
+          subtitle: Text((row['status'] as String).replaceAll('_', ' ')),
+          childrenPadding: const EdgeInsets.all(20),
+          expandedCrossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SelectableText(
+              'Application: ${row['application_id']}\nReporter: ${row['reporter_id']}',
             ),
-          if (!closed)
-            Wrap(
-              spacing: 12,
-              children: [
-                TextButton(
-                  onPressed: _busy ? null : () => _update('under_review'),
-                  child: const Text('Start review'),
-                ),
-                TextButton(
-                  onPressed: _busy ? null : () => _update('resolved'),
-                  child: const Text('Resolve'),
-                ),
-                TextButton(
-                  onPressed: _busy ? null : () => _update('dismissed'),
-                  child: const Text('Close without action'),
-                ),
-              ],
-            ),
-          if (_expanded)
-            _ConcernPayments(
-              application: row['application_id'] as String,
-              paymentId: row['payment_id'] as String?,
-            ),
-        ],
+            const SizedBox(height: 12),
+            SelectableText(row['description'] as String),
+            if (row['resolution_note'] != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Text('Latest update: ${row['resolution_note']}'),
+              ),
+            if (!closed)
+              Wrap(
+                spacing: 12,
+                children: [
+                  TextButton(
+                    onPressed: _busy ? null : () => _update('under_review'),
+                    child: const Text('Start review'),
+                  ),
+                  TextButton(
+                    onPressed: _busy ? null : () => _update('resolved'),
+                    child: const Text('Resolve'),
+                  ),
+                  TextButton(
+                    onPressed: _busy ? null : () => _update('dismissed'),
+                    child: const Text('Close without action'),
+                  ),
+                ],
+              ),
+            if (_expanded)
+              _ConcernPayments(
+                application: row['application_id'] as String,
+                paymentId: row['payment_id'] as String?,
+              ),
+          ],
+        ),
       ),
     );
   }

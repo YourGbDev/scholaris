@@ -11,6 +11,7 @@ import 'package:scholaris/features/onboarding/presentation/onboarding_screen.dar
 import 'package:scholaris/shared/theme/app_theme.dart';
 import 'package:scholaris/features/provider/presentation/provider_login_screen.dart';
 import 'package:scholaris/features/provider/presentation/provider_signup_screen.dart';
+import 'package:scholaris/features/admin/presentation/admin_login_screen.dart';
 
 void main() {
   final params = Uri.base.queryParameters;
@@ -35,6 +36,7 @@ void main() {
       GoRoute(path: '/signup', builder: (_, _) => const SignupScreen()),
       GoRoute(path: '/provider-login', builder: (_, _) => const ProviderLoginScreen()),
       GoRoute(path: '/provider-signup', builder: (_, _) => const ProviderSignupScreen()),
+      GoRoute(path: '/admin-login', builder: (_, _) => const AdminLoginScreen()),
       GoRoute(
         path: '/forgot-password',
         builder: (_, _) => const ForgotPasswordScreen(),

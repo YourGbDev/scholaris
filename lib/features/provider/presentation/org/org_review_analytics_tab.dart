@@ -1,3 +1,4 @@
+import 'package:scholaris/shared/theme/app_theme.dart' show kSoftCardDecoration;
 import 'package:scholaris/shared/theme/app_typography.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -487,11 +488,7 @@ class _ReviewAnalyticsPanelState extends State<ReviewAnalyticsPanel> {
   Widget _surface(Widget child) => Container(
     width: double.infinity,
     padding: const EdgeInsets.all(24),
-    decoration: BoxDecoration(
-      color: Colors.white,
-      border: Border.all(color: kOrgBorder),
-      borderRadius: BorderRadius.circular(16),
-    ),
+    decoration: kSoftCardDecoration,
     child: child,
   );
 }

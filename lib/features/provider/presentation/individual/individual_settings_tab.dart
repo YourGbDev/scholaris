@@ -19,6 +19,7 @@ import 'package:scholaris/shared/theme/app_motion.dart';
 
 import '../../../../core/auth/landing_redirect.dart';
 import '../org/org_provider_theme.dart';
+import '../../../../shared/theme/app_theme.dart' show kSoftCardDecoration;
 import '../widgets/org_summary_disclosure.dart';
 
 final individualProfileNameSaverProvider =
@@ -179,27 +180,22 @@ class _IndividualSettingsTabState extends ConsumerState<IndividualSettingsTab> {
           OrgSummaryDisclosure(
             title: 'Workspace options',
             summary: 'Provider view settings',
-            child: StaggeredListItem(
-              index: 0,
-              child: Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: kOrgSurfaceWhite,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: kOrgBorder),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.swap_horiz_rounded,
-                          size: 18,
-                          color: kOrgPrimary,
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
+            child: Container(
+              padding: const EdgeInsets.all(14),
+              decoration: kSoftCardDecoration,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.swap_horiz_rounded,
+                        size: 18,
+                        color: kOrgPrimary,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
                           'Console View Mode',
                           style: AppTypography.style(
                             AppTextRole.cardTitle,
@@ -209,173 +205,111 @@ class _IndividualSettingsTabState extends ConsumerState<IndividualSettingsTab> {
                             letterSpacing: -0.15,
                           ),
                         ),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Switch between Individual Benefactor view and Organization Console.',
-                      style: AppTypography.style(
-                        AppTextRole.body,
-                        fontSize: 11,
-                        color: kOrgTextSecondary,
-                        height: 1.4,
-                        letterSpacing: 0,
                       ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Switch between Individual Benefactor view and Organization Console.',
+                    style: AppTypography.style(
+                      AppTextRole.body,
+                      fontSize: 11,
+                      color: kOrgTextSecondary,
+                      height: 1.4,
+                      letterSpacing: 0,
                     ),
-                    const SizedBox(height: 10),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: PressableScale(
-                            scale: 0.98,
-                            child: ChoiceChip(
-                              label: const FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text('Individual Benefactor'),
-                              ),
-                              selected: activeType == 'individual',
-                              selectedColor: kWorkspaceSelected,
-                              labelStyle: AppTypography.style(
-                                AppTextRole.label,
-                                color: activeType == 'individual'
-                                    ? Colors.white
-                                    : kOrgTextPrimary,
-                                fontSize: 11,
-                                height: 1.3,
-                                letterSpacing: 0,
-                              ),
-                              onSelected: (_) =>
-                                  setProviderType(ref, 'individual'),
-                            ),
+                  ),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      PressableScale(
+                        scale: 0.98,
+                        child: ChoiceChip(
+                          label: const Text('Individual Benefactor'),
+                          selected: activeType == 'individual',
+                          selectedColor: kWorkspaceSelected,
+                          labelStyle: AppTypography.style(
+                            AppTextRole.badge,
+                            color: activeType == 'individual'
+                                ? Colors.white
+                                : kOrgTextPrimary,
+                            fontSize: 11,
+                            height: 1.3,
+                            letterSpacing: 0,
                           ),
+                          onSelected: (_) => setProviderType(ref, 'individual'),
                         ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: PressableScale(
-                            scale: 0.98,
-                            child: ChoiceChip(
-                              label: const FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text('Org Console'),
-                              ),
-                              selected: activeType == 'organization',
-                              selectedColor: kWorkspaceSelected,
-                              labelStyle: AppTypography.style(
-                                AppTextRole.label,
-                                color: activeType == 'organization'
-                                    ? Colors.white
-                                    : kOrgTextPrimary,
-                                fontSize: 11,
-                                height: 1.3,
-                                letterSpacing: 0,
-                              ),
-                              onSelected: (_) =>
-                                  setProviderType(ref, 'organization'),
-                            ),
+                      ),
+                      PressableScale(
+                        scale: 0.98,
+                        child: ChoiceChip(
+                          label: const Text('Org Console'),
+                          selected: activeType == 'organization',
+                          selectedColor: kWorkspaceSelected,
+                          labelStyle: AppTypography.style(
+                            AppTextRole.badge,
+                            color: activeType == 'organization'
+                                ? Colors.white
+                                : kOrgTextPrimary,
+                            fontSize: 11,
+                            height: 1.3,
+                            letterSpacing: 0,
                           ),
+                          onSelected: (_) =>
+                              setProviderType(ref, 'organization'),
                         ),
-                      ],
-                    ),
-                  ],
-                ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
           ),
           const SizedBox(height: 16),
 
           // Profile Form
-          StaggeredListItem(
-            index: 1,
-            child: Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: kOrgSurfaceWhite,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: kOrgBorder),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Personal Benefactor Details',
-                    style: AppTypography.style(
-                      AppTextRole.sectionTitle,
-                      fontSize: 14,
-                      height: 1.2,
-                      color: kOrgTextPrimary,
-                      letterSpacing: -0.15,
-                    ),
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: kSoftCardDecoration,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Personal Benefactor Details',
+                  style: AppTypography.style(
+                    AppTextRole.sectionTitle,
+                    fontSize: 14,
+                    height: 1.2,
+                    color: kOrgTextPrimary,
+                    letterSpacing: -0.15,
                   ),
-                  const SizedBox(height: 14),
+                ),
+                const SizedBox(height: 14),
 
-                  Text(
-                    'Full Name / Display Title',
-                    style: AppTypography.style(
-                      AppTextRole.label,
-                      fontSize: 11,
-                      color: kOrgTextSecondary,
-                      height: 1.3,
-                      letterSpacing: 0,
-                    ),
+                Text(
+                  'Full Name / Display Title',
+                  style: AppTypography.style(
+                    AppTextRole.label,
+                    fontSize: 11,
+                    color: kOrgTextSecondary,
+                    height: 1.3,
+                    letterSpacing: 0,
                   ),
-                  const SizedBox(height: 6),
-                  Form(
-                    key: _nameForm,
-                    child: TextFormField(
-                      controller: _nameController,
-                      enabled: !_isSaving,
-                      maxLength: 100,
-                      validator: (value) =>
-                          value == null || value.trim().isEmpty
-                          ? 'Enter your display name'
-                          : value.trim().length > 100
-                          ? 'Use 100 characters or fewer'
-                          : null,
-                      style: AppTypography.style(
-                        AppTextRole.input,
-                        fontSize: 13,
-                        height: 1.4,
-                        color: kOrgTextPrimary,
-                        letterSpacing: 0,
-                      ),
-                      decoration: InputDecoration(
-                        isDense: true,
-                        filled: true,
-                        fillColor: kOrgCanvas,
-                        prefixIcon: const Icon(
-                          Icons.person_outline_rounded,
-                          size: 18,
-                          color: kOrgTextMuted,
-                        ),
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 10,
-                        ),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          borderSide: const BorderSide(color: kOrgBorder),
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 12),
-
-                  Text(
-                    'Personal statement (not available yet)',
-                    style: AppTypography.style(
-                      AppTextRole.label,
-                      fontSize: 11,
-                      color: kOrgTextSecondary,
-                      height: 1.3,
-                      letterSpacing: 0,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  TextFormField(
-                    controller: _bioController,
-                    readOnly: true,
-                    maxLines: 3,
+                ),
+                const SizedBox(height: 6),
+                Form(
+                  key: _nameForm,
+                  child: TextFormField(
+                    controller: _nameController,
+                    enabled: !_isSaving,
+                    maxLength: 100,
+                    validator: (value) => value == null || value.trim().isEmpty
+                        ? 'Enter your display name'
+                        : value.trim().length > 100
+                        ? 'Use 100 characters or fewer'
+                        : null,
                     style: AppTypography.style(
                       AppTextRole.input,
                       fontSize: 13,
@@ -387,6 +321,11 @@ class _IndividualSettingsTabState extends ConsumerState<IndividualSettingsTab> {
                       isDense: true,
                       filled: true,
                       fillColor: kOrgCanvas,
+                      prefixIcon: const Icon(
+                        Icons.person_outline_rounded,
+                        size: 18,
+                        color: kOrgTextMuted,
+                      ),
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 12,
                         vertical: 10,
@@ -397,124 +336,156 @@ class _IndividualSettingsTabState extends ConsumerState<IndividualSettingsTab> {
                       ),
                     ),
                   ),
+                ),
 
-                  const SizedBox(height: 16),
+                const SizedBox(height: 12),
 
-                  if (_saveError != null)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: Semantics(
-                        liveRegion: true,
-                        child: Text(
-                          _saveError!,
-                          style: AppTypography.style(
-                            AppTextRole.body,
-                            color: kOrgError,
-                            fontSize: 13.5,
-                            height: 1.4,
-                            letterSpacing: 0,
-                          ),
-                        ),
-                      ),
+                Text(
+                  'Personal statement (not available yet)',
+                  style: AppTypography.style(
+                    AppTextRole.label,
+                    fontSize: 11,
+                    color: kOrgTextSecondary,
+                    height: 1.3,
+                    letterSpacing: 0,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                TextFormField(
+                  controller: _bioController,
+                  readOnly: true,
+                  maxLines: 3,
+                  style: AppTypography.style(
+                    AppTextRole.input,
+                    fontSize: 13,
+                    height: 1.4,
+                    color: kOrgTextPrimary,
+                    letterSpacing: 0,
+                  ),
+                  decoration: InputDecoration(
+                    isDense: true,
+                    filled: true,
+                    fillColor: kOrgCanvas,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
                     ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: const BorderSide(color: kOrgBorder),
+                    ),
+                  ),
+                ),
 
-                  SizedBox(
-                    width: double.infinity,
-                    child: PressableScale(
-                      scale: 0.98,
-                      child: FilledButton.icon(
-                        style: FilledButton.styleFrom(
-                          backgroundColor: kOrgPrimary,
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          minimumSize: const Size.fromHeight(48),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
-                          ),
+                const SizedBox(height: 16),
+
+                if (_saveError != null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Semantics(
+                      liveRegion: true,
+                      child: Text(
+                        _saveError!,
+                        style: AppTypography.style(
+                          AppTextRole.body,
+                          color: kOrgError,
+                          fontSize: 13.5,
+                          height: 1.4,
+                          letterSpacing: 0,
                         ),
-                        onPressed: _isSaving ? null : _handleSave,
-                        icon: _isSaving
-                            ? const SizedBox(
-                                width: 14,
-                                height: 14,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: Colors.white,
-                                ),
-                              )
-                            : const Icon(Icons.save_outlined, size: 16),
-                        label: const Text('Save Profile Changes'),
                       ),
                     ),
                   ),
-                ],
-              ),
+
+                SizedBox(
+                  width: double.infinity,
+                  child: PressableScale(
+                    scale: 0.98,
+                    child: FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: kOrgPrimary,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        minimumSize: const Size.fromHeight(48),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                      onPressed: _isSaving ? null : _handleSave,
+                      icon: _isSaving
+                          ? const SizedBox(
+                              width: 14,
+                              height: 14,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : const Icon(Icons.save_outlined, size: 16),
+                      label: const Text('Save Profile Changes'),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
 
           const SizedBox(height: 16),
 
           // Sign Out
-          StaggeredListItem(
-            index: 2,
-            child: Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: kOrgSurfaceWhite,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: kOrgBorder),
-              ),
-              child: Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                spacing: 16,
-                runSpacing: 16,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Provider Session',
-                        style: AppTypography.style(
-                          AppTextRole.cardTitle,
-                          fontSize: 14,
-                          height: 1.2,
-                          color: kOrgTextPrimary,
-                          letterSpacing: -0.15,
-                        ),
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: kSoftCardDecoration,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: 16,
+              runSpacing: 16,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Provider Session',
+                      style: AppTypography.style(
+                        AppTextRole.cardTitle,
+                        fontSize: 14,
+                        height: 1.2,
+                        color: kOrgTextPrimary,
+                        letterSpacing: -0.15,
                       ),
-                      Text(
-                        'Sign out of your benefactor portal.',
-                        style: AppTypography.style(
-                          AppTextRole.body,
-                          fontSize: 11,
-                          color: kOrgTextSecondary,
-                          height: 1.4,
-                          letterSpacing: 0,
-                        ),
-                      ),
-                    ],
-                  ),
-                  PressableScale(
-                    scale: 0.98,
-                    child: OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: kOrgError,
-                        side: const BorderSide(color: kOrgError),
-                        minimumSize: const Size(110, 44),
-                      ),
-                      onPressed: () async {
-                        final confirmed = await showLogoutConfirmationDialog(
-                          context,
-                        );
-                        if (confirmed) {
-                          await handleProviderSignOut();
-                        }
-                      },
-                      icon: const Icon(Icons.logout_rounded, size: 16),
-                      label: const Text('Sign Out'),
                     ),
+                    Text(
+                      'Sign out of your benefactor portal.',
+                      style: AppTypography.style(
+                        AppTextRole.body,
+                        fontSize: 11,
+                        color: kOrgTextSecondary,
+                        height: 1.4,
+                        letterSpacing: 0,
+                      ),
+                    ),
+                  ],
+                ),
+                PressableScale(
+                  scale: 0.98,
+                  child: OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: kOrgError,
+                      side: const BorderSide(color: kOrgError),
+                      minimumSize: const Size(110, 44),
+                    ),
+                    onPressed: () async {
+                      final confirmed = await showLogoutConfirmationDialog(
+                        context,
+                      );
+                      if (confirmed) {
+                        await handleProviderSignOut();
+                      }
+                    },
+                    icon: const Icon(Icons.logout_rounded, size: 16),
+                    label: const Text('Sign Out'),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ],

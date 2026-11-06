@@ -416,18 +416,7 @@ class _OrgTeamViewState extends ConsumerState<OrgTeamView> {
   }) {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: kOrgSurfaceWhite,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE8E8E8)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x06000000),
-            blurRadius: 6,
-            offset: Offset(0, 1),
-          ),
-        ],
-      ),
+      decoration: kSoftCardDecoration,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -633,18 +622,8 @@ class _OrgTeamViewState extends ConsumerState<OrgTeamView> {
         itemBuilder: (context, index) {
           final member = members[index];
 
-          Color roleBadgeBg;
-          Color roleBadgeText;
-          if (member.isOrgAdmin) {
-            roleBadgeBg = const Color(0xFFF3E5F5);
-            roleBadgeText = const Color(0xFF7B1FA2);
-          } else if (member.isFinance) {
-            roleBadgeBg = const Color(0xFFE8F5E9);
-            roleBadgeText = const Color(0xFF0F4D2E);
-          } else {
-            roleBadgeBg = const Color(0xFFE3F2FD);
-            roleBadgeText = const Color(0xFF0058BC);
-          }
+          const roleBadgeBg = kWorkspaceSubtle;
+          const roleBadgeText = kWorkspaceInk;
 
           final assignButton = (member.isReviewer && member.active)
               ? OutlinedButton.icon(
@@ -681,11 +660,7 @@ class _OrgTeamViewState extends ConsumerState<OrgTeamView> {
               children: [
                 CircleAvatar(
                   radius: 20,
-                  backgroundColor: member.isOrgAdmin
-                      ? kOrgPrimary
-                      : member.isFinance
-                      ? const Color(0xFF0F4D2E)
-                      : const Color(0xFF0058BC),
+                  backgroundColor: kWorkspaceSelected,
                   child: Text(
                     member.fullName.isNotEmpty
                         ? member.fullName[0].toUpperCase()

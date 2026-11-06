@@ -190,6 +190,7 @@ class _WsButtonState extends State<WsButton> {
 
     final content = Row(
       mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
       children: [
         if (widget.busy) ...[
           SizedBox(
@@ -254,7 +255,6 @@ class _WsButtonState extends State<WsButton> {
                 border: border,
                 boxShadow: v == WsButtonVariant.ghost ? null : kWsControlShadow,
               ),
-              alignment: Alignment.center,
               child: Opacity(opacity: _enabled || widget.busy ? 1 : 0.45, child: content),
             ),
           ),
@@ -646,7 +646,7 @@ class WsMetricStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, c) {
-        final columns = c.maxWidth >= 760
+        final columns = c.maxWidth >= 140.0 * metrics.length + 40
             ? metrics.length
             : (c.maxWidth >= 420 ? 2 : 1);
         final rows = <List<WsMetric>>[];

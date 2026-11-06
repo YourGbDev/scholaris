@@ -5,9 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../applications/models/application.dart';
-import '../../../applications/providers/applications_provider.dart';
-import '../../providers/provider_scholarships_provider.dart';
-import '../widgets/applicant_review_drawer.dart';
+import 'ws_review_page.dart';
 
 void openApplicantReview(
   BuildContext context,
@@ -15,19 +13,7 @@ void openApplicantReview(
   Application app, {
   List<Application>? queue,
 }) {
-  final profiles = ref.read(providerApplicantProfilesProvider).valueOrNull ?? {};
-  final scholarships = ref.read(providerScholarshipsProvider).valueOrNull ?? [];
-  final scholarship = scholarships
-      .where((s) => s.id == app.scholarshipId)
-      .firstOrNull;
-  ApplicantReviewDrawer.show(
-    context,
-    application: app,
-    scholarship: scholarship,
-    applicantProfile: profiles[app.userId],
-    onStatusChanged: () =>
-        ref.read(incomingApplicationsProvider.notifier).refresh(),
-  );
+  WsReviewPage.open(context, app: app, queue: queue);
 }
 
 /// Applications endorsed by an evaluator and waiting for the final decision.

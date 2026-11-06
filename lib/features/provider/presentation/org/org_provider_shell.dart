@@ -19,7 +19,6 @@ import 'package:scholaris/shared/widgets/logout_confirmation_dialog.dart';
 import '../../providers/provider_scholarships_provider.dart';
 import '../../providers/provider_sub_role_provider.dart';
 import '../scholarship_form_screen.dart';
-import '../widgets/applicant_review_drawer.dart';
 import '../widgets/provider_verification_banner.dart';
 import '../widgets/provider_overview_panel.dart';
 import 'org_activity_log_view.dart';
@@ -35,6 +34,7 @@ import 'org_team_view.dart';
 import '../workspace/ws_components.dart';
 import '../workspace/ws_shell.dart';
 import '../workspace/ws_tokens.dart';
+import '../workspace/ws_review_page.dart';
 import '../../../../core/auth/landing_redirect.dart';
 
 class OrgProviderShell extends ConsumerStatefulWidget {
@@ -72,21 +72,8 @@ class _OrgProviderShellState extends ConsumerState<OrgProviderShell> {
     final apps = await ref.read(incomingApplicationsProvider.future);
     if (apps.isEmpty || !mounted) return;
     final app = apps.first;
-    final profiles =
-        ref.read(providerApplicantProfilesProvider).valueOrNull ?? {};
-    final scholarships =
-        ref.read(providerScholarshipsProvider).valueOrNull ?? [];
-    final scholarshipsMap = {for (final s in scholarships) s.id: s};
     if (!mounted) return;
-    ApplicantReviewDrawer.show(
-      context,
-      application: app,
-      scholarship: scholarshipsMap[app.scholarshipId],
-      applicantProfile: profiles[app.userId],
-      onStatusChanged: () {
-        ref.read(incomingApplicationsProvider.notifier).refresh();
-      },
-    );
+    WsReviewPage.open(context, app: app, queue: apps);
   }
 
   void _openCommandPalette(BuildContext context) {
@@ -107,15 +94,7 @@ class _OrgProviderShellState extends ConsumerState<OrgProviderShell> {
             );
           },
           onSelectApplication: (app, scholarship, profile) {
-            ApplicantReviewDrawer.show(
-              context,
-              application: app,
-              scholarship: scholarship,
-              applicantProfile: profile,
-              onStatusChanged: () {
-                ref.read(incomingApplicationsProvider.notifier).refresh();
-              },
-            );
+            WsReviewPage.open(context, app: app);
           },
         );
       },

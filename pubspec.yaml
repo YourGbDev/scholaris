@@ -39,22 +39,21 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   fonts:
-    - family: Geist
+    # Android, web and desktop. Native iOS uses the system SF Pro faces.
+    - family: Inter
       fonts:
-        - asset: assets/fonts/geist/Geist-Regular.ttf
+        - asset: assets/fonts/inter/Inter-Regular.ttf
           weight: 400
-        - asset: assets/fonts/geist/Geist-Medium.ttf
+        - asset: assets/fonts/inter/Inter-Medium.ttf
           weight: 500
-        - asset: assets/fonts/geist/Geist-SemiBold.ttf
+        - asset: assets/fonts/inter/Inter-SemiBold.ttf
           weight: 600
-        - asset: assets/fonts/geist/Geist-Bold.ttf
+        - asset: assets/fonts/inter/Inter-Bold.ttf
           weight: 700
-        - asset: assets/fonts/geist/Geist-ExtraBold.ttf
-          weight: 800
   shaders:
     - shaders/student_glass_lens.frag
   assets:
-    - assets/fonts/geist/OFL.txt
+    - assets/fonts/inter/OFL.txt
     - assets/animations/scholaris_ceremony.json
     - assets/animations/onboarding_slide1.json
     - assets/animations/onboarding_slide2_hero.json

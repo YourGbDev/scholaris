@@ -21,15 +21,32 @@ enum AppTextRole {
 }
 
 /// The single authority for app-owned font families and default role weights.
+///
+/// Owner-approved November 6, 2026: native iOS uses the system San Francisco
+/// faces (SF Pro Text below 20pt, SF Pro Display at 20pt and above, the same
+/// optical-size switch iOS itself makes). Every other target, including web on
+/// iPhone, uses the bundled Inter, which shares SF Pro's proportions.
 abstract final class AppTypography {
-  /// The universal typography family across all platforms and environments.
-  static const String kUniversalFontFamily = 'Geist';
+  /// Bundled family for Android, web and desktop.
+  static const String kInterFontFamily = 'Inter';
+
+  /// Flutter's iOS aliases for the system SF Pro Text / Display faces.
+  static const String kIosTextFontFamily = 'CupertinoSystemText';
+  static const String kIosDisplayFontFamily = 'CupertinoSystemDisplay';
+
+  /// Point size where iOS switches from SF Pro Text to SF Pro Display.
+  static const double kIosDisplayThreshold = 20;
 
   static String resolveFontFamily({
     required bool isWeb,
     required TargetPlatform platform,
     double? fontSize,
-  }) => kUniversalFontFamily;
+  }) {
+    if (isWeb || platform != TargetPlatform.iOS) return kInterFontFamily;
+    return (fontSize ?? 14) >= kIosDisplayThreshold
+        ? kIosDisplayFontFamily
+        : kIosTextFontFamily;
+  }
 
   static String familyFor(double? fontSize) => resolveFontFamily(
     isWeb: kIsWeb,
@@ -40,13 +57,15 @@ abstract final class AppTypography {
   // Missing glyphs and emoji continue through Flutter's platform fallback.
   static List<String> get fallback => const [];
 
+  // Crisp hierarchy (Nov 6): headings and figures top out at semibold. Size and
+  // tight tracking carry emphasis, not heavier strokes.
   static FontWeight weightFor(AppTextRole role) => switch (role) {
     AppTextRole.display ||
     AppTextRole.screenTitle ||
-    AppTextRole.metric => FontWeight.w700,
+    AppTextRole.metric ||
     AppTextRole.sectionTitle ||
-    AppTextRole.cardTitle ||
-    AppTextRole.button => FontWeight.w600,
+    AppTextRole.cardTitle => FontWeight.w600,
+    AppTextRole.button ||
     AppTextRole.bodyEmphasis ||
     AppTextRole.label ||
     AppTextRole.navigation ||
@@ -107,7 +126,9 @@ abstract final class AppTypography {
     backgroundColor: backgroundColor,
     fontSize: fontSize,
     fontStyle: fontStyle,
-    letterSpacing: letterSpacing,
+    letterSpacing:
+        letterSpacing ??
+        _defaultTracking(role, fontSize ?? base?.fontSize, base?.letterSpacing),
     wordSpacing: wordSpacing,
     textBaseline: textBaseline,
     height: height,
@@ -115,10 +136,32 @@ abstract final class AppTypography {
     foreground: foreground,
     background: background,
     shadows: shadows,
-    fontFeatures: fontFeatures,
+    fontFeatures:
+        fontFeatures ??
+        (role == AppTextRole.metric && base?.fontFeatures == null
+            ? const [FontFeature.tabularFigures()]
+            : null),
     decoration: decoration,
     decorationColor: decorationColor,
     decorationStyle: decorationStyle,
     decorationThickness: decorationThickness,
   );
+
+  /// Large headings and figures get slightly tighter tracking (about -0.02em)
+  /// so semibold reads crisp at size. Only applied when the caller and base
+  /// style leave tracking unset.
+  static double? _defaultTracking(
+    AppTextRole role,
+    double? fontSize,
+    double? baseSpacing,
+  ) {
+    if (baseSpacing != null || fontSize == null || fontSize < 20) return null;
+    return switch (role) {
+      AppTextRole.display ||
+      AppTextRole.screenTitle ||
+      AppTextRole.sectionTitle ||
+      AppTextRole.metric => -0.02 * fontSize,
+      _ => null,
+    };
+  }
 }

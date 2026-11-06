@@ -8,9 +8,9 @@ import 'package:scholaris/shared/widgets/scholarship_card.dart';
 
 void main() {
   setUpAll(() async {
-    final fonts = FontLoader('Geist');
-    for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold']) {
-      fonts.addFont(rootBundle.load('assets/fonts/geist/Geist-$weight.ttf'));
+    final fonts = FontLoader('Inter');
+    for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
+      fonts.addFont(rootBundle.load('assets/fonts/inter/Inter-$weight.ttf'));
     }
     await fonts.load();
   });
@@ -59,11 +59,11 @@ void main() {
               w.textSpan?.toPlainText().startsWith('₱50,000') == true,
         ),
       );
-      expect(amount.style!.fontWeight, FontWeight.w700);
+      expect(amount.style!.fontWeight, FontWeight.w600);
       final frequency =
           (amount.textSpan as TextSpan).children!.last as TextSpan;
       expect(frequency.style!.fontWeight, FontWeight.w400);
-      expect(label('View Details').style!.fontWeight, FontWeight.w600);
+      expect(label('View Details').style!.fontWeight, FontWeight.w500);
       expect(tester.takeException(), isNull);
     },
   );

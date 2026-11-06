@@ -228,7 +228,7 @@ void main() {
       expect(opticalLeading(11), equals(1.30));
     });
 
-    test('ThemeData gives Geist the approved compact tracking and leading', () {
+    test('ThemeData gives the app font the approved compact tracking and leading', () {
       final theme = scholarisTheme();
       final textTheme = theme.textTheme;
 

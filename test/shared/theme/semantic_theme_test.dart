@@ -61,9 +61,9 @@ void main() {
   );
   test('all Material text slots have the approved semantic hierarchy', () {
     final text = scholarisTheme().textTheme;
-    expect(text.displayMedium!.fontWeight, FontWeight.w700);
-    expect(text.displaySmall!.fontWeight, FontWeight.w700);
-    expect(text.titleLarge!.fontWeight, FontWeight.w700);
+    expect(text.displayMedium!.fontWeight, FontWeight.w600);
+    expect(text.displaySmall!.fontWeight, FontWeight.w600);
+    expect(text.titleLarge!.fontWeight, FontWeight.w600);
     expect(text.titleSmall!.fontWeight, FontWeight.w600);
     expect(text.labelSmall!.fontWeight, FontWeight.w500);
     expect(text.bodyMedium!.fontWeight, FontWeight.w400);
@@ -71,7 +71,7 @@ void main() {
     expect(text.bodyMedium!.height, 1.4);
   });
   test(
-    'preview themes keep custom button dimensions and all actions semibold',
+    'preview themes keep custom button dimensions and all actions medium',
     () {
       final base = ThemeData(
         elevatedButtonTheme: ElevatedButtonThemeData(
@@ -80,7 +80,7 @@ void main() {
       );
       final theme = applyScholarisTypography(base);
       final style = theme.elevatedButtonTheme.style!;
-      expect(style.textStyle!.resolve({})!.fontWeight, FontWeight.w600);
+      expect(style.textStyle!.resolve({})!.fontWeight, FontWeight.w500);
       expect(style.minimumSize!.resolve({}), const Size(120, 52));
       expect(
         scholarisTheme().elevatedButtonTheme.style!.textStyle!

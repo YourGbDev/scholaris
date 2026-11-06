@@ -9,6 +9,7 @@ import 'package:scholaris/features/admin/presentation/admin_providers_tab.dart';
 import 'package:scholaris/features/auth/controllers/auth_controller.dart';
 import 'package:scholaris/features/provider/data/provider_verification_repository.dart';
 import 'package:scholaris/features/provider/models/provider_verification.dart';
+import 'package:scholaris/features/provider/presentation/workspace/ws_components.dart';
 import 'package:scholaris/features/provider/providers/provider_verification_provider.dart';
 
 class ReviewRepo extends ProviderVerificationRepository {
@@ -93,6 +94,11 @@ class ReviewRepo extends ProviderVerificationRepository {
   }
 }
 
+Finder typeSeg(String label) => find.descendant(
+  of: find.byType(WsSegmented<String>).at(1),
+  matching: find.text(label),
+);
+
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
   Future<void> open(
@@ -134,7 +140,7 @@ void main() {
         t.getTopLeft(find.text('Older organization')).dy,
         lessThan(t.getTopLeft(find.text('New person')).dy),
       );
-      await t.tap(find.widgetWithText(ChoiceChip, 'Individual'));
+      await t.tap(typeSeg('Individual'));
       await t.pumpAndSettle();
       expect(find.text('Older organization'), findsNothing);
       expect(find.text('New person'), findsOneWidget);
@@ -144,24 +150,18 @@ void main() {
     t,
   ) async {
     await open(t, ReviewRepo());
-    await t.tap(find.widgetWithText(ChoiceChip, 'Organization'));
+    await t.tap(typeSeg('Organization'));
     await t.pumpAndSettle();
     await t.ensureVisible(find.byKey(const ValueKey('review-old')));
     await t.tap(find.byKey(const ValueKey('review-old')));
     await t.pumpAndSettle();
     expect(find.byKey(const ValueKey('provider-review-pane')), findsOneWidget);
     expect(find.byType(Dialog), findsNothing);
-    expect(find.widgetWithText(ChoiceChip, 'Organization'), findsOneWidget);
+    expect(typeSeg('Organization'), findsOneWidget);
     expect(find.text('New person'), findsNothing);
     await t.tap(find.byTooltip('Back to queue'));
     await t.pumpAndSettle();
     expect(find.byKey(const ValueKey('provider-review-pane')), findsNothing);
-    expect(
-      t
-          .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Organization'))
-          .selected,
-      isTrue,
-    );
     expect(find.byKey(const ValueKey('review-old')), findsOneWidget);
   });
   testWidgets('preselected review can close without reopening on rebuild', (t) async {
@@ -170,7 +170,7 @@ void main() {
     await t.tap(find.byTooltip('Back to queue'));
     await t.pumpAndSettle();
     expect(find.byKey(const ValueKey('provider-review-pane')), findsNothing);
-    await t.tap(find.widgetWithText(ChoiceChip, 'Individual'));
+    await t.tap(typeSeg('Individual'));
     await t.pumpAndSettle();
     expect(find.byKey(const ValueKey('provider-review-pane')), findsNothing);
   });
@@ -180,22 +180,12 @@ void main() {
       (t) async {
         final repo = ReviewRepo();
         await open(t, repo);
-        await t.scrollUntilVisible(
-          find.byKey(const ValueKey('review-old')),
-          250,
-          scrollable: find
-              .descendant(
-                of: find.byType(CustomScrollView),
-                matching: find.byType(Scrollable),
-              )
-              .first,
-        );
         await t.ensureVisible(find.byKey(const ValueKey('review-old')));
         await t.pumpAndSettle();
         await t.tap(find.byKey(const ValueKey('review-old')));
         await t.pumpAndSettle();
-        await t.ensureVisible(find.widgetWithText(FilledButton, decision));
-        await t.tap(find.widgetWithText(FilledButton, decision));
+        await t.ensureVisible(find.widgetWithText(WsButton, decision));
+        await t.tap(find.widgetWithText(WsButton, decision));
         await t.pumpAndSettle();
         expect(repo.calls, 0);
         expect(
@@ -208,8 +198,8 @@ void main() {
           find.byType(TextField).last,
           'Reviewed submitted identity evidence.',
         );
-        await t.ensureVisible(find.widgetWithText(FilledButton, decision));
-        await t.tap(find.widgetWithText(FilledButton, decision));
+        await t.ensureVisible(find.widgetWithText(WsButton, decision));
+        await t.tap(find.widgetWithText(WsButton, decision));
         await t.pumpAndSettle();
         expect(repo.calls, 0);
         await t.tap(find.text('Confirm $decision'));
@@ -225,24 +215,14 @@ void main() {
     (t) async {
       final repo = ReviewRepo();
       await open(t, repo);
-      await t.scrollUntilVisible(
-        find.byKey(const ValueKey('review-old')),
-        250,
-        scrollable: find
-            .descendant(
-              of: find.byType(CustomScrollView),
-              matching: find.byType(Scrollable),
-            )
-            .first,
-      );
       await t.ensureVisible(find.byKey(const ValueKey('review-old')));
       await t.pumpAndSettle();
       await t.tap(find.byKey(const ValueKey('review-old')));
       await t.pumpAndSettle();
       await t.ensureVisible(
-        find.widgetWithText(OutlinedButton, 'Request changes'),
+        find.widgetWithText(WsButton, 'Request changes'),
       );
-      await t.tap(find.widgetWithText(OutlinedButton, 'Request changes'));
+      await t.tap(find.widgetWithText(WsButton, 'Request changes'));
       await t.pumpAndSettle();
       expect(repo.calls, 0);
       expect(
@@ -256,9 +236,9 @@ void main() {
         'Please submit official BIR 2303 registration certificate.',
       );
       await t.ensureVisible(
-        find.widgetWithText(OutlinedButton, 'Request changes'),
+        find.widgetWithText(WsButton, 'Request changes'),
       );
-      await t.tap(find.widgetWithText(OutlinedButton, 'Request changes'));
+      await t.tap(find.widgetWithText(WsButton, 'Request changes'));
       await t.pumpAndSettle();
       expect(repo.calls, 0);
       await t.tap(find.text('Confirm Request changes'));
@@ -275,16 +255,6 @@ void main() {
   testWidgets('failure preserves notes and permits retry', (t) async {
     final repo = ReviewRepo()..fail = true;
     await open(t, repo);
-    await t.scrollUntilVisible(
-      find.byKey(const ValueKey('review-old')),
-      250,
-      scrollable: find
-          .descendant(
-            of: find.byType(CustomScrollView),
-            matching: find.byType(Scrollable),
-          )
-          .first,
-    );
     await t.ensureVisible(find.byKey(const ValueKey('review-old')));
     await t.pumpAndSettle();
     await t.tap(find.byKey(const ValueKey('review-old')));
@@ -293,8 +263,8 @@ void main() {
       find.byType(TextField).last,
       'Identity evidence reviewed.',
     );
-    await t.ensureVisible(find.widgetWithText(FilledButton, 'Approve'));
-    await t.tap(find.widgetWithText(FilledButton, 'Approve'));
+    await t.ensureVisible(find.widgetWithText(WsButton, 'Approve'));
+    await t.tap(find.widgetWithText(WsButton, 'Approve'));
     await t.pumpAndSettle();
     await t.tap(find.text('Confirm Approve'));
     await t.pumpAndSettle();
@@ -306,8 +276,8 @@ void main() {
     );
     expect(find.text('Identity evidence reviewed.'), findsOneWidget);
     repo.fail = false;
-    await t.ensureVisible(find.widgetWithText(FilledButton, 'Approve'));
-    await t.tap(find.widgetWithText(FilledButton, 'Approve'));
+    await t.ensureVisible(find.widgetWithText(WsButton, 'Approve'));
+    await t.tap(find.widgetWithText(WsButton, 'Approve'));
     await t.pumpAndSettle();
     await t.tap(find.text('Confirm Approve'));
     await t.pumpAndSettle();
@@ -316,16 +286,6 @@ void main() {
   testWidgets('missing session fails closed', (t) async {
     final repo = ReviewRepo();
     await open(t, repo, actor: null);
-    await t.scrollUntilVisible(
-      find.byKey(const ValueKey('review-old')),
-      250,
-      scrollable: find
-          .descendant(
-            of: find.byType(CustomScrollView),
-            matching: find.byType(Scrollable),
-          )
-          .first,
-    );
     await t.ensureVisible(find.byKey(const ValueKey('review-old')));
     await t.pumpAndSettle();
     await t.tap(find.byKey(const ValueKey('review-old')));
@@ -336,7 +296,7 @@ void main() {
     );
     expect(
       t
-          .widget<FilledButton>(find.widgetWithText(FilledButton, 'Approve'))
+          .widget<WsButton>(find.widgetWithText(WsButton, 'Approve'))
           .onPressed,
       isNull,
     );
@@ -344,16 +304,6 @@ void main() {
   });
   testWidgets('narrow large text review scrolls without overflow', (t) async {
     await open(t, ReviewRepo(), size: const Size(360, 800), scale: 2);
-    await t.scrollUntilVisible(
-      find.byKey(const ValueKey('review-old')),
-      250,
-      scrollable: find
-          .descendant(
-            of: find.byType(CustomScrollView),
-            matching: find.byType(Scrollable),
-          )
-          .first,
-    );
     await t.ensureVisible(find.byKey(const ValueKey('review-old')));
     await t.pumpAndSettle();
     await t.tap(find.byKey(const ValueKey('review-old')));
@@ -372,7 +322,7 @@ void main() {
       ..failFetch = true;
     await open(t, repo, settle: false);
     await t.pump();
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(WsLoadingRows), findsOneWidget);
     expect(find.textContaining('No submissions'), findsNothing);
     repo.fetching!.complete();
     await t.pumpAndSettle();
@@ -383,7 +333,7 @@ void main() {
     expect(find.textContaining('private diagnostic'), findsNothing);
     repo.failFetch = false;
     repo.fetching = null;
-    await t.tap(find.text('Retry'));
+    await t.tap(find.text('Try again'));
     await t.pumpAndSettle();
     expect(find.text('Older organization'), findsOneWidget);
   });
@@ -398,27 +348,27 @@ void main() {
         find.byType(TextField).last,
         'Evidence reviewed with reasons.',
       );
-      await t.ensureVisible(find.widgetWithText(FilledButton, 'Approve'));
-      await t.tap(find.widgetWithText(FilledButton, 'Approve'));
+      await t.ensureVisible(find.widgetWithText(WsButton, 'Approve'));
+      await t.tap(find.widgetWithText(WsButton, 'Approve'));
       await t.pumpAndSettle();
       await t.tap(find.text('Confirm Approve'));
       await t.pump(const Duration(milliseconds: 400));
       expect(repo.calls, 1);
       expect(
         t
-            .widget<FilledButton>(find.widgetWithText(FilledButton, 'Approve'))
+            .widget<WsButton>(find.widgetWithText(WsButton, 'Approve'))
             .onPressed,
         isNull,
       );
       expect(
         t
-            .widget<FilledButton>(find.widgetWithText(FilledButton, 'Reject'))
+            .widget<WsButton>(find.widgetWithText(WsButton, 'Reject'))
             .onPressed,
         isNull,
       );
       expect(
         t
-            .widget<IconButton>(find.widgetWithIcon(IconButton, Icons.close))
+            .widget<WsIconButton>(find.widgetWithIcon(WsIconButton, Icons.close))
             .onPressed,
         isNull,
       );

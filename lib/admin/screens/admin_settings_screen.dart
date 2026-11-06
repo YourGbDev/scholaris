@@ -1,374 +1,155 @@
 // lib/admin/screens/admin_settings_screen.dart
 //
-// Admin Console: Admin Settings Placeholder (Screen 8)
-// Visual tokens: scholaris_sequoia/DESIGN.md
-// Honest placeholder: non-interactive controls clearly marked "Coming in v2".
-// Zero fake values, zero hardcoded active toggles, zero fabricated compliance stamps.
+// Admin Console: Settings.
+// Honest placeholder: no platform_settings table is provisioned yet, so every
+// control is shown disabled and marked "Planned". Nothing here saves, so no
+// save buttons are shown. When settings are provisioned, each section should
+// get its own Save button (busy state + toast).
 
-import 'package:scholaris/shared/theme/app_typography.dart';
 import 'package:flutter/material.dart';
-import 'package:scholaris/features/admin/presentation/admin_theme.dart';
-import 'package:scholaris/shared/theme/app_motion.dart';
+import 'package:scholaris/features/provider/presentation/workspace/ws_components.dart';
+import 'package:scholaris/features/provider/presentation/workspace/ws_tokens.dart';
 
 class AdminSettingsScreen extends StatelessWidget {
   const AdminSettingsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: kSeqSurface,
-      body: SingleChildScrollView(
-        physics: const AppleBouncingScrollPhysics(),
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // --- Header (No Live data tag per instructions) ---
-            Text(
-              'Admin Settings',
-              style: seqPageTitle(context, color: kSeqOnSurface),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'Platform configuration',
-              style: AppTypography.style(
-                AppTextRole.subtitle,
-                color: kSeqOnSurfaceVariant,
-                fontSize: 14,
-                height: 1.4,
-                letterSpacing: 0,
-              ),
-            ),
-            const SizedBox(height: 24),
-
-            // --- Group 1: Platform ---
-            _buildGroupCard(
-              context,
-              title: 'PLATFORM',
-              icon: Icons.dns_outlined,
-              children: [
-                _buildToggleRow(
-                  title: 'Registration Open / Closed',
-                  subtitle: 'Coming in v2',
-                ),
-                _buildDivider(),
-                _buildToggleRow(
-                  title: 'Maintenance Mode',
-                  subtitle: 'Coming in v2',
-                ),
-                _buildDivider(),
-                _buildControlRow(
-                  title: 'Maximum Applications per Student',
-                  subtitle: 'Coming in v2',
-                  controlText: '—',
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-
-            // --- Group 2: Applications ---
-            _buildGroupCard(
-              context,
-              title: 'APPLICATIONS',
-              icon: Icons.assignment_outlined,
-              children: [
-                _buildControlRow(
-                  title: 'Application Review Period (days)',
-                  subtitle: 'Coming in v2',
-                  controlText: '—',
-                ),
-                _buildDivider(),
-                _buildToggleRow(
-                  title: 'Auto-close Expired Applications',
-                  subtitle: 'Coming in v2',
-                ),
-                _buildDivider(),
-                _buildToggleRow(
-                  title: 'Require GPA Verification',
-                  subtitle: 'Coming in v2',
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-
-            // --- Group 3: Notifications ---
-            _buildGroupCard(
-              context,
-              title: 'NOTIFICATIONS',
-              icon: Icons.notifications_none_rounded,
-              children: [
-                _buildToggleRow(
-                  title: 'Email Notifications',
-                  subtitle: 'Coming in v2',
-                ),
-                _buildDivider(),
-                _buildToggleRow(title: 'SMS Alerts', subtitle: 'Coming in v2'),
-                _buildDivider(),
-                _buildControlRow(
-                  title: 'Digest Frequency',
-                  subtitle: 'Coming in v2',
-                  controlText: '—',
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-
-            // --- Group 4: Security ---
-            _buildGroupCard(
-              context,
-              title: 'SECURITY',
-              icon: Icons.security_outlined,
-              children: [
-                _buildControlRow(
-                  title: 'Session Timeout',
-                  subtitle: 'Coming in v2',
-                  controlText: '—',
-                ),
-                _buildDivider(),
-                _buildToggleRow(
-                  title: 'Two-Factor Authentication',
-                  subtitle: 'Coming in v2',
-                ),
-                _buildDivider(),
-                _buildControlRow(
-                  title: 'Audit Log Retention (days)',
-                  subtitle: 'Coming in v2',
-                  controlText: '—',
-                ),
-              ],
-            ),
-            const SizedBox(height: 24),
-
-            // --- Footer Note (Muted & Centered) ---
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-              decoration: BoxDecoration(
-                color: kSeqSurfaceContainerLowest,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: kSeqOutlineVariant.withValues(alpha: 0.3),
-                ),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(
-                    Icons.info_outline_rounded,
-                    size: 16,
-                    color: kSeqOutline,
-                  ),
-                  const SizedBox(width: 10),
-                  Flexible(
-                    child: Text(
-                      'Settings configuration will be available once the platform_settings table is provisioned. These controls are planned for v2.',
-                      style: AppTypography.style(
-                        AppTextRole.caption,
-                        color: kSeqOutline,
-                        fontSize: 13,
-                        height: 1.4,
-                        letterSpacing: 0,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
+    return WsPage(
+      maxWidth: 880,
+      children: [
+        const WsPageHeader(
+          title: 'Settings',
+          subtitle: 'Platform configuration',
         ),
-      ),
-    );
-  }
-
-  // --- Card Container Helper ---
-  Widget _buildGroupCard(
-    BuildContext context, {
-    required String title,
-    required IconData icon,
-    required List<Widget> children,
-  }) {
-    return Container(
-      decoration: kAdminCardDecoration,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
-            child: Row(
-              children: [
-                Icon(icon, size: 16, color: kSeqOutline),
-                const SizedBox(width: 8),
-                Text(
-                  title.toUpperCase(),
-                  style: AppTypography.style(
-                    AppTextRole.sectionTitle,
-                    color: kSeqOutline,
-                    fontSize: 11,
-                    height: 1.4,
-                    letterSpacing: 0,
-                  ).copyWith(letterSpacing: 0.8),
-                ),
-              ],
-            ),
+        const SizedBox(height: WsSpace.x6),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          decoration: BoxDecoration(
+            color: WsColors.n50,
+            borderRadius: BorderRadius.circular(WsRadius.panel),
+            border: Border.all(color: WsColors.n200),
           ),
-          Divider(height: 1, color: kSeqOutlineVariant.withValues(alpha: 0.2)),
-          ...children,
-        ],
-      ),
-    );
-  }
-
-  // --- Toggle Row (Disabled, Opacity 0.5) ---
-  Widget _buildToggleRow({required String title, required String subtitle}) {
-    return Opacity(
-      opacity: 0.5,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: AppTypography.style(
-                      AppTextRole.label,
-                      color: kSeqOnSurface,
-                      fontSize: 14,
-                      height: 1.4,
-                      letterSpacing: 0,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: kSeqSurfaceContainerLow,
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: Text(
-                      subtitle,
-                      style: AppTypography.style(
-                        AppTextRole.subtitle,
-                        color: kSeqOutline,
-                        fontSize: 11,
-                        height: 1.4,
-                        letterSpacing: 0,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 12),
-            // Disabled Switch (Visually present, non-interactive)
-            Transform.scale(
-              scale: 0.85,
-              child: const Switch(
-                value: false,
-                onChanged: null,
-                activeThumbColor: kSeqOutline,
-                inactiveThumbColor: kSeqOutlineVariant,
-                inactiveTrackColor: kSeqSurfaceContainerLow,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // --- Control Row (Disabled control pill, Opacity 0.5) ---
-  Widget _buildControlRow({
-    required String title,
-    required String subtitle,
-    required String controlText,
-  }) {
-    return Opacity(
-      opacity: 0.5,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: AppTypography.style(
-                      AppTextRole.label,
-                      color: kSeqOnSurface,
-                      fontSize: 14,
-                      height: 1.4,
-                      letterSpacing: 0,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: kSeqSurfaceContainerLow,
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: Text(
-                      subtitle,
-                      style: AppTypography.style(
-                        AppTextRole.subtitle,
-                        color: kSeqOutline,
-                        fontSize: 11,
-                        height: 1.4,
-                        letterSpacing: 0,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 12),
-            // Greyed-out control badge
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(
-                color: kSeqSurfaceContainerLow,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: kSeqOutlineVariant.withValues(alpha: 0.4),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Padding(
+                padding: EdgeInsets.only(top: 1),
+                child: Icon(
+                  Icons.info_outline_rounded,
+                  size: 16,
+                  color: WsColors.n500,
                 ),
               ),
-              child: Text(
-                controlText,
-                style: AppTypography.style(
-                  AppTextRole.label,
-                  color: kSeqOutline,
-                  fontSize: 11,
-                  height: 1.4,
-                  letterSpacing: 0,
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'Settings configuration will be available once the '
+                  'platform_settings table is provisioned. These controls are '
+                  'planned for v2 and cannot be changed yet.',
+                  style: WsText.small(WsColors.n600),
                 ),
               ),
-            ),
+            ],
+          ),
+        ),
+        const SizedBox(height: WsSpace.x8),
+        const _Group(
+          title: 'Platform',
+          rows: [
+            _SettingRow.toggle('Registration open / closed'),
+            _SettingRow.toggle('Maintenance mode'),
+            _SettingRow.value('Maximum applications per student'),
           ],
         ),
-      ),
+        const _Group(
+          title: 'Applications',
+          rows: [
+            _SettingRow.value('Application review period (days)'),
+            _SettingRow.toggle('Auto-close expired applications'),
+            _SettingRow.toggle('Require GPA verification'),
+          ],
+        ),
+        const _Group(
+          title: 'Notifications',
+          rows: [
+            _SettingRow.toggle('Email notifications'),
+            _SettingRow.toggle('SMS alerts'),
+            _SettingRow.value('Digest frequency'),
+          ],
+        ),
+        const _Group(
+          title: 'Security',
+          rows: [
+            _SettingRow.value('Session timeout'),
+            _SettingRow.toggle('Two-factor authentication'),
+            _SettingRow.value('Audit log retention (days)'),
+          ],
+          last: true,
+        ),
+      ],
     );
   }
+}
 
-  Widget _buildDivider() {
-    return Divider(
-      height: 1,
-      indent: 16,
-      endIndent: 16,
-      color: kSeqOutlineVariant.withValues(alpha: 0.15),
-    );
-  }
+class _Group extends StatelessWidget {
+  const _Group({required this.title, required this.rows, this.last = false});
+  final String title;
+  final List<_SettingRow> rows;
+  final bool last;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.only(bottom: last ? 0 : WsSpace.x8),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        WsSectionHeader(title: title),
+        WsList(children: rows),
+      ],
+    ),
+  );
+}
+
+class _SettingRow extends StatelessWidget {
+  const _SettingRow.toggle(this.title) : isToggle = true;
+  const _SettingRow.value(this.title) : isToggle = false;
+
+  final String title;
+  final bool isToggle;
+
+  @override
+  Widget build(BuildContext context) => WsRow(
+    child: Row(
+      children: [
+        Expanded(
+          child: Wrap(
+            spacing: WsSpace.x3,
+            runSpacing: WsSpace.x1,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(title, style: WsText.rowTitle(WsColors.n500)),
+              const WsBadge('Planned', tone: WsTone.muted, dot: false),
+            ],
+          ),
+        ),
+        const SizedBox(width: WsSpace.x3),
+        if (isToggle)
+          Semantics(
+            label: '$title, not available yet',
+            child: const Switch(value: false, onChanged: null),
+          )
+        else
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: WsColors.n50,
+              borderRadius: BorderRadius.circular(WsRadius.control),
+              border: Border.all(color: WsColors.n200),
+            ),
+            child: Text('—', style: WsText.label(WsColors.n400)),
+          ),
+      ],
+    ),
+  );
 }

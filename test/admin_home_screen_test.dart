@@ -236,7 +236,7 @@ void main() {
       expect(find.text('Student applications'), findsOneWidget);
       expect(find.text('Users'), findsOneWidget);
       expect(find.text('Analytics'), findsOneWidget);
-      expect(find.text('Audit Logs'), findsOneWidget);
+      expect(find.text('Audit log'), findsOneWidget);
     });
 
     testWidgets('overview tab displays metrics and pipeline sections', (
@@ -247,22 +247,10 @@ void main() {
       await tester.pumpWidget(buildApp());
       await tester.pumpAndSettle();
 
-      expect(find.text('Platform overview'), findsOneWidget);
-      await tester.scrollUntilVisible(
-        find.text('Platform statistics'),
-        200,
-        scrollable: find
-            .descendant(
-              of: find.byType(PlatformOverviewScreen),
-              matching: find.byType(Scrollable),
-            )
-            .first,
-      );
-      await tester.tap(find.text('Platform statistics'));
-      await tester.pumpAndSettle();
-      expect(find.text('CORE PLATFORM SCALE'), findsOneWidget);
-      expect(find.text('REGISTERED USERS'), findsOneWidget);
-      expect(find.text('LISTED SCHOLARSHIPS'), findsOneWidget);
+      expect(find.text('Platform totals'), findsOneWidget);
+      expect(find.text('Registered users'), findsOneWidget);
+      expect(find.text('Listed scholarships'), findsOneWidget);
+      expect(find.text('Needs attention'), findsOneWidget);
     });
 
     testWidgets(
@@ -273,13 +261,13 @@ void main() {
         await tester.pumpWidget(buildApp());
         await tester.pumpAndSettle();
 
-        await tester.tap(find.text('Scholarships'));
+        await tester.tap(find.text('Programs'));
         await tester.pumpAndSettle();
 
-        expect(find.text('Scholarship Oversight & Moderation'), findsOneWidget);
+        expect(find.text('Export CSV'), findsOneWidget);
         expect(find.text('Test Science Grant'), findsOneWidget);
         expect(find.text('DOST-SEI'), findsOneWidget);
-        expect(find.text('Oversight Intelligence & Allocation Portfolio'), findsOneWidget);
+        expect(find.text('Catalog breakdown'), findsOneWidget);
         expect(find.text('PostgreSQL Real-Time Connected'), findsNothing);
         expect(find.text('Regional Distribution Verified'), findsNothing);
         expect(find.text('100% Verified DB'), findsNothing);
@@ -309,10 +297,10 @@ void main() {
       await tester.pumpWidget(buildApp());
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Student applications'));
+      await tester.tap(find.text('Applications'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Applications Oversight'), findsOneWidget);
+      expect(find.textContaining('student application'), findsOneWidget);
     });
 
     testWidgets('switching to Users tab renders user management', (
@@ -354,7 +342,7 @@ void main() {
       await tester.tap(find.text('Audit Logs'));
       await tester.pumpAndSettle();
 
-      expect(find.text('System Audit Trail'), findsOneWidget);
+      expect(find.text('Audit log'), findsWidgets);
     });
 
     testWidgets('initialTab 2 lands directly on Provider approvals for demo rehearsal', (

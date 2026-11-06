@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../workspace/ws_components.dart';
+
 String supportRecordedTime(BuildContext context, dynamic value) {
   final time = value is String ? DateTime.tryParse(value)?.toLocal() : null;
   if (time == null) return 'Not recorded';
@@ -12,9 +14,10 @@ class SupportPaymentTimes extends StatelessWidget {
   final Map<String, dynamic> payment;
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 6),
+    padding: const EdgeInsets.only(top: 4),
     child: Text(
       'Recorded sent: ${supportRecordedTime(context, payment['sent_at'])}${payment['received_at'] == null ? '' : '\nReceipt confirmed: ${supportRecordedTime(context, payment['received_at'])}'}',
+      style: WsText.small(),
     ),
   );
 }

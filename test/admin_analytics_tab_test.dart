@@ -125,11 +125,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Reports & Analytics'), findsOneWidget);
-    expect(find.text('Live data summaries'), findsOneWidget);
-    expect(find.text('SCHOLARSHIP COVERAGE'), findsOneWidget);
-    expect(find.text('3 Active Grants'), findsOneWidget);
-    expect(find.text('APPLICATIONS BY STATUS'), findsOneWidget);
-    expect(find.text('PROFILES BY ROLE'), findsOneWidget);
-    expect(find.text('RECENT ACTIVITY'), findsOneWidget);
+    expect(find.text('Applications by status'), findsOneWidget);
+    expect(find.text('Declared award value'), findsOneWidget);
+    expect(find.text('Listed scholarships'), findsOneWidget);
+    expect(find.text('Profiles by role'), findsOneWidget);
+    expect(find.text('Recent activity'), findsOneWidget);
   });
 }

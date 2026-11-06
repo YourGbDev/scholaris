@@ -1,16 +1,16 @@
 // lib/admin/screens/reports_analytics_screen.dart
 //
 // Admin Console: Reports & Platform Analytics (Screen 6 Rebuild)
-// Visual tokens: scholaris_sequoia/DESIGN.md
 // Strictly real data: 100% wired to live Supabase queries across core tables.
 // Zero fabricated metrics, zero fake compliance stamps, zero fake report sections.
 
-import 'package:scholaris/shared/theme/app_typography.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:scholaris/features/admin/presentation/admin_home_screen.dart';
-import 'package:scholaris/features/admin/presentation/admin_theme.dart';
-import 'package:scholaris/shared/theme/app_motion.dart';
+import 'package:scholaris/features/provider/presentation/workspace/ws_components.dart';
+import 'package:scholaris/features/provider/presentation/workspace/ws_format.dart';
+import 'package:scholaris/features/provider/presentation/workspace/ws_reports_widgets.dart';
+import 'package:scholaris/features/provider/presentation/workspace/ws_tokens.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'audit_trail_screen.dart';
@@ -106,844 +106,277 @@ final reportsAnalyticsDataProvider = FutureProvider<ReportsAnalyticsData>((
 });
 
 // =============================================================================
-// 3. UI Component: ReportsAnalyticsScreen
+// 3. UI: ReportsAnalyticsScreen
 // =============================================================================
 
-class ReportsAnalyticsScreen extends ConsumerWidget {
+class ReportsAnalyticsScreen extends ConsumerStatefulWidget {
   const ReportsAnalyticsScreen({super.key});
 
-  String _formatDateTime(DateTime dt) {
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-    final local = dt.toLocal();
-    final hour = local.hour == 0
-        ? 12
-        : (local.hour > 12 ? local.hour - 12 : local.hour);
-    final ampm = local.hour >= 12 ? 'PM' : 'AM';
-    final minute = local.minute.toString().padLeft(2, '0');
-    return '${months[local.month - 1]} ${local.day}, ${local.year} · $hour:$minute $ampm';
-  }
-
-  String _truncateId(String? id) {
-    if (id == null || id.isEmpty) return '—';
-    if (id.length <= 8) return id;
-    return '${id.substring(0, 8)}...';
-  }
-
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final reportsAsync = ref.watch(reportsAnalyticsDataProvider);
+  ConsumerState<ReportsAnalyticsScreen> createState() =>
+      _ReportsAnalyticsScreenState();
+}
 
-    return Scaffold(
-      backgroundColor: kSeqSurface,
-      body: CrossFadeLoading(
-        isLoading: reportsAsync.isLoading,
-        skeleton: _buildSkeletonLoader(context),
-        child: reportsAsync.when(
-          loading: () => _buildSkeletonLoader(context),
-          error: (err, _) => Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.error_outline, size: 48, color: kSeqError),
-                  const SizedBox(height: 12),
-                  Text(
-                    'Failed to load analytics summaries',
-                    style: AppTypography.style(
-                      AppTextRole.sectionTitle,
-                      color: kSeqOnSurface,
-                      fontSize: 17,
-                      height: 1.25,
-                      letterSpacing: -.15,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    err.toString(),
-                    style: AppTypography.style(
-                      AppTextRole.body,
-                      color: kSeqOnSurfaceVariant,
-                      fontSize: 14,
-                      height: 1.4,
-                      letterSpacing: 0,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 16),
-                  ElevatedButton.icon(
-                    onPressed: () =>
-                        ref.invalidate(reportsAnalyticsDataProvider),
-                    icon: const Icon(Icons.refresh),
-                    label: const Text('Retry'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: kSeqPrimary,
-                      foregroundColor: kSeqOnPrimary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          data: (data) {
-            final width = MediaQuery.sizeOf(context).width;
-            final isDesktop = width >= 900;
+class _ReportsAnalyticsScreenState
+    extends ConsumerState<ReportsAnalyticsScreen> {
+  bool _share = false;
 
-            return RefreshIndicator(
-              color: kSeqPrimaryContainer,
-              onRefresh: () async {
-                ref.invalidate(reportsAnalyticsDataProvider);
-                await ref.read(reportsAnalyticsDataProvider.future);
-              },
-              child: ListView(
-                physics: const AppleBouncingScrollPhysics(
-                  parent: AlwaysScrollableScrollPhysics(),
-                ),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 24,
-                  vertical: 20,
-                ),
-                children: [
-                  _buildHeaderBar(context),
-                  const SizedBox(height: 24),
+  static const _statuses = <(String, String)>[
+    ('submitted', 'Submitted'),
+    ('under_review', 'Under review'),
+    ('shortlisted', 'Shortlisted'),
+    ('approved', 'Approved'),
+    ('awarded', 'Awarded'),
+    ('rejected', 'Rejected'),
+    ('withdrawn', 'Withdrawn'),
+    ('draft', 'Draft'),
+  ];
 
-                  // Section 3: Scholarship Coverage Card (Top Hero)
-                  _buildScholarshipCoverageCard(context, data: data),
-                  const SizedBox(height: 20),
+  static String _n(int v) => v.toString().replaceAllMapped(
+    RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+    (m) => '${m[1]},',
+  );
 
-                  // Side-by-side or stacked: Applications by Status & Profiles by Role
-                  if (isDesktop)
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: _buildApplicationsStatusSection(
-                            context,
-                            counts: data.applicationStatusCounts,
-                          ),
-                        ),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: _buildProfilesRoleSection(
-                            context,
-                            counts: data.profileRoleCounts,
-                          ),
-                        ),
-                      ],
-                    )
-                  else ...[
-                    _buildApplicationsStatusSection(
-                      context,
-                      counts: data.applicationStatusCounts,
-                    ),
-                    const SizedBox(height: 16),
-                    _buildProfilesRoleSection(
-                      context,
-                      counts: data.profileRoleCounts,
-                    ),
-                  ],
-                  const SizedBox(height: 20),
-
-                  // Section 4: Recent Activity (Last 5 Audit Events)
-                  _buildRecentActivitySection(
-                    context,
-                    ref: ref,
-                    logs: data.recentAuditLogs,
-                  ),
-                  const SizedBox(height: 24),
-                ],
-              ),
-            );
-          },
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSkeletonLoader(BuildContext context) {
-    return ListView(
-      physics: const NeverScrollableScrollPhysics(),
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: const [
-            SkeletonBand(width: 160, height: 28),
-            SkeletonBand(width: 80, height: 28, borderRadius: 14),
-          ],
-        ),
-        const SizedBox(height: 24),
-        const SkeletonBand(height: 140, borderRadius: 16),
-        const SizedBox(height: 20),
-        Row(
-          children: const [
-            Expanded(child: SkeletonBand(height: 200, borderRadius: 16)),
-            SizedBox(width: 16),
-            Expanded(child: SkeletonBand(height: 200, borderRadius: 16)),
-          ],
-        ),
-        const SizedBox(height: 24),
-        const SkeletonBand(height: 180, borderRadius: 16),
-      ],
-    );
-  }
-
-  // --- Header Bar -----------------------------------------------------------
-
-  Widget _buildHeaderBar(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Live data tag
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-          decoration: BoxDecoration(
-            color: kSeqSurfaceContainerHighest.withValues(alpha: 0.8),
-            borderRadius: BorderRadius.circular(999),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 6,
-                height: 6,
-                decoration: const BoxDecoration(
-                  color: kSeqPrimaryContainer,
-                  shape: BoxShape.circle,
-                ),
-              ),
-              const SizedBox(width: 6),
-              Text(
-                'Live data',
-                style: AppTypography.style(
-                  AppTextRole.badge,
-                  color: kSeqOnSurfaceVariant,
-                  fontSize: 11,
-                  height: 1.4,
-                  letterSpacing: 0,
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 8),
-
-        // Title
-        Text('Reports & Analytics', style: seqPageTitle(context)),
-        const SizedBox(height: 4),
-
-        // Subtitle: strictly live data summaries
-        Text(
-          'Live data summaries',
-          style: AppTypography.style(
-            AppTextRole.subtitle,
-            color: kSeqOnSurfaceVariant,
-            fontSize: 14,
-            height: 1.4,
-            letterSpacing: 0,
-          ),
-        ),
-      ],
-    );
-  }
-
-  // --- Section 3: Scholarship Coverage --------------------------------------
-
-  Widget _buildScholarshipCoverageCard(
-    BuildContext context, {
-    required ReportsAnalyticsData data,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: kAdminCardDecoration,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'SCHOLARSHIP COVERAGE',
-                style: AppTypography.style(
-                  AppTextRole.cardTitle,
-                  color: kSeqOutline,
-                  fontSize: 11,
-                  height: 1.4,
-                  letterSpacing: 0,
-                ).copyWith(letterSpacing: 0.5),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: kWorkspaceSubtle,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  '${data.scholarshipCount} Active Grants',
-                  style: AppTypography.style(
-                    AppTextRole.badge,
-                    color: kSeqPrimaryContainer,
-                    fontSize: 11,
-                    height: 1.4,
-                    letterSpacing: 0,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text(
-                '₱',
-                style: seqTabularFigures(
-                  AppTypography.style(
-                    AppTextRole.metric,
-                    fontSize: 20,
-                    color: kSeqPrimary,
-                    height: 1.4,
-                    letterSpacing: 0,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 3),
-              Text(
-                _formatCurrencyValue(data.totalScholarshipValue),
-                style: seqTabularFigures(
-                  AppTypography.style(
-                    AppTextRole.metric,
-                    fontSize: 28,
-                    color: kSeqPrimary,
-                    height: 1.1,
-                    letterSpacing: -0.5,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'Total Declared Scholarship Value',
-            style: AppTypography.style(
-              AppTextRole.label,
-              color: kSeqOnSurfaceVariant,
-              fontSize: 14,
-              height: 1.4,
-              letterSpacing: 0,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  String _formatCurrencyValue(double val) {
-    final whole = val.round();
-    final chars = whole.toString().split('');
-    final buffer = StringBuffer();
-    for (int i = 0; i < chars.length; i++) {
-      if (i > 0 && (chars.length - i) % 3 == 0) {
-        buffer.write(',');
-      }
-      buffer.write(chars[i]);
-    }
-    return buffer.toString();
-  }
-
-  // --- Section 1: Applications by Status ------------------------------------
-
-  Widget _buildApplicationsStatusSection(
-    BuildContext context, {
-    required Map<String, int> counts,
-  }) {
-    final total = counts.values.fold<int>(0, (sum, val) => sum + val);
-
-    final statusList = [
-      {
-        'key': 'submitted',
-        'label': 'Submitted',
-        'color': const Color(0xFF2E7D32),
-      },
-      {
-        'key': 'approved',
-        'label': 'Approved',
-        'color': const Color(0xFF2E7D32),
-      },
-      {
-        'key': 'under_review',
-        'label': 'Under Review',
-        'color': const Color(0xFFE65100),
-      },
-      {
-        'key': 'shortlisted',
-        'label': 'Shortlisted',
-        'color': const Color(0xFFFFA000),
-      },
-      {'key': 'awarded', 'label': 'Awarded', 'color': const Color(0xFF1B5E20)},
-      {'key': 'draft', 'label': 'Draft', 'color': const Color(0xFF757575)},
-      {
-        'key': 'withdrawn',
-        'label': 'Withdrawn',
-        'color': const Color(0xFFC62828),
-      },
-      {
-        'key': 'rejected',
-        'label': 'Rejected',
-        'color': const Color(0xFFC62828),
-      },
-    ];
-
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: kAdminCardDecoration,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'APPLICATIONS BY STATUS',
-                style: AppTypography.style(
-                  AppTextRole.sectionTitle,
-                  color: kSeqOutline,
-                  fontSize: 11,
-                  height: 1.4,
-                  letterSpacing: 0,
-                ).copyWith(letterSpacing: 0.5),
-              ),
-              Text(
-                '$total total',
-                style: AppTypography.style(
-                  AppTextRole.caption,
-                  color: kSeqOutline,
-                  fontSize: 11,
-                  height: 1.4,
-                  letterSpacing: 0,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          for (int i = 0; i < statusList.length; i++) ...[
-            if (i > 0) const SizedBox(height: 12),
-            _buildProportionalBarRow(
-              label: statusList[i]['label'] as String,
-              count: counts[statusList[i]['key']] ?? 0,
-              total: total,
-              color: statusList[i]['color'] as Color,
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  // --- Section 2: Profiles by Role ------------------------------------------
-
-  Widget _buildProfilesRoleSection(
-    BuildContext context, {
-    required Map<String, int> counts,
-  }) {
-    final total = counts.values.fold<int>(0, (sum, val) => sum + val);
-
-    final roles = counts.keys.toList()..sort();
-
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: kAdminCardDecoration,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'PROFILES BY ROLE',
-                style: AppTypography.style(
-                  AppTextRole.sectionTitle,
-                  color: kSeqOutline,
-                  fontSize: 11,
-                  height: 1.4,
-                  letterSpacing: 0,
-                ).copyWith(letterSpacing: 0.5),
-              ),
-              Text(
-                '$total registered',
-                style: AppTypography.style(
-                  AppTextRole.caption,
-                  color: kSeqOutline,
-                  fontSize: 11,
-                  height: 1.4,
-                  letterSpacing: 0,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          for (int i = 0; i < roles.length; i++) ...[
-            if (i > 0) const SizedBox(height: 12),
-            _buildProportionalBarRow(
-              label: _formatRoleName(roles[i]),
-              count: counts[roles[i]] ?? 0,
-              total: total,
-              color: _roleColor(roles[i]),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  String _formatRoleName(String role) {
+  static String _roleName(String role) {
     switch (role.toLowerCase()) {
       case 'admin':
         return 'Administrators';
       case 'provider':
-        return 'Grant Providers';
+        return 'Grant providers';
       case 'student':
-        return 'Student Scholars';
+        return 'Students';
       default:
-        return role[0].toUpperCase() + role.substring(1);
+        return role.isEmpty ? role : role[0].toUpperCase() + role.substring(1);
     }
   }
 
-  Widget _buildProportionalBarRow({
-    required String label,
-    required int count,
-    required int total,
-    required Color color,
-  }) {
-    final double fraction = total > 0 ? (count / total).clamp(0.0, 1.0) : 0.0;
-    final pct = total > 0 ? (fraction * 100).toStringAsFixed(0) : '0';
+  String _value(int count, int total) =>
+      _share ? wsPct(count, total) : _n(count);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 8,
-                  height: 8,
-                  decoration: BoxDecoration(
-                    color: count > 0
-                        ? color
-                        : kSeqOutline.withValues(alpha: 0.35),
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  label,
-                  style: AppTypography.style(
-                    AppTextRole.label,
-                    color: kSeqOnSurface,
-                    fontSize: 14,
-                    height: 1.4,
-                    letterSpacing: 0,
-                  ),
-                ),
-              ],
-            ),
-            Row(
-              children: [
-                Text(
-                  '$count',
-                  style: seqTabularFigures(
-                    AppTypography.style(
-                      AppTextRole.metric,
-                      fontSize: 15,
-                      color: kSeqOnSurface,
-                      height: 1.4,
-                      letterSpacing: 0,
+  @override
+  Widget build(BuildContext context) {
+    final reportsAsync = ref.watch(reportsAnalyticsDataProvider);
+
+    return reportsAsync.when(
+      loading: () => WsPage(
+        children: [
+          _header(refreshing: true),
+          const SizedBox(height: 32),
+          const WsLoadingRows(count: 4),
+        ],
+      ),
+      error: (_, _) => WsPage(
+        children: [
+          _header(),
+          const SizedBox(height: 32),
+          WsError(
+            message: 'Analytics summaries could not load. Check your connection and try again.',
+            onRetry: () => ref.invalidate(reportsAnalyticsDataProvider),
+          ),
+        ],
+      ),
+      data: (data) {
+        final appTotal = data.applicationStatusCounts.values.fold<int>(
+          0,
+          (a, b) => a + b,
+        );
+        final profileTotal = data.profileRoleCounts.values.fold<int>(
+          0,
+          (a, b) => a + b,
+        );
+        final roles = data.profileRoleCounts.keys.toList()..sort();
+
+        final statusPanel = WsReportSection(
+          title: 'Applications by status',
+          meta: '${_n(appTotal)} total',
+          child: WsReportPanel(
+            child: WsBarList(
+              rows: [
+                for (final s in _statuses)
+                  WsBarRow(
+                    label: s.$2,
+                    value: _value(
+                      data.applicationStatusCounts[s.$1] ?? 0,
+                      appTotal,
                     ),
+                    fraction: appTotal > 0
+                        ? (data.applicationStatusCounts[s.$1] ?? 0) / appTotal
+                        : 0,
                   ),
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  '($pct%)',
-                  style: seqTabularFigures(
-                    AppTypography.style(
-                      AppTextRole.caption,
-                      color: kSeqOutline,
-                      fontSize: 11,
-                      height: 1.4,
-                      letterSpacing: 0,
-                    ),
-                  ),
-                ),
               ],
-            ),
-          ],
-        ),
-        const SizedBox(height: 6),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(4),
-          child: Container(
-            height: 6,
-            width: double.infinity,
-            color: kSeqSurfaceContainerLow,
-            child: FractionallySizedBox(
-              alignment: Alignment.centerLeft,
-              widthFactor: count > 0 ? fraction : 0.0,
-              child: Container(
-                decoration: BoxDecoration(
-                  color: count > 0 ? color : Colors.transparent,
-                  borderRadius: BorderRadius.circular(4),
-                ),
-              ),
             ),
           ),
-        ),
-      ],
+        );
+        final rolePanel = WsReportSection(
+          title: 'Profiles by role',
+          meta: '${_n(profileTotal)} registered',
+          child: WsReportPanel(
+            child: roles.isEmpty
+                ? Text('No profiles recorded yet.', style: WsText.small())
+                : WsBarList(
+                    rows: [
+                      for (final r in roles)
+                        WsBarRow(
+                          label: _roleName(r),
+                          value: _value(
+                            data.profileRoleCounts[r] ?? 0,
+                            profileTotal,
+                          ),
+                          fraction: profileTotal > 0
+                              ? (data.profileRoleCounts[r] ?? 0) / profileTotal
+                              : 0,
+                        ),
+                    ],
+                  ),
+          ),
+        );
+
+        return WsPage(
+          children: [
+            _header(),
+            const SizedBox(height: 24),
+            Wrap(
+              spacing: 12,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                WsSelect<bool>(
+                  label: 'Show',
+                  width: 220,
+                  value: _share,
+                  options: const [(false, 'Counts'), (true, 'Share of total')],
+                  onChanged: (v) => setState(() => _share = v),
+                ),
+                Text('Live data, all time', style: WsText.small()),
+              ],
+            ),
+            const SizedBox(height: 24),
+            WsMetricStrip(
+              metrics: [
+                WsMetric(
+                  label: 'Applications',
+                  value: _n(appTotal),
+                  caption: 'All statuses',
+                ),
+                WsMetric(
+                  label: 'Registered profiles',
+                  value: _n(profileTotal),
+                  caption: 'All roles',
+                ),
+                WsMetric(
+                  label: 'Listed scholarships',
+                  value: _n(data.scholarshipCount),
+                  caption: 'Includes closed listings',
+                ),
+                WsMetric(
+                  label: 'Declared award value',
+                  value: wsPeso(data.totalScholarshipValue),
+                  caption: 'Sum of listed amounts',
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Declared value is the sum of program amounts, not funding held or money sent.',
+              style: WsText.small(),
+            ),
+            const SizedBox(height: 40),
+            LayoutBuilder(
+              builder: (context, c) => c.maxWidth >= 900
+                  ? Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(child: statusPanel),
+                        const SizedBox(width: 24),
+                        Expanded(child: rolePanel),
+                      ],
+                    )
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        statusPanel,
+                        const SizedBox(height: 40),
+                        rolePanel,
+                      ],
+                    ),
+            ),
+            const SizedBox(height: 40),
+            WsSectionHeader(
+              title: 'Recent activity',
+              actionLabel: 'View full audit log',
+              onAction: () =>
+                  ref.read(adminTabIndexProvider.notifier).selectTab(7),
+            ),
+            if (data.recentAuditLogs.isEmpty)
+              Container(
+                decoration: wsPanel(),
+                child: const WsEmpty(
+                  icon: Icons.history_rounded,
+                  title: 'No activity recorded yet',
+                ),
+              )
+            else
+              WsList(
+                children: [
+                  for (final e in data.recentAuditLogs) _RecentRow(entry: e),
+                ],
+              ),
+          ],
+        );
+      },
     );
   }
 
-  Color _roleColor(String role) {
-    switch (role.toLowerCase()) {
-      case 'admin':
-        return kSeqPrimaryContainer;
-      case 'student':
-        return kSeqSecondary;
-      case 'provider':
-        return kSeqTertiaryContainer;
-      default:
-        return kSeqOutline;
-    }
-  }
+  Widget _header({bool refreshing = false}) => WsPageHeader(
+    title: 'Reports & Analytics',
+    subtitle:
+        'Live platform summaries across applications, profiles and listings.',
+    actions: [
+      WsButton(
+        label: 'Refresh',
+        icon: Icons.refresh_rounded,
+        busy: refreshing,
+        onPressed: () => ref.invalidate(reportsAnalyticsDataProvider),
+      ),
+    ],
+  );
+}
 
-  // --- Section 4: Recent Activity -------------------------------------------
+class _RecentRow extends StatelessWidget {
+  const _RecentRow({required this.entry});
+  final AuditLogEntry entry;
 
-  Widget _buildRecentActivitySection(
-    BuildContext context, {
-    required WidgetRef ref,
-    required List<AuditLogEntry> logs,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: kAdminCardDecoration,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  @override
+  Widget build(BuildContext context) => WsRow(
+    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+    child: Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'RECENT ACTIVITY',
-                style: AppTypography.style(
-                  AppTextRole.sectionTitle,
-                  color: kSeqOutline,
-                  fontSize: 11,
-                  height: 1.4,
-                  letterSpacing: 0,
-                ).copyWith(letterSpacing: 0.5),
+                entry.action.replaceAll('_', ' '),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: WsText.rowTitle(),
               ),
-              TextButton.icon(
-                onPressed: () {
-                  ref.read(adminTabIndexProvider.notifier).selectTab(7);
-                },
-                icon: const Icon(Icons.arrow_forward_rounded, size: 16),
-                label: const Text('View full audit trail'),
-                style: TextButton.styleFrom(
-                  foregroundColor: kSeqPrimaryContainer,
-                  textStyle: AppTypography.style(
-                    AppTextRole.button,
-                    fontSize: 11,
-                    height: 1.4,
-                    color: kSeqOnSurface,
-                    letterSpacing: 0,
-                  ),
-                ),
+              const SizedBox(height: 2),
+              Text(
+                '${entry.actorEmail ?? 'System'} · ${entry.targetType}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: WsText.small(),
               ),
             ],
           ),
-          const SizedBox(height: 12),
-          for (int i = 0; i < logs.length; i++) ...[
-            if (i > 0) const SizedBox(height: 8),
-            _buildRecentLogRow(context, entry: logs[i]),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _buildRecentLogRow(
-    BuildContext context, {
-    required AuditLogEntry entry,
-  }) {
-    final width = MediaQuery.sizeOf(context).width;
-    final isDesktop = width >= 720;
-
-    final role = entry.actorRole.toLowerCase();
-    Color actionColor;
-    if (role.contains('provider')) {
-      actionColor = const Color(0xFF2E7D32);
-    } else if (role.contains('user') || role.contains('student')) {
-      actionColor = const Color(0xFF1976D2);
-    } else {
-      actionColor = const Color(0xFFF57C00);
-    }
-
-    return Container(
-      decoration: BoxDecoration(
-        color: kSeqSurfaceContainerLowest,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: kSeqOutlineVariant.withValues(alpha: 0.35)),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Container(width: 3.5, color: actionColor),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 12,
-                ),
-                child: isDesktop
-                    ? Row(
-                        children: [
-                          Expanded(
-                            flex: 3,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  entry.action,
-                                  style: AppTypography.style(
-                                    AppTextRole.bodyEmphasis,
-                                    color: kSeqOnSurface,
-                                    fontSize: 14,
-                                    height: 1.4,
-                                    letterSpacing: 0,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                Text(
-                                  '${entry.targetType} · ${_truncateId(entry.targetId)}',
-                                  style: AppTypography.style(
-                                    AppTextRole.caption,
-                                    fontSize: 11,
-                                    color: kSeqOnSurfaceVariant,
-                                    height: 1.4,
-                                    letterSpacing: 0,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            flex: 2,
-                            child: Text(
-                              entry.actorEmail ?? 'System',
-                              style: AppTypography.style(
-                                AppTextRole.caption,
-                                color: kSeqOnSurface,
-                                fontSize: 13,
-                                height: 1.4,
-                                letterSpacing: 0,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Text(
-                            _formatDateTime(entry.createdAt),
-                            style: AppTypography.style(
-                              AppTextRole.caption,
-                              color: kSeqOutline,
-                              fontSize: 11,
-                              height: 1.4,
-                              letterSpacing: 0,
-                            ),
-                          ),
-                        ],
-                      )
-                    : Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            entry.action,
-                            style: AppTypography.style(
-                              AppTextRole.bodyEmphasis,
-                              color: kSeqOnSurface,
-                              fontSize: 14,
-                              height: 1.4,
-                              letterSpacing: 0,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            '${entry.targetType} · ${_truncateId(entry.targetId)}',
-                            style: AppTypography.style(
-                              AppTextRole.caption,
-                              fontSize: 11,
-                              color: kSeqOnSurfaceVariant,
-                              height: 1.4,
-                              letterSpacing: 0,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  entry.actorEmail ?? 'System',
-                                  style: AppTypography.style(
-                                    AppTextRole.caption,
-                                    color: kSeqOnSurface,
-                                    fontSize: 13,
-                                    height: 1.4,
-                                    letterSpacing: 0,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Text(
-                                _formatDateTime(entry.createdAt),
-                                style: AppTypography.style(
-                                  AppTextRole.caption,
-                                  color: kSeqOutline,
-                                  fontSize: 11,
-                                  height: 1.4,
-                                  letterSpacing: 0,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-              ),
-            ),
-          ],
         ),
-      ),
-    );
-  }
+        const SizedBox(width: 12),
+        Text(
+          wsRelative(entry.createdAt),
+          style: WsText.tabular(WsText.small(WsColors.n400)),
+        ),
+      ],
+    ),
+  );
 }

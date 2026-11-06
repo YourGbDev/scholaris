@@ -70,7 +70,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Verify title and applications
-    expect(find.text('Applications Oversight'), findsOneWidget);
+    expect(find.text('Applications'), findsOneWidget);
     expect(find.text('Juan Dela Cruz'), findsOneWidget);
     expect(find.text('Maria Santos'), findsOneWidget);
 
@@ -113,10 +113,9 @@ void main() {
 
     // Verify card is rendered
     expect(find.text('Juan Dela Cruz'), findsOneWidget);
-    expect(find.text('Inspect Dossier'), findsOneWidget);
 
     // Open dossier
-    await tester.tap(find.text('Inspect Dossier'));
+    await tester.tap(find.text('Juan Dela Cruz'));
     await tester.pumpAndSettle();
 
     // Dossier dialog shows student details and 'Confirm Award & Disburse'
@@ -133,7 +132,7 @@ void main() {
     expect(find.text('Amount'), findsOneWidget);
 
     // Close disbursement sheet
-    await tester.tap(find.byIcon(Icons.close_rounded));
+    await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
 
     expect(find.text('Confirm Award & Schedule Disbursement'), findsNothing);
@@ -162,7 +161,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Open dossier
-    await tester.tap(find.text('Inspect Dossier'));
+    await tester.tap(find.text('Juan Dela Cruz'));
     await tester.pump(); // Pump frame without settling completer
 
     // Verify CircularProgressIndicator is displayed and award action is UNAVAILABLE
@@ -203,7 +202,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Open dossier
-    await tester.tap(find.text('Inspect Dossier'));
+    await tester.tap(find.text('Juan Dela Cruz'));
     await tester.pumpAndSettle();
 
     // Verify error UI is displayed
@@ -245,7 +244,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Open dossier
-    await tester.tap(find.text('Inspect Dossier'));
+    await tester.tap(find.text('Juan Dela Cruz'));
     await tester.pumpAndSettle();
 
     // Initially in error state
@@ -300,11 +299,11 @@ void main() {
     await tester.pumpAndSettle();
 
     // Open dossier
-    await tester.tap(find.text('Inspect Dossier'));
+    await tester.tap(find.text('Juan Dela Cruz'));
     await tester.pumpAndSettle();
 
     // Shows record indicator and prevents duplicate award trigger
-    expect(find.text('● Disbursement on record'), findsOneWidget);
+    expect(find.text('Disbursement on record'), findsOneWidget);
     expect(find.text('Confirm Award & Disburse'), findsNothing);
   });
 
@@ -334,7 +333,7 @@ void main() {
     expect(find.text('Maria Santos'), findsOneWidget);
 
     // Open dossier for submitted application
-    await tester.tap(find.text('Inspect Dossier'));
+    await tester.tap(find.text('Maria Santos'));
     await tester.pumpAndSettle();
 
     // 'Confirm Award & Disburse' should NOT be present for submitted status

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../repositories/support_repository.dart';
+import '../workspace/ws_components.dart';
+import '../workspace/ws_tokens.dart';
 
 class SupportPaymentCorrection extends ConsumerStatefulWidget {
   const SupportPaymentCorrection({
@@ -19,70 +21,71 @@ class SupportPaymentCorrection extends ConsumerStatefulWidget {
 class _SupportPaymentCorrectionState
     extends ConsumerState<SupportPaymentCorrection> {
   bool _busy = false;
+
+  static const _errorBorder = OutlineInputBorder(
+    borderRadius: BorderRadius.all(Radius.circular(WsRadius.control)),
+    borderSide: BorderSide(color: WsColors.red600),
+  );
+
   Future<void> _correct({bool request = false}) async {
     var reason = '';
     final form = GlobalKey<FormState>();
     final value = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(
-          request ? 'Request platform review' : 'Correct this payment record?',
-        ),
-        content: SizedBox(
-          width: 420,
-          child: SingleChildScrollView(
-            child: Form(
-              key: form,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    request
-                        ? 'Ask platform admins to review this specific confirmed payment. The record and totals stay unchanged until reviewed. This request does not reveal private student reports.'
-                        : 'The original entry stays in history and will no longer count as sent. The student is notified. This does not reverse a transfer or issue a refund.',
-                  ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    onChanged: (v) => reason = v,
-                    minLines: 2,
-                    maxLines: 4,
-                    maxLength: 500,
-                    decoration: InputDecoration(
-                      labelText: 'Reason for correction',
-                      helperText: request
-                          ? 'Shared with platform admins. Do not include credentials.'
-                          : 'Visible to the student. Do not include private credentials.',
-                      helperMaxLines: 2,
-                    ),
-                    validator: (v) =>
-                        (v?.trim().length ?? 0) < (request ? 10 : 5)
-                        ? (request
-                              ? 'Explain the request in at least 10 characters'
-                              : 'Explain the correction in at least 5 characters')
-                        : null,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Keep record'),
-          ),
-          FilledButton(
+      barrierColor: const Color(0x40171717),
+      builder: (ctx) => WsDialog(
+        title: request
+            ? 'Request platform review'
+            : 'Correct this payment record?',
+        subtitle: request
+            ? 'Ask platform admins to review this specific confirmed payment. The record and totals stay unchanged until reviewed. This request does not reveal private student reports.'
+            : 'The original entry stays in history and will no longer count as sent. The student is notified. This does not reverse a transfer or issue a refund.',
+        width: 460,
+        footer: [
+          WsButton(label: 'Keep record', onPressed: () => Navigator.pop(ctx)),
+          WsButton(
+            label: request ? 'Submit review request' : 'Mark entered in error',
+            variant: request ? WsButtonVariant.primary : WsButtonVariant.danger,
             onPressed: () {
               if (form.currentState!.validate()) {
                 Navigator.pop(ctx, reason.trim());
               }
             },
-            child: Text(
-              request ? 'Submit review request' : 'Mark entered in error',
-            ),
           ),
         ],
+        child: Form(
+          key: form,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('Reason for correction', style: WsText.label(WsColors.n700)),
+              const SizedBox(height: 6),
+              TextFormField(
+                onChanged: (v) => reason = v,
+                minLines: 2,
+                maxLines: 4,
+                maxLength: 500,
+                style: WsText.body(WsColors.n900),
+                decoration: wsInputDecoration().copyWith(
+                  helperText: request
+                      ? 'Shared with platform admins. Do not include credentials.'
+                      : 'Visible to the student. Do not include private credentials.',
+                  helperMaxLines: 2,
+                  helperStyle: WsText.small(),
+                  errorMaxLines: 2,
+                  errorStyle: WsText.small(WsColors.red700),
+                  errorBorder: _errorBorder,
+                  focusedErrorBorder: _errorBorder,
+                ),
+                validator: (v) => (v?.trim().length ?? 0) < (request ? 10 : 5)
+                    ? (request
+                          ? 'Explain the request in at least 10 characters'
+                          : 'Explain the correction in at least 5 characters')
+                    : null,
+              ),
+            ],
+          ),
+        ),
       ),
     );
 
@@ -100,26 +103,21 @@ class _SupportPaymentCorrectionState
       }
       ref.invalidate(supportLedgerProvider);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              request
-                  ? 'Review request submitted. Your payment record is unchanged.'
-                  : 'Record corrected. No money was moved.',
-            ),
-          ),
+        showWsToast(
+          context,
+          request
+              ? 'Review request submitted. Your payment record is unchanged.'
+              : 'Record corrected. No money was moved.',
         );
       }
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              request
-                  ? 'Could not submit the review request. An open request may already exist for this application; contact the platform admin if needed.'
-                  : 'Could not correct this record. Refresh first; student-confirmed records require admin review.',
-            ),
-          ),
+        showWsToast(
+          context,
+          request
+              ? 'Could not submit the review request. An open request may already exist for this application; contact the platform admin if needed.'
+              : 'Could not correct this record. Refresh first; student-confirmed records require admin review.',
+          error: true,
         );
       }
     } finally {
@@ -134,6 +132,7 @@ class _SupportPaymentCorrectionState
         padding: const EdgeInsets.only(top: 6),
         child: Text(
           'Entered in error: ${widget.payment['void_reason']}\nKept in history; excluded from sent totals.',
+          style: WsText.small(WsColors.red700),
         ),
       );
     }
@@ -141,20 +140,33 @@ class _SupportPaymentCorrectionState
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          const SizedBox(height: 6),
+          Text(
             'Student-confirmed record. Corrections require platform review.',
+            style: WsText.small(),
           ),
-          TextButton(
-            onPressed: _busy ? null : () => _correct(request: true),
-            child: Text(_busy ? 'Submitting…' : 'Request platform review'),
+          const SizedBox(height: 8),
+          WsButton(
+            label: _busy ? 'Submitting…' : 'Request platform review',
+            small: true,
+            busy: _busy,
+            onPressed: () => _correct(request: true),
           ),
         ],
       );
     }
-    return TextButton.icon(
-      onPressed: _busy ? null : _correct,
-      icon: const Icon(Icons.edit_note_outlined, size: 18),
-      label: Text(_busy ? 'Correcting…' : 'Correct record'),
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: WsButton(
+          label: _busy ? 'Correcting…' : 'Correct record',
+          icon: Icons.edit_note_outlined,
+          small: true,
+          busy: _busy,
+          onPressed: () => _correct(),
+        ),
+      ),
     );
   }
 }

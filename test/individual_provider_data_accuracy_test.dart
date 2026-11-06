@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:scholaris/features/provider/presentation/workspace/ws_components.dart'
+    show WsBadge;
 import 'package:google_fonts/google_fonts.dart';
 import 'package:scholaris/features/applications/models/application.dart';
 import 'package:scholaris/features/applications/providers/applications_provider.dart';
@@ -80,7 +82,7 @@ Widget harness(
   child: MaterialApp(home: Scaffold(body: page)),
 );
 Future<void> expand(WidgetTester t) async {
-  await t.tap(find.text('Your support summary'));
+  // The support summary is always visible in the redesigned workspace.
   await t.pumpAndSettle();
 }
 
@@ -129,7 +131,7 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
-    expect(find.textContaining('Capacity not set'), findsOneWidget);
+    expect(find.textContaining('Places not set'), findsOneWidget);
     expect(find.text(' / 1 Slot'), findsNothing);
   });
   testWidgets(
@@ -145,26 +147,21 @@ void main() {
       );
       await t.pumpAndSettle();
       await t.enterText(find.byType(TextFormField).first, '  Elena Reyes  ');
-      await t.ensureVisible(find.text('Save Profile Changes'));
-      await t.tap(find.text('Save Profile Changes'));
+      await t.ensureVisible(find.text('Save profile changes'));
+      await t.tap(find.text('Save profile changes'));
       await t.pump();
       expect(saved, ['Elena Reyes']);
       expect(
         t.widget<TextFormField>(find.byType(TextFormField).first).enabled,
         isFalse,
       );
-      expect(
-        t
-            .widget<FilledButton>(
-              find.widgetWithText(FilledButton, 'Save Profile Changes'),
-            )
-            .onPressed,
-        isNull,
-      );
+      await t.tap(find.text('Save profile changes'), warnIfMissed: false);
+      await t.pump();
+      expect(saved, ['Elena Reyes'], reason: 'busy button ignores a second tap');
       pending.complete();
       await t.pumpAndSettle();
       expect(
-        find.text('Benefactor profile updated successfully.'),
+        find.text('Your profile is up to date.'),
         findsOneWidget,
       );
     },
@@ -179,8 +176,8 @@ void main() {
       );
       await t.pumpAndSettle();
       await t.enterText(find.byType(TextFormField).first, 'New Name');
-      await t.ensureVisible(find.text('Save Profile Changes'));
-      await t.tap(find.text('Save Profile Changes'));
+      await t.ensureVisible(find.text('Save profile changes'));
+      await t.tap(find.text('Save profile changes'));
       await t.pumpAndSettle();
       expect(
         find.text(
@@ -189,7 +186,7 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.text('Benefactor profile updated successfully.'),
+        find.text('Your profile is up to date.'),
         findsNothing,
       );
       expect(find.textContaining('private database diagnostics'), findsNothing);
@@ -212,15 +209,15 @@ void main() {
       }, user: null),
     );
     await t.pumpAndSettle();
-    await t.ensureVisible(find.text('Save Profile Changes'));
-    await t.tap(find.text('Save Profile Changes'));
+    await t.ensureVisible(find.text('Save profile changes'));
+    await t.tap(find.text('Save profile changes'));
     await t.pumpAndSettle();
     expect(writes, 0);
     expect(
       find.text('Your session ended. Sign in again to save your profile.'),
       findsOneWidget,
     );
-    expect(find.text('Benefactor profile updated successfully.'), findsNothing);
+    expect(find.text('Your profile is up to date.'), findsNothing);
   });
   testWidgets(
     'approved value uses agreed centavos and awarded filter matches count',
@@ -229,10 +226,10 @@ void main() {
       await t.pumpAndSettle();
       await expand(t);
       expect(find.text('₱10,000.50'), findsOneWidget);
-      await t.ensureVisible(find.widgetWithText(ChoiceChip, 'Approved'));
-      await t.tap(find.widgetWithText(ChoiceChip, 'Approved'));
+      await t.ensureVisible(find.text('Approved').first);
+      await t.tap(find.text('Approved').first);
       await t.pumpAndSettle();
-      expect(find.text('No candidates in this queue'), findsNothing);
+      expect(find.text('Nothing in this view'), findsNothing);
       expect(find.text('Awarded'), findsOneWidget);
     },
   );
@@ -249,7 +246,7 @@ void main() {
       await expand(t);
       expect(
         find.textContaining(
-          '1 approved application has no recorded commitment',
+          '1 approved student has no recorded amount',
         ),
         findsOneWidget,
       );
@@ -282,14 +279,14 @@ void main() {
       );
       await t.pump();
       await t.pump(const Duration(seconds: 1));
-      expect(find.text('Checking capacity…'), findsOneWidget);
+      expect(find.text('Checking places…'), findsOneWidget);
       pending.completeError(StateError('offline'));
       await t.pumpAndSettle();
-      expect(find.text('Capacity unavailable'), findsOneWidget);
-      await t.tap(find.text('Retry capacity'));
+      expect(find.text('Places unavailable'), findsOneWidget);
+      await t.tap(find.text('Retry'));
       await t.pumpAndSettle();
-      expect(find.text('Capacity unavailable'), findsNothing);
-      expect(find.text('1'), findsOneWidget);
+      expect(find.text('Places unavailable'), findsNothing);
+      expect(find.textContaining('1 of 5 places filled'), findsOneWidget);
     },
   );
   testWidgets('listing status reflects inactive and expired records', (
@@ -308,9 +305,9 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
-    expect(find.text('Closed'), findsOneWidget);
-    expect(find.text('Expired'), findsOneWidget);
-    expect(find.text('Active Grant'), findsNothing);
+    expect(find.widgetWithText(WsBadge, 'Closed'), findsOneWidget);
+    expect(find.widgetWithText(WsBadge, 'Past deadline'), findsOneWidget);
+    expect(find.widgetWithText(WsBadge, 'Open'), findsNothing);
   });
   testWidgets(
     'profile rejects a blank display name before attempting a write',
@@ -335,8 +332,8 @@ void main() {
       );
       await t.pumpAndSettle();
       await t.enterText(find.byType(TextFormField).first, '  ');
-      await t.ensureVisible(find.text('Save Profile Changes'));
-      await t.tap(find.text('Save Profile Changes'));
+      await t.ensureVisible(find.text('Save profile changes'));
+      await t.tap(find.text('Save profile changes'));
       await t.pumpAndSettle();
       expect(find.text('Enter your display name'), findsOneWidget);
       expect(find.textContaining('Failed to update profile:'), findsNothing);

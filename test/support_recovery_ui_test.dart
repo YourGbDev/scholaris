@@ -139,7 +139,7 @@ void main() {
       );
       await tester.tap(find.text('Save update'));
       await tester.pumpAndSettle();
-      expect(find.text('under review'), findsOneWidget);
+      expect(find.text('Under review'), findsOneWidget);
       expect(
         find.textContaining('Latest update: We are reviewing'),
         findsOneWidget,

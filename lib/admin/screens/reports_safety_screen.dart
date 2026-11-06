@@ -1,11 +1,11 @@
-import 'package:scholaris/shared/theme/app_typography.dart';
-import 'package:scholaris/shared/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:scholaris/features/provider/presentation/workspace/ws_components.dart';
+import 'package:scholaris/features/provider/presentation/workspace/ws_format.dart';
+import 'package:scholaris/features/provider/presentation/workspace/ws_tokens.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../features/admin/presentation/admin_analytics_provider.dart';
-import '../../features/admin/presentation/admin_theme.dart';
 import '../../features/provider/repositories/support_concern_repository.dart';
 import '../../features/safety/data/safety_report_repository.dart';
 import '../../features/safety/models/safety_report.dart';
@@ -13,6 +13,21 @@ import '../../features/scholarships/providers/scholarships_provider.dart';
 import '../../shared/theme/app_motion.dart';
 import '../models/safety_report_presentation.dart';
 import 'support_concerns_screen.dart';
+
+enum _View { safety, support }
+
+enum _Status { open, urgent, resolved, all }
+
+/// One report row in the queue, with its scholarship context.
+class _Item {
+  _Item(this.group, this.row);
+  final SafetyReportGroup group;
+  final Map<String, dynamic> row;
+
+  bool get open => isOpenSafetyReport(row);
+  bool get urgent => isUrgentSafetyReport(row);
+  DateTime? get received => safetyReportDate(row);
+}
 
 class ReportsSafetyScreen extends ConsumerStatefulWidget {
   const ReportsSafetyScreen({super.key});
@@ -22,577 +37,15 @@ class ReportsSafetyScreen extends ConsumerStatefulWidget {
 }
 
 class _ReportsSafetyScreenState extends ConsumerState<ReportsSafetyScreen> {
-  String _search = '', _filter = 'Unresolved', _provider = '';
-
-  void _support() => Navigator.of(context).push(
-    MaterialPageRoute<void>(
-      builder: (_) => Scaffold(
-        appBar: AppBar(title: const Text('Payment & support')),
-        body: const SupportConcernsScreen(),
-      ),
-    ),
-  );
-
-  void _openSafetyReviewDialog(BuildContext parentCtx, String reportId) {
-    final noteController = TextEditingController();
-    String selectedStatus = 'under_review';
-    String? error;
-    bool saving = false;
-
-    showDialog<void>(
-      context: parentCtx,
-      builder: (dlgCtx) => StatefulBuilder(
-        builder: (context, setDlgState) => AlertDialog(
-          title: const Text('Update report status'),
-          content: SizedBox(
-            width: 440,
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Select review outcome:',
-                    style: AppTypography.style(AppTextRole.label),
-                  ),
-                  const SizedBox(height: 8),
-                  DropdownButtonFormField<String>(
-                    initialValue: selectedStatus,
-                    decoration: const InputDecoration(
-                      border: OutlineInputBorder(),
-                      contentPadding: EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
-                      ),
-                    ),
-                    items: const [
-                      DropdownMenuItem(
-                        value: 'under_review',
-                        child: Text('Under review'),
-                      ),
-                      DropdownMenuItem(
-                        value: 'resolved',
-                        child: Text('Resolved'),
-                      ),
-                      DropdownMenuItem(
-                        value: 'dismissed',
-                        child: Text('Dismissed'),
-                      ),
-                    ],
-                    onChanged: (val) {
-                      if (val != null) setDlgState(() => selectedStatus = val);
-                    },
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    'Review explanation note (required, 10–1000 characters):',
-                    style: AppTypography.style(AppTextRole.label),
-                  ),
-                  const SizedBox(height: 8),
-                  TextField(
-                    controller: noteController,
-                    minLines: 3,
-                    maxLines: 5,
-                    decoration: const InputDecoration(
-                      hintText: 'Explain the inquiry findings, registrar verification, or resolution for this report.',
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                  if (error != null) ...[
-                    const SizedBox(height: 8),
-                    Text(
-                      error!,
-                      style: const TextStyle(
-                        color: Color(0xFF93000A),
-                        fontSize: 13,
-                      ),
-                    ),
-                  ],
-                  if (saving) ...[
-                    const SizedBox(height: 8),
-                    const LinearProgressIndicator(),
-                  ],
-                ],
-              ),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: saving ? null : () => Navigator.pop(dlgCtx),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFF0F4D2E),
-              ),
-              onPressed: saving
-                  ? null
-                  : () async {
-                      final note = noteController.text.trim();
-                      if (note.length < 10 || note.length > 1000) {
-                        setDlgState(
-                          () => error = 'A review explanation between 10 and 1000 characters is required.',
-                        );
-                        return;
-                      }
-                      setDlgState(() {
-                        saving = true;
-                        error = null;
-                      });
-                      try {
-                        await ref
-                            .read(adminSafetyReportsProvider.notifier)
-                            .review(
-                              reportId: reportId,
-                              status: selectedStatus,
-                              note: note,
-                            );
-                        if (!context.mounted) return;
-                        Navigator.pop(dlgCtx);
-                        ScaffoldMessenger.of(parentCtx).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              'Safety report updated to ${selectedStatus.replaceAll('_', ' ')}.',
-                            ),
-                          ),
-                        );
-                      } catch (e) {
-                        if (!context.mounted) return;
-                        setDlgState(() {
-                          saving = false;
-                          error = 'Failed to record review: $e';
-                        });
-                      }
-                    },
-              child: const Text('Confirm decision'),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  void _detail(SafetyReportGroup group) => showDialog<void>(
-    animationStyle: isReducedMotion(context)
-        ? AnimationStyle.noAnimation
-        : null,
-    context: context,
-    builder: (ctx) => AlertDialog(
-      title: Text(
-        group.scholarshipTitle,
-        style: AppTypography.style(AppTextRole.cardTitle),
-      ),
-      content: SizedBox(
-        width: 600,
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(group.providerName),
-              if (group.providerId != null)
-                SelectableText('Provider ID: ${group.providerId}'),
-              const SizedBox(height: 12),
-              const Text(
-                'Private admin review. Counts indicate review priorities, not findings of wrongdoing.',
-              ),
-              for (final row in group.reports) ...[
-                const Divider(height: 32),
-                Text(
-                  _categoryLabels[row['category']] ??
-                      supportConcernCategories[row['category']] ??
-                      'Support concern',
-                  style: Theme.of(ctx).textTheme.titleMedium,
-                ),
-                Text(
-                  'Status: ${row['status']?.toString().replaceAll('_', ' ') ?? 'Unavailable'}',
-                ),
-                Text('Reported: ${_date(safetyReportDate(row))}'),
-                Text(
-                  'Relationship: ${_relationshipLabels[row['relationship']] ?? 'Not recorded'}',
-                ),
-                SelectableText(
-                  'Application: ${row['application_id'] ?? 'Direct scholarship concern (no application)'}',
-                ),
-                const SizedBox(height: 8),
-                SelectableText(
-                  row['description']?.toString() ?? 'Description unavailable',
-                ),
-                if (row['resolution_note'] != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: Text(
-                      'Latest update: ${row['resolution_note']}',
-                      style: AppTypography.style(AppTextRole.bodyEmphasis),
-                    ),
-                  ),
-                if (row['evidence'] is List &&
-                    (row['evidence'] as List).isNotEmpty) ...[
-                  const SizedBox(height: 10),
-                  Text(
-                    'Attached evidence:',
-                    style: AppTypography.style(AppTextRole.sectionTitle),
-                  ),
-                  const SizedBox(height: 4),
-                  for (final ev in (row['evidence'] as List)) ...[
-                    Builder(
-                      builder: (btnCtx) {
-                        final fileName = ev is SafetyReportEvidence
-                            ? ev.fileName
-                            : (ev is Map ? ev['file_name'] : 'Evidence file');
-                        final filePath = ev is SafetyReportEvidence
-                            ? ev.filePath
-                            : (ev is Map ? ev['file_path'] : '');
-                        return Padding(
-                          padding: const EdgeInsets.only(top: 4),
-                          child: OutlinedButton.icon(
-                            icon: const Icon(Icons.attach_file, size: 16),
-                            label: Text(fileName.toString()),
-                            onPressed:
-                                filePath == null || filePath.toString().isEmpty
-                                ? null
-                                : () async {
-                                    try {
-                                      final repo = ref.read(
-                                        safetyReportRepositoryProvider,
-                                      );
-                                      final url = await repo
-                                          .getEvidenceSignedUrl(
-                                            filePath.toString(),
-                                          );
-                                      await launchUrl(
-                                        Uri.parse(url),
-                                        mode: LaunchMode.externalApplication,
-                                      );
-                                    } catch (e) {
-                                      if (ctx.mounted) {
-                                        ScaffoldMessenger.of(ctx).showSnackBar(
-                                          SnackBar(
-                                            content: Text(
-                                              'Could not open evidence: $e',
-                                            ),
-                                          ),
-                                        );
-                                      }
-                                    }
-                                  },
-                          ),
-                        );
-                      },
-                    ),
-                  ],
-                ],
-                if (row['is_safety_report'] == true &&
-                    row['id'] != null &&
-                    !['resolved', 'dismissed'].contains(row['status'])) ...[
-                  const SizedBox(height: 10),
-                  OutlinedButton.icon(
-                    icon: const Icon(Icons.rate_review_outlined, size: 16),
-                    label: const Text('Update report status'),
-                    onPressed: () =>
-                        _openSafetyReviewDialog(ctx, row['id'].toString()),
-                  ),
-                ],
-              ],
-              const Divider(height: 32),
-              const Text(
-                'Relationships are shown only when recorded. Student reports and attached evidence are strictly confidential to authorized administrators.',
-              ),
-            ],
-          ),
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(ctx),
-          child: const Text('Close'),
-        ),
-        FilledButton(
-          onPressed: () {
-            Navigator.pop(ctx);
-            _support();
-          },
-          child: const Text('Open supported review'),
-        ),
-      ],
-    ),
-  );
+  final _searchCtl = TextEditingController();
+  String _search = '', _provider = '';
+  _Status _status = _Status.open;
+  _View _view = _View.safety;
 
   @override
-  Widget build(BuildContext context) {
-    final safetyReportsAsync = ref.watch(adminSafetyReportsProvider);
-    final concerns = ref.watch(supportConcernsProvider(null));
-    final apps = ref.watch(adminAllApplicationsProvider);
-    final programs = ref.watch(scholarshipsProvider);
-
-    final failed =
-        safetyReportsAsync.hasError ||
-        concerns.hasError ||
-        apps.hasError ||
-        programs.hasError;
-    final loading =
-        safetyReportsAsync.isLoading ||
-        concerns.isLoading ||
-        apps.isLoading ||
-        programs.isLoading;
-
-    // Combine safety reports from migration 0032 with legacy support concerns
-    final List<Map<String, dynamic>> combinedRows = [];
-    if (safetyReportsAsync.hasValue) {
-      for (final report in safetyReportsAsync.requireValue) {
-        combinedRows.add({
-          'id': report.id,
-          'scholarship_id': report.scholarshipId,
-          'provider_id': report.providerId,
-          'reporter_id': report.reporterId,
-          'category': report.category,
-          'relationship': report.relationship,
-          'description': report.description,
-          'status': report.status,
-          'resolution_note': report.resolutionNote,
-          'created_at': report.createdAt?.toIso8601String(),
-          'scholarship_title': report.scholarshipTitle,
-          'is_safety_report': true,
-          'evidence': report.evidence,
-        });
-      }
-    }
-    if (concerns.hasValue) {
-      combinedRows.addAll(concerns.requireValue);
-    }
-
-    return ListView(
-      padding: const EdgeInsets.all(24),
-      children: [
-        Text(
-          'Reports & safety',
-          style: Theme.of(context).textTheme.headlineMedium
-              ?.copyWith(color: const Color(0xFF0F4D2E)),
-        ),
-        const SizedBox(height: 8),
-        const Text(
-          'Review private student concerns by scholarship. One serious report deserves attention. Report volume does not establish wrongdoing or trigger penalties.',
-        ),
-        const SizedBox(height: 16),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: OutlinedButton.icon(
-            onPressed: _support,
-            icon: const Icon(Icons.receipt_long_outlined),
-            label: const Text('Payment & support'),
-          ),
-        ),
-        const Text(
-          'Provider payment correction requests stay in Payment & support and are excluded from this queue.',
-        ),
-        const SizedBox(height: 24),
-        if (failed) ...[
-          const Text('Reports could not be loaded.'),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton(
-              onPressed: () {
-                ref.invalidate(adminSafetyReportsProvider);
-                ref.invalidate(supportConcernsProvider(null));
-                ref.invalidate(adminAllApplicationsProvider);
-                ref.invalidate(scholarshipsProvider);
-              },
-              child: const Text('Try again'),
-            ),
-          ),
-        ] else if (loading)
-          const Center(
-            child: Padding(
-              padding: EdgeInsets.all(24),
-              child: CircularProgressIndicator(),
-            ),
-          )
-        else
-          ..._queue(
-            groupSafetyReports(
-              combinedRows,
-              apps.requireValue,
-              programs.requireValue,
-            ),
-          ),
-      ],
-    );
-  }
-
-  List<Widget> _queue(List<SafetyReportGroup> groups) {
-    final providerIds = groups
-        .map((g) => g.providerId)
-        .whereType<String>()
-        .toSet();
-    final effectiveProvider = providerIds.contains(_provider) ? _provider : '';
-    final filtered = groups.where((g) {
-      final query =
-          '${g.scholarshipTitle} ${g.providerName} ${g.providerId ?? ''}'
-              .toLowerCase();
-      return query.contains(_search.toLowerCase()) &&
-          (effectiveProvider.isEmpty || g.providerId == effectiveProvider) &&
-          (_filter == 'All' ||
-              (_filter == 'Urgent' ? g.urgent : g.openReports > 0));
-    }).toList();
-    return [
-      TextField(
-        decoration: const InputDecoration(
-          labelText: 'Search scholarship or provider',
-          prefixIcon: Icon(Icons.search),
-        ),
-        onChanged: (v) => setState(() => _search = v),
-      ),
-      const SizedBox(height: 12),
-      Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: [
-          for (final label in ['Unresolved', 'Urgent', 'All'])
-            ChoiceChip(
-              label: Text(label),
-              selected: _filter == label,
-              onSelected: (_) => setState(() => _filter = label),
-            ),
-        ],
-      ),
-      const SizedBox(height: 12),
-      DropdownButtonFormField<String>(
-        key: ValueKey(effectiveProvider),
-        initialValue: effectiveProvider,
-        isExpanded: true,
-        decoration: const InputDecoration(labelText: 'Provider'),
-        items: [
-          const DropdownMenuItem(value: '', child: Text('All providers')),
-          for (final id in providerIds)
-            DropdownMenuItem(
-              value: id,
-              child: Text(
-                '${groups.firstWhere((g) => g.providerId == id).providerName} · $id',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-        ],
-        onChanged: (v) => setState(() => _provider = v ?? ''),
-      ),
-      const SizedBox(height: 24),
-      if (filtered.isEmpty)
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-          decoration: kAdminCardDecoration,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFF2F4F7),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.search_off_rounded,
-                  size: 24,
-                  color: Color(0xFF667085),
-                ),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                'No reports match these filters.',
-                style: AppTypography.style(
-                  AppTextRole.sectionTitle,
-                  fontSize: 15,
-                  color: Color(0xFF1D2939),
-                ),
-              ),
-              const SizedBox(height: 4),
-              const Text(
-                'Try clearing your search query or selecting a different review status.',
-                style: TextStyle(fontSize: 13, color: Color(0xFF667085)),
-                textAlign: TextAlign.center,
-              ),
-            ],
-          ),
-        ),
-      for (final g in filtered)
-        Container(
-          margin: const EdgeInsets.only(bottom: 16),
-          decoration: kAdminCardDecoration,
-          child: Card(
-            margin: EdgeInsets.zero,
-            color: Colors.white,
-            elevation: 0,
-            clipBehavior: Clip.antiAlias,
-            shape: const RoundedRectangleBorder(
-              borderRadius: kAdminCardRadius,
-              side: kHairlineBorderSide,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (g.urgent)
-                    Padding(
-                      padding: EdgeInsets.only(bottom: 8),
-                      child: Text(
-                        'Needs urgent review',
-                        style: AppTypography.style(
-                          AppTextRole.badge,
-                          color: Color(0xFF9A3412),
-                        ),
-                      ),
-                    ),
-                  Text(
-                    g.scholarshipTitle,
-                    style: AppTypography.style(
-                      AppTextRole.cardTitle,
-                      base: Theme.of(context).textTheme.titleLarge,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(g.providerName),
-                  const SizedBox(height: 12),
-                  Wrap(
-                    spacing: 20,
-                    runSpacing: 8,
-                    children: [
-                      Text(
-                        '${g.totalReports} report${g.totalReports == 1 ? '' : 's'}',
-                      ),
-                      Text(
-                        '${g.distinctReporters} distinct reporter${g.distinctReporters == 1 ? '' : 's'}',
-                      ),
-                      Text('${g.openReports} unresolved'),
-                      Text(
-                        '${g.recentDistinctReporters} distinct reporter${g.recentDistinctReporters == 1 ? '' : 's'} in 24h',
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Text('Oldest unresolved: ${_date(g.oldestOpenAt)}'),
-                  if (g.recentDistinctReporters >= 3)
-                    const Text('Multiple reporters · review priority'),
-                  if (g.scholarshipId == null || g.providerId == null)
-                    const Text(
-                      'Incomplete context. Related records may be unavailable.',
-                    ),
-                  const SizedBox(height: 12),
-                  OutlinedButton(
-                    onPressed: () => _detail(g),
-                    child: const Text('View reports'),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      const SizedBox(height: 12),
-      const Text(
-        'Student safety reports and evidence are securely isolated and accessible only to authorized administrators.',
-      ),
-    ];
+  void dispose() {
+    _searchCtl.dispose();
+    super.dispose();
   }
 
   static const _categoryLabels = {
@@ -612,7 +65,650 @@ class _ReportsSafetyScreenState extends ConsumerState<ReportsSafetyScreen> {
     'witnessed': 'Witnessed incident',
     'told': 'Someone told the reporter',
   };
-  static String _date(DateTime? value) => value == null
-      ? 'Unavailable'
-      : value.toLocal().toString().substring(0, 16);
+
+  void _openSupport() => setState(() => _view = _View.support);
+
+  Future<void> _openEvidence(BuildContext ctx, String path) async {
+    try {
+      final url = await ref
+          .read(safetyReportRepositoryProvider)
+          .getEvidenceSignedUrl(path);
+      await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+    } catch (e) {
+      if (ctx.mounted) {
+        showWsToast(ctx, 'Could not open evidence: $e', error: true);
+      }
+    }
+  }
+
+  /// Update-status dialog. Resolves true when a review was recorded.
+  Future<bool> _openReview(BuildContext parentCtx, String reportId) async {
+    final saved = await showDialog<String>(
+      context: parentCtx,
+      barrierColor: const Color(0x40171717),
+      animationStyle: isReducedMotion(parentCtx)
+          ? AnimationStyle.noAnimation
+          : null,
+      builder: (_) => _ReviewDialog(reportId: reportId),
+    );
+    if (saved != null && mounted) {
+      showWsToast(
+        context,
+        'Safety report updated to ${saved.replaceAll('_', ' ')}.',
+      );
+    }
+    return saved != null;
+  }
+
+  void _detail(_Item item, Map<String, String> names) {
+    final g = item.group;
+    final row = item.row;
+    final category = _categoryLabels[row['category']] ??
+        adminConcernLabel(row['category']);
+    final (statusLabel, tone) = adminConcernStatus(row['status']);
+    final evidence = row['evidence'] is List ? row['evidence'] as List : const [];
+    final canReview = row['is_safety_report'] == true &&
+        row['id'] != null &&
+        item.open;
+    final reporter = names[row['reporter_id']] ?? 'Not recorded';
+
+    showDialog<void>(
+      animationStyle: isReducedMotion(context)
+          ? AnimationStyle.noAnimation
+          : null,
+      context: context,
+      barrierColor: const Color(0x40171717),
+      builder: (ctx) => WsDialog(
+        title: category,
+        subtitle: '${g.scholarshipTitle} · ${g.providerName}',
+        width: 600,
+        footer: [
+          WsButton(label: 'Close', onPressed: () => Navigator.pop(ctx)),
+          if (!canReview)
+            WsButton(
+              label: 'Open in Payment & support',
+              onPressed: () {
+                Navigator.pop(ctx);
+                _openSupport();
+              },
+            ),
+          if (canReview)
+            WsButton(
+              label: 'Update report status',
+              variant: WsButtonVariant.primary,
+              onPressed: () async {
+                final done = await _openReview(ctx, row['id'].toString());
+                if (done && ctx.mounted) Navigator.pop(ctx);
+              },
+            ),
+        ],
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Wrap(
+              spacing: WsSpace.x2,
+              runSpacing: WsSpace.x2,
+              children: [
+                if (item.urgent) const WsBadge('Urgent', tone: WsTone.danger),
+                WsBadge(statusLabel, tone: tone),
+              ],
+            ),
+            const SizedBox(height: WsSpace.x4),
+            _Fact('Reporter', reporter),
+            _Fact('Reported', adminStamp(item.received)),
+            _Fact(
+              'Relationship',
+              _relationshipLabels[row['relationship']] ?? 'Not recorded',
+            ),
+            _Fact(
+              'Application',
+              (row['application_id']?.toString() ?? '').isEmpty
+                  ? 'Direct scholarship concern (no application)'
+                  : 'Linked to an application',
+            ),
+            _Fact(
+              'This scholarship',
+              '${wsPlural(g.totalReports, 'report')} from '
+                  '${wsPlural(g.distinctReporters, 'distinct reporter')}, '
+                  '${g.openReports} unresolved',
+            ),
+            const SizedBox(height: WsSpace.x3),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(WsSpace.x3),
+              decoration: BoxDecoration(
+                color: WsColors.n50,
+                borderRadius: BorderRadius.circular(WsRadius.control),
+                border: Border.all(color: WsColors.n200),
+              ),
+              child: SelectableText(
+                row['description']?.toString() ?? 'Description unavailable',
+                style: WsText.body(),
+              ),
+            ),
+            if (row['resolution_note'] != null)
+              Padding(
+                padding: const EdgeInsets.only(top: WsSpace.x3),
+                child: Text(
+                  'Latest update: ${row['resolution_note']}',
+                  style: WsText.rowTitle(),
+                ),
+              ),
+            if (evidence.isNotEmpty) ...[
+              const SizedBox(height: WsSpace.x4),
+              Text('Attached evidence', style: WsText.section()),
+              const SizedBox(height: WsSpace.x2),
+              Wrap(
+                spacing: WsSpace.x2,
+                runSpacing: WsSpace.x2,
+                children: [
+                  for (final ev in evidence)
+                    Builder(
+                      builder: (_) {
+                        final name = ev is SafetyReportEvidence
+                            ? ev.fileName
+                            : (ev is Map ? ev['file_name'] : 'Evidence file');
+                        final path = ev is SafetyReportEvidence
+                            ? ev.filePath
+                            : (ev is Map ? ev['file_path'] : '');
+                        final hasPath =
+                            path != null && path.toString().isNotEmpty;
+                        return WsButton(
+                          label: name.toString(),
+                          icon: Icons.attach_file_rounded,
+                          small: true,
+                          onPressed: hasPath
+                              ? () => _openEvidence(ctx, path.toString())
+                              : null,
+                        );
+                      },
+                    ),
+                ],
+              ),
+            ],
+            const SizedBox(height: WsSpace.x4),
+            Text(
+              'Private admin review. Counts indicate review priorities, not '
+              'findings of wrongdoing. Student reports and attached evidence '
+              'are confidential to authorized administrators.',
+              style: WsText.small(),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _retry() {
+    ref.invalidate(adminSafetyReportsProvider);
+    ref.invalidate(supportConcernsProvider(null));
+    ref.invalidate(adminAllApplicationsProvider);
+    ref.invalidate(scholarshipsProvider);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final safetyReportsAsync = ref.watch(adminSafetyReportsProvider);
+    final concerns = ref.watch(supportConcernsProvider(null));
+    final apps = ref.watch(adminAllApplicationsProvider);
+    final programs = ref.watch(scholarshipsProvider);
+    final names = adminProfileNames(ref);
+
+    final failed = safetyReportsAsync.hasError ||
+        concerns.hasError ||
+        apps.hasError ||
+        programs.hasError;
+    final loading = safetyReportsAsync.isLoading ||
+        concerns.isLoading ||
+        apps.isLoading ||
+        programs.isLoading;
+
+    // Safety reports (migration 0032) combined with legacy support concerns.
+    final combinedRows = <Map<String, dynamic>>[];
+    if (safetyReportsAsync.hasValue) {
+      for (final report in safetyReportsAsync.requireValue) {
+        combinedRows.add({
+          'id': report.id,
+          'scholarship_id': report.scholarshipId,
+          'provider_id': report.providerId,
+          'reporter_id': report.reporterId,
+          'category': report.category,
+          'relationship': report.relationship,
+          'description': report.description,
+          'status': report.status,
+          'resolution_note': report.resolutionNote,
+          'created_at': report.createdAt?.toIso8601String(),
+          'scholarship_title': report.scholarshipTitle,
+          'is_safety_report': true,
+          'evidence': report.evidence,
+        });
+      }
+    }
+    if (concerns.hasValue) combinedRows.addAll(concerns.requireValue);
+
+    final support = _view == _View.support;
+    return WsPage(
+      children: [
+        WsPageHeader(
+          title: 'Reports & safety',
+          subtitle:
+              'Private student concerns. One serious report deserves '
+              'attention; report volume does not establish wrongdoing.',
+          actions: [
+            WsSegmented<_View>(
+              segments: const [
+                WsSegment(_View.safety, 'Safety reports'),
+                WsSegment(_View.support, 'Payment & support'),
+              ],
+              value: _view,
+              onChanged: (v) => setState(() => _view = v),
+            ),
+          ],
+        ),
+        const SizedBox(height: WsSpace.x8),
+        if (support) ...[
+          const WsSectionHeader(title: 'Support concerns'),
+          const SupportConcernsBody(),
+        ] else if (failed)
+          WsError(message: 'Reports could not be loaded.', onRetry: _retry)
+        else if (loading)
+          const WsLoadingRows()
+        else
+          ..._queue(
+            groupSafetyReports(
+              combinedRows,
+              apps.requireValue,
+              programs.requireValue,
+            ),
+            names,
+          ),
+      ],
+    );
+  }
+
+  List<Widget> _queue(List<SafetyReportGroup> groups, Map<String, String> names) {
+    final all = <_Item>[
+      for (final g in groups)
+        for (final r in g.reports) _Item(g, r),
+    ];
+    // Urgent first, then other open reports, then closed; newest first inside.
+    int rank(_Item i) => i.open ? (i.urgent ? 0 : 1) : 2;
+    all.sort((a, b) {
+      final byRank = rank(a).compareTo(rank(b));
+      if (byRank != 0) return byRank;
+      return (b.received ?? DateTime(1970)).compareTo(
+        a.received ?? DateTime(1970),
+      );
+    });
+
+    final providerNames = <String, String>{};
+    for (final g in groups) {
+      if (g.providerId != null) providerNames[g.providerId!] = g.providerName;
+    }
+    final effectiveProvider =
+        providerNames.containsKey(_provider) ? _provider : '';
+    final query = _search.trim().toLowerCase();
+
+    bool inStatus(_Item i) => switch (_status) {
+      _Status.open => i.open,
+      _Status.urgent => i.urgent,
+      _Status.resolved => !i.open,
+      _Status.all => true,
+    };
+    final filtered = all.where((i) {
+      final haystack = '${i.group.scholarshipTitle} ${i.group.providerName} '
+              '${names[i.row['reporter_id']] ?? ''} '
+              '${_categoryLabels[i.row['category']] ?? ''}'
+          .toLowerCase();
+      return haystack.contains(query) &&
+          (effectiveProvider.isEmpty ||
+              i.group.providerId == effectiveProvider) &&
+          inStatus(i);
+    }).toList();
+
+    return [
+      Wrap(
+        spacing: WsSpace.x3,
+        runSpacing: WsSpace.x3,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          WsSegmented<_Status>(
+            segments: [
+              WsSegment(_Status.open, 'Open', count: all.where((i) => i.open).length),
+              WsSegment(_Status.urgent, 'Urgent', count: all.where((i) => i.urgent).length),
+              WsSegment(_Status.resolved, 'Resolved', count: all.where((i) => !i.open).length),
+              WsSegment(_Status.all, 'All', count: all.length),
+            ],
+            value: _status,
+            onChanged: (v) => setState(() => _status = v),
+          ),
+          WsSearchField(
+            controller: _searchCtl,
+            hint: 'Search scholarship, provider or reporter',
+            width: 300,
+            onChanged: (v) => setState(() => _search = v),
+          ),
+          if (providerNames.isNotEmpty)
+            _ProviderFilter(
+              value: effectiveProvider,
+              providers: providerNames,
+              onChanged: (v) => setState(() => _provider = v),
+            ),
+        ],
+      ),
+      const SizedBox(height: WsSpace.x4),
+      if (filtered.isEmpty)
+        Container(
+          decoration: wsPanel(),
+          child: WsEmpty(
+            icon: Icons.shield_outlined,
+            title: all.isEmpty
+                ? 'No reports have been filed'
+                : 'No reports match these filters.',
+            message: all.isEmpty
+                ? 'Reports from students will appear here.'
+                : 'Try clearing your search or choosing a different status.',
+          ),
+        )
+      else
+        WsList(
+          header: const _QueueHeader(),
+          children: [
+            for (final item in filtered)
+              _ReportRow(
+                item: item,
+                reporter: names[item.row['reporter_id']],
+                category: _categoryLabels[item.row['category']] ??
+                    adminConcernLabel(item.row['category']),
+                onTap: () => _detail(item, names),
+              ),
+          ],
+        ),
+      const SizedBox(height: WsSpace.x4),
+      Text(
+        'Provider payment correction requests stay in Payment & support and '
+        'are excluded from this queue. ${wsPlural(filtered.length, 'report')} shown.',
+        style: WsText.small(),
+      ),
+    ];
+  }
+}
+
+class _Fact extends StatelessWidget {
+  const _Fact(this.label, this.value);
+  final String label, value;
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: WsSpace.x1 + 2),
+    child: Wrap(
+      crossAxisAlignment: WrapCrossAlignment.start,
+      children: [
+        SizedBox(width: 128, child: Text(label, style: WsText.small())),
+        Text(value, style: WsText.body(WsColors.n900)),
+      ],
+    ),
+  );
+}
+
+class _ProviderFilter extends StatelessWidget {
+  const _ProviderFilter({
+    required this.value,
+    required this.providers,
+    required this.onChanged,
+  });
+  final String value;
+  final Map<String, String> providers;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    height: 34,
+    padding: const EdgeInsets.symmetric(horizontal: 10),
+    width: 220,
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(WsRadius.control),
+      border: Border.all(color: WsColors.n200),
+    ),
+    child: DropdownButtonHideUnderline(
+      child: DropdownButton<String>(
+        value: value,
+        isDense: true,
+        isExpanded: true,
+        icon: const Icon(
+          Icons.expand_more_rounded,
+          size: 16,
+          color: WsColors.n400,
+        ),
+        style: WsText.body(WsColors.n900),
+        items: [
+          const DropdownMenuItem(value: '', child: Text('All providers')),
+          for (final e in providers.entries)
+            DropdownMenuItem(
+              value: e.key,
+              child: Text(
+                e.value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+        ],
+        onChanged: (v) => onChanged(v ?? ''),
+      ),
+    ),
+  );
+}
+
+const _wideBreak = 760.0;
+
+class _QueueHeader extends StatelessWidget {
+  const _QueueHeader();
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, c) {
+      if (c.maxWidth < _wideBreak) {
+        return const SizedBox(height: 0);
+      }
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+        child: Row(
+          children: [
+            Expanded(flex: 5, child: Text('Report', style: WsText.label())),
+            Expanded(flex: 3, child: Text('Reporter', style: WsText.label())),
+            SizedBox(width: 120, child: Text('Status', style: WsText.label())),
+            SizedBox(width: 130, child: Text('Received', style: WsText.label())),
+          ],
+        ),
+      );
+    },
+  );
+}
+
+class _ReportRow extends StatelessWidget {
+  const _ReportRow({
+    required this.item,
+    required this.reporter,
+    required this.category,
+    required this.onTap,
+  });
+  final _Item item;
+  final String? reporter;
+  final String category;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final g = item.group;
+    final (statusLabel, tone) = adminConcernStatus(item.row['status']);
+    final badge = item.urgent
+        ? const WsBadge('Urgent', tone: WsTone.danger)
+        : WsBadge(statusLabel, tone: tone);
+    final received = adminStamp(item.received);
+    final reporterText = reporter ?? 'Not recorded';
+
+    final title = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(category, style: WsText.rowTitle()),
+        const SizedBox(height: 2),
+        Text('${g.scholarshipTitle} · ${g.providerName}', style: WsText.small()),
+      ],
+    );
+
+    return WsRow(
+      onTap: onTap,
+      semanticLabel: '$category, $statusLabel',
+      child: LayoutBuilder(
+        builder: (context, c) {
+          if (c.maxWidth >= _wideBreak - 40) {
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(flex: 5, child: title),
+                Expanded(
+                  flex: 3,
+                  child: Text(reporterText, style: WsText.body()),
+                ),
+                SizedBox(
+                  width: 120,
+                  child: Align(alignment: Alignment.centerLeft, child: badge),
+                ),
+                SizedBox(
+                  width: 130,
+                  child: Text(received, style: WsText.tabular(WsText.small())),
+                ),
+              ],
+            );
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: title),
+                  const SizedBox(width: WsSpace.x3),
+                  badge,
+                ],
+              ),
+              const SizedBox(height: WsSpace.x2),
+              Text(
+                'Reporter: $reporterText · $received',
+                style: WsText.small(),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _ReviewDialog extends ConsumerStatefulWidget {
+  const _ReviewDialog({required this.reportId});
+  final String reportId;
+  @override
+  ConsumerState<_ReviewDialog> createState() => _ReviewDialogState();
+}
+
+class _ReviewDialogState extends ConsumerState<_ReviewDialog> {
+  final _note = TextEditingController();
+  String _status = 'under_review';
+  String? _error;
+  bool _saving = false;
+
+  @override
+  void dispose() {
+    _note.dispose();
+    super.dispose();
+  }
+
+  Future<void> _confirm() async {
+    final note = _note.text.trim();
+    if (note.length < 10 || note.length > 1000) {
+      setState(
+        () => _error =
+            'A review explanation between 10 and 1000 characters is required.',
+      );
+      return;
+    }
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    try {
+      await ref
+          .read(adminSafetyReportsProvider.notifier)
+          .review(reportId: widget.reportId, status: _status, note: note);
+      if (!mounted) return;
+      Navigator.pop(context, _status);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _error = 'Failed to record review: $e';
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => WsDialog(
+    title: 'Update report status',
+    footer: [
+      WsButton(
+        label: 'Cancel',
+        onPressed: _saving ? null : () => Navigator.pop(context),
+      ),
+      WsButton(
+        label: 'Confirm decision',
+        variant: WsButtonVariant.primary,
+        busy: _saving,
+        onPressed: _saving ? null : _confirm,
+      ),
+    ],
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Review outcome', style: WsText.label()),
+        const SizedBox(height: WsSpace.x2),
+        DropdownButtonFormField<String>(
+          initialValue: _status,
+          style: WsText.body(WsColors.n900),
+          decoration: wsInputDecoration(),
+          items: const [
+            DropdownMenuItem(value: 'under_review', child: Text('Under review')),
+            DropdownMenuItem(value: 'resolved', child: Text('Resolved')),
+            DropdownMenuItem(value: 'dismissed', child: Text('Dismissed')),
+          ],
+          onChanged: _saving
+              ? null
+              : (val) {
+                  if (val != null) setState(() => _status = val);
+                },
+        ),
+        const SizedBox(height: WsSpace.x4),
+        Text(
+          'Explanation note (required, 10–1000 characters)',
+          style: WsText.label(),
+        ),
+        const SizedBox(height: WsSpace.x2),
+        TextField(
+          controller: _note,
+          minLines: 3,
+          maxLines: 5,
+          enabled: !_saving,
+          style: WsText.body(WsColors.n900),
+          decoration: wsInputDecoration(
+            hint:
+                'Explain the inquiry findings, registrar verification, or resolution for this report.',
+          ),
+        ),
+        if (_error != null) ...[
+          const SizedBox(height: WsSpace.x2),
+          Text(_error!, style: WsText.small(WsColors.red700)),
+        ],
+      ],
+    ),
+  );
 }

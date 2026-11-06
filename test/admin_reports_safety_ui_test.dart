@@ -132,16 +132,10 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(
-        find.text('View reports'),
-        300,
-        scrollable: find.byType(Scrollable).first,
-      );
+      expect(find.text('Urgent'), findsWidgets);
+      await tester.ensureVisible(find.text('Unsafe meetup request').first);
       await tester.pumpAndSettle();
-      expect(find.text('Needs urgent review'), findsOneWidget);
-      await tester.ensureVisible(find.text('View reports'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('View reports'));
+      await tester.tap(find.text('Unsafe meetup request').first);
       await tester.pumpAndSettle();
       expect(find.text('Private concern details'), findsOneWidget);
       expect(tester.takeException(), null);
@@ -171,7 +165,7 @@ void main() {
     expect(find.textContaining('private diagnostic'), findsNothing);
     await tester.tap(find.text('Try again'));
     await tester.pumpAndSettle();
-    expect(find.text('No reports match these filters.'), findsOneWidget);
+    expect(find.text('No reports have been filed'), findsOneWidget);
   });
 
   testWidgets('safety reports failure stays visible and retry reloads', (tester) async {
@@ -198,7 +192,7 @@ void main() {
     expect(find.textContaining('Safety DB down'), findsNothing);
     await tester.tap(find.text('Try again'));
     await tester.pumpAndSettle();
-    expect(find.text('No reports match these filters.'), findsOneWidget);
+    expect(find.text('No reports have been filed'), findsOneWidget);
   });
 
   testWidgets(
@@ -222,8 +216,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('1 report'), findsOneWidget);
-      expect(find.text('2 reports'), findsNothing);
+      expect(find.text('Other concern'), findsOneWidget);
+      expect(find.text('Provider payment correction request'), findsNothing);
       await tester.tap(find.text('Urgent'));
       await tester.pumpAndSettle();
       expect(find.text('No reports match these filters.'), findsOneWidget);
@@ -262,9 +256,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     tester
-        .widget<DropdownButtonFormField<String>>(
-          find.byType(DropdownButtonFormField<String>),
-        )
+        .widget<DropdownButton<String>>(find.byType(DropdownButton<String>))
         .onChanged!('p');
     await tester.pumpAndSettle();
     currentPrograms = [
@@ -276,13 +268,11 @@ void main() {
     container.invalidate(scholarshipsProvider);
     await tester.pumpAndSettle();
     expect(find.text('No reports match these filters.'), findsNothing);
-    expect(find.text('New foundation'), findsOneWidget);
+    expect(find.textContaining('New foundation'), findsOneWidget);
     expect(
       tester
-          .widget<DropdownButtonFormField<String>>(
-            find.byType(DropdownButtonFormField<String>),
-          )
-          .initialValue,
+          .widget<DropdownButton<String>>(find.byType(DropdownButton<String>))
+          .value,
       '',
     );
     expect(tester.takeException(), null);
@@ -310,20 +300,15 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(
-        find.text('View reports'),
-        300,
-        scrollable: find.byType(Scrollable).first,
-      );
+      await tester.tap(find.text('Unsafe meetup request'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('View reports'));
+      expect(find.text('Someone told the reporter'), findsOneWidget);
+      await tester.tap(find.text('Close'));
       await tester.pumpAndSettle();
-      expect(find.text('Unsafe meetup request'), findsOneWidget);
-      expect(
-        find.text('Relationship: Someone told the reporter'),
-        findsOneWidget,
-      );
-      expect(find.text('Relationship: Not recorded'), findsOneWidget);
+      await tester.tap(find.text('Other concern'));
+      await tester.pumpAndSettle();
+      expect(find.text('Relationship'), findsOneWidget);
+      expect(find.text('Not recorded'), findsWidgets);
     },
   );
 }

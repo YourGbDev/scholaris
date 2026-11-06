@@ -1,19 +1,22 @@
-// lib/admin/screens/platform_overview_screen.dart
+// Super-admin Overview: date + greeting, platform totals, queues that need the
+// owner's attention and recent recorded activity.
 //
-// Admin Console: Platform Overview (Screen 5 Rebuild)
-// Visual tokens: scholaris_sequoia/DESIGN.md
-// Strictly real data: 100% wired to live Supabase counts across core tables.
-// Zero fabricated metrics, zero fake compliance stamps, zero fake trends/charts.
+// Strictly real data: live Supabase counts across core tables, the existing
+// provider-verification and safety-report queues, and the audit log. Nothing
+// here is simulated, scored or inferred.
 
-import 'package:scholaris/shared/theme/app_typography.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:scholaris/features/admin/presentation/admin_theme.dart';
-import 'package:scholaris/shared/theme/app_motion.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../widgets/admin_review_priorities.dart';
-import '../../features/provider/presentation/widgets/org_summary_disclosure.dart';
+import '../../features/admin/presentation/admin_home_screen.dart';
+import '../../features/provider/presentation/workspace/ws_components.dart';
+import '../../features/provider/presentation/workspace/ws_format.dart';
+import '../../features/provider/presentation/workspace/ws_tokens.dart';
+import '../../features/provider/providers/provider_verification_provider.dart';
+import '../../features/provider/repositories/support_concern_repository.dart';
+import '../../features/safety/data/safety_report_repository.dart';
+import 'audit_trail_screen.dart';
 
 // =============================================================================
 // 1. Domain Model: PlatformOverviewData
@@ -42,7 +45,7 @@ class PlatformOverviewData {
 }
 
 // =============================================================================
-// 2. Data Provider
+// 2. Data Providers
 // =============================================================================
 
 final platformOverviewDataProvider = FutureProvider<PlatformOverviewData>((
@@ -92,8 +95,22 @@ final platformOverviewDataProvider = FutureProvider<PlatformOverviewData>((
   );
 });
 
+/// Latest recorded audit events (read-only, newest first).
+final platformRecentActivityProvider = FutureProvider<List<AuditLogEntry>>((
+  ref,
+) async {
+  final rows = await Supabase.instance.client
+      .from('audit_logs')
+      .select('*')
+      .order('created_at', ascending: false)
+      .limit(6);
+  return List<Map<String, dynamic>>.from(rows)
+      .map(AuditLogEntry.fromMap)
+      .toList();
+});
+
 // =============================================================================
-// 3. UI Component: PlatformOverviewScreen
+// 3. UI: PlatformOverviewScreen
 // =============================================================================
 
 class PlatformOverviewScreen extends ConsumerWidget {
@@ -104,674 +121,397 @@ class PlatformOverviewScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final overviewAsync = ref.watch(platformOverviewDataProvider);
-    return Scaffold(
-      backgroundColor: kSeqSurface,
-      body: ListView(
-        padding: const EdgeInsets.all(24),
-        children: [
-          _buildHeaderBar(context),
-          const SizedBox(height: 24),
-          AdminReviewPriorities(
-            onProviders: onProviders ?? () {},
-            onReports: onReports ?? () {},
-          ),
-          const SizedBox(height: 24),
-          OrgSummaryDisclosure(
-            title: 'Platform statistics',
-            summary: 'Account, program and activity totals',
-            child: overviewAsync.when(
-              skipLoadingOnRefresh: false,
-              loading: () =>
-                  SizedBox(height: 200, child: _buildSkeletonLoader(context)),
-              error: (_, _) => Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Platform statistics unavailable. Your review queues are available above.',
-                  ),
-                  TextButton(
-                    onPressed: () =>
-                        ref.invalidate(platformOverviewDataProvider),
-                    child: const Text('Retry statistics'),
-                  ),
-                ],
-              ),
-              data: (data) => LayoutBuilder(
-                builder: (context, constraints) {
-                  final width = MediaQuery.textScalerOf(context).scale(1) >= 1.5
-                      ? 500.0
-                      : constraints.maxWidth;
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildSectionHeader('CORE PLATFORM SCALE'),
-                      const SizedBox(height: 12),
-                      _buildHeroGrid(context, data: data, width: width),
-                      const SizedBox(height: 24),
-                      _buildSectionHeader('APPLICATION & PROVIDER RECORDS'),
-                      const SizedBox(height: 12),
-                      _buildSecondaryGrid(context, data: data, width: width),
-                      const SizedBox(height: 24),
-                      _buildSectionHeader('RECORDED ACTIVITY'),
-                      const SizedBox(height: 12),
-                      _buildSystemActivityGrid(
-                        context,
-                        data: data,
-                        width: width,
-                      ),
-                      const SizedBox(height: 24),
-                      _buildBottomNote(context),
-                    ],
-                  );
-                },
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+    final providers = ref.watch(adminProviderVerificationsProvider);
+    final concerns = ref.watch(supportConcernsProvider(null));
+    final safety = ref.watch(adminSafetyReportsProvider);
+    final now = DateTime.now();
 
-  Widget _buildSkeletonLoader(BuildContext context) {
-    return ListView(
-      physics: const NeverScrollableScrollPhysics(),
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+    final goProviders = onProviders ?? () {};
+    final goReports = onReports ?? () {};
+
+    final attention = <Widget>[
+      _providerRow(providers, ref, goProviders),
+      _safetyRow(concerns, safety, ref, goReports),
+    ];
+
+    return WsPage(
+      maxWidth: 1180,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: const [
-            SkeletonBand(width: 160, height: 28),
-            SkeletonBand(width: 80, height: 28, borderRadius: 14),
-          ],
-        ),
-        const SizedBox(height: 24),
-        const SkeletonBand(width: 160, height: 16),
-        const SizedBox(height: 12),
-        Row(
-          children: const [
-            Expanded(child: SkeletonBand(height: 140, borderRadius: 16)),
-            SizedBox(width: 16),
-            Expanded(child: SkeletonBand(height: 140, borderRadius: 16)),
-            SizedBox(width: 16),
-            Expanded(child: SkeletonBand(height: 140, borderRadius: 16)),
-          ],
+        Text(wsLongDate(now), style: WsText.small().copyWith(fontSize: 13)),
+        const SizedBox(height: 4),
+        WsPageHeader(
+          greeting: true,
+          title: wsGreeting(now),
+          subtitle:
+              'Provider approvals, student safety and platform oversight.',
         ),
         const SizedBox(height: 32),
-        const SkeletonBand(width: 200, height: 16),
-        const SizedBox(height: 12),
-        Row(
-          children: const [
-            Expanded(child: SkeletonBand(height: 120, borderRadius: 16)),
-            SizedBox(width: 16),
-            Expanded(child: SkeletonBand(height: 120, borderRadius: 16)),
+        ...overviewAsync.when(
+          skipLoadingOnRefresh: false,
+          loading: () => [
+            const WsSectionHeader(title: 'Platform totals'),
+            const WsMetricStrip(metrics: _loadingTotals),
+            const SizedBox(height: 40),
+            const WsSectionHeader(title: 'Recorded activity'),
+            const WsMetricStrip(metrics: _loadingActivity),
           ],
-        ),
-      ],
-    );
-  }
-
-  // --- Section Header Helper ---
-
-  Widget _buildSectionHeader(String title) {
-    return Text(
-      title,
-      style: AppTypography.style(
-        AppTextRole.sectionTitle,
-        color: kSeqOutline,
-        fontSize: 11,
-        height: 1.4,
-        letterSpacing: 0,
-      ).copyWith(letterSpacing: 0.8),
-    );
-  }
-
-  // --- Header Bar -----------------------------------------------------------
-
-  Widget _buildHeaderBar(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Live data badge
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-          decoration: BoxDecoration(
-            color: kSeqSurfaceContainerHighest.withValues(alpha: 0.8),
-            borderRadius: BorderRadius.circular(999),
-          ),
-          child: Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Container(
-                width: 6,
-                height: 6,
-                decoration: const BoxDecoration(
-                  color: kSeqPrimaryContainer,
-                  shape: BoxShape.circle,
-                ),
-              ),
-              const SizedBox(width: 6),
-              Text(
-                'SUPER ADMIN',
-                style: AppTypography.style(
-                  AppTextRole.badge,
-                  color: kSeqOnSurfaceVariant,
-                  fontSize: 11,
-                  height: 1.4,
-                  letterSpacing: 0,
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 8),
-
-        // Title
-        Text(
-          'Platform overview',
-          style: seqPageTitle(context, color: kSeqOnSurface),
-        ),
-        const SizedBox(height: 4),
-
-        // Subtitle
-        Text(
-          'Provider approvals, student safety and platform oversight.',
-          style: AppTypography.style(
-            AppTextRole.subtitle,
-            color: kSeqOnSurfaceVariant,
-            fontSize: 14,
-            height: 1.4,
-            letterSpacing: 0,
-          ),
-        ),
-      ],
-    );
-  }
-
-  // --- 1. Hero Grid (3 Large Cards) -----------------------------------------
-
-  Widget _buildHeroGrid(
-    BuildContext context, {
-    required PlatformOverviewData data,
-    required double width,
-  }) {
-    final heroCards = [
-      _HeroCardItem(
-        label: 'REGISTERED USERS',
-        targetValue: data.registeredUsers,
-        icon: Icons.people_alt_outlined,
-        accentColor: kSeqOnSurfaceVariant,
-        containerBg: kWorkspaceSubtle,
-        subtitle: 'Registered platform accounts',
-        isCurrency: false,
-      ),
-      _HeroCardItem(
-        label: 'LISTED SCHOLARSHIPS',
-        targetValue: data.activeScholarships,
-        icon: Icons.school_outlined,
-        accentColor: kSeqOnSurfaceVariant,
-        containerBg: kWorkspaceSubtle,
-        subtitle: 'All program records, including closed listings',
-        isCurrency: false,
-      ),
-      _HeroCardItem(
-        label: 'LISTED AWARD VALUE',
-        targetValue: data.totalScholarshipValue.round(),
-        icon: Icons.payments_outlined,
-        accentColor: kSeqOnSurfaceVariant,
-        containerBg: kWorkspaceSubtle,
-        subtitle: 'Sum of listed amounts; not funding held or money sent',
-        isCurrency: true,
-      ),
-    ];
-
-    final isDesktop = width >= 960;
-
-    if (!isDesktop) {
-      return Column(
-        children: [
-          for (int i = 0; i < heroCards.length; i++) ...[
-            if (i > 0) const SizedBox(height: 12),
-            _buildHeroCard(context, item: heroCards[i]),
-          ],
-        ],
-      );
-    }
-
-    return Row(
-      children: [
-        for (int i = 0; i < heroCards.length; i++) ...[
-          if (i > 0) const SizedBox(width: 16),
-          Expanded(child: _buildHeroCard(context, item: heroCards[i])),
-        ],
-      ],
-    );
-  }
-
-  Widget _buildHeroCard(BuildContext context, {required _HeroCardItem item}) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: kAdminCardDecoration,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Text(
-                  item.label,
-                  style: AppTypography.style(
-                    AppTextRole.label,
-                    color: kSeqOutline,
-                    fontSize: 11,
-                    height: 1.4,
-                    letterSpacing: 0,
-                  ).copyWith(letterSpacing: 0.6),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: item.containerBg,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(item.icon, size: 22, color: item.accentColor),
-              ),
-            ],
-          ),
-          const SizedBox(height: 18),
-          item.isCurrency
-              ? Row(
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  children: [
-                    Text(
-                      '₱',
-                      style: seqTabularFigures(
-                        AppTypography.style(
-                          AppTextRole.metric,
-                          fontSize: 20,
-                          color: kSeqOnSurface,
-                          height: 1.4,
-                          letterSpacing: 0,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 2),
-                    Expanded(
-                      child: CountUpAnimation(
-                        immediate: true,
-                        targetValue: item.targetValue,
-                        duration: const Duration(milliseconds: 800),
-                        style: seqTabularFigures(
-                          AppTypography.style(
-                            AppTextRole.metric,
-                            fontSize: 28,
-                            height: 1.0,
-                            color: kSeqOnSurface,
-                            letterSpacing: -0.5,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                )
-              : CountUpAnimation(
-                  immediate: true,
-                  targetValue: item.targetValue,
-                  duration: const Duration(milliseconds: 800),
-                  style: seqTabularFigures(
-                    AppTypography.style(
-                      AppTextRole.metric,
-                      fontSize: 28,
-                      height: 1.0,
-                      color: kSeqOnSurface,
-                      letterSpacing: -0.5,
-                    ),
-                  ),
-                ),
-          const SizedBox(height: 10),
-          Text(
-            item.subtitle,
-            style: AppTypography.style(
-              AppTextRole.subtitle,
-              color: kSeqOnSurfaceVariant,
-              fontSize: 13,
-              height: 1.4,
-              letterSpacing: 0,
+          error: (_, _) => [
+            const WsSectionHeader(title: 'Platform totals'),
+            WsError(
+              message: 'Platform statistics are unavailable. Your review queues below still work.',
+              onRetry: () => ref.invalidate(platformOverviewDataProvider),
             ),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ],
-      ),
-    );
-  }
-
-  // --- 2. Secondary Grid (2 Medium Cards) -----------------------------------
-
-  Widget _buildSecondaryGrid(
-    BuildContext context, {
-    required PlatformOverviewData data,
-    required double width,
-  }) {
-    final secondaryCards = [
-      _SecondaryCardItem(
-        label: 'APPLICATIONS',
-        count: data.applications,
-        icon: Icons.assignment_outlined,
-        accentColor: kSeqOnSurfaceVariant,
-        containerBg: kWorkspaceSubtle,
-        subtitle: 'Submitted for review across all grants',
-      ),
-      _SecondaryCardItem(
-        label: 'PROVIDER VERIFICATIONS',
-        count: data.providerVerifications,
-        icon: Icons.verified_user_outlined,
-        accentColor: kSeqOnSurfaceVariant,
-        containerBg: kWorkspaceSubtle,
-        subtitle: 'Organization and individual submissions across all statuses',
-      ),
-    ];
-
-    final isDesktop = width >= 720;
-
-    if (!isDesktop) {
-      return Column(
-        children: [
-          for (int i = 0; i < secondaryCards.length; i++) ...[
-            if (i > 0) const SizedBox(height: 12),
-            _buildSecondaryCard(context, item: secondaryCards[i]),
           ],
-        ],
-      );
-    }
-
-    return Row(
-      children: [
-        for (int i = 0; i < secondaryCards.length; i++) ...[
-          if (i > 0) const SizedBox(width: 16),
-          Expanded(
-            child: _buildSecondaryCard(context, item: secondaryCards[i]),
-          ),
-        ],
-      ],
-    );
-  }
-
-  Widget _buildSecondaryCard(
-    BuildContext context, {
-    required _SecondaryCardItem item,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: kAdminCardDecoration,
-      child: Row(
-        children: [
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: item.containerBg,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(item.icon, size: 24, color: item.accentColor),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  item.label,
-                  style: AppTypography.style(
-                    AppTextRole.label,
-                    color: kSeqOutline,
-                    fontSize: 11,
-                    height: 1.4,
-                    letterSpacing: 0,
-                  ).copyWith(letterSpacing: 0.6),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+          data: (d) => [
+            const WsSectionHeader(title: 'Platform totals'),
+            WsMetricStrip(
+              metrics: [
+                WsMetric(
+                  label: 'Registered users',
+                  value: _n(d.registeredUsers),
+                  caption: 'Platform accounts',
                 ),
-                const SizedBox(height: 6),
-                CountUpAnimation(
-                  immediate: true,
-                  targetValue: item.count,
-                  duration: const Duration(milliseconds: 800),
-                  style: seqTabularFigures(
-                    AppTypography.style(
-                      AppTextRole.metric,
-                      fontSize: 28,
-                      height: 1.1,
-                      color: kSeqOnSurface,
-                      letterSpacing: 0,
-                    ),
-                  ),
+                WsMetric(
+                  label: 'Listed scholarships',
+                  value: _n(d.activeScholarships),
+                  caption: 'Includes closed listings',
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  item.subtitle,
-                  style: AppTypography.style(
-                    AppTextRole.subtitle,
-                    color: kSeqOnSurfaceVariant,
-                    fontSize: 13,
-                    height: 1.4,
-                    letterSpacing: 0,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                WsMetric(
+                  label: 'Applications',
+                  value: _n(d.applications),
+                  caption: 'Across all programs',
+                ),
+                WsMetric(
+                  label: 'Provider verifications',
+                  value: _n(d.providerVerifications),
+                  caption: 'All statuses',
                 ),
               ],
             ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // --- 3. System Activity Grid (3 Muted Small Cards) ------------------------
-
-  Widget _buildSystemActivityGrid(
-    BuildContext context, {
-    required PlatformOverviewData data,
-    required double width,
-  }) {
-    final systemCards = [
-      _SystemCardItem(
-        label: 'AUDIT EVENTS',
-        count: data.auditEvents,
-        icon: Icons.history_rounded,
-        accentColor: kSeqOnSurfaceVariant,
-        containerBg: kWorkspaceSubtle,
-      ),
-      _SystemCardItem(
-        label: 'LOGIN ATTEMPTS',
-        count: data.loginAttempts,
-        icon: Icons.login_rounded,
-        accentColor: kSeqOnSurfaceVariant,
-        containerBg: kWorkspaceSubtle,
-      ),
-      _SystemCardItem(
-        label: 'ACTIVE BOOKMARKS',
-        count: data.bookmarks,
-        icon: Icons.bookmark_border_rounded,
-        accentColor: kSeqOnSurfaceVariant,
-        containerBg: kWorkspaceSubtle,
-      ),
-    ];
-
-    final isDesktop = width >= 720;
-
-    if (!isDesktop) {
-      return Column(
-        children: [
-          for (int i = 0; i < systemCards.length; i++) ...[
-            if (i > 0) const SizedBox(height: 10),
-            _buildSystemCard(context, item: systemCards[i]),
+            const SizedBox(height: 40),
+            const WsSectionHeader(title: 'Recorded activity'),
+            WsMetricStrip(
+              metrics: [
+                WsMetric(
+                  label: 'Listed award value',
+                  value: wsPeso(d.totalScholarshipValue),
+                  caption: 'Sum of listed amounts',
+                ),
+                WsMetric(
+                  label: 'Audit events',
+                  value: _n(d.auditEvents),
+                  caption: 'Recorded actions',
+                ),
+                WsMetric(
+                  label: 'Login attempts',
+                  value: _n(d.loginAttempts),
+                  caption: 'Successful or not',
+                ),
+                WsMetric(
+                  label: 'Bookmarks',
+                  value: _n(d.bookmarks),
+                  caption: 'Saved by students',
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'What these numbers are not: listed award value is the sum of program amounts, not funding held or money sent. '
+              'Counts reflect the current platform state; historical trends will appear as the platform grows.',
+              style: WsText.small(),
+            ),
           ],
-        ],
-      );
-    }
-
-    return Row(
-      children: [
-        for (int i = 0; i < systemCards.length; i++) ...[
-          if (i > 0) const SizedBox(width: 12),
-          Expanded(child: _buildSystemCard(context, item: systemCards[i])),
-        ],
+        ),
+        const SizedBox(height: 40),
+        const WsSectionHeader(title: 'Needs attention'),
+        WsList(children: attention),
+        const SizedBox(height: 8),
+        Text(
+          'Existing queues only. Reports are not findings of wrongdoing.',
+          style: WsText.small(),
+        ),
+        const SizedBox(height: 40),
+        WsSectionHeader(
+          title: 'Recent activity',
+          actionLabel: 'Open audit log',
+          onAction: () => ref.read(adminTabIndexProvider.notifier).selectTab(7),
+        ),
+        const _RecentActivity(),
       ],
     );
   }
 
-  Widget _buildSystemCard(
-    BuildContext context, {
-    required _SystemCardItem item,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      decoration: BoxDecoration(
-        color: kSeqSurfaceContainerLowest,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: kSeqOutlineVariant.withValues(alpha: 0.35),
-          width: 1,
-        ),
+  static String _n(int v) => v.toString().replaceAllMapped(
+    RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+    (m) => '${m[1]},',
+  );
+
+  static const _loadingTotals = [
+    WsMetric(label: 'Registered users', value: '—', available: false),
+    WsMetric(label: 'Listed scholarships', value: '—', available: false),
+    WsMetric(label: 'Applications', value: '—', available: false),
+    WsMetric(label: 'Provider verifications', value: '—', available: false),
+  ];
+  static const _loadingActivity = [
+    WsMetric(label: 'Listed award value', value: '—', available: false),
+    WsMetric(label: 'Audit events', value: '—', available: false),
+    WsMetric(label: 'Login attempts', value: '—', available: false),
+    WsMetric(label: 'Bookmarks', value: '—', available: false),
+  ];
+
+  Widget _providerRow(
+    AsyncValue<List<dynamic>> providers,
+    WidgetRef ref,
+    VoidCallback onTap,
+  ) {
+    return providers.when(
+      skipLoadingOnRefresh: false,
+      loading: () => const _AttentionRow(
+        icon: Icons.hourglass_top_rounded,
+        tone: WsTone.neutral,
+        title: 'Loading provider applications…',
+        body: 'Organization and individual submissions',
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+      error: (_, _) => _AttentionRow(
+        icon: Icons.warning_amber_rounded,
+        tone: WsTone.danger,
+        title: 'Provider applications unavailable',
+        body: 'Open the queue or try loading it again.',
+        action: 'Retry',
+        onTap: () => ref.invalidate(adminProviderVerificationsProvider),
+      ),
+      data: (rows) {
+        final pending = rows.where((r) => r.isPending).toList();
+        final orgs = pending
+            .where((r) => r.providerType == 'organization')
+            .length;
+        final individuals = pending.length - orgs;
+        return _AttentionRow(
+          icon: Icons.verified_user_outlined,
+          tone: pending.isEmpty ? WsTone.neutral : WsTone.warning,
+          title: pending.isEmpty
+              ? 'No pending provider applications'
+              : '${pending.length} pending provider applications',
+          body:
+              '${wsPlural(orgs, 'organization')} · ${wsPlural(individuals, 'individual')}',
+          action: 'Review providers',
+          onTap: onTap,
+        );
+      },
+    );
+  }
+
+  Widget _safetyRow(
+    AsyncValue<List<Map<String, dynamic>>> concerns,
+    AsyncValue<List<dynamic>> safety,
+    WidgetRef ref,
+    VoidCallback onTap,
+  ) {
+    if (concerns.isLoading || safety.isLoading) {
+      return const _AttentionRow(
+        icon: Icons.hourglass_top_rounded,
+        tone: WsTone.neutral,
+        title: 'Loading safety reports…',
+        body: 'Private student reports',
+      );
+    }
+    if (concerns.hasError || safety.hasError) {
+      return _AttentionRow(
+        icon: Icons.warning_amber_rounded,
+        tone: WsTone.danger,
+        title: 'Safety reports unavailable',
+        body: 'The queue could not be loaded. Please retry.',
+        action: 'Retry',
+        onTap: () {
+          ref.invalidate(supportConcernsProvider(null));
+          ref.invalidate(adminSafetyReportsProvider);
+        },
+      );
+    }
+    final legacy = concerns.value ?? const [];
+    final openLegacy = legacy
+        .where(
+          (r) =>
+              r['category'] != 'payment_record_correction' &&
+              ['open', 'under_review'].contains(r['status']),
+        )
+        .toList();
+    final legacyUrgent = openLegacy
+        .where(
+          (r) => [
+            'unsafe_request',
+            'unsafe_meetup',
+            'harassment',
+            'threat',
+          ].contains(r['category']),
+        )
+        .length;
+    final openNew = (safety.value ?? const [])
+        .where((r) => r.isOpen || r.isUnderReview)
+        .toList();
+    final newUrgent = openNew.where((r) => r.isUrgentCategory).length;
+    final totalOpen = openLegacy.length + openNew.length;
+    final totalUrgent = legacyUrgent + newUrgent;
+
+    return _AttentionRow(
+      icon: totalUrgent > 0 ? Icons.flag_rounded : Icons.shield_outlined,
+      tone: totalUrgent > 0 ? WsTone.danger : WsTone.neutral,
+      title: totalUrgent > 0
+          ? '${wsPlural(totalUrgent, 'urgent report')} ${totalUrgent == 1 ? 'needs' : 'need'} review'
+          : totalOpen == 0
+          ? 'No unresolved student reports'
+          : '${wsPlural(totalOpen, 'student report')} awaiting review',
+      body: totalUrgent > 0 && totalOpen > totalUrgent
+          ? '$totalOpen unresolved in total. Review concerns carefully.'
+          : 'Review concerns carefully. Reports are not findings of wrongdoing.',
+      action: 'Review safety reports',
+      onTap: onTap,
+    );
+  }
+}
+
+class _AttentionRow extends StatelessWidget {
+  const _AttentionRow({
+    required this.icon,
+    required this.tone,
+    required this.title,
+    required this.body,
+    this.action,
+    this.onTap,
+  });
+  final IconData icon;
+  final WsTone tone;
+  final String title;
+  final String body;
+  final String? action;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final (bg, fg) = switch (tone) {
+      WsTone.warning => (WsColors.amber50, WsColors.amber700),
+      WsTone.danger => (WsColors.red50, WsColors.red700),
+      WsTone.success => (WsColors.brand50, WsColors.brand700),
+      _ => (WsColors.n100, WsColors.n700),
+    };
+    final iconBox = Container(
+      width: 32,
+      height: 32,
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Icon(icon, size: 16, color: fg),
+    );
+    final copy = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title, style: WsText.rowTitle().copyWith(fontSize: 14)),
+        const SizedBox(height: 2),
+        Text(body, style: WsText.small().copyWith(fontSize: 13, height: 1.5)),
+      ],
+    );
+    final button = action == null
+        ? null
+        : WsButton(label: action!, small: true, onPressed: onTap);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+      child: LayoutBuilder(
+        builder: (context, c) {
+          final stacked =
+              c.maxWidth < 520 ||
+              MediaQuery.textScalerOf(context).scale(1) >= 1.5;
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(
-                  color: item.containerBg,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Icon(item.icon, size: 16, color: item.accentColor),
-              ),
-              const SizedBox(width: 12),
+              iconBox,
+              const SizedBox(width: 16),
               Expanded(
-                child: Text(
-                  item.label,
-                  style: AppTypography.style(
-                    AppTextRole.label,
-                    color: kSeqOutline,
-                    fontSize: 11,
-                    height: 1.4,
-                    letterSpacing: 0,
-                  ).copyWith(letterSpacing: 0.5),
+                child: stacked && button != null
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [copy, const SizedBox(height: 12), button],
+                      )
+                    : copy,
+              ),
+              if (!stacked && button != null) ...[
+                const SizedBox(width: 16),
+                button,
+              ],
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _RecentActivity extends ConsumerWidget {
+  const _RecentActivity();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final logs = ref.watch(platformRecentActivityProvider);
+    return logs.when(
+      loading: () => const WsLoadingRows(count: 3),
+      error: (_, _) => WsError(
+        message: 'Recent activity could not load.',
+        onRetry: () => ref.invalidate(platformRecentActivityProvider),
+      ),
+      data: (rows) {
+        if (rows.isEmpty) {
+          return Container(
+            decoration: wsPanel(),
+            child: const WsEmpty(
+              icon: Icons.history_rounded,
+              title: 'No activity recorded yet',
+              message: 'Audited actions will appear here as they happen.',
+            ),
+          );
+        }
+        return WsList(
+          children: [
+            for (final e in rows)
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 12,
+                ),
+                child: Row(
+                  children: [
+                    WsAvatar(name: e.actorEmail ?? 'System', size: 28),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            e.action.replaceAll('_', ' '),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: WsText.rowTitle(),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            '${e.actorEmail ?? 'System'} · ${e.targetType}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: WsText.small(),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Text(
+                      wsRelative(e.createdAt),
+                      style: WsText.tabular(WsText.small(WsColors.n400)),
+                    ),
+                  ],
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          CountUpAnimation(
-            immediate: true,
-            targetValue: item.count,
-            duration: const Duration(milliseconds: 800),
-            style: seqTabularFigures(
-              AppTypography.style(
-                AppTextRole.metric,
-                fontSize: 20,
-                color: kSeqOnSurface,
-                height: 1.4,
-                letterSpacing: 0,
-              ),
-            ),
-          ),
-        ],
-      ),
+          ],
+        );
+      },
     );
   }
-
-  // --- Bottom Note ----------------------------------------------------------
-
-  Widget _buildBottomNote(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      decoration: BoxDecoration(
-        color: kSeqSurfaceContainerLow,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: kSeqOutlineVariant.withValues(alpha: 0.4)),
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.info_outline_rounded, size: 18, color: kSeqOutline),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              'Data reflects current platform state. Historical trends will appear as the platform grows.',
-              style: AppTypography.style(
-                AppTextRole.caption,
-                color: kSeqOnSurfaceVariant,
-                fontSize: 13,
-                height: 1.4,
-                letterSpacing: 0,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _HeroCardItem {
-  const _HeroCardItem({
-    required this.label,
-    required this.targetValue,
-    required this.icon,
-    required this.accentColor,
-    required this.containerBg,
-    required this.subtitle,
-    required this.isCurrency,
-  });
-
-  final String label;
-  final int targetValue;
-  final IconData icon;
-  final Color accentColor;
-  final Color containerBg;
-  final String subtitle;
-  final bool isCurrency;
-}
-
-class _SecondaryCardItem {
-  const _SecondaryCardItem({
-    required this.label,
-    required this.count,
-    required this.icon,
-    required this.accentColor,
-    required this.containerBg,
-    required this.subtitle,
-  });
-
-  final String label;
-  final int count;
-  final IconData icon;
-  final Color accentColor;
-  final Color containerBg;
-  final String subtitle;
-}
-
-class _SystemCardItem {
-  const _SystemCardItem({
-    required this.label,
-    required this.count,
-    required this.icon,
-    required this.accentColor,
-    required this.containerBg,
-  });
-
-  final String label;
-  final int count;
-  final IconData icon;
-  final Color accentColor;
-  final Color containerBg;
 }

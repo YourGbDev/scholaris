@@ -212,18 +212,14 @@ void main() {
       await tester.pumpAndSettle();
 
       // Audit Logs tab renders fluid card feed on 360px
-      expect(find.text('System Audit Trail'), findsOneWidget);
+      expect(find.text('Audit log'), findsWidgets);
       expect(find.text('user_created'), findsOneWidget);
 
       // Tap inspect on audit card on 360x800
       await tester.tap(find.text('user_created'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Audit Event Detail'), findsOneWidget);
       expect(find.text('Event ID'), findsOneWidget);
-
-      await tester.tap(find.byIcon(Icons.close_rounded));
-      await tester.pumpAndSettle();
     });
 
     testWidgets('440x956 standard mobile renders Drawer, fluid card feeds, and modals without overflow',
@@ -280,15 +276,13 @@ void main() {
       await tester.tap(find.text('Audit Logs'));
       await tester.pumpAndSettle();
 
-      expect(find.text('System Audit Trail'), findsOneWidget);
+      expect(find.text('Audit log'), findsWidgets);
       expect(find.text('user_created'), findsOneWidget);
 
       // Inspect audit log on 440x956
       await tester.tap(find.text('user_created'));
       await tester.pumpAndSettle();
-      expect(find.text('Audit Event Detail'), findsOneWidget);
-      await tester.tap(find.byIcon(Icons.close_rounded));
-      await tester.pumpAndSettle();
+      expect(find.text('Event ID'), findsOneWidget);
     });
 
     testWidgets('1280x800 desktop renders persistent 220px sidebar, wide tables, and inspection modals without overflow',
@@ -340,17 +334,15 @@ void main() {
       await tester.pumpAndSettle();
 
       // Wide audit log entries are present
-      expect(find.text('System Audit Trail'), findsOneWidget);
+      expect(find.text('Audit log'), findsWidgets);
       expect(find.text('user_created'), findsOneWidget);
       expect(find.text('role_and_status_updated'), findsOneWidget);
 
       // Inspect first audit log in desktop table
       await tester.tap(find.text('user_created'));
       await tester.pumpAndSettle();
-      expect(find.text('Audit Event Detail'), findsOneWidget);
-      expect(find.text('EVENT DETAILS (JSONB)'), findsOneWidget);
-      await tester.tap(find.byIcon(Icons.close_rounded));
-      await tester.pumpAndSettle();
+      expect(find.text('Event ID'), findsOneWidget);
+      expect(find.text('Event details'), findsOneWidget);
     });
   });
 }

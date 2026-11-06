@@ -1,21 +1,17 @@
-import 'package:scholaris/shared/widgets/state_views.dart';
 // lib/admin/screens/audit_trail_screen.dart
 //
-// Admin Console: System Audit Trail (Screen 4 Rebuild)
-// Visual tokens: scholaris_sequoia/DESIGN.md
-// Strictly real data: 100% wired to public.audit_logs.
-// Zero fabricated metrics, zero fake compliance stamps, zero fake log entries.
-
-import 'package:scholaris/shared/theme/app_typography.dart';
+// Super-admin Audit log: searchable, filterable ledger grouped by day with
+// expandable details. Strictly real data from public.audit_logs.
 
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:scholaris/shared/theme/app_theme.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:scholaris/features/admin/presentation/admin_theme.dart';
-import 'package:scholaris/shared/theme/app_motion.dart';
+import 'package:scholaris/features/provider/presentation/workspace/ws_components.dart';
+import 'package:scholaris/features/provider/presentation/workspace/ws_format.dart';
+import 'package:scholaris/features/provider/presentation/workspace/ws_reports_widgets.dart';
+import 'package:scholaris/features/provider/presentation/workspace/ws_tokens.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 // =============================================================================
@@ -102,8 +98,10 @@ final auditDateFromProvider = StateProvider<DateTime?>((ref) => null);
 final auditDateToProvider = StateProvider<DateTime?>((ref) => null);
 
 // =============================================================================
-// 3. UI Component: AuditTrailScreen
+// 3. UI: AuditTrailScreen
 // =============================================================================
+
+const _pageSize = 50;
 
 class AuditTrailScreen extends ConsumerStatefulWidget {
   const AuditTrailScreen({super.key});
@@ -114,6 +112,8 @@ class AuditTrailScreen extends ConsumerStatefulWidget {
 
 class _AuditTrailScreenState extends ConsumerState<AuditTrailScreen> {
   final TextEditingController _searchController = TextEditingController();
+  final Set<String> _expanded = {};
+  int _visible = _pageSize;
 
   @override
   void dispose() {
@@ -121,7 +121,7 @@ class _AuditTrailScreenState extends ConsumerState<AuditTrailScreen> {
     super.dispose();
   }
 
-  // --- Formatting Helpers ---------------------------------------------------
+  // --- Formatting helpers ---------------------------------------------------
 
   String _formatDateTime(DateTime dt) {
     const months = [
@@ -139,30 +139,26 @@ class _AuditTrailScreenState extends ConsumerState<AuditTrailScreen> {
       'Dec',
     ];
     final local = dt.toLocal();
+    return '${months[local.month - 1]} ${local.day}, ${local.year} · ${_clock(dt)}';
+  }
+
+  String _clock(DateTime dt) {
+    final local = dt.toLocal();
     final hour = local.hour == 0
         ? 12
         : (local.hour > 12 ? local.hour - 12 : local.hour);
     final ampm = local.hour >= 12 ? 'PM' : 'AM';
     final minute = local.minute.toString().padLeft(2, '0');
-    return '${months[local.month - 1]} ${local.day}, ${local.year} · $hour:$minute $ampm';
+    return '$hour:$minute $ampm';
   }
 
-  String _formatDateShort(DateTime dt) {
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-    return '${months[dt.month - 1]} ${dt.day}, ${dt.year}';
+  String _dayLabel(DateTime day, DateTime now) {
+    final today = DateTime(now.year, now.month, now.day);
+    final diff = today.difference(day).inDays;
+    if (diff == 0) return 'Today';
+    if (diff == 1) return 'Yesterday';
+    final base = wsLongDate(day);
+    return day.year == now.year ? base : '$base, ${day.year}';
   }
 
   String _truncateId(String? id) {
@@ -171,6 +167,10 @@ class _AuditTrailScreenState extends ConsumerState<AuditTrailScreen> {
     return '${id.substring(0, 8)}...';
   }
 
+  String _formatActionName(String action) => action.replaceAll('_', ' ');
+
+  void _resetPaging() => _visible = _pageSize;
+
   void _clearFilters() {
     ref.read(auditRoleFilterProvider.notifier).state = 'all';
     ref.read(auditActionFilterProvider.notifier).state = 'all';
@@ -178,6 +178,42 @@ class _AuditTrailScreenState extends ConsumerState<AuditTrailScreen> {
     ref.read(auditDateFromProvider.notifier).state = null;
     ref.read(auditDateToProvider.notifier).state = null;
     _searchController.clear();
+    setState(_resetPaging);
+  }
+
+  List<AuditLogEntry> _applyFilters(
+    List<AuditLogEntry> all, {
+    required String role,
+    required String action,
+    required String query,
+    required DateTime? from,
+    required DateTime? to,
+  }) {
+    return all.where((log) {
+      if (role != 'all' && log.actorRole != role) return false;
+      if (action != 'all' && log.action != action) return false;
+      if (query.isNotEmpty) {
+        final q = query.toLowerCase();
+        final hit =
+            log.action.toLowerCase().contains(q) ||
+            log.targetType.toLowerCase().contains(q) ||
+            (log.targetId ?? '').toLowerCase().contains(q) ||
+            (log.actorEmail ?? '').toLowerCase().contains(q) ||
+            (log.ipAddress ?? '').toLowerCase().contains(q);
+        if (!hit) return false;
+      }
+      if (from != null &&
+          log.createdAt.isBefore(DateTime(from.year, from.month, from.day))) {
+        return false;
+      }
+      if (to != null &&
+          log.createdAt.isAfter(
+            DateTime(to.year, to.month, to.day, 23, 59, 59),
+          )) {
+        return false;
+      }
+      return true;
+    }).toList();
   }
 
   @override
@@ -189,1138 +225,410 @@ class _AuditTrailScreenState extends ConsumerState<AuditTrailScreen> {
     final dateFrom = ref.watch(auditDateFromProvider);
     final dateTo = ref.watch(auditDateToProvider);
 
-    return Scaffold(
-      backgroundColor: kSeqSurface,
-      body: CrossFadeLoading(
-        isLoading: logsAsync.isLoading,
-        skeleton: _buildSkeletonLoader(context),
-        child: logsAsync.when(
-          loading: () => _buildSkeletonLoader(context),
-          error: (err, _) => SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: ErrorView(
-              title: 'Failed to load audit logs',
-              message: 'Check your connection and try again.',
-              onRetry: () => ref.invalidate(auditTrailLogsProvider),
-            ),
+    return logsAsync.when(
+      loading: () => const WsPage(
+        maxWidth: 1100,
+        children: [
+          WsPageHeader(title: 'Audit log'),
+          SizedBox(height: 32),
+          WsLoadingRows(count: 6),
+        ],
+      ),
+      error: (_, _) => WsPage(
+        maxWidth: 1100,
+        children: [
+          const WsPageHeader(title: 'Audit log'),
+          const SizedBox(height: 32),
+          WsError(
+            message: 'Failed to load audit logs. Check your connection and try again.',
+            onRetry: () => ref.invalidate(auditTrailLogsProvider),
           ),
-          data: (allLogs) {
-            // Dynamic roles and actions present in real data
-            final dynamicRoles = <String>{
-              for (final l in allLogs) l.actorRole,
-            }.toList()..sort();
+        ],
+      ),
+      data: (allLogs) {
+        final roles = <String>{for (final l in allLogs) l.actorRole}.toList()
+          ..sort();
+        final actions = <String>{for (final l in allLogs) l.action}.toList()
+          ..sort();
+        final filtered = _applyFilters(
+          allLogs,
+          role: roleFilter,
+          action: actionFilter,
+          query: searchQuery,
+          from: dateFrom,
+          to: dateTo,
+        );
+        final hasFilters =
+            roleFilter != 'all' ||
+            actionFilter != 'all' ||
+            searchQuery.isNotEmpty ||
+            dateFrom != null ||
+            dateTo != null;
+        final shown = filtered.take(_visible).toList();
 
-            final dynamicActions = <String>{
-              for (final l in allLogs) l.action,
-            }.toList()..sort();
-
-            // Client-side filtering
-            final filtered = allLogs.where((log) {
-              // Role filter
-              if (roleFilter != 'all' && log.actorRole != roleFilter) {
-                return false;
-              }
-
-              // Action filter
-              if (actionFilter != 'all' && log.action != actionFilter) {
-                return false;
-              }
-
-              // Search query filter
-              if (searchQuery.isNotEmpty) {
-                final q = searchQuery.toLowerCase();
-                final matchesAction = log.action.toLowerCase().contains(q);
-                final matchesTargetType = log.targetType.toLowerCase().contains(
-                  q,
-                );
-                final matchesTargetId = (log.targetId ?? '')
-                    .toLowerCase()
-                    .contains(q);
-                final matchesActor = (log.actorEmail ?? '')
-                    .toLowerCase()
-                    .contains(q);
-                final matchesIp = (log.ipAddress ?? '').toLowerCase().contains(
-                  q,
-                );
-
-                if (!matchesAction &&
-                    !matchesTargetType &&
-                    !matchesTargetId &&
-                    !matchesActor &&
-                    !matchesIp) {
-                  return false;
-                }
-              }
-
-              // Date Range
-              if (dateFrom != null) {
-                final startOfDay = DateTime(
-                  dateFrom.year,
-                  dateFrom.month,
-                  dateFrom.day,
-                );
-                if (log.createdAt.isBefore(startOfDay)) return false;
-              }
-              if (dateTo != null) {
-                final endOfDay = DateTime(
-                  dateTo.year,
-                  dateTo.month,
-                  dateTo.day,
-                  23,
-                  59,
-                  59,
-                );
-                if (log.createdAt.isAfter(endOfDay)) return false;
-              }
-
-              return true;
-            }).toList();
-
-            return RefreshIndicator(
-              color: kSeqPrimaryContainer,
-              onRefresh: () async {
-                ref.invalidate(auditTrailLogsProvider);
-                await ref.read(auditTrailLogsProvider.future);
-              },
-              child: ListView(
-                physics: const AppleBouncingScrollPhysics(
-                  parent: AlwaysScrollableScrollPhysics(),
+        return WsPage(
+          maxWidth: 1100,
+          children: [
+            WsPageHeader(
+              title: 'Audit log',
+              subtitle: '${allLogs.length} audit events recorded',
+              actions: [
+                WsButton(
+                  label: 'Copy report (${filtered.length})',
+                  icon: Icons.copy_rounded,
+                  tooltip: 'Copy the filtered entries to the clipboard as text',
+                  onPressed: filtered.isEmpty
+                      ? null
+                      : () => _copyReport(context, filtered),
                 ),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 24,
-                  vertical: 20,
+              ],
+            ),
+            const SizedBox(height: 24),
+            _filterRow(
+              context,
+              roles: roles,
+              actions: actions,
+              role: roleFilter,
+              action: actionFilter,
+              from: dateFrom,
+              to: dateTo,
+              hasFilters: hasFilters,
+            ),
+            const SizedBox(height: 24),
+            if (filtered.isEmpty)
+              Container(
+                decoration: wsPanel(),
+                child: WsEmpty(
+                  icon: Icons.search_off_rounded,
+                  title: 'No audit events found',
+                  message: hasFilters
+                      ? 'Try adjusting or clearing your filters to see more events.'
+                      : 'Audited actions will appear here as they happen.',
                 ),
+              )
+            else ...[
+              ..._groups(shown),
+              const SizedBox(height: 12),
+              Row(
                 children: [
-                  _buildHeaderBar(
-                    context,
-                    totalCount: allLogs.length,
-                    filteredLogs: filtered,
+                  Expanded(
+                    child: Text(
+                      shown.length == filtered.length
+                          ? wsPlural(filtered.length, 'event')
+                          : 'Showing ${shown.length} of ${filtered.length} events',
+                      style: WsText.tabular(WsText.small()),
+                    ),
                   ),
-                  const SizedBox(height: 16),
-                  _buildFilterRow(
-                    context,
-                    dynamicRoles: dynamicRoles,
-                    dynamicActions: dynamicActions,
-                    activeRole: roleFilter,
-                    activeAction: actionFilter,
-                    dateFrom: dateFrom,
-                    dateTo: dateTo,
-                    searchQuery: searchQuery,
-                    hasActiveFilters:
-                        roleFilter != 'all' ||
-                        actionFilter != 'all' ||
-                        searchQuery.isNotEmpty ||
-                        dateFrom != null ||
-                        dateTo != null,
-                  ),
-                  const SizedBox(height: 16),
-                  _buildLogList(context, logs: filtered),
+                  if (shown.length < filtered.length)
+                    WsButton(
+                      label: 'Show more',
+                      small: true,
+                      onPressed: () => setState(() => _visible += _pageSize),
+                    ),
                 ],
               ),
-            );
-          },
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSkeletonLoader(BuildContext context) {
-    return ListView(
-      physics: const NeverScrollableScrollPhysics(),
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: const [
-            SkeletonBand(width: 180, height: 28),
-            SkeletonBand(width: 90, height: 28, borderRadius: 14),
+            ],
           ],
-        ),
-        const SizedBox(height: 16),
-        const SkeletonBand(height: 48, borderRadius: 12),
-        const SizedBox(height: 16),
-        ...List.generate(
-          6,
-          (i) => const Padding(
-            padding: EdgeInsets.only(bottom: 10),
-            child: SkeletonBand(height: 56, borderRadius: 12),
-          ),
-        ),
-      ],
-    );
-  }
-
-  // --- Header Bar -----------------------------------------------------------
-
-  Widget _buildHeaderBar(
-    BuildContext context, {
-    required int totalCount,
-    required List<AuditLogEntry> filteredLogs,
-  }) {
-    final width = MediaQuery.sizeOf(context).width;
-    final isDesktop = width >= 768;
-
-    final titleBlock = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Live data badge
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-          decoration: BoxDecoration(
-            color: kSeqSurfaceContainerHighest.withValues(alpha: 0.8),
-            borderRadius: BorderRadius.circular(999),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 6,
-                height: 6,
-                decoration: const BoxDecoration(
-                  color: kSeqPrimaryContainer,
-                  shape: BoxShape.circle,
-                ),
-              ),
-              const SizedBox(width: 6),
-              Text(
-                'Live data',
-                style: AppTypography.style(
-                  AppTextRole.badge,
-                  color: kSeqOnSurfaceVariant,
-                  fontSize: 11,
-                  height: 1.4,
-                  letterSpacing: 0,
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 8),
-
-        // Title
-        Text(
-          'System Audit Trail',
-          style: seqPageTitle(context, color: kSeqOnSurface),
-        ),
-        const SizedBox(height: 4),
-
-        // Subtitle: strictly live database count
-        Text(
-          '$totalCount audit events recorded',
-          style: seqTabularFigures(
-            AppTypography.style(
-              AppTextRole.subtitle,
-              color: kSeqOnSurfaceVariant,
-              fontSize: 14,
-              height: 1.4,
-              letterSpacing: 0,
-            ),
-          ),
-        ),
-      ],
-    );
-
-    final exportButton = PressableScale(
-      child: FilledButton.icon(
-        onPressed: () => _exportPdf(context, filteredLogs),
-        style: FilledButton.styleFrom(
-          backgroundColor: kSeqPrimaryContainer,
-          foregroundColor: kSeqOnPrimary,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
-        icon: const Icon(Icons.picture_as_pdf_rounded, size: 18),
-        label: Text(
-          'Export PDF Report (${filteredLogs.length})',
-          style: AppTypography.style(
-            AppTextRole.button,
-            color: Colors.white,
-            fontSize: 12,
-            height: 16 / 12,
-            letterSpacing: 0,
-          ),
-        ),
-      ),
-    );
-
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        if (isDesktop && constraints.maxWidth >= 600) {
-          return Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Expanded(child: titleBlock),
-              const SizedBox(width: 16),
-              exportButton,
-            ],
-          );
-        }
-
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [titleBlock, const SizedBox(height: 14), exportButton],
         );
       },
     );
   }
 
-  void _exportPdf(BuildContext context, List<AuditLogEntry> logs) {
+  List<Widget> _groups(List<AuditLogEntry> entries) {
+    final now = DateTime.now();
+    final out = <Widget>[];
+    DateTime? current;
+    var bucket = <AuditLogEntry>[];
+
+    void flush() {
+      if (current == null) return;
+      if (out.isNotEmpty) out.add(const SizedBox(height: 32));
+      out.add(
+        WsSectionHeader(
+          title: _dayLabel(current, now),
+          meta: wsPlural(bucket.length, 'event'),
+        ),
+      );
+      out.add(WsList(children: [for (final e in bucket) _entryRow(e)]));
+    }
+
+    for (final e in entries) {
+      final l = e.createdAt.toLocal();
+      final day = DateTime(l.year, l.month, l.day);
+      if (current == null || day != current) {
+        flush();
+        current = day;
+        bucket = [];
+      }
+      bucket.add(e);
+    }
+    flush();
+    return out;
+  }
+
+  // --- Filter row -----------------------------------------------------------
+
+  Widget _filterRow(
+    BuildContext context, {
+    required List<String> roles,
+    required List<String> actions,
+    required String role,
+    required String action,
+    required DateTime? from,
+    required DateTime? to,
+    required bool hasFilters,
+  }) {
+    List<(String, String)> opts(List<String> items) => [
+      ('all', 'All'),
+      for (final i in items) (i, _formatActionName(i)),
+    ];
+    return LayoutBuilder(
+      builder: (context, box) {
+        final scaler = MediaQuery.textScalerOf(context);
+        double fit(double w) =>
+            scaler.scale(w).clamp(0.0, box.maxWidth).toDouble();
+        return Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            WsSearchField(
+              controller: _searchController,
+              hint: 'Search action, target, actor or IP',
+              width: box.maxWidth < 300 ? box.maxWidth : 300,
+              onChanged: (v) {
+                ref.read(auditSearchQueryProvider.notifier).state = v.trim();
+                setState(_resetPaging);
+              },
+            ),
+            WsSelect<String>(
+              label: 'Role',
+              width: fit(180),
+              value: roles.contains(role) ? role : 'all',
+              options: opts(roles),
+              onChanged: (v) {
+                ref.read(auditRoleFilterProvider.notifier).state = v;
+                setState(_resetPaging);
+              },
+            ),
+            WsSelect<String>(
+              label: 'Action',
+              width: fit(260),
+              value: actions.contains(action) ? action : 'all',
+              options: opts(actions),
+              onChanged: (v) {
+                ref.read(auditActionFilterProvider.notifier).state = v;
+                setState(_resetPaging);
+              },
+            ),
+            WsButton(
+              icon: Icons.date_range_outlined,
+              label: from != null && to != null
+                  ? '${wsShortDate(from)} – ${wsShortDate(to)}'
+                  : 'Date range',
+              onPressed: () => _pickRange(context, from, to),
+            ),
+            if (hasFilters)
+              WsButton(
+                label: 'Clear filters',
+                variant: WsButtonVariant.ghost,
+                onPressed: _clearFilters,
+              ),
+            WsIconButton(
+              icon: Icons.refresh_rounded,
+              tooltip: 'Reload audit log',
+              onPressed: () => ref.invalidate(auditTrailLogsProvider),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Future<void> _pickRange(
+    BuildContext context,
+    DateTime? from,
+    DateTime? to,
+  ) async {
+    final picked = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(2025),
+      lastDate: DateTime(2030),
+      initialDateRange: from != null && to != null
+          ? DateTimeRange(start: from, end: to)
+          : null,
+      builder: (context, child) => Theme(
+        data: Theme.of(context).copyWith(
+          colorScheme: const ColorScheme.light(
+            primary: WsColors.brand600,
+            onPrimary: Colors.white,
+          ),
+        ),
+        child: child!,
+      ),
+    );
+    if (picked != null) {
+      ref.read(auditDateFromProvider.notifier).state = picked.start;
+      ref.read(auditDateToProvider.notifier).state = picked.end;
+      setState(_resetPaging);
+    }
+  }
+
+  // --- Export ---------------------------------------------------------------
+
+  Future<void> _copyReport(
+    BuildContext context,
+    List<AuditLogEntry> logs,
+  ) async {
     final now = DateTime.now();
     final dateStr =
         '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
     final timeStr =
         '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
-
-    final buffer = StringBuffer();
-    buffer.writeln(
-      '================================================================================',
-    );
-    buffer.writeln('SCHOLARIS - SYSTEM AUDIT TRAIL REPORT');
-    buffer.writeln('Export Timestamp: $dateStr $timeStr UTC');
-    buffer.writeln('Filtered Entries Count: ${logs.length}');
-    buffer.writeln(
-      '================================================================================',
-    );
-    buffer.writeln(
-      'DATE | ACTION | ACTOR | ROLE | TARGET TYPE | TARGET ID | IP ADDRESS',
-    );
-    buffer.writeln(
-      '--------------------------------------------------------------------------------',
-    );
+    const rule =
+        '================================================================================';
+    final buffer = StringBuffer()
+      ..writeln(rule)
+      ..writeln('SCHOLARIS - SYSTEM AUDIT TRAIL REPORT')
+      ..writeln('Export Timestamp: $dateStr $timeStr UTC')
+      ..writeln('Filtered Entries Count: ${logs.length}')
+      ..writeln(rule)
+      ..writeln(
+        'DATE | ACTION | ACTOR | ROLE | TARGET TYPE | TARGET ID | IP ADDRESS',
+      )
+      ..writeln(
+        '--------------------------------------------------------------------------------',
+      );
     for (final e in logs) {
       buffer.writeln(
         '${_formatDateTime(e.createdAt)} | ${e.action} | ${e.actorEmail ?? "system"} | ${e.actorRole} | ${e.targetType} | ${e.targetId ?? "—"} | ${e.ipAddress ?? "—"}',
       );
     }
-
-    Clipboard.setData(ClipboardData(text: buffer.toString()));
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Row(
-          children: [
-            const Icon(
-              Icons.picture_as_pdf_rounded,
-              color: kSeqPrimaryFixed,
-              size: 20,
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                'Exported ${logs.length} audit entries to PDF audit briefing clipboard.',
-                style: AppTypography.style(
-                  AppTextRole.body,
-                  color: kSeqOnPrimary,
-                  fontSize: 14,
-                  height: 1.4,
-                  letterSpacing: 0,
-                ),
-              ),
-            ),
-          ],
-        ),
-        backgroundColor: kSeqPrimaryContainer,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        duration: const Duration(seconds: 4),
-      ),
-    );
+    try {
+      await Clipboard.setData(ClipboardData(text: buffer.toString()));
+      if (context.mounted) {
+        showWsToast(
+          context,
+          'Copied ${wsPlural(logs.length, 'audit entry', 'audit entries')} to the clipboard.',
+        );
+      }
+    } catch (_) {
+      if (context.mounted) {
+        showWsToast(context, 'Could not copy the report.', error: true);
+      }
+    }
   }
 
-  // --- Filter Row -----------------------------------------------------------
+  // --- Entry rows -----------------------------------------------------------
 
-  Widget _buildFilterRow(
-    BuildContext context, {
-    required List<String> dynamicRoles,
-    required List<String> dynamicActions,
-    required String activeRole,
-    required String activeAction,
-    required DateTime? dateFrom,
-    required DateTime? dateTo,
-    required String searchQuery,
-    required bool hasActiveFilters,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: kAdminCardDecoration,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Search box
-          SizedBox(
-            height: 42,
-            child: TextField(
-              controller: _searchController,
-              onChanged: (val) {
-                ref.read(auditSearchQueryProvider.notifier).state = val.trim();
-              },
-              style: AppTypography.style(
-                AppTextRole.input,
-                fontSize: 14,
-                height: 1.4,
-                color: kTextSupporting,
-                letterSpacing: 0,
-              ),
-              decoration: InputDecoration(
-                hintText:
-                    'Search by action, target, actor email, or IP address...',
-                hintStyle: AppTypography.style(
-                  AppTextRole.placeholder,
-                  color: kSeqOutline,
-                  fontSize: 14,
-                  height: 1.4,
-                  letterSpacing: 0,
-                ),
-                prefixIcon: const Icon(
-                  Icons.search_rounded,
-                  size: 20,
-                  color: kSeqOutline,
-                ),
-                suffixIcon: searchQuery.isNotEmpty
-                    ? IconButton(
-                        icon: const Icon(Icons.clear, size: 18),
-                        onPressed: () {
-                          _searchController.clear();
-                          ref.read(auditSearchQueryProvider.notifier).state =
-                              '';
-                        },
-                      )
-                    : null,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-                filled: true,
-                fillColor: kSeqSurfaceContainerLow,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: BorderSide(
-                    color: kSeqOutlineVariant.withValues(alpha: 0.6),
-                  ),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: BorderSide(
-                    color: kSeqOutlineVariant.withValues(alpha: 0.6),
-                  ),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(
-                    color: kSeqPrimaryContainer,
-                    width: 1.5,
-                  ),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-
-          // Filters row
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              // Actor Role dropdown
-              _buildDropdownFilter(
-                label: 'Role',
-                value: activeRole,
-                items: ['all', ...dynamicRoles],
-                onChanged: (val) {
-                  if (val != null) {
-                    ref.read(auditRoleFilterProvider.notifier).state = val;
-                  }
-                },
-              ),
-
-              // Action dropdown
-              _buildDropdownFilter(
-                label: 'Action',
-                value: activeAction,
-                items: ['all', ...dynamicActions],
-                onChanged: (val) {
-                  if (val != null) {
-                    ref.read(auditActionFilterProvider.notifier).state = val;
-                  }
-                },
-              ),
-
-              // Date Range Button
-              OutlinedButton.icon(
-                onPressed: () async {
-                  final initialRange = dateFrom != null && dateTo != null
-                      ? DateTimeRange(start: dateFrom, end: dateTo)
-                      : null;
-                  final picked = await showDateRangePicker(
-                    context: context,
-                    firstDate: DateTime(2025),
-                    lastDate: DateTime(2030),
-                    initialDateRange: initialRange,
-                    builder: (context, child) {
-                      return Theme(
-                        data: Theme.of(context).copyWith(
-                          colorScheme: const ColorScheme.light(
-                            primary: kSeqPrimaryContainer,
-                            onPrimary: Colors.white,
-                          ),
-                        ),
-                        child: child!,
-                      );
-                    },
-                  );
-                  if (picked != null) {
-                    ref.read(auditDateFromProvider.notifier).state =
-                        picked.start;
-                    ref.read(auditDateToProvider.notifier).state = picked.end;
-                  }
-                },
-                icon: const Icon(Icons.date_range_outlined, size: 16),
-                label: Text(
-                  dateFrom != null && dateTo != null
-                      ? '${_formatDateShort(dateFrom)} – ${_formatDateShort(dateTo)}'
-                      : 'Date range',
-                  style: AppTypography.style(
-                    AppTextRole.label,
-                    color: dateFrom != null
-                        ? kSeqPrimaryContainer
-                        : kSeqOnSurface,
-                    fontSize: 11,
-                    height: 1.4,
-                    letterSpacing: 0,
-                  ),
-                ),
-                style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 10,
-                  ),
-                  side: BorderSide(
-                    color: dateFrom != null
-                        ? kSeqPrimaryContainer
-                        : kSeqOutlineVariant.withValues(alpha: 0.8),
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
-              ),
-
-              // Clear filters
-              if (hasActiveFilters)
-                TextButton.icon(
-                  onPressed: _clearFilters,
-                  icon: const Icon(Icons.filter_alt_off_outlined, size: 16),
-                  label: const Text('Clear filters'),
-                  style: TextButton.styleFrom(
-                    foregroundColor: kSeqError,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 8,
+  Widget _entryRow(AuditLogEntry e) {
+    final open = _expanded.contains(e.id);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        WsRow(
+          selected: open,
+          semanticLabel: '${open ? 'Hide' : 'Show'} details for ${e.action}',
+          onTap: () => setState(() {
+            if (!_expanded.remove(e.id)) _expanded.add(e.id);
+          }),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+          child: LayoutBuilder(
+            builder: (context, c) {
+              final wide = c.maxWidth >= 560;
+              final subtitle =
+                  '${e.actorEmail ?? 'System'} · ${e.targetType} · ${_truncateId(e.targetId)}';
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    width: MediaQuery.textScalerOf(context).scale(72),
+                    child: Text(
+                      _clock(e.createdAt),
+                      style: WsText.tabular(WsText.small(WsColors.n400)),
                     ),
                   ),
-                ),
-            ],
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          e.action,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: WsText.rowTitle(),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          wide ? subtitle : '$subtitle · ${e.actorRole}',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: WsText.small(),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (wide) ...[
+                    const SizedBox(width: 12),
+                    WsBadge(e.actorRole, dot: false),
+                  ],
+                  const SizedBox(width: 8),
+                  Icon(
+                    open
+                        ? Icons.expand_less_rounded
+                        : Icons.expand_more_rounded,
+                    size: 18,
+                    color: WsColors.n400,
+                  ),
+                ],
+              );
+            },
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildDropdownFilter({
-    required String label,
-    required String value,
-    required List<String> items,
-    required ValueChanged<String?> onChanged,
-  }) {
-    return Container(
-      constraints: const BoxConstraints(maxWidth: 200),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-      decoration: BoxDecoration(
-        color: kSeqSurfaceContainerLow,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: value != 'all'
-              ? kSeqPrimaryContainer
-              : kSeqOutlineVariant.withValues(alpha: 0.8),
         ),
-      ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<String>(
-          value: items.contains(value) ? value : 'all',
-          isDense: true,
-          isExpanded: true,
-          style: AppTypography.style(
-            AppTextRole.input,
-            color: kSeqOnSurface,
-            fontSize: 11,
-            height: 1.4,
-            letterSpacing: 0,
-          ),
-          icon: const Icon(Icons.arrow_drop_down, color: kSeqOutline),
-          items: items.map((it) {
-            final displayText = it == 'all'
-                ? '$label: All'
-                : '$label: ${_formatActionName(it)}';
-            return DropdownMenuItem<String>(
-              value: it,
-              child: Text(
-                displayText,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            );
-          }).toList(),
-          onChanged: onChanged,
-        ),
-      ),
-    );
-  }
-
-  String _formatActionName(String action) {
-    return action.replaceAll('_', ' ');
-  }
-
-  // --- Audit Log List -------------------------------------------------------
-
-  Widget _buildLogList(
-    BuildContext context, {
-    required List<AuditLogEntry> logs,
-  }) {
-    if (logs.isEmpty) {
-      return Container(
-        padding: const EdgeInsets.all(48),
-        alignment: Alignment.center,
-        decoration: kAdminCardDecoration,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.search_off_rounded, size: 48, color: kSeqOutline),
-            const SizedBox(height: 12),
-            Text(
-              'No audit events found',
-              style: AppTypography.style(
-                AppTextRole.sectionTitle,
-                color: kSeqOnSurface,
-                fontSize: 17,
-                height: 1.25,
-                letterSpacing: -.15,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              'Try adjusting or clearing your filters to see more events.',
-              style: AppTypography.style(
-                AppTextRole.body,
-                color: kSeqOnSurfaceVariant,
-                fontSize: 14,
-                height: 1.4,
-                letterSpacing: 0,
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
-    return Column(
-      children: [
-        for (int i = 0; i < logs.length; i++) ...[
-          if (i > 0) const SizedBox(height: 8),
-          PressableScale(child: _buildLogRow(context, entry: logs[i])),
-        ],
+        if (open) _details(e),
       ],
     );
   }
 
-  Widget _buildLogRow(BuildContext context, {required AuditLogEntry entry}) {
-    final width = MediaQuery.sizeOf(context).width;
-    final isDesktop = width >= 800;
-
-    const actionColor = kSeqOnSurfaceVariant;
-
-    return InkWell(
-      onTap: () => _showDetailDrawer(context, entry: entry),
-      borderRadius: kAdminCardRadius,
-      child: Container(
-        decoration: kAdminCardDecoration,
-        clipBehavior: Clip.antiAlias,
-        child: IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Container(width: 4, color: actionColor),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: isDesktop
-                      ? Row(
-                          children: [
-                            // Action & Target
-                            Expanded(
-                              flex: 3,
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    entry.action,
-                                    style: AppTypography.style(
-                                      AppTextRole.cardTitle,
-                                      color: kSeqOnSurface,
-                                      fontSize: 17,
-                                      height: 1.25,
-                                      letterSpacing: -.15,
-                                    ).copyWith(fontSize: 14),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    '${entry.targetType} · ${_truncateId(entry.targetId)}',
-                                    style: AppTypography.style(
-                                      AppTextRole.caption,
-                                      fontSize: 12,
-                                      color: kSeqOnSurfaceVariant,
-                                      height: 1.4,
-                                      letterSpacing: 0,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(width: 16),
-
-                            // Actor & Role
-                            Expanded(
-                              flex: 3,
-                              child: Row(
-                                children: [
-                                  _buildRoleBadge(entry.actorRole),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: Text(
-                                      entry.actorEmail ?? 'System',
-                                      style: AppTypography.style(
-                                        AppTextRole.bodyEmphasis,
-                                        color: kSeqOnSurface,
-                                        fontSize: 13,
-                                        height: 1.4,
-                                        letterSpacing: 0,
-                                      ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(width: 16),
-
-                            // IP Address
-                            SizedBox(
-                              width: 120,
-                              child: Text(
-                                entry.ipAddress ?? '—',
-                                style: AppTypography.style(
-                                  AppTextRole.caption,
-                                  fontSize: 12,
-                                  color: kSeqOutline,
-                                  height: 1.4,
-                                  letterSpacing: 0,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 16),
-
-                            // Timestamp
-                            SizedBox(
-                              width: 170,
-                              child: Text(
-                                _formatDateTime(entry.createdAt),
-                                style: seqTabularFigures(
-                                  AppTypography.style(
-                                    AppTextRole.caption,
-                                    color: kSeqOnSurfaceVariant,
-                                    fontSize: 13,
-                                    height: 1.4,
-                                    letterSpacing: 0,
-                                  ),
-                                ),
-                                textAlign: TextAlign.end,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            const Icon(
-                              Icons.chevron_right_rounded,
-                              size: 18,
-                              color: kSeqOutline,
-                            ),
-                          ],
-                        )
-                      : Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    entry.action,
-                                    style: AppTypography.style(
-                                      AppTextRole.cardTitle,
-                                      color: kSeqOnSurface,
-                                      fontSize: 17,
-                                      height: 1.25,
-                                      letterSpacing: -.15,
-                                    ).copyWith(fontSize: 14),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                                _buildRoleBadge(entry.actorRole),
-                              ],
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              '${entry.targetType} · ${_truncateId(entry.targetId)}',
-                              style: AppTypography.style(
-                                AppTextRole.caption,
-                                fontSize: 12,
-                                color: kSeqOnSurfaceVariant,
-                                height: 1.4,
-                                letterSpacing: 0,
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Flexible(
-                                  child: Text(
-                                    entry.actorEmail ?? 'System',
-                                    style: AppTypography.style(
-                                      AppTextRole.bodyEmphasis,
-                                      color: kSeqOnSurface,
-                                      fontSize: 13,
-                                      height: 1.4,
-                                      letterSpacing: 0,
-                                    ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Text(
-                                  _formatDateTime(entry.createdAt),
-                                  style: seqTabularFigures(
-                                    AppTypography.style(
-                                      AppTextRole.caption,
-                                      color: kSeqOutline,
-                                      fontSize: 11,
-                                      height: 1.4,
-                                      letterSpacing: 0,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildRoleBadge(String role) {
-    const bg = kWorkspaceSubtle;
-    const fg = kWorkspaceInk;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Text(
-        role.toUpperCase(),
-        style: AppTypography.style(
-          AppTextRole.badge,
-          color: fg,
-          fontSize: 11,
-          height: 1.4,
-          letterSpacing: 0,
-        ).copyWith(letterSpacing: 0.5),
-      ),
-    );
-  }
-
-  // --- Detail Drawer / Modal ------------------------------------------------
-
-  void _showDetailDrawer(BuildContext context, {required AuditLogEntry entry}) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (modalContext) {
-        return DraggableScrollableSheet(
-          initialChildSize: 0.75,
-          minChildSize: 0.4,
-          maxChildSize: 0.95,
-          builder: (context, scrollController) {
-            return Container(
-              decoration: const BoxDecoration(
-                color: kSeqSurfaceContainerLowest,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-              ),
-              child: Column(
-                children: [
-                  // Drag handle
-                  Center(
-                    child: Container(
-                      margin: const EdgeInsets.only(top: 12, bottom: 8),
-                      width: 40,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: kSeqOutlineVariant,
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                  ),
-
-                  // Header
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 8, 16, 12),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Audit Event Detail',
-                                style: AppTypography.style(
-                                  AppTextRole.sectionTitle,
-                                  color: kSeqOnSurface,
-                                  fontSize: 17,
-                                  height: 1.25,
-                                  letterSpacing: -.15,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                'Immutable ledger record',
-                                style: AppTypography.style(
-                                  AppTextRole.subtitle,
-                                  color: kSeqOutline,
-                                  fontSize: 11,
-                                  height: 1.4,
-                                  letterSpacing: 0,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        IconButton(
-                          onPressed: () => Navigator.of(modalContext).pop(),
-                          icon: const Icon(Icons.close_rounded),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const Divider(height: 1, color: kSeqOutlineVariant),
-
-                  // Scrollable Content
-                  Expanded(
-                    child: ListView(
-                      controller: scrollController,
-                      physics: const AppleBouncingScrollPhysics(
-                        parent: AlwaysScrollableScrollPhysics(),
-                      ),
-                      padding: const EdgeInsets.all(24),
-                      children: [
-                        // Core Audit Fields
-                        _buildDetailField('Action', entry.action, isBold: true),
-                        _buildDetailField(
-                          'Event ID',
-                          entry.id,
-                          isMonospace: true,
-                        ),
-                        _buildDetailField(
-                          'Timestamp',
-                          _formatDateTime(entry.createdAt),
-                        ),
-                        _buildDetailField(
-                          'Actor Email',
-                          entry.actorEmail ?? 'System',
-                        ),
-                        _buildDetailField('Actor Role', entry.actorRole),
-                        _buildDetailField(
-                          'Actor ID',
-                          entry.actorId ?? '—',
-                          isMonospace: true,
-                        ),
-                        _buildDetailField('Target Type', entry.targetType),
-                        _buildDetailField(
-                          'Target ID',
-                          entry.targetId ?? '—',
-                          isMonospace: true,
-                        ),
-                        _buildDetailField(
-                          'IP Address',
-                          entry.ipAddress ?? '—',
-                          isMonospace: true,
-                        ),
-
-                        const SizedBox(height: 16),
-                        Text(
-                          'EVENT DETAILS (JSONB)',
-                          style: AppTypography.style(
-                            AppTextRole.sectionTitle,
-                            color: kSeqOutline,
-                            fontSize: 11,
-                            height: 1.4,
-                            letterSpacing: 0,
-                          ).copyWith(letterSpacing: 0.5),
-                        ),
-                        const SizedBox(height: 8),
-
-                        // Formatted JSON Details or "No details"
-                        if (entry.details != null && entry.details!.isNotEmpty)
-                          Container(
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              color: kSeqSurfaceContainerLow,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: kSeqOutlineVariant.withValues(
-                                  alpha: 0.6,
-                                ),
-                              ),
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                for (final kv in entry.details!.entries)
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 4,
-                                    ),
-                                    child: Row(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        SizedBox(
-                                          width: 140,
-                                          child: Text(
-                                            kv.key,
-                                            style: AppTypography.style(
-                                              AppTextRole.label,
-                                              fontSize: 12,
-                                              color: kSeqOnSurfaceVariant,
-                                              height: 1.4,
-                                              letterSpacing: 0,
-                                            ),
-                                          ),
-                                        ),
-                                        Expanded(
-                                          child: Text(
-                                            kv.value?.toString() ?? 'null',
-                                            style: AppTypography.style(
-                                              AppTextRole.body,
-                                              fontSize: 12,
-                                              color: kSeqOnSurface,
-                                              height: 1.4,
-                                              letterSpacing: 0,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          )
-                        else
-                          Container(
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              color: kSeqSurfaceContainerLow,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Text(
-                              'No details',
-                              style: AppTypography.style(
-                                AppTextRole.body,
-                                color: kSeqOutline,
-                                fontSize: 14,
-                                height: 1.4,
-                                letterSpacing: 0,
-                              ).copyWith(fontStyle: FontStyle.italic),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            );
-          },
-        );
-      },
-    );
-  }
-
-  Widget _buildDetailField(
-    String label,
-    String value, {
-    bool isBold = false,
-    bool isMonospace = false,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+  Widget _details(AuditLogEntry e) {
+    final details = e.details;
+    Widget field(String label, String value) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            width: 120,
-            child: Text(
-              label,
-              style: AppTypography.style(
-                AppTextRole.label,
-                color: kSeqOutline,
-                fontSize: 11,
-                height: 1.4,
-                letterSpacing: 0,
-              ),
-            ),
-          ),
+          SizedBox(width: 120, child: Text(label, style: WsText.small())),
           Expanded(
-            child: Text(
+            child: SelectableText(
               value,
-              style: isMonospace
-                  ? seqTabularFigures(
-                      AppTypography.style(
-                        AppTextRole.caption,
-                        fontSize: 13,
-                        color: kSeqOnSurface,
-                        height: 1.4,
-                        letterSpacing: 0,
-                      ),
-                    )
-                  : AppTypography.style(
-                      AppTextRole.bodyEmphasis,
-                      color: kSeqOnSurface,
-                      fontSize: 13,
-                      height: 1.4,
-                      letterSpacing: 0,
-                    ),
+              style: WsText.tabular(WsText.body(WsColors.n900)),
             ),
           ),
+        ],
+      ),
+    );
+    return Container(
+      color: WsColors.n50,
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          field('Event ID', e.id),
+          field('Timestamp', _formatDateTime(e.createdAt)),
+          field('Actor email', e.actorEmail ?? 'System'),
+          field('Actor role', e.actorRole),
+          field('Actor ID', e.actorId ?? '—'),
+          field('Target type', e.targetType),
+          field('Target ID', e.targetId ?? '—'),
+          field('IP address', e.ipAddress ?? '—'),
+          const SizedBox(height: 12),
+          Text('Event details', style: WsText.label(WsColors.n700)),
+          const SizedBox(height: 6),
+          if (details != null && details.isNotEmpty)
+            for (final kv in details.entries)
+              field(kv.key, kv.value?.toString() ?? 'null')
+          else
+            Text('No details recorded.', style: WsText.small()),
         ],
       ),
     );

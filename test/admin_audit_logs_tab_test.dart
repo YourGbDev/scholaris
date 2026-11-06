@@ -65,9 +65,8 @@ void main() {
       await tester.pumpWidget(buildApp());
       await tester.pumpAndSettle();
 
-      expect(find.text('System Audit Trail'), findsOneWidget);
+      expect(find.text('Audit log'), findsOneWidget);
       expect(find.text('3 audit events recorded'), findsOneWidget);
-      expect(find.text('Live data'), findsOneWidget);
 
       // Verify log actions rendered in table/cards
       expect(find.text('user_created'), findsOneWidget);
@@ -84,7 +83,7 @@ void main() {
       await tester.pumpWidget(buildApp());
       await tester.pumpAndSettle();
 
-      expect(find.text('System Audit Trail'), findsOneWidget);
+      expect(find.text('Audit log'), findsOneWidget);
       expect(find.text('user_created'), findsOneWidget);
       expect(find.text('role_and_status_updated'), findsOneWidget);
       expect(find.text('account_lockout_triggered'), findsOneWidget);
@@ -118,18 +117,18 @@ void main() {
       await tester.pumpAndSettle();
 
       // Open Action dropdown
-      await tester.tap(find.text('Action: All'));
+      await tester.tap(find.text('Action  '));
       await tester.pumpAndSettle();
 
-      // Select 'Action: user created'
-      await tester.tap(find.text('Action: user created').last);
+      // Select the "user created" action
+      await tester.tap(find.text('user created').last);
       await tester.pumpAndSettle();
 
       expect(find.text('user_created'), findsOneWidget);
       expect(find.text('account_lockout_triggered'), findsNothing);
     });
 
-    testWidgets('tapping log entry opens structured details modal with JSON payload', (tester) async {
+    testWidgets('tapping a log entry expands its structured details inline', (tester) async {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -142,16 +141,15 @@ void main() {
       await tester.tap(find.text('user_created'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Audit Event Detail'), findsOneWidget);
       expect(find.text('Event ID'), findsOneWidget);
       expect(find.text('log-001'), findsOneWidget);
-      expect(find.text('EVENT DETAILS (JSONB)'), findsOneWidget);
+      expect(find.text('Event details'), findsOneWidget);
       expect(find.textContaining('Juan Dela Cruz'), findsOneWidget);
 
-      await tester.tap(find.byIcon(Icons.close_rounded));
+      await tester.tap(find.text('user_created'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Audit Event Detail'), findsNothing);
+      expect(find.text('Event ID'), findsNothing);
     });
 
     testWidgets('empty state renders when no logs match', (tester) async {

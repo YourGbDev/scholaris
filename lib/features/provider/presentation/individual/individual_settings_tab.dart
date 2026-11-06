@@ -1,26 +1,22 @@
 // lib/features/provider/presentation/individual/individual_settings_tab.dart
 //
-// Personal Benefactor Profile & Settings.
-// Allows individual sponsors to manage their personal details, toggle
-// view mode between individual and organization for evaluation, and sign out.
+// Personal benefactor Profile & settings: your details, verification and
+// notification status, the console view mode, and sign out (last).
 
-import 'package:scholaris/shared/theme/app_typography.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import 'package:scholaris/features/profile/providers/profile_setup_provider.dart';
 import 'package:scholaris/features/auth/controllers/auth_controller.dart';
+import 'package:scholaris/features/profile/providers/profile_setup_provider.dart';
 import 'package:scholaris/shared/widgets/logout_confirmation_dialog.dart';
-
-import '../../providers/provider_type_provider.dart';
-
-import 'package:scholaris/shared/theme/app_motion.dart';
+import 'package:scholaris/shared/widgets/mascot_pose_view.dart';
 
 import '../../../../core/auth/landing_redirect.dart';
-import '../org/org_provider_theme.dart';
-import '../../../../shared/theme/app_theme.dart' show kSoftCardDecoration;
-import '../widgets/org_summary_disclosure.dart';
+import '../../providers/provider_type_provider.dart';
+import '../workspace/ws_components.dart';
+import '../workspace/ws_settings_parts.dart';
+import '../workspace/ws_tokens.dart';
 
 final individualProfileNameSaverProvider =
     Provider<Future<void> Function(String)>((ref) {
@@ -93,12 +89,7 @@ class _IndividualSettingsTabState extends ConsumerState<IndividualSettingsTab> {
       );
       ref.invalidate(currentProfileProvider);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          backgroundColor: kOrgPrimary,
-          content: Text('Benefactor profile updated successfully.'),
-        ),
-      );
+      showWsToast(context, 'Your profile is up to date.');
     } on AuthException {
       if (!mounted) return;
       setState(
@@ -108,10 +99,18 @@ class _IndividualSettingsTabState extends ConsumerState<IndividualSettingsTab> {
     } catch (_) {
       if (!mounted) return;
       setState(
-        () => _saveError = 'Your profile could not be saved. Check your connection and try again.',
+        () => _saveError =
+            'Your profile could not be saved. Check your connection and try again.',
       );
     } finally {
       if (mounted) setState(() => _isSaving = false);
+    }
+  }
+
+  Future<void> _signOut() async {
+    final confirmed = await showLogoutConfirmationDialog(context);
+    if (confirmed) {
+      await handleProviderSignOut();
     }
   }
 
@@ -121,375 +120,247 @@ class _IndividualSettingsTabState extends ConsumerState<IndividualSettingsTab> {
     final activeType = ref.watch(activeProviderTypeProvider);
     final profile = profileAsync.valueOrNull;
 
+    const header = WsPageHeader(
+      title: 'Profile & settings',
+      subtitle:
+          'Keep your details up to date and manage how you use Scholaris.',
+    );
+
     if (profileAsync.isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const WsPage(
+        maxWidth: 720,
+        children: [header, SizedBox(height: 32), WsLoadingRows(count: 3)],
+      );
     }
     if (profileAsync.hasError || profile == null) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text('Your profile could not load.'),
-            TextButton(
-              onPressed: () => ref.invalidate(currentProfileProvider),
-              child: const Text('Try again'),
-            ),
-          ],
-        ),
+      return WsPage(
+        maxWidth: 720,
+        children: [
+          header,
+          const SizedBox(height: 32),
+          WsError(
+            message: 'Your profile could not load.',
+            onRetry: () => ref.invalidate(currentProfileProvider),
+          ),
+        ],
       );
     }
 
     _initFields(profile.fullName, profile.email);
+    final displayName = profile.fullName.trim().isEmpty
+        ? 'Benefactor'
+        : profile.fullName.trim();
+    final guide = getMascotName(gender: profile.gender);
 
-    return Container(
-      color: kOrgCanvas,
-      child: ListView(
-        physics: const AppleBouncingScrollPhysics(
-          parent: AlwaysScrollableScrollPhysics(),
-        ),
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-        children: [
-          // Header
-          Text(
-            'Profile & settings',
-            style: AppTypography.style(
-              AppTextRole.screenTitle,
-              fontSize: MediaQuery.sizeOf(context).width >= 900 ? 24 : 20,
-              height: 1.2,
-              color: kOrgTextPrimary,
-              letterSpacing:
-                  ((MediaQuery.sizeOf(context).width >= 900 ? 24 : 20) >= 20
-                  ? -.3
-                  : -.15),
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            'Your provider details and account preferences.',
-            style: AppTypography.style(
-              AppTextRole.subtitle,
-              fontSize: 14,
-              color: kOrgTextSecondary,
-              height: 1.4,
-              letterSpacing: 0,
-            ),
-          ),
+    Widget section(String title, Widget body, {String? meta}) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        WsSectionHeader(title: title, meta: meta),
+        body,
+      ],
+    );
 
-          const SizedBox(height: 18),
-
-          OrgSummaryDisclosure(
-            title: 'Workspace options',
-            summary: 'Provider view settings',
-            child: Container(
-              padding: const EdgeInsets.all(14),
-              decoration: kSoftCardDecoration,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.swap_horiz_rounded,
-                        size: 18,
-                        color: kOrgPrimary,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          'Console View Mode',
-                          style: AppTypography.style(
-                            AppTextRole.cardTitle,
-                            fontSize: 14,
-                            height: 1.2,
-                            color: kOrgTextPrimary,
-                            letterSpacing: -0.15,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Switch between Individual Benefactor view and Organization Console.',
-                    style: AppTypography.style(
-                      AppTextRole.body,
-                      fontSize: 11,
-                      color: kOrgTextSecondary,
-                      height: 1.4,
-                      letterSpacing: 0,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      PressableScale(
-                        scale: 0.98,
-                        child: ChoiceChip(
-                          label: const Text('Individual Benefactor'),
-                          selected: activeType == 'individual',
-                          selectedColor: kWorkspaceSelected,
-                          labelStyle: AppTypography.style(
-                            AppTextRole.badge,
-                            color: activeType == 'individual'
-                                ? Colors.white
-                                : kOrgTextPrimary,
-                            fontSize: 11,
-                            height: 1.3,
-                            letterSpacing: 0,
-                          ),
-                          onSelected: (_) => setProviderType(ref, 'individual'),
-                        ),
-                      ),
-                      PressableScale(
-                        scale: 0.98,
-                        child: ChoiceChip(
-                          label: const Text('Org Console'),
-                          selected: activeType == 'organization',
-                          selectedColor: kWorkspaceSelected,
-                          labelStyle: AppTypography.style(
-                            AppTextRole.badge,
-                            color: activeType == 'organization'
-                                ? Colors.white
-                                : kOrgTextPrimary,
-                            fontSize: 11,
-                            height: 1.3,
-                            letterSpacing: 0,
-                          ),
-                          onSelected: (_) =>
-                              setProviderType(ref, 'organization'),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-
-          // Profile Form
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: kSoftCardDecoration,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Personal Benefactor Details',
-                  style: AppTypography.style(
-                    AppTextRole.sectionTitle,
-                    fontSize: 14,
-                    height: 1.2,
-                    color: kOrgTextPrimary,
-                    letterSpacing: -0.15,
-                  ),
-                ),
-                const SizedBox(height: 14),
-
-                Text(
-                  'Full Name / Display Title',
-                  style: AppTypography.style(
-                    AppTextRole.label,
-                    fontSize: 11,
-                    color: kOrgTextSecondary,
-                    height: 1.3,
-                    letterSpacing: 0,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Form(
-                  key: _nameForm,
-                  child: TextFormField(
-                    controller: _nameController,
-                    enabled: !_isSaving,
-                    maxLength: 100,
-                    validator: (value) => value == null || value.trim().isEmpty
-                        ? 'Enter your display name'
-                        : value.trim().length > 100
-                        ? 'Use 100 characters or fewer'
-                        : null,
-                    style: AppTypography.style(
-                      AppTextRole.input,
-                      fontSize: 13,
-                      height: 1.4,
-                      color: kOrgTextPrimary,
-                      letterSpacing: 0,
-                    ),
-                    decoration: InputDecoration(
-                      isDense: true,
-                      filled: true,
-                      fillColor: kOrgCanvas,
-                      prefixIcon: const Icon(
-                        Icons.person_outline_rounded,
-                        size: 18,
-                        color: kOrgTextMuted,
-                      ),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
-                      ),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
-                        borderSide: const BorderSide(color: kOrgBorder),
-                      ),
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 12),
-
-                Text(
-                  'Personal statement (not available yet)',
-                  style: AppTypography.style(
-                    AppTextRole.label,
-                    fontSize: 11,
-                    color: kOrgTextSecondary,
-                    height: 1.3,
-                    letterSpacing: 0,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                TextFormField(
-                  controller: _bioController,
-                  readOnly: true,
-                  maxLines: 3,
-                  style: AppTypography.style(
-                    AppTextRole.input,
-                    fontSize: 13,
-                    height: 1.4,
-                    color: kOrgTextPrimary,
-                    letterSpacing: 0,
-                  ),
-                  decoration: InputDecoration(
-                    isDense: true,
-                    filled: true,
-                    fillColor: kOrgCanvas,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 10,
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: const BorderSide(color: kOrgBorder),
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 16),
-
-                if (_saveError != null)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: Semantics(
-                      liveRegion: true,
-                      child: Text(
-                        _saveError!,
-                        style: AppTypography.style(
-                          AppTextRole.body,
-                          color: kOrgError,
-                          fontSize: 13.5,
-                          height: 1.4,
-                          letterSpacing: 0,
-                        ),
-                      ),
-                    ),
-                  ),
-
-                SizedBox(
-                  width: double.infinity,
-                  child: PressableScale(
-                    scale: 0.98,
-                    child: FilledButton.icon(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: kOrgPrimary,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        minimumSize: const Size.fromHeight(48),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
-                      onPressed: _isSaving ? null : _handleSave,
-                      icon: _isSaving
-                          ? const SizedBox(
-                              width: 14,
-                              height: 14,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
-                              ),
-                            )
-                          : const Icon(Icons.save_outlined, size: 16),
-                      label: const Text('Save Profile Changes'),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 16),
-
-          // Sign Out
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: kSoftCardDecoration,
-            child: Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              spacing: 16,
-              runSpacing: 16,
-              children: [
-                Column(
+    return WsPage(
+      maxWidth: 720,
+      children: [
+        header,
+        const SizedBox(height: 32),
+        section(
+          'Your profile',
+          SettingsGroup(
+            children: [
+              _ProfileIntro(name: displayName, guide: guide),
+              const SizedBox(height: 20),
+              Form(
+                key: _nameForm,
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Provider Session',
-                      style: AppTypography.style(
-                        AppTextRole.cardTitle,
-                        fontSize: 14,
-                        height: 1.2,
-                        color: kOrgTextPrimary,
-                        letterSpacing: -0.15,
-                      ),
+                      'Full name / display title',
+                      style: WsText.label(WsColors.n700),
                     ),
-                    Text(
-                      'Sign out of your benefactor portal.',
-                      style: AppTypography.style(
-                        AppTextRole.body,
-                        fontSize: 11,
-                        color: kOrgTextSecondary,
-                        height: 1.4,
-                        letterSpacing: 0,
+                    const SizedBox(height: 6),
+                    TextFormField(
+                      controller: _nameController,
+                      enabled: !_isSaving,
+                      maxLength: 100,
+                      cursorColor: WsColors.n900,
+                      validator: (value) =>
+                          value == null || value.trim().isEmpty
+                          ? 'Enter your display name'
+                          : value.trim().length > 100
+                          ? 'Use 100 characters or fewer'
+                          : null,
+                      style: WsText.body(WsColors.n900),
+                      decoration: wsInputDecoration(hint: 'Your name').copyWith(
+                        counterText: '',
+                        helperText:
+                            'Students see this name on your scholarships.',
+                        helperStyle: WsText.small(),
+                        errorStyle: WsText.small(WsColors.red700),
+                        errorBorder: const OutlineInputBorder(
+                          borderRadius: BorderRadius.all(
+                            Radius.circular(WsRadius.control),
+                          ),
+                          borderSide: BorderSide(color: WsColors.red600),
+                        ),
+                        focusedErrorBorder: const OutlineInputBorder(
+                          borderRadius: BorderRadius.all(
+                            Radius.circular(WsRadius.control),
+                          ),
+                          borderSide: BorderSide(color: WsColors.red600),
+                        ),
+                        disabledBorder: wsInputDecoration().enabledBorder,
                       ),
                     ),
                   ],
                 ),
-                PressableScale(
-                  scale: 0.98,
-                  child: OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: kOrgError,
-                      side: const BorderSide(color: kOrgError),
-                      minimumSize: const Size(110, 44),
+              ),
+              const SizedBox(height: 16),
+              SettingsField(
+                label: 'Email',
+                controller: _emailController,
+                readOnly: true,
+              ),
+              const SizedBox(height: 16),
+              SettingsField(
+                label: 'Personal statement (not available yet)',
+                controller: _bioController,
+                readOnly: true,
+                maxLines: 3,
+                hint: 'Coming soon',
+              ),
+              if (_saveError != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 16),
+                  child: Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      _saveError!,
+                      style: WsText.body(WsColors.red700),
                     ),
-                    onPressed: () async {
-                      final confirmed = await showLogoutConfirmationDialog(
-                        context,
-                      );
-                      if (confirmed) {
-                        await handleProviderSignOut();
-                      }
-                    },
-                    icon: const Icon(Icons.logout_rounded, size: 16),
-                    label: const Text('Sign Out'),
                   ),
                 ),
-              ],
+              const SizedBox(height: 20),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: WsButton.primary(
+                  label: 'Save profile changes',
+                  icon: Icons.check_rounded,
+                  busy: _isSaving,
+                  onPressed: _handleSave,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 40),
+        section(
+          'Verification',
+          const WsList(
+            children: [
+              SettingsInfoRow(
+                title: 'Benefactor verification',
+                body:
+                    'Identity documents cannot be uploaded in this workspace yet.',
+                trailing: WsBadge('Not recorded', tone: WsTone.muted),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 40),
+        section(
+          'Notifications',
+          const WsList(
+            children: [
+              SettingsInfoRow(
+                title: 'Notification preferences',
+                body: 'Notification preferences are not available yet.',
+                trailing: WsBadge(
+                  'Not available',
+                  tone: WsTone.muted,
+                  dot: false,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 40),
+        section(
+          'Account',
+          WsList(
+            children: [
+              SettingsInfoRow(
+                title: 'Console view mode',
+                body:
+                    'Switch between the individual benefactor view and the organization console.',
+                trailing: WsSegmented<String>(
+                  value: activeType,
+                  onChanged: (v) => setProviderType(ref, v),
+                  segments: const [
+                    WsSegment('individual', 'Individual'),
+                    WsSegment('organization', 'Organization'),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 40),
+        section(
+          'Sign out',
+          Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(WsRadius.panel),
+              border: Border.all(color: WsColors.red200),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: SettingsInfoRow(
+              title: 'Sign out of your benefactor portal',
+              body: 'You can sign back in any time with your email.',
+              trailing: WsButton(
+                label: 'Sign out',
+                icon: Icons.logout_rounded,
+                small: true,
+                onPressed: _signOut,
+              ),
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
+}
+
+/// A warm hello with the gender-matched guide (still image, one per screen).
+class _ProfileIntro extends StatelessWidget {
+  const _ProfileIntro({required this.name, required this.guide});
+  final String name;
+  final String guide;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.center,
+    children: [
+      const ExcludeSemantics(
+        child: MascotPoseView(pose: MascotPose.celebrating, height: 96),
+      ),
+      const SizedBox(width: 16),
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Hello, $name', style: WsText.rowTitle()),
+            const SizedBox(height: 2),
+            Text(
+              '$guide is glad you are helping students reach their goals.',
+              style: WsText.small(),
+            ),
+          ],
+        ),
+      ),
+    ],
+  );
 }

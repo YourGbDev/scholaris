@@ -4,7 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:scholaris/core/security/login_lockout_service.dart';
 import 'package:scholaris/features/admin/presentation/admin_users_tab.dart';
 import 'package:scholaris/features/admin/presentation/admin_users_provider.dart';
+import 'package:scholaris/features/admin/presentation/users/ws_admin_users_table.dart';
 import 'package:scholaris/features/auth/controllers/auth_controller.dart';
+import 'package:scholaris/features/provider/presentation/workspace/ws_components.dart';
 import 'package:scholaris/features/profile/providers/profile_setup_provider.dart';
 import 'package:scholaris/features/profile/repositories/profile_repository.dart';
 
@@ -83,7 +85,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       tester.getTopLeft(find.text('Admin User')).dy,
-      lessThan(tester.getTopLeft(find.text('Total Users')).dy),
+      lessThan(tester.getTopLeft(find.text('Students set up')).dy),
     );
   });
   testWidgets('AdminUsersTab renders accounts, role filters, and search', (
@@ -100,14 +102,14 @@ void main() {
     await tester.pumpAndSettle();
 
     // Verify header and all users rendered
-    expect(find.text('User Directory & Access Control'), findsOneWidget);
+    expect(find.text('Users'), findsOneWidget);
     expect(find.text('Admin User'), findsOneWidget);
     expect(find.text('Provider Org'), findsOneWidget);
     expect(find.text('Student Applicant'), findsOneWidget);
-    expect(find.text('Pending Setup'), findsOneWidget);
+    expect(find.text('Pending setup'), findsOneWidget);
 
     // Filter by Providers
-    await tester.tap(find.textContaining('Grant Providers ('));
+    await tester.tap(find.text('Providers'));
     await tester.pumpAndSettle();
 
     expect(find.text('Provider Org'), findsOneWidget);
@@ -115,7 +117,7 @@ void main() {
     expect(find.text('Student Applicant'), findsNothing);
 
     // Filter by Admins
-    await tester.tap(find.textContaining('Platform Admins ('));
+    await tester.tap(find.text('Admins'));
     await tester.pumpAndSettle();
 
     expect(find.text('Admin User'), findsOneWidget);
@@ -136,37 +138,37 @@ void main() {
     await tester.pumpAndSettle();
 
     // Tap inspect on the first user
-    await tester.tap(find.text('Inspect').first);
+    await tester.tap(find.text('Admin User'));
     await tester.pumpAndSettle();
 
     expect(
       find.descendant(
-        of: find.byType(AlertDialog),
+        of: find.byType(WsDialog),
         matching: find.text('Account ID'),
       ),
       findsOneWidget,
     );
     expect(
       find.descendant(
-        of: find.byType(AlertDialog),
+        of: find.byType(WsDialog),
         matching: find.text('user-1-uuid'),
       ),
       findsOneWidget,
     );
     expect(
       find.descendant(
-        of: find.byType(AlertDialog),
+        of: find.byType(WsDialog),
         matching: find.text('admin@scholaris.ph'),
       ),
       findsOneWidget,
     );
     expect(find.text('NCR'), findsOneWidget);
-    expect(find.text('Edit Role / Status'), findsOneWidget);
+    expect(find.text('Edit role / status'), findsOneWidget);
 
-    await tester.tap(find.text('Close'));
+    await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.byType(WsDialog), findsNothing);
   });
 
   testWidgets(
@@ -183,23 +185,23 @@ void main() {
       await tester.pumpAndSettle();
 
       // Tap Provision Identity button
-      await tester.tap(find.text('Provision Identity'));
+      await tester.tap(find.text('Add user'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Provision Platform Identity'), findsOneWidget);
+      expect(find.text('Create account'), findsOneWidget);
 
       // Fill form
       await tester.enterText(
-        find.widgetWithText(TextFormField, 'Full Name *'),
+        find.byKey(const ValueKey('create-user-name')),
         'Elena Santos',
       );
       await tester.enterText(
-        find.widgetWithText(TextFormField, 'Email Address *'),
+        find.byKey(const ValueKey('create-user-email')),
         'elena@scholaris.ph',
       );
 
       // Tap Create Account button
-      await tester.tap(find.widgetWithText(FilledButton, 'Create Account'));
+      await tester.tap(find.widgetWithText(WsButton, 'Create account'));
       await tester.pumpAndSettle();
 
       // Verify user was created in data source
@@ -226,17 +228,17 @@ void main() {
       final fakeProfileDs = makeSampleDataSource();
       await tester.pumpWidget(buildApp(fakeProfileDs, failSignup: true));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Provision Identity'));
+      await tester.tap(find.text('Add user'));
       await tester.pumpAndSettle();
       await tester.enterText(
-        find.widgetWithText(TextFormField, 'Full Name *'),
+        find.byKey(const ValueKey('create-user-name')),
         'Test Person',
       );
       await tester.enterText(
-        find.widgetWithText(TextFormField, 'Email Address *'),
+        find.byKey(const ValueKey('create-user-email')),
         'person@example.test',
       );
-      await tester.tap(find.widgetWithText(FilledButton, 'Create Account'));
+      await tester.tap(find.widgetWithText(WsButton, 'Create account'));
       await tester.pumpAndSettle();
       expect(fakeProfileDs.rows.length, 3);
       expect(find.text('User account created successfully.'), findsNothing);
@@ -262,13 +264,13 @@ void main() {
     await tester.pumpAndSettle();
 
     // Tap Edit Role / Status
-    await tester.tap(find.text('Edit Role / Status'));
+    await tester.tap(find.text('Edit role / status'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Edit Role & Status: Admin User'), findsOneWidget);
+    expect(find.text('Edit role and status'), findsOneWidget);
 
     // Save changes
-    await tester.tap(find.widgetWithText(FilledButton, 'Save Changes'));
+    await tester.tap(find.widgetWithText(WsButton, 'Save changes'));
     await tester.pumpAndSettle();
 
     // Verify audit log recorded
@@ -294,17 +296,23 @@ void main() {
     await tester.pumpAndSettle();
 
     // Tap Deactivate Account
-    await tester.tap(find.text('Deactivate Account'));
+    await tester.tap(find.text('Deactivate account'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Deactivate Account'), findsWidgets);
+    expect(find.text('Deactivate account'), findsWidgets);
 
     // Confirm
-    await tester.tap(find.widgetWithText(FilledButton, 'Deactivate'));
+    await tester.tap(find.widgetWithText(WsButton, 'Deactivate'));
     await tester.pumpAndSettle();
 
     // Verify status badge changed to Deactivated
-    expect(find.text('Deactivated'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(AdminUsersTable),
+        matching: find.text('Deactivated'),
+      ),
+      findsOneWidget,
+    );
 
     // Verify audit log
     final logs = LoginLockoutService.instance.inMemoryAuditLogs;
@@ -329,16 +337,16 @@ void main() {
     await tester.pumpAndSettle();
 
     // Tap Delete Account
-    await tester.tap(find.text('Delete Account'));
+    await tester.tap(find.text('Delete account'));
     await tester.pumpAndSettle();
 
     expect(
-      find.textContaining('Are you sure you want to permanently delete'),
+      find.textContaining('Permanently delete the account'),
       findsOneWidget,
     );
 
     // Confirm Delete
-    await tester.tap(find.widgetWithText(FilledButton, 'Delete Permanently'));
+    await tester.tap(find.widgetWithText(WsButton, 'Delete permanently'));
     await tester.pumpAndSettle();
 
     // Verify Student Applicant is deleted
@@ -362,8 +370,7 @@ void main() {
       await tester.pumpWidget(buildApp(fakeProfileDs));
       await tester.pumpAndSettle();
 
-      expect(find.text('User Directory & Access Control'), findsOneWidget);
-      expect(find.byType(Card), findsNWidgets(3));
+      expect(find.text('Users'), findsOneWidget);
       expect(find.text('Admin User'), findsOneWidget);
       expect(find.text('Provider Org'), findsOneWidget);
       expect(find.text('Student Applicant'), findsOneWidget);
@@ -402,7 +409,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Tap Unlock Account menu item
-      await tester.tap(find.text('Unlock Account'));
+      await tester.tap(find.text('Unlock account'));
       await tester.pumpAndSettle();
 
       // Verify confirmation dialog
@@ -414,7 +421,7 @@ void main() {
       );
 
       // Confirm unlock
-      await tester.tap(find.widgetWithText(FilledButton, 'Unlock Account'));
+      await tester.tap(find.widgetWithText(WsButton, 'Unlock account'));
       await tester.pumpAndSettle();
 
       // Verify SnackBar notice

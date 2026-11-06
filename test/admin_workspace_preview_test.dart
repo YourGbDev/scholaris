@@ -95,7 +95,7 @@ void main() {
     );
   }
   testWidgets(
-    'expanded platform statistics support 200 percent text on mobile',
+    'platform totals support 200 percent text on mobile',
     (tester) async {
       tester.view.physicalSize = const Size(360, 800);
       tester.view.devicePixelRatio = 1;
@@ -105,17 +105,6 @@ void main() {
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await tester.pumpWidget(preview.buildAdminPreview());
       await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(
-        find.text('Platform statistics'),
-        250,
-        scrollable: find
-            .descendant(
-              of: find.byType(PlatformOverviewScreen),
-              matching: find.byType(Scrollable),
-            )
-            .first,
-      );
-      await tester.tap(find.text('Platform statistics'));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
     },

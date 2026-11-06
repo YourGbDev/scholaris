@@ -1,132 +1,142 @@
-import 'package:scholaris/shared/theme/app_theme.dart';
-
-import '../../features/admin/presentation/admin_theme.dart';
-import '../../shared/theme/app_motion.dart';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:scholaris/features/provider/presentation/workspace/ws_components.dart';
+import 'package:scholaris/features/provider/presentation/workspace/ws_format.dart';
+import 'package:scholaris/features/provider/presentation/workspace/ws_tokens.dart';
 
-import '../../features/provider/repositories/support_concern_repository.dart';
-import '../../features/provider/repositories/support_repository.dart';
+import '../../features/admin/presentation/admin_applicants_provider.dart';
 import '../../features/provider/models/support_ledger.dart';
 import '../../features/provider/presentation/widgets/support_payment_correction.dart';
 import '../../features/provider/presentation/widgets/support_payment_times.dart';
+import '../../features/provider/repositories/support_concern_repository.dart';
+import '../../features/provider/repositories/support_repository.dart';
 
+/// Plain-language label for a stored concern category or status. Never
+/// returns raw snake_case.
+String adminConcernLabel(Object? raw, [Map<String, String> known = const {}]) {
+  final key = raw?.toString() ?? '';
+  if (key.isEmpty) return 'Not recorded';
+  final hit = known[key] ?? supportConcernCategories[key];
+  if (hit != null) return hit;
+  final words = key.replaceAll('_', ' ').trim();
+  return words.isEmpty
+      ? 'Not recorded'
+      : '${words[0].toUpperCase()}${words.substring(1)}';
+}
+
+/// Status label + badge tone shared by safety reports and support concerns.
+(String, WsTone) adminConcernStatus(Object? raw) => switch (raw) {
+  'open' => ('Open', WsTone.warning),
+  'under_review' => ('Under review', WsTone.info),
+  'resolved' => ('Resolved', WsTone.success),
+  'dismissed' => ('Dismissed', WsTone.muted),
+  _ => (adminConcernLabel(raw), WsTone.neutral),
+};
+
+/// "Nov 6, 9:42 AM" (local time). "Not recorded" when missing.
+String adminStamp(DateTime? value) {
+  if (value == null) return 'Not recorded';
+  final d = value.toLocal();
+  final h = d.hour % 12 == 0 ? 12 : d.hour % 12;
+  final m = d.minute.toString().padLeft(2, '0');
+  return '${wsShortDate(d)}, $h:$m ${d.hour < 12 ? 'AM' : 'PM'}';
+}
+
+/// Student names by profile id, when the profile list is available.
+Map<String, String> adminProfileNames(WidgetRef ref) {
+  final profiles = ref.watch(adminApplicantsProvider).valueOrNull;
+  if (profiles == null) return const {};
+  return {
+    for (final p in profiles)
+      if (p.fullName.trim().isNotEmpty) p.id: p.fullName.trim(),
+  };
+}
+
+/// Standalone Support concerns page (also used by the dev preview).
 class SupportConcernsScreen extends ConsumerWidget {
   const SupportConcernsScreen({super.key});
   @override
+  Widget build(BuildContext context, WidgetRef ref) => const WsPage(
+    children: [
+      WsPageHeader(
+        title: 'Support concerns',
+        subtitle:
+            'Private student reports and provider payment review requests.',
+      ),
+      SizedBox(height: WsSpace.x8),
+      SupportConcernsBody(),
+    ],
+  );
+}
+
+/// The concern list itself, so Reports & safety can embed it.
+class SupportConcernsBody extends ConsumerWidget {
+  const SupportConcernsBody({super.key});
+  @override
   Widget build(BuildContext context, WidgetRef ref) {
     final concerns = ref.watch(supportConcernsProvider(null));
-    return ListView(
-      padding: const EdgeInsets.all(24),
-      children: [
-        Text(
-          'Support concerns',
-          style: Theme.of(context).textTheme.headlineMedium,
-        ),
-        const SizedBox(height: 8),
-        const Text(
-          'Private student reports and provider payment review requests. Review the facts and update the reporter; requests do not automatically change access, decisions or payments.',
-        ),
-        const SizedBox(height: 24),
-        concerns.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (_, _) => Column(
-            children: [
-              const Text('Could not load concerns.'),
-              TextButton(
-                onPressed: () => ref.invalidate(supportConcernsProvider(null)),
-                child: const Text('Try again'),
+    final names = adminProfileNames(ref);
+    return concerns.when(
+      loading: () => const WsLoadingRows(),
+      error: (_, _) => WsError(
+        message: 'Could not load concerns.',
+        onRetry: () => ref.invalidate(supportConcernsProvider(null)),
+      ),
+      data: (rows) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Review the facts and update the reporter. Requests do not '
+            'automatically change access, decisions or payments.',
+            style: WsText.small(),
+          ),
+          const SizedBox(height: WsSpace.x3),
+          if (rows.isEmpty)
+            Container(
+              decoration: wsPanel(),
+              child: const WsEmpty(
+                title: 'No support concerns',
+                message: 'No support concerns have been reported.',
               ),
-            ],
-          ),
-          data: (rows) => Column(
-            children: [
-              if (rows.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.all(24),
-                  child: Text('No support concerns have been reported.'),
-                ),
-              for (final row in rows) _ConcernCard(row: row),
-            ],
-          ),
-        ),
-      ],
+            )
+          else
+            WsList(
+              children: [
+                for (final row in rows)
+                  _ConcernRow(
+                    key: ValueKey(row['id']),
+                    row: row,
+                    reporterName: names[row['reporter_id']],
+                  ),
+              ],
+            ),
+        ],
+      ),
     );
   }
 }
 
-class _ConcernCard extends ConsumerStatefulWidget {
-  const _ConcernCard({required this.row});
+class _ConcernRow extends ConsumerStatefulWidget {
+  const _ConcernRow({super.key, required this.row, this.reporterName});
   final Map<String, dynamic> row;
+  final String? reporterName;
   @override
-  ConsumerState<_ConcernCard> createState() => _ConcernCardState();
+  ConsumerState<_ConcernRow> createState() => _ConcernRowState();
 }
 
-class _ConcernCardState extends ConsumerState<_ConcernCard> {
+class _ConcernRowState extends ConsumerState<_ConcernRow> {
   bool _busy = false;
   bool _expanded = false;
+
   Future<void> _update(String status) async {
     final providerRequest =
         widget.row['category'] == 'payment_record_correction';
-    var note = '';
-    final form = GlobalKey<FormState>();
     final result = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(
-          status == 'under_review'
-              ? 'Start review'
-              : status == 'resolved'
-              ? 'Resolve concern'
-              : 'Close without action',
-        ),
-        content: SizedBox(
-          width: 440,
-          child: SingleChildScrollView(
-            child: Form(
-              key: form,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'This update is visible to the ${providerRequest ? 'provider' : 'student'}. Explain the next step or outcome. It does not automatically suspend a provider or reverse a payment.',
-                  ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    onChanged: (v) => note = v,
-                    minLines: 3,
-                    maxLines: 5,
-                    maxLength: 1000,
-                    decoration: InputDecoration(
-                      labelText: providerRequest
-                          ? 'Update for provider'
-                          : 'Update for student',
-                    ),
-                    validator: (v) => (v?.trim().length ?? 0) < 10
-                        ? 'Include at least 10 characters'
-                        : null,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () {
-              if (form.currentState!.validate()) {
-                Navigator.pop(ctx, note.trim());
-              }
-            },
-            child: const Text('Save update'),
-          ),
-        ],
+      barrierColor: const Color(0x40171717),
+      builder: (ctx) => _ConcernUpdateDialog(
+        status: status,
+        providerRequest: providerRequest,
       ),
     );
     if (result == null || !mounted) return;
@@ -141,12 +151,10 @@ class _ConcernCardState extends ConsumerState<_ConcernCard> {
       );
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Could not update the concern. Refresh before retrying.',
-            ),
-          ),
+        showWsToast(
+          context,
+          'Could not update the concern. Refresh before retrying.',
+          error: true,
         );
       }
     } finally {
@@ -158,69 +166,181 @@ class _ConcernCardState extends ConsumerState<_ConcernCard> {
   Widget build(BuildContext context) {
     final row = widget.row;
     final closed = ['resolved', 'dismissed'].contains(row['status']);
-    return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      decoration: kAdminCardDecoration,
-      child: Card(
-        margin: EdgeInsets.zero,
-        color: Colors.white,
-        elevation: 0,
-        clipBehavior: Clip.antiAlias,
-        shape: const RoundedRectangleBorder(
-          borderRadius: kAdminCardRadius,
-          side: kHairlineBorderSide,
-        ),
-        child: ExpansionTile(
-          expansionAnimationStyle: AnimationStyle(
-            duration: isReducedMotion(context)
-                ? Duration.zero
-                : const Duration(milliseconds: 180),
-          ),
-          onExpansionChanged: (v) => setState(() => _expanded = v),
-          title: Text(
-            row['category'] == 'payment_record_correction'
-                ? 'Provider payment correction request'
-                : supportConcernCategories[row['category']] ??
-                      'Support concern',
-          ),
-          subtitle: Text((row['status'] as String).replaceAll('_', ' ')),
-          childrenPadding: const EdgeInsets.all(20),
-          expandedCrossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SelectableText(
-              'Application: ${row['application_id']}\nReporter: ${row['reporter_id']}',
-            ),
-            const SizedBox(height: 12),
-            SelectableText(row['description'] as String),
-            if (row['resolution_note'] != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: Text('Latest update: ${row['resolution_note']}'),
+    final (statusLabel, tone) = adminConcernStatus(row['status']);
+    final title = row['category'] == 'payment_record_correction'
+        ? 'Provider payment correction request'
+        : adminConcernLabel(row['category']);
+    final received = DateTime.tryParse(row['created_at']?.toString() ?? '');
+    final appId = row['application_id']?.toString() ?? '';
+    final reporter = widget.reporterName ?? 'Not recorded';
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        WsRow(
+          onTap: () => setState(() => _expanded = !_expanded),
+          semanticLabel: title,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: WsText.rowTitle()),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Reporter: $reporter'
+                      '${received == null ? '' : ' · ${adminStamp(received)}'}',
+                      style: WsText.small(),
+                    ),
+                  ],
+                ),
               ),
-            if (!closed)
-              Wrap(
-                spacing: 12,
-                children: [
-                  TextButton(
-                    onPressed: _busy ? null : () => _update('under_review'),
-                    child: const Text('Start review'),
+              const SizedBox(width: WsSpace.x3),
+              WsBadge(statusLabel, tone: tone),
+              const SizedBox(width: WsSpace.x2),
+              Icon(
+                _expanded
+                    ? Icons.expand_less_rounded
+                    : Icons.expand_more_rounded,
+                size: 18,
+                color: WsColors.n400,
+              ),
+            ],
+          ),
+        ),
+        if (_expanded)
+          Container(
+            color: WsColors.n50,
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  appId.isEmpty
+                      ? 'Application: Not recorded'
+                      : 'Application on file',
+                  style: WsText.small(),
+                ),
+                const SizedBox(height: WsSpace.x3),
+                SelectableText(
+                  (row['description'] as String?) ?? 'Description unavailable',
+                  style: WsText.body(),
+                ),
+                if (row['resolution_note'] != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: WsSpace.x3),
+                    child: Text(
+                      'Latest update: ${row['resolution_note']}',
+                      style: WsText.rowTitle(),
+                    ),
                   ),
-                  TextButton(
-                    onPressed: _busy ? null : () => _update('resolved'),
-                    child: const Text('Resolve'),
-                  ),
-                  TextButton(
-                    onPressed: _busy ? null : () => _update('dismissed'),
-                    child: const Text('Close without action'),
+                if (!closed) ...[
+                  const SizedBox(height: WsSpace.x4),
+                  Wrap(
+                    spacing: WsSpace.x2,
+                    runSpacing: WsSpace.x2,
+                    children: [
+                      WsButton(
+                        label: 'Start review',
+                        small: true,
+                        onPressed: _busy ? null : () => _update('under_review'),
+                      ),
+                      WsButton(
+                        label: 'Resolve',
+                        small: true,
+                        variant: WsButtonVariant.primary,
+                        busy: _busy,
+                        onPressed: _busy ? null : () => _update('resolved'),
+                      ),
+                      WsButton(
+                        label: 'Close without action',
+                        small: true,
+                        variant: WsButtonVariant.ghost,
+                        onPressed: _busy ? null : () => _update('dismissed'),
+                      ),
+                    ],
                   ),
                 ],
+                if (appId.isNotEmpty)
+                  _ConcernPayments(
+                    application: appId,
+                    paymentId: row['payment_id'] as String?,
+                  ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _ConcernUpdateDialog extends StatefulWidget {
+  const _ConcernUpdateDialog({
+    required this.status,
+    required this.providerRequest,
+  });
+  final String status;
+  final bool providerRequest;
+  @override
+  State<_ConcernUpdateDialog> createState() => _ConcernUpdateDialogState();
+}
+
+class _ConcernUpdateDialogState extends State<_ConcernUpdateDialog> {
+  final _form = GlobalKey<FormState>();
+  final _note = TextEditingController();
+
+  @override
+  void dispose() {
+    _note.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    if (_form.currentState!.validate()) {
+      Navigator.pop(context, _note.text.trim());
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final audience = widget.providerRequest ? 'provider' : 'student';
+    return WsDialog(
+      title: widget.status == 'under_review'
+          ? 'Start review'
+          : widget.status == 'resolved'
+          ? 'Resolve concern'
+          : 'Close without action',
+      subtitle:
+          'This update is visible to the $audience. It does not '
+          'automatically suspend a provider or reverse a payment.',
+      footer: [
+        WsButton(label: 'Cancel', onPressed: () => Navigator.pop(context)),
+        WsButton(
+          label: 'Save update',
+          variant: WsButtonVariant.primary,
+          onPressed: _save,
+        ),
+      ],
+      child: Form(
+        key: _form,
+        child: TextFormField(
+          controller: _note,
+          minLines: 3,
+          maxLines: 5,
+          maxLength: 1000,
+          style: WsText.body(WsColors.n900),
+          decoration: wsInputDecoration(hint: 'Explain the next step or outcome')
+              .copyWith(
+                labelText: widget.providerRequest
+                    ? 'Update for provider'
+                    : 'Update for student',
+                labelStyle: WsText.small(),
               ),
-            if (_expanded)
-              _ConcernPayments(
-                application: row['application_id'] as String,
-                paymentId: row['payment_id'] as String?,
-              ),
-          ],
+          validator: (v) => (v?.trim().length ?? 0) < 10
+              ? 'Include at least 10 characters'
+              : null,
         ),
       ),
     );
@@ -235,10 +355,23 @@ class _ConcernPayments extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => ref
       .watch(supportLedgerProvider)
       .when(
-        loading: () => const Text('Loading related payment records…'),
-        error: (_, _) => TextButton(
-          onPressed: () => ref.invalidate(supportLedgerProvider),
-          child: const Text('Payment records unavailable. Retry'),
+        loading: () => Padding(
+          padding: const EdgeInsets.only(top: WsSpace.x4),
+          child: Text(
+            'Loading related payment records…',
+            style: WsText.small(),
+          ),
+        ),
+        error: (_, _) => Padding(
+          padding: const EdgeInsets.only(top: WsSpace.x4),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: WsButton(
+              label: 'Payment records unavailable. Retry',
+              small: true,
+              onPressed: () => ref.invalidate(supportLedgerProvider),
+            ),
+          ),
         ),
         data: (ledger) {
           final payments = ledger.payments
@@ -251,31 +384,42 @@ class _ConcernPayments extends ConsumerWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Divider(height: 24),
+              const SizedBox(height: WsSpace.x4),
+              const Divider(height: 1, color: WsColors.n200),
+              const SizedBox(height: WsSpace.x4),
               Text(
                 paymentId == null
                     ? 'Related payment records'
                     : 'Requested payment record',
-                style: Theme.of(context).textTheme.titleMedium,
+                style: WsText.section(),
               ),
               if (payments.isEmpty)
-                const Text(
-                  'No recorded support payments for this application.',
+                Padding(
+                  padding: const EdgeInsets.only(top: WsSpace.x2),
+                  child: Text(
+                    'No recorded support payments for this application.',
+                    style: WsText.small(),
+                  ),
                 ),
               for (final p in payments)
                 Padding(
-                  padding: const EdgeInsets.only(top: 12),
+                  padding: const EdgeInsets.only(top: WsSpace.x3),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      SelectableText('Payment ID: ${p['id']}'),
+                      SelectableText(
+                        'Payment ID: ${p['id']}',
+                        style: WsText.small(),
+                      ),
                       Text(
                         '${supportMoney((p['amount_cents'] as num).toInt())} · ${p['reference']}',
+                        style: WsText.tabular(WsText.body()),
                       ),
                       Text(
                         p['received_at'] == null
                             ? 'Student receipt not confirmed'
                             : 'Student confirmed receipt',
+                        style: WsText.small(),
                       ),
                       SupportPaymentTimes(payment: p),
                       SupportPaymentCorrection(payment: p, admin: true),

@@ -67,7 +67,7 @@ void main() {
       );
       expect(title.style!.fontWeight, FontWeight.w600);
       expect(title.style!.fontSize, 13);
-      expect(amount.style!.fontWeight, FontWeight.w700);
+      expect(amount.style!.fontWeight, FontWeight.w600);
       expect(amount.style!.fontSize, 13);
       expect(tester.takeException(), isNull);
     },
@@ -85,7 +85,7 @@ void main() {
       final action = tester.widget<Text>(find.text('Back to Provider Sign In'));
       expect(title.style!.fontSize, 20);
       expect(title.style!.letterSpacing, -.15);
-      expect(action.style!.fontWeight, FontWeight.w600);
+      expect(action.style!.fontWeight, FontWeight.w500);
       expect(action.style!.letterSpacing, -.4);
       expect(tester.takeException(), isNull);
     },

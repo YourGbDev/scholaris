@@ -13,6 +13,7 @@ import 'package:http/http.dart' as http;
 // ignore: depend_on_referenced_packages
 import 'package:http/testing.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'helpers/load_app_fonts.dart';
 import 'package:scholaris/features/auth/presentation/signup_screen.dart';
 import 'package:scholaris/features/auth/presentation/verify_email_screen.dart';
 import 'package:scholaris/shared/theme/app_theme.dart';
@@ -20,8 +21,8 @@ import 'package:scholaris/shared/theme/app_theme.dart';
 void main() {
   const phase = String.fromEnvironment('CAPTURE_PHASE');
   setUpAll(() async {
+    await loadAppFonts();
     for (final entry in {
-      'Geist': 'assets/fonts/geist/Geist-Regular.ttf',
       'MaterialIcons': 'fonts/MaterialIcons-Regular.otf',
     }.entries) {
       await (FontLoader(

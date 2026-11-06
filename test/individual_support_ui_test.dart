@@ -5,6 +5,11 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:scholaris/dev/provider_preview/main.dart' as preview;
 import 'package:scholaris/features/provider/repositories/support_repository.dart';
 
+Finder fieldFor(String label) => find.descendant(
+  of: find.ancestor(of: find.text(label), matching: find.byType(Column)).first,
+  matching: find.byType(TextFormField),
+);
+
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
   for (final width in [360.0, 1280.0]) {
@@ -17,24 +22,27 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
       await tester.pumpWidget(preview.buildApp(individualPreview: true));
       await tester.pumpAndSettle();
-      await tester.tap(
-        find.text(width < 900 ? 'Support' : 'Budget & support').first,
-      );
+      if (width < 900) {
+        await tester.tap(find.byTooltip('Open menu'));
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(find.text('Budget & support').last);
       await tester.pumpAndSettle();
-      expect(find.text('Cycle budget'), findsOneWidget);
+      expect(find.text('Set aside'), findsOneWidget);
       expect(find.text('₱100,000'), findsWidgets);
       expect(
         find.textContaining('No support has been committed'),
         findsOneWidget,
       );
+      await tester.ensureVisible(find.text('Edit budget'));
       await tester.tap(find.text('Edit budget'));
       await tester.pumpAndSettle();
       await tester.enterText(
-        find.widgetWithText(TextFormField, 'Cycle label'),
+        fieldFor('Cycle label'),
         'Semester 1',
       );
       await tester.enterText(
-        find.widgetWithText(TextFormField, 'Amount in pesos'),
+        fieldFor('Amount in pesos'),
         '120000.50',
       );
       await tester.tap(find.text('Save record'));
@@ -59,20 +67,28 @@ void main() {
       // Drive the actual review flow so the approved student appears in the ledger.
       await tester.tap(find.text('Applications').first);
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Review Application & Decide'));
-      await tester.tap(find.text('Review Application & Decide'));
+      await tester.tap(find.text('Sofia Cruz'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Approve Application'));
+      await tester.tap(find.text('Approve').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Approve application'));
       await tester.pumpAndSettle();
       expect(find.textContaining('This approval commits'), findsOneWidget);
-      await tester.tap(find.text('Approve Application').last);
+      await tester.tap(find.text('Approve').last);
+      await tester.pumpAndSettle();
       await tester.pumpAndSettle();
       await repo.recordPayment('app-1', 1000000, 'gcash', 'TEST-001');
       await repo.schedule('app-1', DateTime(2026, 11, 1));
       scope.invalidate(supportLedgerProvider);
+      if (find.text('Budget & support').evaluate().isEmpty) {
+        // The review page is full-width; return to the workspace via the breadcrumb.
+        await tester.tap(find.text('Applications').first);
+        await tester.pumpAndSettle();
+      }
       await tester.tap(find.text('Budget & support').first);
       await tester.pumpAndSettle();
-      expect(find.textContaining('Student confirmed ₱0'), findsOneWidget);
+      expect(find.text('Awaiting student confirmation'), findsOneWidget);
+      expect(find.text('Student confirmed receipt'), findsNothing);
       expect(find.textContaining('Recorded sent:'), findsOneWidget);
       await tester.ensureVisible(find.text('Clear planned date'));
       await tester.tap(find.text('Clear planned date'));
@@ -82,7 +98,7 @@ void main() {
       await tester.tap(find.text('Record payment sent'));
       await tester.pumpAndSettle();
       await tester.enterText(
-        find.widgetWithText(TextFormField, 'Amount in pesos'),
+        fieldFor('Amount in pesos'),
         '999999',
       );
       await tester.tap(find.text('Confirm record'));

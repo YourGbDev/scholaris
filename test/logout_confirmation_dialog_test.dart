@@ -249,6 +249,10 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      // Compact widths keep the sidebar (with Sign out) in a drawer.
+      await tester.tap(find.byTooltip('Open menu'));
+      await tester.pumpAndSettle();
+
       final logoutBtn = find.byTooltip('Sign out');
       expect(logoutBtn, findsOneWidget);
 

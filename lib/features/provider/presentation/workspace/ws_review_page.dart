@@ -786,7 +786,7 @@ class _BodyHead extends StatelessWidget {
         ),
       ),
       if (meta != null)
-        Flexible(child: Text(meta!, textAlign: TextAlign.end, style: WsText.small(WsColors.n400))),
+        ConstrainedBox(constraints: const BoxConstraints(maxWidth: 240), child: Text(meta!, textAlign: TextAlign.end, style: WsText.small(WsColors.n400))),
     ],
   );
 }

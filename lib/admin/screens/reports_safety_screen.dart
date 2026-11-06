@@ -580,17 +580,25 @@ class _ReportRow extends StatelessWidget {
               ],
             );
           }
+          final enlargedText = MediaQuery.textScalerOf(context).scale(14) > 18;
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(child: title),
-                  const SizedBox(width: WsSpace.x3),
-                  badge,
-                ],
-              ),
+              if (enlargedText) ...[
+                // At enlarged text the status pill can be wider than the row,
+                // so it sits under the title instead of beside it.
+                title,
+                const SizedBox(height: WsSpace.x2),
+                Align(alignment: Alignment.centerLeft, child: badge),
+              ] else
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: title),
+                    const SizedBox(width: WsSpace.x3),
+                    badge,
+                  ],
+                ),
               const SizedBox(height: WsSpace.x2),
               Text(
                 'Reporter: $reporterText · $received',

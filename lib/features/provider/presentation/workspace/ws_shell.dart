@@ -96,61 +96,66 @@ class WsSidebar extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 12, 12),
-            child: Row(
-              children: [
-                const ScholarisLogo(
-                  badgeSize: 22,
-                  iconSize: 13,
-                  fontSize: 15,
-                  compact: true,
-                  showWordmark: false,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    'Scholaris',
-                    style: AppTypography.style(
-                      AppTextRole.sectionTitle,
-                      fontSize: 15,
-                      height: 1.2,
-                      letterSpacing: -0.3,
-                      color: WsColors.n950,
-                    ),
-                  ),
-                ),
-                if (onClose != null)
-                  WsIconButton(
-                    icon: Icons.close_rounded,
-                    tooltip: 'Close menu',
-                    onPressed: onClose,
-                  ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: _WorkspaceCard(name: workspaceName, caption: workspaceCaption),
-          ),
-          if (onSearch != null)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
-              child: _SidebarButton(
-                icon: Icons.search_rounded,
-                label: 'Search',
-                muted: true,
-                onTap: onSearch!,
-                trailing: const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [WsKbd('⌘'), SizedBox(width: 2), WsKbd('K')],
-                ),
-              ),
-            ),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
               children: [
+                // Identity, search and navigation scroll together so a short
+                // window (landscape, 200% text) never overflows the sidebar.
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(4, 8, 0, 12),
+                  child: Row(
+                    children: [
+                      const ScholarisLogo(
+                        badgeSize: 22,
+                        iconSize: 13,
+                        fontSize: 15,
+                        compact: true,
+                        showWordmark: false,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Scholaris',
+                          style: AppTypography.style(
+                            AppTextRole.sectionTitle,
+                            fontSize: 15,
+                            height: 1.2,
+                            letterSpacing: -0.3,
+                            color: WsColors.n950,
+                          ),
+                        ),
+                      ),
+                      if (onClose != null)
+                        WsIconButton(
+                          icon: Icons.close_rounded,
+                          tooltip: 'Close menu',
+                          onPressed: onClose,
+                        ),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: EdgeInsets.zero,
+                  child: _WorkspaceCard(
+                    name: workspaceName,
+                    caption: workspaceCaption,
+                  ),
+                ),
+                if (onSearch != null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(0, 10, 0, 0),
+                    child: _SidebarButton(
+                      icon: Icons.search_rounded,
+                      label: 'Search',
+                      muted: true,
+                      onTap: onSearch!,
+                      trailing: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [WsKbd('⌘'), SizedBox(width: 2), WsKbd('K')],
+                      ),
+                    ),
+                  ),
                 for (var s = 0; s < sections.length; s++) ...[
                   if (sections[s].title != null)
                     Padding(
@@ -179,7 +184,9 @@ class WsSidebar extends StatelessWidget {
                       onTap: () => onProgram?.call(p.id),
                       trailing: Text(
                         p.trailing,
-                        style: WsText.tabular(WsText.small(WsColors.n400).copyWith(fontSize: 12)),
+                        style: WsText.tabular(
+                          WsText.small(WsColors.n400).copyWith(fontSize: 12),
+                        ),
                       ),
                     ),
                 ],
@@ -308,10 +315,15 @@ class _NavButton extends StatelessWidget {
     } else if (item.count != null && item.count! > 0) {
       trailing = Text(
         '${item.count}',
-        style: WsText.tabular(WsText.small(WsColors.n400).copyWith(fontSize: 12)),
+        style: WsText.tabular(
+          WsText.small(WsColors.n400).copyWith(fontSize: 12),
+        ),
       );
     } else if (item.tag != null) {
-      trailing = Text(item.tag!, style: WsText.small(WsColors.n400).copyWith(fontSize: 11));
+      trailing = Text(
+        item.tag!,
+        style: WsText.small(WsColors.n400).copyWith(fontSize: 11),
+      );
     }
     return _SidebarButton(
       icon: item.icon,
@@ -354,7 +366,9 @@ class _SidebarButtonState extends State<_SidebarButton> {
     final selected = widget.selected;
     final fg = selected
         ? WsColors.n950
-        : (_hover ? WsColors.n900 : (widget.muted ? WsColors.n500 : WsColors.n600));
+        : (_hover
+              ? WsColors.n900
+              : (widget.muted ? WsColors.n500 : WsColors.n600));
     return Semantics(
       button: true,
       selected: selected,
@@ -486,7 +500,10 @@ class WsShellScaffold extends StatelessWidget {
     final desktop = MediaQuery.sizeOf(context).width >= 900;
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [?banner, Expanded(child: body)],
+      children: [
+        ?banner,
+        Expanded(child: body),
+      ],
     );
     if (desktop) {
       return Scaffold(

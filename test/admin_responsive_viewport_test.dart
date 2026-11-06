@@ -11,6 +11,8 @@ import 'package:scholaris/features/auth/controllers/auth_controller.dart';
 import 'package:scholaris/features/profile/providers/profile_setup_provider.dart';
 import 'package:scholaris/features/profile/repositories/profile_repository.dart';
 import 'package:scholaris/features/scholarships/providers/scholarships_provider.dart';
+import 'package:scholaris/features/provider/presentation/workspace/ws_components.dart';
+import 'package:scholaris/features/provider/presentation/workspace/ws_shell.dart';
 import 'package:scholaris/features/scholarships/repositories/scholarship_repository.dart';
 
 import 'helpers/fake_application_data_source.dart';
@@ -42,6 +44,9 @@ class _FakeAuditLogDataSource implements AuditLogDataSource {
         },
       ];
 }
+
+Finder navItem(String label) =>
+    find.descendant(of: find.byType(WsSidebar), matching: find.text(label));
 
 void main() {
   Widget buildAdminApp() {
@@ -125,224 +130,177 @@ void main() {
     );
   }
 
+  Future<void> openMenu(WidgetTester tester) async {
+    await tester.tap(find.byTooltip('Open menu'));
+    await tester.pumpAndSettle();
+  }
+
+  Finder inDrawer(String label) =>
+      find.descendant(of: find.byType(Drawer), matching: find.text(label));
+
+  /// Shared walk for the two phone widths: drawer navigation, the user feed,
+  /// the create / inspect / edit dialogs and the audit event detail.
+  Future<void> exercisePhoneWorkspace(WidgetTester tester) async {
+    // Compact shell: app bar + menu button, no persistent sidebar.
+    expect(find.byType(AppBar), findsOneWidget);
+    expect(find.byTooltip('Open menu'), findsOneWidget);
+    expect(find.text('Scholaris Admin'), findsOneWidget);
+    expect(find.byType(WsSidebar), findsNothing);
+
+    await openMenu(tester);
+    expect(find.byType(Drawer), findsOneWidget);
+    for (final label in const ['Overview', 'Users', 'Audit log']) {
+      expect(inDrawer(label), findsOneWidget, reason: label);
+    }
+    expect(find.byTooltip('Sign out'), findsOneWidget);
+
+    await tester.tap(inDrawer('Users'));
+    await tester.pumpAndSettle();
+    expect(find.byType(Drawer), findsNothing);
+
+    // Users render as stacked rows on a phone.
+    expect(
+      find.textContaining('accounts across students, providers and admins'),
+      findsOneWidget,
+    );
+    expect(find.text('Admin Viewport Test'), findsOneWidget);
+
+    // Create account dialog (exercises the role and region fields).
+    await tester.tap(find.text('Add user'));
+    await tester.pumpAndSettle();
+    expect(find.byType(WsDialog), findsOneWidget);
+    expect(find.text('Create account'), findsWidgets);
+    await tester.tap(find.widgetWithText(WsButton, 'Cancel'));
+    await tester.pumpAndSettle();
+    expect(find.byType(WsDialog), findsNothing);
+
+    // Inspect a user.
+    await tester.tap(find.text('Admin Viewport Test'));
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: find.byType(WsDialog),
+        matching: find.text('Account ID'),
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    expect(find.byType(WsDialog), findsNothing);
+
+    // Edit role and status through the row menu.
+    await tester.tap(find.byTooltip('User actions').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Edit role / status'));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit role and status'), findsOneWidget);
+    await tester.tap(find.widgetWithText(WsButton, 'Cancel'));
+    await tester.pumpAndSettle();
+    expect(find.byType(WsDialog), findsNothing);
+
+    // Audit log through the drawer.
+    await openMenu(tester);
+    await tester.tap(inDrawer('Audit log'));
+    await tester.pumpAndSettle();
+    expect(find.text('Audit log'), findsWidgets);
+    expect(find.text('user_created'), findsOneWidget);
+    await tester.tap(find.text('user_created'));
+    await tester.pumpAndSettle();
+    expect(find.text('Event ID'), findsOneWidget);
+    expect(find.text('Event details'), findsOneWidget);
+  }
+
   group('Admin Responsive Viewport Tests', () {
-    testWidgets('360x800 narrow mobile renders AppBar drawer trigger, fluid card feeds, and all modals without overflow',
-        (tester) async {
-      tester.view.physicalSize = const Size(360, 800);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
+    testWidgets(
+      '360x800 narrow mobile renders AppBar drawer trigger, stacked rows, and all dialogs without overflow',
+      (tester) async {
+        tester.view.physicalSize = const Size(360, 800);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
 
-      await tester.pumpWidget(buildAdminApp());
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(buildAdminApp());
+        await tester.pumpAndSettle();
+        await exercisePhoneWorkspace(tester);
+        expect(tester.takeException(), isNull);
+      },
+    );
 
-      // Verify mobile AppBar exists with hamburger drawer icon
-      expect(find.byType(AppBar), findsOneWidget);
-      expect(find.byTooltip('Open navigation drawer'), findsOneWidget);
-      expect(find.text('Scholaris Admin'), findsOneWidget);
+    testWidgets(
+      '440x956 standard mobile renders Drawer, stacked rows, and dialogs without overflow',
+      (tester) async {
+        tester.view.physicalSize = const Size(440, 956);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
 
-      // Open drawer
-      await tester.tap(find.byTooltip('Open navigation drawer'));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(buildAdminApp());
+        await tester.pumpAndSettle();
+        await exercisePhoneWorkspace(tester);
+        expect(tester.takeException(), isNull);
+      },
+    );
 
-      expect(find.byType(Drawer), findsOneWidget);
-      expect(find.text('Overview'), findsOneWidget);
-      expect(find.text('Users'), findsOneWidget);
-      expect(find.text('Audit Logs'), findsOneWidget);
+    testWidgets(
+      '1280x800 desktop renders persistent sidebar, wide user table, and inspection dialogs without overflow',
+      (tester) async {
+        tester.view.physicalSize = const Size(1280, 800);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
 
-      // Navigate to Users tab
-      await tester.tap(find.text('Users'));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(buildAdminApp());
+        await tester.pumpAndSettle();
 
-      // Drawer should be closed
-      expect(find.byType(Drawer), findsNothing);
+        // Desktop has no AppBar and no Drawer; the sidebar is persistent.
+        expect(find.byType(AppBar), findsNothing);
+        expect(find.byType(Drawer), findsNothing);
+        expect(find.byType(WsSidebar), findsOneWidget);
+        expect(find.text('Platform administration'), findsOneWidget);
+        expect(find.text('Trust & money'), findsOneWidget);
+        expect(find.text('Platform'), findsOneWidget);
+        expect(find.byTooltip('Sign out'), findsOneWidget);
 
-      // Users tab renders fluid card feed on 360px
-      expect(find.text('User Directory & Access Control'), findsOneWidget);
-      expect(find.byType(Card), findsWidgets);
-      expect(find.text('Admin Viewport Test'), findsOneWidget);
+        await tester.tap(navItem('Users'));
+        await tester.pumpAndSettle();
 
-      // Open Provision Identity modal on 360x800 (exercises all dropdowns including Region)
-      final provisionBtn = find.text('Provision Identity');
-      expect(provisionBtn, findsOneWidget);
-      await tester.tap(provisionBtn);
-      await tester.pumpAndSettle();
-      expect(find.byType(AlertDialog), findsOneWidget);
-      expect(find.text('Provision Platform Identity'), findsOneWidget);
-      await tester.tap(find.text('Cancel'));
-      await tester.pumpAndSettle();
+        // Wide table headers are present.
+        for (final header in const [
+          'User',
+          'Role',
+          'Status',
+          'Affiliation',
+          'Joined',
+        ]) {
+          expect(find.text(header), findsWidgets, reason: header);
+        }
 
-      // Open User Inspect modal on 360x800
-      final inspectDossierBtn = find.text('Inspect Dossier').first;
-      await tester.dragUntilVisible(
-        inspectDossierBtn,
-        find.byType(Scrollable).first,
-        const Offset(0, -200),
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(inspectDossierBtn);
-      await tester.pumpAndSettle();
-      expect(find.byType(AlertDialog), findsOneWidget);
-      expect(find.text('Account ID'), findsOneWidget);
-      await tester.tap(find.text('Close'));
-      await tester.pumpAndSettle();
+        // Inspect a user from the wide table.
+        await tester.tap(find.text('Admin Viewport Test'));
+        await tester.pumpAndSettle();
+        expect(
+          find.descendant(
+            of: find.byType(WsDialog),
+            matching: find.text('Account ID'),
+          ),
+          findsOneWidget,
+        );
+        await tester.tap(find.byTooltip('Close'));
+        await tester.pumpAndSettle();
 
-      // Open Edit Role & Status modal on 360x800 via popup menu
-      final userActionsBtn = find.byTooltip('User actions').first;
-      await tester.dragUntilVisible(
-        userActionsBtn,
-        find.byType(Scrollable).first,
-        const Offset(0, -200),
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(userActionsBtn);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Edit Role / Status'));
-      await tester.pumpAndSettle();
-      expect(find.byType(AlertDialog), findsOneWidget);
-      expect(find.textContaining('Edit Role & Status'), findsOneWidget);
-      await tester.tap(find.text('Cancel'));
-      await tester.pumpAndSettle();
+        // Audit log: wide entries and event detail.
+        await tester.tap(navItem('Audit log'));
+        await tester.pumpAndSettle();
+        expect(find.text('Audit log'), findsWidgets);
+        expect(find.text('user_created'), findsOneWidget);
+        expect(find.text('role_and_status_updated'), findsOneWidget);
 
-      // Open drawer again and navigate to Audit Logs
-      await tester.tap(find.byTooltip('Open navigation drawer'));
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.text('Audit Logs'));
-      await tester.pumpAndSettle();
-
-      // Audit Logs tab renders fluid card feed on 360px
-      expect(find.text('Audit log'), findsWidgets);
-      expect(find.text('user_created'), findsOneWidget);
-
-      // Tap inspect on audit card on 360x800
-      await tester.tap(find.text('user_created'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Event ID'), findsOneWidget);
-    });
-
-    testWidgets('440x956 standard mobile renders Drawer, fluid card feeds, and modals without overflow',
-        (tester) async {
-      tester.view.physicalSize = const Size(440, 956);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-
-      await tester.pumpWidget(buildAdminApp());
-      await tester.pumpAndSettle();
-
-      // Verify mobile AppBar and drawer trigger
-      expect(find.byType(AppBar), findsOneWidget);
-      expect(find.byTooltip('Open navigation drawer'), findsOneWidget);
-
-      // Open drawer and navigate to Users
-      await tester.tap(find.byTooltip('Open navigation drawer'));
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.text('Users'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('User Directory & Access Control'), findsOneWidget);
-      expect(find.byType(Card), findsWidgets);
-
-      // Open Provision Identity modal on 440x956
-      final provisionBtn = find.text('Provision Identity');
-      expect(provisionBtn, findsOneWidget);
-      await tester.tap(provisionBtn);
-      await tester.pumpAndSettle();
-      expect(find.text('Provision Platform Identity'), findsOneWidget);
-      await tester.tap(find.text('Cancel'));
-      await tester.pumpAndSettle();
-
-      // Open User Inspect modal on 440x956
-      final inspectDossierBtn = find.text('Inspect Dossier').first;
-      await tester.dragUntilVisible(
-        inspectDossierBtn,
-        find.byType(Scrollable).first,
-        const Offset(0, -200),
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(inspectDossierBtn);
-      await tester.pumpAndSettle();
-      expect(find.text('Account ID'), findsOneWidget);
-      await tester.tap(find.text('Close'));
-      await tester.pumpAndSettle();
-
-      // Open drawer and navigate to Audit Logs
-      await tester.tap(find.byTooltip('Open navigation drawer'));
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.text('Audit Logs'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Audit log'), findsWidgets);
-      expect(find.text('user_created'), findsOneWidget);
-
-      // Inspect audit log on 440x956
-      await tester.tap(find.text('user_created'));
-      await tester.pumpAndSettle();
-      expect(find.text('Event ID'), findsOneWidget);
-    });
-
-    testWidgets('1280x800 desktop renders persistent 220px sidebar, wide tables, and inspection modals without overflow',
-        (tester) async {
-      tester.view.physicalSize = const Size(1280, 800);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-
-      await tester.pumpWidget(buildAdminApp());
-      await tester.pumpAndSettle();
-
-      // Desktop has no AppBar and no Drawer
-      expect(find.byType(AppBar), findsNothing);
-      expect(find.byType(Drawer), findsNothing);
-
-      // Sidebar is persistent
-      expect(find.text('Review & oversight'), findsOneWidget);
-      expect(find.text('Platform records'), findsOneWidget);
-      expect(find.text('Activity & settings'), findsOneWidget);
-      expect(find.text('Platform administration'), findsWidgets);
-
-      // Switch to Users tab
-      await tester.tap(find.text('Users'));
-      await tester.pumpAndSettle();
-
-      // Wide table headers are present
-      expect(find.text('IDENTITY & INSTITUTIONAL REGISTRY'), findsOneWidget);
-      expect(find.text('ACCESS ROLE'), findsOneWidget);
-      expect(find.text('STATUS & VERIFICATION'), findsOneWidget);
-      expect(find.text('ACTIONS'), findsOneWidget);
-
-      // Inspect first user in desktop table
-      final inspectBtn = find.text('Inspect').first;
-      await tester.dragUntilVisible(
-        inspectBtn,
-        find.byType(Scrollable).first,
-        const Offset(0, -200),
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(inspectBtn);
-      await tester.pumpAndSettle();
-      expect(find.descendant(of: find.byType(AlertDialog), matching: find.text('Account ID')), findsOneWidget);
-      await tester.tap(find.text('Close'));
-      await tester.pumpAndSettle();
-
-      // Switch to Audit Logs tab
-      await tester.tap(find.text('Audit Logs'));
-      await tester.pumpAndSettle();
-
-      // Wide audit log entries are present
-      expect(find.text('Audit log'), findsWidgets);
-      expect(find.text('user_created'), findsOneWidget);
-      expect(find.text('role_and_status_updated'), findsOneWidget);
-
-      // Inspect first audit log in desktop table
-      await tester.tap(find.text('user_created'));
-      await tester.pumpAndSettle();
-      expect(find.text('Event ID'), findsOneWidget);
-      expect(find.text('Event details'), findsOneWidget);
-    });
+        await tester.tap(find.text('user_created'));
+        await tester.pumpAndSettle();
+        expect(find.text('Event ID'), findsOneWidget);
+        expect(find.text('Event details'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 }

@@ -29,12 +29,13 @@ void main() {
           matching: find.byType(RichText),
         ),
       );
-      final standard = rendered('diagnostic-standard-700').text as TextSpan;
-      expect(standard.style!.fontWeight, FontWeight.w700);
+      final standard = rendered('diagnostic-standard-screenTitle').text as TextSpan;
+      // System Bold Text is an accessibility exception: Flutter bolds to w700.
+      expect(standard.style!.fontWeight, bold ? FontWeight.w700 : FontWeight.w600);
       final control = tester.widget<RichText>(
-        find.byKey(const ValueKey('diagnostic-direct-700')),
+        find.byKey(const ValueKey('diagnostic-direct-screenTitle')),
       );
-      expect((control.text as TextSpan).style!.fontWeight, FontWeight.w700);
+      expect((control.text as TextSpan).style!.fontWeight, FontWeight.w600);
       expect(control.textScaler.scale(16), 19.2);
       expect(
         MediaQuery.boldTextOf(

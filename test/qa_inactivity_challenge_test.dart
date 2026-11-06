@@ -308,22 +308,19 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      // Compact widths keep navigation in a drawer.
+      await tester.tap(find.byTooltip('Open menu'));
+      await tester.pumpAndSettle();
       // Navigate to Applications tab to inspect incoming applications KPI cards
       await tester.tap(find.text('Applications').first);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Application summary'));
-      await tester.pumpAndSettle();
-
+      // The redesigned Applications page replaced the KPI summary cards with
+      // filter segments; the honest approved/awarded segment must be present
+      // and the legacy 'Confirmed Awardees' wording must stay eliminated.
       final hasLegacyTitle = find.text('Confirmed Awardees').evaluate().isNotEmpty;
-      final hasUpdatedTitle = find.text('Approved / Awarded').evaluate().isNotEmpty;
-
-      if (hasLegacyTitle) {
-        debugPrint('[BASELINE REPRODUCTION] Legacy KPI card title "Confirmed Awardees" detected on baseline 4145458');
-      } else {
-        debugPrint('[DELIVERED UI VERIFIED] Honest KPI title "Approved / Awarded" detected: $hasUpdatedTitle');
-      }
+      final hasApprovedSegment = find.text('Approved').evaluate().isNotEmpty;
       expect(hasLegacyTitle, isFalse, reason: 'Confirmed Awardees title must be eliminated');
-      expect(hasUpdatedTitle, isTrue, reason: 'Approved / Awarded title must be present');
+      expect(hasApprovedSegment, isTrue, reason: 'Approved segment must be present');
     });
   });
 

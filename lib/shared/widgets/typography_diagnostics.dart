@@ -139,7 +139,7 @@ class TypographyDiagnostics extends StatelessWidget {
             Text(
               '${AppTypography.familyFor(16)} ${AppTypography.weightFor(role).value} • Scholarship',
               key: ValueKey(
-                'diagnostic-standard-${AppTypography.weightFor(role).value}',
+                'diagnostic-standard-${role.name}',
               ),
               style: AppTypography.style(
                 role,
@@ -169,7 +169,7 @@ class TypographyDiagnostics extends StatelessWidget {
           ])
             RichText(
               key: ValueKey(
-                'diagnostic-direct-${AppTypography.weightFor(role).value}',
+                'diagnostic-direct-${role.name}',
               ),
               textScaler: media.textScaler,
               textDirection: Directionality.of(context),

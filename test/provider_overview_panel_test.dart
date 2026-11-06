@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:scholaris/dev/provider_preview/main.dart' as preview;
 import 'package:scholaris/features/provider/presentation/widgets/provider_overview_panel.dart';
 import 'package:scholaris/features/scholarships/models/scholarship.dart';
 
@@ -39,32 +40,21 @@ void main() {
     testWidgets(
       'individual welcome stays separate from review priority at $size',
       (tester) async {
-        await tester.binding.setSurfaceSize(Size(size.$1, 1000));
-        addTearDown(() => tester.binding.setSurfaceSize(null));
-        var reviewed = false;
-        await tester.pumpWidget(
-          MaterialApp(
-            builder: (context, child) => MediaQuery(
-              data: MediaQuery.of(context)
-                  .copyWith(textScaler: TextScaler.linear(size.$2)),
-              child: child!,
-            ),
-            home: Scaffold(
-              body: ProviderOverviewPanel(
-                name: 'Elena',
-                individual: true,
-                scholarships: const [],
-                applicationCount: 3,
-                pendingCount: 3,
-                onApplications: () => reviewed = true,
-                onScholarships: () {},
-              ),
-            ),
-          ),
-        );
+        tester.view.physicalSize = Size(size.$1, 1000);
+        tester.view.devicePixelRatio = 1;
+        tester.platformDispatcher.textScaleFactorTestValue = size.$2;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await tester.pumpWidget(preview.buildApp(individualPreview: true));
         await tester.pumpAndSettle();
-        final mascot = find.image(
-          const AssetImage('assets/mascots/greetings/ari.png'),
+        final mascot = find.byWidgetPredicate(
+          (w) =>
+              w is Image &&
+              w.image is AssetImage &&
+              (w.image as AssetImage).assetName.startsWith(
+                'assets/mascots/greetings/',
+              ),
         );
         expect(mascot, findsOneWidget);
         expect(
@@ -73,14 +63,24 @@ void main() {
           ),
           findsNothing,
         );
-        expect(find.text('Hi, Elena'), findsOneWidget);
-        expect(
-          tester.getRect(mascot).bottom,
-          lessThan(tester.getRect(find.text('3 applications to review')).top),
+        final greeting = find.byWidgetPredicate(
+          (w) =>
+              w is Text &&
+              RegExp(r'^Good (morning|afternoon|evening), Elena$')
+                  .hasMatch(w.data ?? ''),
         );
-        await tester.ensureVisible(find.text('Review applications'));
-        await tester.tap(find.text('Review applications'));
-        expect(reviewed, isTrue);
+        expect(greeting, findsOneWidget);
+        // The welcome and the review priority are separate blocks.
+        expect(find.text('Needs attention'), findsOneWidget);
+        expect(
+          tester.getRect(greeting).bottom,
+          lessThanOrEqualTo(tester.getRect(find.text('Needs attention')).top),
+        );
+        final review = find.text('Review applications');
+        await tester.ensureVisible(review);
+        await tester.tap(review);
+        await tester.pumpAndSettle();
+        expect(find.text('Record a decision'), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );

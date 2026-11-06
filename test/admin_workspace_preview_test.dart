@@ -4,16 +4,17 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:scholaris/dev/admin_preview/main.dart' as preview;
 import 'package:scholaris/admin/screens/platform_overview_screen.dart';
 import 'package:scholaris/admin/screens/reports_safety_screen.dart';
+import 'package:scholaris/features/provider/presentation/workspace/ws_shell.dart';
 
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
   for (final width in [320.0, 360.0, 1280.0]) {
     for (final destination in [
       'Users',
-      'Scholarships',
-      'Student applications',
-      'Payment records',
-      'Audit Logs',
+      'Programs',
+      'Applications',
+      'Payments',
+      'Audit log',
     ]) {
       testWidgets('records reflow at $width with enlarged text: $destination', (
         tester,
@@ -27,11 +28,33 @@ void main() {
         await tester.pumpWidget(preview.buildAdminPreview());
         await tester.pumpAndSettle();
         if (width < 768) {
-          await tester.tap(find.byTooltip('Open navigation drawer'));
+          await tester.tap(find.byTooltip('Open menu'));
           await tester.pumpAndSettle();
         }
-        final target = find.text(destination).first;
+        final inSidebar = find.descendant(
+          of: find.byType(WsSidebar),
+          matching: find.text(destination),
+        );
+        final target = inSidebar.first;
+        if (inSidebar.hitTestable().evaluate().isEmpty) {
+          // The sidebar list is lazy and the footer covers its tail; at 200%
+          // text lower entries must be scrolled into the hit-testable area.
+          await tester.scrollUntilVisible(
+            find.descendant(
+              of: find.byType(WsSidebar),
+              matching: find.text(destination),
+            ),
+            100,
+            scrollable: find
+                .descendant(
+                  of: find.byType(WsSidebar),
+                  matching: find.byType(Scrollable),
+                )
+                .first,
+          );
+        }
         await tester.ensureVisible(target);
+        await tester.pumpAndSettle();
         await tester.tap(target);
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
@@ -79,7 +102,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Reports & safety'), findsWidgets);
         await tester.scrollUntilVisible(
-          find.text('Bright Futures Scholarship'),
+          find.textContaining('Bright Futures Scholarship').first,
           200,
           scrollable: find
               .descendant(
@@ -89,7 +112,7 @@ void main() {
               .first,
         );
         await tester.pumpAndSettle();
-        expect(find.text('Bright Futures Scholarship'), findsOneWidget);
+        expect(find.textContaining('Bright Futures Scholarship'), findsWidgets);
         expect(tester.takeException(), isNull);
       },
     );

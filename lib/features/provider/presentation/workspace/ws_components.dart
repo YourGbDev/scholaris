@@ -573,8 +573,11 @@ class WsSectionHeader extends StatelessWidget {
             child: Text(title, style: WsText.section()),
           ),
         ),
+        // Trailing items keep their natural width (capped) so the title, not
+        // the trailing text, absorbs the free space.
         if (meta != null)
-          Flexible(
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 200),
             child: Text(
               meta!,
               textAlign: TextAlign.end,
@@ -582,7 +585,10 @@ class WsSectionHeader extends StatelessWidget {
             ),
           ),
         if (actionLabel != null)
-          Flexible(child: WsLink(label: actionLabel!, onTap: onAction)),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 200),
+            child: WsLink(label: actionLabel!, onTap: onAction),
+          ),
       ],
     ),
   );

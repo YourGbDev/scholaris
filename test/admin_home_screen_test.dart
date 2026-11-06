@@ -13,6 +13,7 @@ import 'package:scholaris/features/applications/providers/applications_provider.
 import 'package:scholaris/features/applications/repositories/application_repository.dart';
 import 'package:scholaris/features/auth/controllers/auth_controller.dart';
 import 'package:scholaris/features/profile/providers/profile_setup_provider.dart';
+import 'package:scholaris/features/provider/presentation/workspace/ws_shell.dart';
 import 'package:scholaris/features/profile/repositories/profile_repository.dart';
 import 'package:scholaris/features/provider/data/provider_verification_repository.dart';
 import 'package:scholaris/features/provider/models/provider_verification.dart';
@@ -53,6 +54,7 @@ class FakeProviderVerificationRepository
       );
 
   final List<ProviderVerification> _items;
+  List<ProviderVerification> get items => List.unmodifiable(_items);
 
   @override
   Future<List<ProviderVerification>> fetchAllVerifications() async =>
@@ -130,8 +132,22 @@ class FakeProviderVerificationRepository
   }) async => '$userId/$fileName';
 }
 
+/// 1280x800 logical pixels at DPR 1 so the persistent desktop sidebar shows
+/// (setSurfaceSize keeps the default 3x pixel ratio and would pick the drawer).
+void useDesktopViewport(WidgetTester tester) {
+  tester.view.physicalSize = const Size(1280, 800);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+}
+
+/// A destination in the persistent sidebar (labels such as 'Applications' also
+/// appear as metric labels on the overview).
+Finder navItem(String label) =>
+    find.descendant(of: find.byType(WsSidebar), matching: find.text(label));
+
 void main() {
-  Widget buildApp({int? initialTab}) {
+  Widget buildApp({int? initialTab, FakeProviderVerificationRepository? verifications}) {
     return ProviderScope(
       overrides: [
         currentUserIdProvider.overrideWithValue('admin-1'),
@@ -161,7 +177,7 @@ void main() {
           ),
         ),
         providerVerificationRepositoryProvider.overrideWithValue(
-          FakeProviderVerificationRepository(),
+          verifications ?? FakeProviderVerificationRepository(),
         ),
         platformOverviewDataProvider.overrideWith(
           (ref) => const PlatformOverviewData(
@@ -212,38 +228,44 @@ void main() {
   }
 
   group('AdminHomeScreen', () {
-    testWidgets('renders Scholaris Admin title and Sign out button', (
+    testWidgets('renders the admin workspace identity and Sign out button', (
       tester,
     ) async {
-      await tester.binding.setSurfaceSize(const Size(1280, 800));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
+      useDesktopViewport(tester);
       await tester.pumpWidget(buildApp());
       await tester.pumpAndSettle();
 
-      expect(find.text('Scholaris Admin'), findsWidgets);
-      expect(find.widgetWithText(TextButton, 'Sign out'), findsOneWidget);
+      expect(find.text('Platform administration'), findsOneWidget);
+      expect(find.text('Super admin'), findsWidgets);
+      expect(find.byTooltip('Sign out'), findsOneWidget);
     });
 
-    testWidgets('renders seven navigation destinations', (tester) async {
-      await tester.binding.setSurfaceSize(const Size(1280, 800));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
+    testWidgets('renders every super-admin navigation destination', (tester) async {
+      useDesktopViewport(tester);
       await tester.pumpWidget(buildApp());
       await tester.pumpAndSettle();
 
-      expect(find.text('Overview'), findsOneWidget);
-      expect(find.text('Scholarships'), findsOneWidget);
-      expect(find.text('Provider approvals'), findsOneWidget);
-      expect(find.text('Student applications'), findsOneWidget);
-      expect(find.text('Users'), findsOneWidget);
-      expect(find.text('Analytics'), findsOneWidget);
-      expect(find.text('Audit log'), findsOneWidget);
+      for (final label in const [
+        'Overview',
+        'Providers',
+        'Users',
+        'Programs',
+        'Applications',
+        'Reports & safety',
+        'Payments',
+        'Audit log',
+        'Analytics',
+        'Backups',
+        'Settings',
+      ]) {
+        expect(navItem(label), findsOneWidget, reason: label);
+      }
     });
 
     testWidgets('overview tab displays metrics and pipeline sections', (
       tester,
     ) async {
-      await tester.binding.setSurfaceSize(const Size(1280, 800));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
+      useDesktopViewport(tester);
       await tester.pumpWidget(buildApp());
       await tester.pumpAndSettle();
 
@@ -256,12 +278,11 @@ void main() {
     testWidgets(
       'switching to Scholarships tab renders catalog with search and chips',
       (tester) async {
-        await tester.binding.setSurfaceSize(const Size(1280, 800));
-        addTearDown(() => tester.binding.setSurfaceSize(null));
+        useDesktopViewport(tester);
         await tester.pumpWidget(buildApp());
         await tester.pumpAndSettle();
 
-        await tester.tap(find.text('Programs'));
+        await tester.tap(navItem('Programs'));
         await tester.pumpAndSettle();
 
         expect(find.text('Export CSV'), findsOneWidget);
@@ -277,27 +298,25 @@ void main() {
     testWidgets('switching to Providers tab renders verification queue', (
       tester,
     ) async {
-      await tester.binding.setSurfaceSize(const Size(1280, 800));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
+      useDesktopViewport(tester);
       await tester.pumpWidget(buildApp());
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Provider approvals'));
+      await tester.tap(navItem('Providers'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Provider approvals'), findsWidgets);
+      expect(find.text('Providers'), findsWidgets);
       expect(find.text('DOST-SEI'), findsOneWidget);
     });
 
     testWidgets('switching to Applicants tab renders student directory', (
       tester,
     ) async {
-      await tester.binding.setSurfaceSize(const Size(1280, 800));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
+      useDesktopViewport(tester);
       await tester.pumpWidget(buildApp());
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Applications'));
+      await tester.tap(navItem('Applications'));
       await tester.pumpAndSettle();
 
       expect(find.textContaining('student application'), findsOneWidget);
@@ -306,26 +325,28 @@ void main() {
     testWidgets('switching to Users tab renders user management', (
       tester,
     ) async {
-      await tester.binding.setSurfaceSize(const Size(1280, 800));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
+      useDesktopViewport(tester);
       await tester.pumpWidget(buildApp());
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Users'));
+      await tester.tap(navItem('Users'));
       await tester.pumpAndSettle();
 
-      expect(find.text('User Directory & Access Control'), findsOneWidget);
+      expect(
+        find.textContaining('accounts across students, providers and admins'),
+        findsOneWidget,
+      );
+      expect(find.text('Add user'), findsOneWidget);
     });
 
     testWidgets('switching to Analytics tab renders platform analytics', (
       tester,
     ) async {
-      await tester.binding.setSurfaceSize(const Size(1280, 800));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
+      useDesktopViewport(tester);
       await tester.pumpWidget(buildApp());
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Analytics'));
+      await tester.tap(navItem('Analytics'));
       await tester.pumpAndSettle();
 
       expect(find.text('Reports & Analytics'), findsOneWidget);
@@ -334,34 +355,31 @@ void main() {
     testWidgets('switching to Audit Logs tab renders system audit ledger', (
       tester,
     ) async {
-      await tester.binding.setSurfaceSize(const Size(1280, 800));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
+      useDesktopViewport(tester);
       await tester.pumpWidget(buildApp());
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Audit Logs'));
+      await tester.tap(navItem('Audit log'));
       await tester.pumpAndSettle();
 
       expect(find.text('Audit log'), findsWidgets);
     });
 
-    testWidgets('initialTab 2 lands directly on Provider approvals for demo rehearsal', (
+    testWidgets('initialTab 2 lands directly on Providers for demo rehearsal', (
       tester,
     ) async {
-      await tester.binding.setSurfaceSize(const Size(1280, 800));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
+      useDesktopViewport(tester);
       await tester.pumpWidget(buildApp(initialTab: 2));
       await tester.pumpAndSettle();
 
-      expect(find.text('Provider approvals'), findsWidgets);
+      expect(find.text('Providers'), findsWidgets);
       expect(find.text('DOST-SEI'), findsOneWidget);
     });
 
     testWidgets('initialTab 9 lands directly on Reports and safety for demo rehearsal', (
       tester,
     ) async {
-      await tester.binding.setSurfaceSize(const Size(1280, 800));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
+      useDesktopViewport(tester);
       await tester.pumpWidget(buildApp(initialTab: 9));
       await tester.pumpAndSettle();
 
@@ -371,16 +389,15 @@ void main() {
     testWidgets(
       'tapping Review provider shows accreditation dialog and close dismisses dialog',
       (tester) async {
-        await tester.binding.setSurfaceSize(const Size(1280, 800));
-        addTearDown(() => tester.binding.setSurfaceSize(null));
+        useDesktopViewport(tester);
         await tester.pumpWidget(buildApp());
         await tester.pumpAndSettle();
 
-        await tester.tap(find.text('Provider approvals'));
+        await tester.tap(navItem('Providers'));
         await tester.pumpAndSettle();
 
-        // Find the unverified provider review button
-        final reviewBtn = find.text('Review').first;
+        // Open the pending provider from the queue
+        final reviewBtn = find.byKey(const ValueKey('review-prov-1'));
         expect(reviewBtn, findsOneWidget);
         await tester.ensureVisible(reviewBtn);
         await tester.tap(reviewBtn);
@@ -388,7 +405,7 @@ void main() {
 
         // Verify review pane appeared
         expect(find.byKey(const ValueKey('provider-review-pane')), findsOneWidget);
-        expect(find.text('Organization review'), findsOneWidget);
+        expect(find.textContaining('Organization review'), findsOneWidget);
 
         // Tap close button
         final closeBtn = find.byTooltip('Back to queue');
@@ -396,25 +413,25 @@ void main() {
         await tester.tap(closeBtn);
         await tester.pumpAndSettle();
 
-        // Review pane dismissed and provider review button still exists
+        // Review pane dismissed and the provider is still in the queue
         expect(find.byKey(const ValueKey('provider-review-pane')), findsNothing);
-        expect(find.text('Review'), findsOneWidget);
+        expect(find.byKey(const ValueKey('review-prov-1')), findsOneWidget);
       },
     );
 
     testWidgets(
-      'tapping Review and confirming Approve & Accredit verifies provider',
+      'tapping Review and confirming Approve records the decision for the provider',
       (tester) async {
-        await tester.binding.setSurfaceSize(const Size(1280, 800));
-        addTearDown(() => tester.binding.setSurfaceSize(null));
-        await tester.pumpWidget(buildApp());
+        useDesktopViewport(tester);
+        final repo = FakeProviderVerificationRepository();
+        await tester.pumpWidget(buildApp(verifications: repo));
         await tester.pumpAndSettle();
 
-        await tester.tap(find.text('Provider approvals'));
+        await tester.tap(navItem('Providers'));
         await tester.pumpAndSettle();
 
-        // Find the unverified provider review button
-        final reviewBtn = find.text('Review').first;
+        // Open the pending provider from the queue
+        final reviewBtn = find.byKey(const ValueKey('review-prov-1'));
         expect(reviewBtn, findsOneWidget);
         await tester.ensureVisible(reviewBtn);
         await tester.tap(reviewBtn);
@@ -422,7 +439,7 @@ void main() {
 
         // Verify review pane appeared
         expect(find.byKey(const ValueKey('provider-review-pane')), findsOneWidget);
-        expect(find.text('Organization review'), findsOneWidget);
+        expect(find.textContaining('Organization review'), findsOneWidget);
 
         await tester.enterText(
           find.widgetWithText(TextField, 'Review note (required)'),
@@ -439,13 +456,20 @@ void main() {
         await tester.pumpAndSettle();
 
         await tester.tap(find.text('Confirm Approve'));
-        await tester.pumpAndSettle();
-        // The request completed; the repository does not return a verified record.
+        // Pump only briefly: the confirmation toast auto-dismisses.
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
         expect(find.byKey(const ValueKey('provider-review-pane')), findsNothing);
         expect(
-          find.textContaining('Decision recorded: APPROVED for DOST-SEI'),
+          find.text('Decision recorded: Approved for DOST-SEI.'),
           findsOneWidget,
         );
+        await tester.pumpAndSettle();
+        // The decision was actually written through the repository.
+        final saved = repo.items.single;
+        expect(saved.status, 'approved');
+        expect(saved.reviewedBy, 'admin-1');
+        expect(saved.reviewNote, 'Documents reviewed and identity checked.');
       },
     );
   });

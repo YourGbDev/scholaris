@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:scholaris/dev/provider_preview/main.dart' as preview;
 import 'package:scholaris/features/admin/presentation/admin_theme.dart';
+import 'package:scholaris/features/provider/presentation/workspace/ws_components.dart';
+import 'package:scholaris/features/provider/presentation/workspace/ws_tokens.dart';
 import 'package:scholaris/features/provider/presentation/org/org_provider_theme.dart';
 
 void main() {
@@ -21,19 +23,54 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.text('Applications').first);
         await tester.pumpAndSettle();
-        final chip = find
-            .byWidgetPredicate((w) => w is ChoiceChip || w is FilterChip)
-            .first;
-        final theme = Theme.of(tester.element(chip)).chipTheme;
-        final selected =
-            theme.color?.resolve({WidgetState.selected}) ?? theme.selectedColor;
-        expect(selected, const Color(0xFF25282A));
-        expect(theme.backgroundColor, Colors.white);
+
+        // Filters are WsSegmented controls, not seeded Material chips.
+        expect(find.byType(ChoiceChip), findsNothing);
+        expect(find.byType(FilterChip), findsNothing);
+        final segmented = find.byWidgetPredicate((w) => w is WsSegmented).first;
+        expect(segmented, findsOneWidget);
+
+        // Neutral track.
+        final track = tester.widget<Container>(
+          find
+              .descendant(of: segmented, matching: find.byType(Container))
+              .first,
+        );
+        expect((track.decoration! as BoxDecoration).color, WsColors.n100);
+
+        // Exactly one segment carries the visible selection: a white raised
+        // surface (shadow) that is neither pastel nor brand coloured.
+        final surfaces = tester
+            .widgetList<AnimatedContainer>(
+              find.descendant(
+                of: segmented,
+                matching: find.byType(AnimatedContainer),
+              ),
+            )
+            .map((c) => c.decoration! as BoxDecoration)
+            .toList();
+        final selected = surfaces.where((d) => d.color == Colors.white);
+        expect(selected, hasLength(1));
+        expect(selected.single.boxShadow, isNotEmpty);
+        expect(
+          surfaces.where((d) => d.color != Colors.white).every(
+                (d) => d.color == Colors.transparent,
+              ),
+          isTrue,
+        );
+        final selectedSemantics = find.descendant(
+          of: segmented,
+          matching: find.byWidgetPredicate(
+            (w) => w is Semantics && w.properties.selected == true,
+          ),
+        );
+        expect(selectedSemantics, findsOneWidget);
+
         if (individual) {
           final tablePanels = tester
               .widgetList<Container>(
                 find.ancestor(
-                  of: find.text('GWA 1.30'),
+                  of: find.textContaining('GWA 1.30'),
                   matching: find.byType(Container),
                 ),
               )
@@ -60,7 +97,7 @@ void main() {
     final panels = tester
         .widgetList<Container>(
           find.ancestor(
-            of: find.text('Safer ways to support students'),
+            of: find.text('Choose traceable ways to pay'),
             matching: find.byType(Container),
           ),
         )

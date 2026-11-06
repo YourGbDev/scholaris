@@ -242,65 +242,78 @@ class WsSelect<T> extends StatelessWidget {
   final double? width;
 
   @override
-  Widget build(BuildContext context) => ConstrainedBox(
-    constraints: BoxConstraints(
-      minHeight: 32,
-      minWidth: width ?? 0,
-      maxWidth: width ?? double.infinity,
-    ),
-    child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(WsRadius.control),
-        border: Border.all(color: WsColors.n200),
-        boxShadow: kWsControlShadow,
+  Widget build(BuildContext context) {
+    // Fixed widths grow with the user's text size so labels never clip.
+    final scaled = width == null
+        ? null
+        : MediaQuery.textScalerOf(context).scale(width!);
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        minHeight: 32,
+        minWidth: scaled ?? 0,
+        maxWidth: scaled ?? double.infinity,
       ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<T>(
-          value: value,
-          isDense: true,
-          isExpanded: true,
-          dropdownColor: Colors.white,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          color: Colors.white,
           borderRadius: BorderRadius.circular(WsRadius.control),
-          icon: const Icon(
-            Icons.expand_more_rounded,
-            size: 16,
-            color: WsColors.n400,
-          ),
-          style: WsText.body(WsColors.n900),
-          focusColor: Colors.transparent,
-          items: [
-            for (final o in options)
-              DropdownMenuItem<T>(
-                value: o.$1,
-                child: Text(
-                  o.$2,
-                  overflow: TextOverflow.ellipsis,
-                  style: WsText.body(WsColors.n900),
-                ),
-              ),
-          ],
-          selectedItemBuilder: (_) => [
-            for (final o in options)
-              Row(
-                children: [
-                  Text('$label  ', style: WsText.body(WsColors.n500)),
-                  Flexible(
-                    child: Text(
-                      o.$2,
-                      overflow: TextOverflow.ellipsis,
-                      style: WsText.body(WsColors.n900),
-                    ),
+          border: Border.all(color: WsColors.n200),
+          boxShadow: kWsControlShadow,
+        ),
+        child: DropdownButtonHideUnderline(
+          child: DropdownButton<T>(
+            value: value,
+            isDense: true,
+            isExpanded: true,
+            dropdownColor: Colors.white,
+            borderRadius: BorderRadius.circular(WsRadius.control),
+            icon: const Icon(
+              Icons.expand_more_rounded,
+              size: 16,
+              color: WsColors.n400,
+            ),
+            style: WsText.body(WsColors.n900),
+            focusColor: Colors.transparent,
+            items: [
+              for (final o in options)
+                DropdownMenuItem<T>(
+                  value: o.$1,
+                  child: Text(
+                    o.$2,
+                    overflow: TextOverflow.ellipsis,
+                    style: WsText.body(WsColors.n900),
                   ),
-                ],
-              ),
-          ],
-          onChanged: (v) {
-            if (v != null) onChanged(v);
-          },
+                ),
+            ],
+            selectedItemBuilder: (_) => [
+              for (final o in options)
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        '$label  ',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: WsText.body(WsColors.n500),
+                      ),
+                    ),
+                    Flexible(
+                      child: Text(
+                        o.$2,
+                        overflow: TextOverflow.ellipsis,
+                        style: WsText.body(WsColors.n900),
+                      ),
+                    ),
+                  ],
+                ),
+            ],
+            onChanged: (v) {
+              if (v != null) onChanged(v);
+            },
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

@@ -100,6 +100,45 @@ void main() {
     );
   }
 
+  /// Shared checks: Home leads with the review task, Applications lists the
+  /// queue with status segments, and Reports exposes the CSV export.
+  Future<void> expectConsoleWorks(WidgetTester tester) async {
+    final texts = tester
+        .widgetList<Text>(find.byType(Text))
+        .map((t) => t.data)
+        .join(' | ');
+    expect(find.text('Continue reviewing'), findsOneWidget, reason: texts);
+    expect(find.text('Organization Admin'), findsWidgets);
+    await tester.tap(find.text('Applications').first);
+    await tester.pumpAndSettle();
+    expect(find.text('1 application received · 0 awaiting decision'), findsOneWidget);
+    expect(find.text('New Grant'), findsNothing);
+    expect(find.byTooltip('Sign out'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byTooltip('Sign out'),
+        matching: find.byIcon(Icons.logout_rounded),
+      ),
+      findsOneWidget,
+    );
+
+    // Status segments replace the old KPI cards.
+    expect(find.text('All'), findsWidgets);
+    expect(find.text('Awaiting endorsement'), findsWidgets);
+    expect(find.text('Awaiting decision'), findsOneWidget);
+    expect(find.text('Approved'), findsOneWidget);
+    expect(find.text('Confirmed Awardees'), findsNothing);
+
+    // Applicant data
+    expect(find.text('Sofia Cruz'), findsOneWidget);
+    expect(find.byTooltip('Review application'), findsOneWidget);
+    await tester.tap(find.text('Reports').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Monitor application status, compare programs, and track review progress.'), findsOneWidget);
+    expect(find.text('Copy report (CSV)'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  }
+
   testWidgets('OrgProviderShell renders at 1920x1080 desktop width', (
     tester,
   ) async {
@@ -109,37 +148,7 @@ void main() {
 
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
-
-    // Top bar and workspace
-    expect(
-      find.text('Organization overview'),
-      findsOneWidget,
-      reason: tester
-          .widgetList<Text>(find.byType(Text))
-          .map((t) => t.data)
-          .join(' | '),
-    );
-    await tester.tap(find.text('Applications').first);
-    await tester.pumpAndSettle();
-    expect(find.text('Incoming Applications'), findsOneWidget);
-    expect(find.text('New Grant'), findsNothing);
-    expect(find.byIcon(Icons.logout_rounded), findsOneWidget);
-
-    // KPI cards
-    await tester.tap(find.text('Application summary'));
-    await tester.pumpAndSettle();
-    expect(find.text('Total Intake'), findsOneWidget);
-    expect(find.text('Under Review'), findsOneWidget);
-    expect(find.text('Approved / Awarded'), findsWidgets);
-    expect(find.text('Confirmed Awardees'), findsNothing);
-
-    // Applicant data
-    expect(find.text('Sofia Cruz'), findsOneWidget);
-    expect(find.byTooltip('Review application'), findsOneWidget);
-    await tester.tap(find.text('Analytics').first);
-    await tester.pumpAndSettle();
-    expect(find.text('Application analytics'), findsOneWidget);
-    expect(find.text('Copy report (CSV)'), findsOneWidget);
+    await expectConsoleWorks(tester);
   });
 
   testWidgets(
@@ -151,27 +160,12 @@ void main() {
 
       await tester.pumpWidget(buildApp());
       await tester.pumpAndSettle();
-
-      expect(
-        find.text('Organization overview'),
-        findsOneWidget,
-        reason: tester
-            .widgetList<Text>(find.byType(Text))
-            .map((t) => t.data)
-            .join(' | '),
-      );
-      await tester.tap(find.text('Applications').first);
-      await tester.pumpAndSettle();
-      expect(find.text('Incoming Applications'), findsOneWidget);
-      expect(find.text('Organization workspace'), findsOneWidget);
-      expect(find.text('New Grant'), findsNothing);
-      expect(find.text('Sofia Cruz'), findsOneWidget);
-      expect(find.byTooltip('Review application'), findsOneWidget);
+      await expectConsoleWorks(tester);
     },
   );
 
   testWidgets(
-    'OrgProviderShell renders at 1280x800 desktop console viewport with Approved / Awarded KPI',
+    'OrgProviderShell renders at 1280x800 desktop console viewport with enlarged text',
     (tester) async {
       tester.view.physicalSize = const Size(1280, 800);
       tester.view.devicePixelRatio = 1.0;
@@ -187,27 +181,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-
-      expect(find.text('Organization overview'), findsOneWidget);
-      await tester.tap(find.text('Applications').first);
-      await tester.pumpAndSettle();
-
-      expect(find.text('Incoming Applications'), findsOneWidget);
-      expect(find.text('Organization workspace'), findsOneWidget);
-      expect(find.text('New Grant'), findsNothing);
-
-      // KPI cards
-      await tester.tap(find.text('Application summary'));
-      await tester.pumpAndSettle();
-      expect(find.text('Total Intake'), findsOneWidget);
-      expect(find.text('Under Review'), findsOneWidget);
-      expect(find.text('Approved / Awarded'), findsWidgets);
-      expect(find.text('Confirmed Awardees'), findsNothing);
-
-      // Applicant data
-      expect(find.text('Sofia Cruz'), findsOneWidget);
-      expect(find.byTooltip('Review application'), findsOneWidget);
-      expect(tester.takeException(), isNull);
+      await expectConsoleWorks(tester);
     },
   );
 }

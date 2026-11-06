@@ -50,6 +50,11 @@ class _IndividualSettingsTabState extends ConsumerState<IndividualSettingsTab> {
 
   bool _isSaving = false;
   bool _initialized = false;
+
+  /// The provider-type switch exists for evaluation/demo; it stays collapsed
+  /// by default (as before the redesign) so individuals don't open the
+  /// organization console by accident.
+  bool _showWorkspaceOptions = false;
   final _nameForm = GlobalKey<FormState>();
   String? _saveError;
 
@@ -99,8 +104,7 @@ class _IndividualSettingsTabState extends ConsumerState<IndividualSettingsTab> {
     } catch (_) {
       if (!mounted) return;
       setState(
-        () => _saveError =
-            'Your profile could not be saved. Check your connection and try again.',
+        () => _saveError = 'Your profile could not be saved. Check your connection and try again.',
       );
     } finally {
       if (mounted) setState(() => _isSaving = false);
@@ -262,8 +266,7 @@ class _IndividualSettingsTabState extends ConsumerState<IndividualSettingsTab> {
             children: [
               SettingsInfoRow(
                 title: 'Benefactor verification',
-                body:
-                    'Identity documents cannot be uploaded in this workspace yet.',
+                body: 'Identity documents cannot be uploaded in this workspace yet.',
                 trailing: WsBadge('Not recorded', tone: WsTone.muted),
               ),
             ],
@@ -291,19 +294,45 @@ class _IndividualSettingsTabState extends ConsumerState<IndividualSettingsTab> {
           'Account',
           WsList(
             children: [
-              SettingsInfoRow(
-                title: 'Console view mode',
-                body:
-                    'Switch between the individual benefactor view and the organization console.',
-                trailing: WsSegmented<String>(
-                  value: activeType,
-                  onChanged: (v) => setProviderType(ref, v),
-                  segments: const [
-                    WsSegment('individual', 'Individual'),
-                    WsSegment('organization', 'Organization'),
+              WsRow(
+                onTap: () => setState(
+                  () => _showWorkspaceOptions = !_showWorkspaceOptions,
+                ),
+                semanticLabel: 'Workspace options',
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Workspace options', style: WsText.rowTitle()),
+                          Text('Provider view settings', style: WsText.small()),
+                        ],
+                      ),
+                    ),
+                    Icon(
+                      _showWorkspaceOptions
+                          ? Icons.expand_less_rounded
+                          : Icons.expand_more_rounded,
+                      size: 18,
+                      color: WsColors.n400,
+                    ),
                   ],
                 ),
               ),
+              if (_showWorkspaceOptions)
+                SettingsInfoRow(
+                  title: 'Console view mode',
+                  body: 'Switch between the individual benefactor view and the organization console.',
+                  trailing: WsSegmented<String>(
+                    value: activeType,
+                    onChanged: (v) => setProviderType(ref, v),
+                    segments: const [
+                      WsSegment('individual', 'Individual'),
+                      WsSegment('organization', 'Organization'),
+                    ],
+                  ),
+                ),
             ],
           ),
         ),

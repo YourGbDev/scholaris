@@ -17,6 +17,13 @@ import 'helpers/fake_profile_data_source.dart';
 import 'helpers/fake_scholarship_data_source.dart';
 
 void main() {
+  Future<void> desktop(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+  }
+
   Widget buildApp() {
     return ProviderScope(
       overrides: [
@@ -54,6 +61,7 @@ void main() {
 
   group('ProviderHomeScreen', () {
     testWidgets('renders Scholaris branding in the provider sidebar', (tester) async {
+      await desktop(tester);
       await tester.pumpWidget(buildApp());
       await tester.pumpAndSettle();
 
@@ -61,6 +69,7 @@ void main() {
     });
 
     testWidgets('renders Sign out button with logout icon and tooltip', (tester) async {
+      await desktop(tester);
       await tester.pumpWidget(buildApp());
       await tester.pumpAndSettle();
 
@@ -73,24 +82,30 @@ void main() {
     });
 
     testWidgets('renders navigation destinations and switches tabs', (tester) async {
+      await desktop(tester);
       await tester.pumpWidget(buildApp());
       await tester.pumpAndSettle();
 
       expect(find.text('Applications'), findsWidgets);
-      expect(find.text('My Scholarships'), findsOneWidget);
+      expect(find.text('Programs'), findsWidgets);
 
-      // Opens the overview, while preserving application navigation
-      expect(find.text('Organization overview'), findsOneWidget);
+      // Opens Home, while preserving application navigation
+      expect(find.text('Continue reviewing'), findsOneWidget);
       await tester.tap(find.text('Applications').first);
       await tester.pumpAndSettle();
-      expect(find.text('Incoming Applications'), findsOneWidget);
+      expect(find.text('No applications in this view'), findsOneWidget);
+      expect(find.text('Continue reviewing'), findsNothing);
 
-      // Tap on Scholarships tab
-      await tester.tap(find.text('My Scholarships'));
+      // Tap on the Programs destination
+      await tester.tap(find.text('Programs').first);
       await tester.pumpAndSettle();
-
-      // Now shows My Scholarships & Grant Programs
-      expect(find.text('Scholarship programs'), findsOneWidget);
+      expect(
+        find.text(
+          'Manage programs, eligibility requirements, and application deadlines.',
+        ),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
     });
   });
 }

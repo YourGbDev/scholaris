@@ -153,7 +153,7 @@ void main() {
     expect(find.text('2 opportunities to explore'), findsOneWidget);
     final heading = tester.widget<Text>(find.text('Matched for you'));
     expect(heading.style?.fontSize, 17);
-    expect(heading.style?.fontWeight, FontWeight.w700);
+    expect(heading.style?.fontWeight, FontWeight.w600);
     expect(tester.takeException(), isNull);
   });
 

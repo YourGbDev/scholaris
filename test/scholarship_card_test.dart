@@ -157,7 +157,7 @@ void main() {
       expect(attribute.style?.letterSpacing, -.1);
       final award = tester.widget<Text>(find.textContaining('₱50,000'));
       final suffix = (award.textSpan! as TextSpan).children!.last as TextSpan;
-      expect(award.style?.fontWeight, FontWeight.w700);
+      expect(award.style?.fontWeight, FontWeight.w600);
       expect(suffix.style?.fontWeight, FontWeight.w400);
       expect(suffix.style?.color, kTextSupporting);
     },

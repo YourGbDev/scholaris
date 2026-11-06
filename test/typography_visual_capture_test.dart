@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'helpers/load_app_fonts.dart';
 import 'package:scholaris/dev/provider_preview/main.dart' as provider_preview;
 import 'package:scholaris/dev/admin_preview/main.dart' as admin_preview;
 import 'package:scholaris/features/auth/presentation/login_screen.dart';
@@ -28,17 +29,7 @@ void main() {
           rootBundle.load('packages/cupertino_icons/assets/CupertinoIcons.ttf'),
         ))
         .load();
-    for (final family in ['Geist']) {
-      final directory = Directory('assets/fonts/${family.toLowerCase()}');
-      if (!directory.existsSync()) continue;
-      final loader = FontLoader(family);
-      for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold']) {
-        loader.addFont(
-          rootBundle.load('${directory.path}/$family-$weight.ttf'),
-        );
-      }
-      await loader.load();
-    }
+    await loadAppFonts();
   });
 
   final scholarship = Scholarship.fromJson({

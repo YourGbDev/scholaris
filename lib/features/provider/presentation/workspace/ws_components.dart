@@ -1,0 +1,1270 @@
+// Shared provider-workspace components (organization + individual).
+//
+// Every screen composes these instead of hand-styling text, buttons, rows and
+// dialogs. Motion follows emil-design-eng: color-only hover feedback on rows
+// and buttons, no entrance choreography on screens used many times a day.
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:scholaris/shared/theme/app_typography.dart';
+
+import 'ws_tokens.dart';
+
+// ---------------------------------------------------------------------------
+// Text
+// ---------------------------------------------------------------------------
+
+abstract final class WsText {
+  static TextStyle pageTitle([Color color = WsColors.n950]) =>
+      AppTypography.style(
+        AppTextRole.screenTitle,
+        fontSize: 22,
+        height: 1.25,
+        color: color,
+      );
+
+  static TextStyle greeting([Color color = WsColors.n950]) =>
+      AppTypography.style(
+        AppTextRole.display,
+        fontSize: 26,
+        height: 1.2,
+        color: color,
+      );
+
+  static TextStyle subtitle([Color color = WsColors.n500]) =>
+      AppTypography.style(
+        AppTextRole.subtitle,
+        fontSize: 14,
+        height: 1.45,
+        color: color,
+      );
+
+  static TextStyle section([Color color = WsColors.n950]) =>
+      AppTypography.style(
+        AppTextRole.sectionTitle,
+        fontSize: 15,
+        height: 1.3,
+        letterSpacing: -0.15,
+        color: color,
+      );
+
+  static TextStyle rowTitle([Color color = WsColors.n900]) =>
+      AppTypography.style(
+        AppTextRole.bodyEmphasis,
+        fontSize: 13.5,
+        height: 1.35,
+        color: color,
+      );
+
+  static TextStyle body([Color color = WsColors.n700]) => AppTypography.style(
+    AppTextRole.body,
+    fontSize: 13.5,
+    height: 1.5,
+    color: color,
+  );
+
+  static TextStyle small([Color color = WsColors.n500]) => AppTypography.style(
+    AppTextRole.caption,
+    fontSize: 12.5,
+    height: 1.4,
+    color: color,
+  );
+
+  static TextStyle label([Color color = WsColors.n500]) => AppTypography.style(
+    AppTextRole.label,
+    fontSize: 12.5,
+    height: 1.3,
+    color: color,
+  );
+
+  static TextStyle eyebrow([Color color = WsColors.n400]) =>
+      AppTypography.style(
+        AppTextRole.label,
+        fontSize: 11.5,
+        height: 1.3,
+        color: color,
+      );
+
+  static TextStyle metric([Color color = WsColors.n950]) =>
+      AppTypography.style(
+        AppTextRole.metric,
+        fontSize: 22,
+        height: 1.2,
+        color: color,
+      );
+
+  static TextStyle tabular(TextStyle s) =>
+      s.copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
+}
+
+// ---------------------------------------------------------------------------
+// Buttons
+// ---------------------------------------------------------------------------
+
+enum WsButtonVariant { primary, secondary, ghost, danger }
+
+/// 32px (md) / 28px (sm) button. Shows a spinner and ignores taps while busy,
+/// so async actions cannot double-submit.
+class WsButton extends StatefulWidget {
+  const WsButton({
+    super.key,
+    required this.label,
+    this.onPressed,
+    this.variant = WsButtonVariant.secondary,
+    this.icon,
+    this.trailingIcon,
+    this.small = false,
+    this.busy = false,
+    this.tooltip,
+    this.autofocus = false,
+  });
+
+  const WsButton.primary({
+    super.key,
+    required this.label,
+    this.onPressed,
+    this.icon,
+    this.trailingIcon,
+    this.small = false,
+    this.busy = false,
+    this.tooltip,
+    this.autofocus = false,
+  }) : variant = WsButtonVariant.primary;
+
+  final String label;
+  final VoidCallback? onPressed;
+  final WsButtonVariant variant;
+  final IconData? icon;
+  final IconData? trailingIcon;
+  final bool small;
+  final bool busy;
+  final String? tooltip;
+  final bool autofocus;
+
+  @override
+  State<WsButton> createState() => _WsButtonState();
+}
+
+class _WsButtonState extends State<WsButton> {
+  bool _hover = false;
+  bool _pressed = false;
+
+  bool get _enabled => widget.onPressed != null && !widget.busy;
+
+  @override
+  Widget build(BuildContext context) {
+    final v = widget.variant;
+    final (Color bg, Color bgHover, Color fg, BoxBorder? border) = switch (v) {
+      WsButtonVariant.primary => (
+        WsColors.brand600,
+        WsColors.brand700,
+        Colors.white,
+        null,
+      ),
+      WsButtonVariant.secondary => (
+        Colors.white,
+        WsColors.n50,
+        WsColors.n800,
+        Border.fromBorderSide(kWsHairline),
+      ),
+      WsButtonVariant.ghost => (
+        Colors.transparent,
+        WsColors.n100,
+        WsColors.n600,
+        null,
+      ),
+      WsButtonVariant.danger => (
+        Colors.white,
+        WsColors.red50,
+        WsColors.red700,
+        Border.all(color: WsColors.red200),
+      ),
+    };
+    final height = widget.small ? 28.0 : 32.0;
+    final textStyle = AppTypography.style(
+      AppTextRole.button,
+      fontSize: 13,
+      height: 1.2,
+      color: fg,
+    );
+
+    final content = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (widget.busy) ...[
+          SizedBox(
+            width: 13,
+            height: 13,
+            child: CircularProgressIndicator(strokeWidth: 1.6, color: fg),
+          ),
+          const SizedBox(width: 7),
+        ] else if (widget.icon != null) ...[
+          Icon(widget.icon, size: 15, color: fg),
+          const SizedBox(width: 6),
+        ],
+        Flexible(
+          child: Text(
+            widget.label,
+            style: textStyle,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+        if (widget.trailingIcon != null) ...[
+          const SizedBox(width: 6),
+          Icon(widget.trailingIcon, size: 15, color: fg),
+        ],
+      ],
+    );
+
+    Widget button = Semantics(
+      button: true,
+      enabled: _enabled,
+      child: FocusableActionDetector(
+        enabled: _enabled,
+        autofocus: widget.autofocus,
+        mouseCursor: _enabled
+            ? SystemMouseCursors.click
+            : SystemMouseCursors.forbidden,
+        onShowHoverHighlight: (h) => setState(() => _hover = h),
+        actions: {
+          ActivateIntent: CallbackAction<ActivateIntent>(
+            onInvoke: (_) {
+              if (_enabled) widget.onPressed!();
+              return null;
+            },
+          ),
+        },
+        child: GestureDetector(
+          onTapDown: _enabled ? (_) => setState(() => _pressed = true) : null,
+          onTapCancel: () => setState(() => _pressed = false),
+          onTapUp: (_) => setState(() => _pressed = false),
+          onTap: _enabled ? widget.onPressed : null,
+          child: AnimatedScale(
+            scale: _pressed ? 0.97 : 1,
+            duration: const Duration(milliseconds: 120),
+            curve: WsMotion.easeOut,
+            child: AnimatedContainer(
+              duration: WsMotion.hover,
+              constraints: BoxConstraints(minHeight: height),
+              padding: EdgeInsets.symmetric(horizontal: widget.small ? 10 : 12),
+              decoration: BoxDecoration(
+                color: _hover && _enabled ? bgHover : bg,
+                borderRadius: BorderRadius.circular(WsRadius.control),
+                border: border,
+                boxShadow: v == WsButtonVariant.ghost ? null : kWsControlShadow,
+              ),
+              alignment: Alignment.center,
+              child: Opacity(opacity: _enabled || widget.busy ? 1 : 0.45, child: content),
+            ),
+          ),
+        ),
+      ),
+    );
+    if (widget.tooltip != null) {
+      button = Tooltip(message: widget.tooltip!, child: button);
+    }
+    return button;
+  }
+}
+
+/// Square icon-only button with mandatory tooltip.
+class WsIconButton extends StatelessWidget {
+  const WsIconButton({
+    super.key,
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+    this.size = 28,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback? onPressed;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+    message: tooltip,
+    child: Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(6),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(6),
+        onTap: onPressed,
+        hoverColor: WsColors.n100,
+        splashColor: Colors.transparent,
+        highlightColor: WsColors.n100,
+        child: SizedBox(
+          width: size,
+          height: size,
+          child: Icon(icon, size: 16, color: WsColors.n500),
+        ),
+      ),
+    ),
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Identity: avatar, dots, badges
+// ---------------------------------------------------------------------------
+
+String wsInitials(String name) {
+  final parts = name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty);
+  final letters = parts.map((p) => p[0].toUpperCase()).toList();
+  if (letters.isEmpty) return '—';
+  return letters.length == 1 ? letters.first : '${letters.first}${letters.last}';
+}
+
+class WsAvatar extends StatelessWidget {
+  const WsAvatar({super.key, required this.name, this.size = 28});
+
+  final String name;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final hash = name.codeUnits.fold<int>(0, (a, c) => a + c);
+    final (bg, fg) = WsColors.avatarTints[hash % WsColors.avatarTints.length];
+    return ExcludeSemantics(
+      child: Container(
+        width: size,
+        height: size,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
+        child: Text(
+          wsInitials(name),
+          style: AppTypography.style(
+            AppTextRole.label,
+            fontSize: (size * 0.38).clamp(10, 18).toDouble(),
+            height: 1,
+            color: fg,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class WsDot extends StatelessWidget {
+  const WsDot({super.key, required this.color, this.size = 6, this.square = false});
+
+  final Color color;
+  final double size;
+  final bool square;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      color: color,
+      shape: square ? BoxShape.rectangle : BoxShape.circle,
+      borderRadius: square ? BorderRadius.circular(size * 0.38) : null,
+    ),
+  );
+}
+
+enum WsTone { neutral, success, warning, info, danger, muted }
+
+/// Pill with a status dot. Color supplements the label, never replaces it.
+class WsBadge extends StatelessWidget {
+  const WsBadge(this.label, {super.key, this.tone = WsTone.neutral, this.dot = true});
+
+  final String label;
+  final WsTone tone;
+  final bool dot;
+
+  @override
+  Widget build(BuildContext context) {
+    final (Color bg, Color border, Color fg, Color dotColor) = switch (tone) {
+      WsTone.success => (
+        WsColors.brand50,
+        WsColors.brand200,
+        WsColors.brand700,
+        WsColors.brand500,
+      ),
+      WsTone.warning => (
+        Colors.white,
+        WsColors.n200,
+        WsColors.n700,
+        WsColors.amber500,
+      ),
+      WsTone.info => (Colors.white, WsColors.n200, WsColors.n700, WsColors.sky500),
+      WsTone.danger => (
+        WsColors.red50,
+        WsColors.red200,
+        WsColors.red700,
+        WsColors.red600,
+      ),
+      WsTone.muted => (Colors.white, WsColors.n200, WsColors.n400, WsColors.n300),
+      WsTone.neutral => (Colors.white, WsColors.n200, WsColors.n700, WsColors.n400),
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(WsRadius.pill),
+        border: Border.all(color: border),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (dot) ...[WsDot(color: dotColor), const SizedBox(width: 6)],
+          Text(
+            label,
+            style: AppTypography.style(
+              AppTextRole.badge,
+              fontSize: 12,
+              height: 1.4,
+              color: fg,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class WsKbd extends StatelessWidget {
+  const WsKbd(this.label, {super.key});
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
+    padding: const EdgeInsets.symmetric(horizontal: 4),
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      color: WsColors.n50,
+      borderRadius: BorderRadius.circular(4),
+      border: Border.all(color: WsColors.n200),
+    ),
+    child: Text(label, style: WsText.small().copyWith(fontSize: 10, height: 1)),
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Page structure
+// ---------------------------------------------------------------------------
+
+/// Standard page header: title + muted subtitle, actions on the right.
+class WsPageHeader extends StatelessWidget {
+  const WsPageHeader({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.eyebrow,
+    this.actions = const [],
+    this.greeting = false,
+  });
+
+  final String title;
+  final String? subtitle;
+  final String? eyebrow;
+  final List<Widget> actions;
+  final bool greeting;
+
+  @override
+  Widget build(BuildContext context) {
+    final titleBlock = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (eyebrow != null) ...[
+          Text(eyebrow!, style: WsText.small()),
+          const SizedBox(height: 4),
+        ],
+        Semantics(
+          header: true,
+          child: Text(title, style: greeting ? WsText.greeting() : WsText.pageTitle()),
+        ),
+        if (subtitle != null) ...[
+          const SizedBox(height: 4),
+          Text(subtitle!, style: WsText.subtitle()),
+        ],
+      ],
+    );
+    if (actions.isEmpty) return titleBlock;
+    return LayoutBuilder(
+      builder: (context, c) {
+        final actionRow = Wrap(spacing: 8, runSpacing: 8, children: actions);
+        if (c.maxWidth < 640) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [titleBlock, const SizedBox(height: 16), actionRow],
+          );
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Expanded(child: titleBlock),
+            const SizedBox(width: 24),
+            actionRow,
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// Scrollable page body with standard gutters and a max content width.
+class WsPage extends StatelessWidget {
+  const WsPage({
+    super.key,
+    required this.children,
+    this.maxWidth = 1240,
+    this.controller,
+  });
+
+  final List<Widget> children;
+  final double maxWidth;
+  final ScrollController? controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final gutter = wsPageGutter(context);
+    return ColoredBox(
+      color: Colors.white,
+      child: SingleChildScrollView(
+        controller: controller,
+        padding: EdgeInsets.fromLTRB(gutter, WsSpace.pageTop, gutter, 56),
+        child: Align(
+          alignment: Alignment.topLeft,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: maxWidth),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: children,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Section heading with optional trailing meta text or link.
+class WsSectionHeader extends StatelessWidget {
+  const WsSectionHeader({
+    super.key,
+    required this.title,
+    this.meta,
+    this.actionLabel,
+    this.onAction,
+  });
+
+  final String title;
+  final String? meta;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Expanded(
+          child: Semantics(
+            header: true,
+            child: Text(title, style: WsText.section()),
+          ),
+        ),
+        if (meta != null) Text(meta!, style: WsText.tabular(WsText.small(WsColors.n400))),
+        if (actionLabel != null)
+          WsLink(label: actionLabel!, onTap: onAction),
+      ],
+    ),
+  );
+}
+
+/// Muted text link that darkens on hover.
+class WsLink extends StatefulWidget {
+  const WsLink({super.key, required this.label, this.onTap, this.color});
+  final String label;
+  final VoidCallback? onTap;
+  final Color? color;
+
+  @override
+  State<WsLink> createState() => _WsLinkState();
+}
+
+class _WsLinkState extends State<WsLink> {
+  bool _hover = false;
+  @override
+  Widget build(BuildContext context) => MouseRegion(
+    cursor: SystemMouseCursors.click,
+    onEnter: (_) => setState(() => _hover = true),
+    onExit: (_) => setState(() => _hover = false),
+    child: Semantics(
+      link: true,
+      child: GestureDetector(
+        onTap: widget.onTap,
+        child: AnimatedDefaultTextStyle(
+          duration: WsMotion.hover,
+          style: WsText.label(
+            _hover ? WsColors.n900 : (widget.color ?? WsColors.n500),
+          ),
+          child: Text(widget.label),
+        ),
+      ),
+    ),
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Metrics
+// ---------------------------------------------------------------------------
+
+class WsMetric {
+  const WsMetric({
+    required this.label,
+    required this.value,
+    this.caption,
+    this.captionTone = WsTone.neutral,
+    this.progress,
+    this.available = true,
+  });
+
+  final String label;
+  final String value;
+  final String? caption;
+  final WsTone captionTone;
+  final double? progress;
+
+  /// When false the value renders muted (missing data is not emphasized).
+  final bool available;
+}
+
+/// One bordered strip of metrics separated by hairline dividers.
+class WsMetricStrip extends StatelessWidget {
+  const WsMetricStrip({super.key, required this.metrics});
+  final List<WsMetric> metrics;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, c) {
+        final columns = c.maxWidth >= 760
+            ? metrics.length
+            : (c.maxWidth >= 420 ? 2 : 1);
+        final rows = <List<WsMetric>>[];
+        for (var i = 0; i < metrics.length; i += columns) {
+          rows.add(metrics.sublist(i, (i + columns).clamp(0, metrics.length)));
+        }
+        return Container(
+          decoration: wsPanel(),
+          child: Column(
+            children: [
+              for (var r = 0; r < rows.length; r++)
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    border: r == 0 ? null : const Border(top: kWsHairline),
+                  ),
+                  child: IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (var i = 0; i < columns; i++)
+                          Expanded(
+                            child: i < rows[r].length
+                                ? DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      border: i == 0
+                                          ? null
+                                          : const Border(left: kWsHairline),
+                                    ),
+                                    child: _MetricCell(metric: rows[r][i]),
+                                  )
+                                : const SizedBox.shrink(),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _MetricCell extends StatelessWidget {
+  const _MetricCell({required this.metric});
+  final WsMetric metric;
+
+  @override
+  Widget build(BuildContext context) {
+    final captionColor = switch (metric.captionTone) {
+      WsTone.success => WsColors.brand700,
+      WsTone.warning => WsColors.amber700,
+      WsTone.danger => WsColors.red700,
+      _ => WsColors.n500,
+    };
+    return Semantics(
+      container: true,
+      label: '${metric.label}: ${metric.value}'
+          '${metric.caption == null ? '' : ', ${metric.caption}'}',
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(metric.label, style: WsText.small(WsColors.n500).copyWith(fontSize: 13)),
+            const SizedBox(height: 6),
+            Text(
+              metric.value,
+              style: metric.available
+                  ? WsText.metric()
+                  : WsText.metric(WsColors.n400),
+            ),
+            if (metric.progress != null) ...[
+              const SizedBox(height: 10),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(2),
+                child: LinearProgressIndicator(
+                  value: metric.progress!.clamp(0, 1),
+                  minHeight: 4,
+                  backgroundColor: WsColors.n100,
+                  color: WsColors.brand500,
+                ),
+              ),
+            ],
+            if (metric.caption != null) ...[
+              const SizedBox(height: 8),
+              Text(metric.caption!, style: WsText.small(captionColor).copyWith(fontSize: 13)),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Lists
+// ---------------------------------------------------------------------------
+
+/// Bordered container whose children are separated by hairlines.
+class WsList extends StatelessWidget {
+  const WsList({super.key, required this.children, this.header});
+  final List<Widget> children;
+  final Widget? header;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    decoration: wsPanel(),
+    clipBehavior: Clip.antiAlias,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (header != null)
+          DecoratedBox(
+            decoration: const BoxDecoration(
+              color: WsColors.n50,
+              border: Border(bottom: kWsHairline),
+            ),
+            child: header,
+          ),
+        for (var i = 0; i < children.length; i++) ...[
+          if (i > 0) const Divider(height: 1, thickness: 1, color: WsColors.n100),
+          children[i],
+        ],
+      ],
+    ),
+  );
+}
+
+/// Clickable row with hover tint and keyboard activation.
+class WsRow extends StatelessWidget {
+  const WsRow({
+    super.key,
+    required this.child,
+    this.onTap,
+    this.padding = const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+    this.selected = false,
+    this.semanticLabel,
+  });
+
+  final Widget child;
+  final VoidCallback? onTap;
+  final EdgeInsetsGeometry padding;
+  final bool selected;
+  final String? semanticLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final body = Padding(padding: padding, child: child);
+    return Material(
+      color: selected ? WsColors.n50 : Colors.white,
+      child: onTap == null
+          ? body
+          : InkWell(
+              onTap: onTap,
+              hoverColor: WsColors.n50,
+              splashColor: Colors.transparent,
+              highlightColor: WsColors.n100,
+              focusColor: WsColors.n100,
+              mouseCursor: SystemMouseCursors.click,
+              child: Semantics(button: true, label: semanticLabel, child: body),
+            ),
+    );
+  }
+}
+
+/// Quiet empty state inside a list or panel.
+class WsEmpty extends StatelessWidget {
+  const WsEmpty({
+    super.key,
+    required this.title,
+    this.message,
+    this.icon = Icons.inbox_outlined,
+    this.action,
+  });
+
+  final String title;
+  final String? message;
+  final IconData icon;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(
+            color: WsColors.n50,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: WsColors.n200),
+          ),
+          child: Icon(icon, size: 18, color: WsColors.n400),
+        ),
+        const SizedBox(height: 12),
+        Text(title, style: WsText.rowTitle(), textAlign: TextAlign.center),
+        if (message != null) ...[
+          const SizedBox(height: 4),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 360),
+            child: Text(
+              message!,
+              style: WsText.small(),
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ],
+        if (action != null) ...[const SizedBox(height: 16), action!],
+      ],
+    ),
+  );
+}
+
+/// Loading placeholder rows (static, no shimmer on daily-use screens).
+class WsLoadingRows extends StatelessWidget {
+  const WsLoadingRows({super.key, this.count = 4});
+  final int count;
+
+  @override
+  Widget build(BuildContext context) => WsList(
+    children: [
+      for (var i = 0; i < count; i++)
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          child: Row(
+            children: [
+              const WsDot(color: WsColors.n100, size: 28),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(width: 160, height: 10, color: WsColors.n100),
+                    const SizedBox(height: 8),
+                    Container(width: 100, height: 8, color: WsColors.n100),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+    ],
+  );
+}
+
+/// Inline error with retry.
+class WsError extends StatelessWidget {
+  const WsError({super.key, required this.message, this.onRetry});
+  final String message;
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    decoration: wsPanel(),
+    child: WsEmpty(
+      icon: Icons.error_outline_rounded,
+      title: 'Something went wrong',
+      message: message,
+      action: onRetry == null
+          ? null
+          : WsButton(label: 'Try again', onPressed: onRetry, small: true),
+    ),
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Filters
+// ---------------------------------------------------------------------------
+
+class WsSegment<T> {
+  const WsSegment(this.value, this.label, {this.count});
+  final T value;
+  final String label;
+  final int? count;
+}
+
+/// Segmented filter: neutral track, white raised selection.
+class WsSegmented<T> extends StatelessWidget {
+  const WsSegmented({
+    super.key,
+    required this.segments,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final List<WsSegment<T>> segments;
+  final T value;
+  final ValueChanged<T> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(3),
+    decoration: BoxDecoration(
+      color: WsColors.n100,
+      borderRadius: BorderRadius.circular(10),
+    ),
+    child: Wrap(
+      spacing: 2,
+      runSpacing: 2,
+      children: [
+        for (final s in segments)
+          _SegmentButton(
+            label: s.label,
+            count: s.count,
+            selected: s.value == value,
+            onTap: () => onChanged(s.value),
+          ),
+      ],
+    ),
+  );
+}
+
+class _SegmentButton extends StatefulWidget {
+  const _SegmentButton({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    this.count,
+  });
+  final String label;
+  final int? count;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  State<_SegmentButton> createState() => _SegmentButtonState();
+}
+
+class _SegmentButtonState extends State<_SegmentButton> {
+  bool _hover = false;
+  @override
+  Widget build(BuildContext context) {
+    final selected = widget.selected;
+    return Semantics(
+      selected: selected,
+      button: true,
+      child: FocusableActionDetector(
+        mouseCursor: SystemMouseCursors.click,
+        onShowHoverHighlight: (h) => setState(() => _hover = h),
+        actions: {
+          ActivateIntent: CallbackAction<ActivateIntent>(
+            onInvoke: (_) {
+              widget.onTap();
+              return null;
+            },
+          ),
+        },
+        child: GestureDetector(
+          onTap: widget.onTap,
+          child: AnimatedContainer(
+            duration: WsMotion.hover,
+            height: 28,
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            decoration: BoxDecoration(
+              color: selected ? Colors.white : Colors.transparent,
+              borderRadius: BorderRadius.circular(7),
+              boxShadow: selected ? kWsSelectedShadow : null,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  widget.label,
+                  style: AppTypography.style(
+                    AppTextRole.label,
+                    fontSize: 13,
+                    height: 1.2,
+                    color: selected || _hover ? WsColors.n900 : WsColors.n500,
+                  ),
+                ),
+                if (widget.count != null) ...[
+                  const SizedBox(width: 6),
+                  Text(
+                    '${widget.count}',
+                    style: WsText.tabular(
+                      WsText.small(selected ? WsColors.n500 : WsColors.n400)
+                          .copyWith(fontSize: 12),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 32px search field with neutral edge.
+class WsSearchField extends StatelessWidget {
+  const WsSearchField({
+    super.key,
+    required this.controller,
+    this.hint = 'Search',
+    this.onChanged,
+    this.width = 260,
+    this.focusNode,
+  });
+
+  final TextEditingController controller;
+  final String hint;
+  final ValueChanged<String>? onChanged;
+  final double width;
+  final FocusNode? focusNode;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: width,
+    child: TextField(
+      controller: controller,
+      focusNode: focusNode,
+      onChanged: onChanged,
+      style: WsText.body(WsColors.n900),
+      cursorColor: WsColors.n900,
+      decoration: wsInputDecoration(hint: hint).copyWith(
+        prefixIcon: const Icon(Icons.search_rounded, size: 16, color: WsColors.n400),
+        prefixIconConstraints: const BoxConstraints(minWidth: 34, minHeight: 32),
+      ),
+    ),
+  );
+}
+
+InputDecoration wsInputDecoration({String? hint}) => InputDecoration(
+  isDense: true,
+  hintText: hint,
+  hintStyle: WsText.body(WsColors.n400),
+  filled: true,
+  fillColor: Colors.white,
+  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+  border: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(WsRadius.control),
+    borderSide: const BorderSide(color: WsColors.n200),
+  ),
+  enabledBorder: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(WsRadius.control),
+    borderSide: const BorderSide(color: WsColors.n200),
+  ),
+  focusedBorder: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(WsRadius.control),
+    borderSide: const BorderSide(color: WsColors.n400),
+  ),
+);
+
+// ---------------------------------------------------------------------------
+// Dialogs
+// ---------------------------------------------------------------------------
+
+/// Confirmation dialog: Esc cancels, Enter confirms, danger styling for
+/// destructive outcomes. Resolves true only when confirmed.
+Future<bool> showWsConfirm(
+  BuildContext context, {
+  required String title,
+  required String confirmLabel,
+  String? message,
+  Widget? body,
+  bool danger = false,
+}) async {
+  final result = await showDialog<bool>(
+    context: context,
+    barrierColor: const Color(0x40171717),
+    builder: (ctx) => WsDialog(
+      title: title,
+      width: 440,
+      onSubmit: () => Navigator.of(ctx).pop(true),
+      footer: [
+        WsButton(label: 'Cancel', onPressed: () => Navigator.of(ctx).pop(false)),
+        WsButton(
+          label: confirmLabel,
+          variant: danger ? WsButtonVariant.danger : WsButtonVariant.primary,
+          autofocus: true,
+          onPressed: () => Navigator.of(ctx).pop(true),
+        ),
+      ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (message != null) Text(message, style: WsText.body(WsColors.n600)),
+          ?body,
+        ],
+      ),
+    ),
+  );
+  return result == true;
+}
+
+class WsDialog extends StatelessWidget {
+  const WsDialog({
+    super.key,
+    required this.title,
+    required this.child,
+    this.subtitle,
+    this.footer = const [],
+    this.width = 520,
+    this.onSubmit,
+  });
+
+  final String title;
+  final String? subtitle;
+  final Widget child;
+  final List<Widget> footer;
+  final double width;
+  final VoidCallback? onSubmit;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget dialog = Dialog(
+      backgroundColor: Colors.white,
+      surfaceTintColor: Colors.transparent,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 48),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(WsRadius.dialog),
+        side: kWsHairline,
+      ),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: width),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 20, 16, 0),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: AppTypography.style(
+                            AppTextRole.sectionTitle,
+                            fontSize: 17,
+                            height: 1.3,
+                            letterSpacing: -0.25,
+                            color: WsColors.n950,
+                          ),
+                        ),
+                        if (subtitle != null) ...[
+                          const SizedBox(height: 4),
+                          Text(subtitle!, style: WsText.small()),
+                        ],
+                      ],
+                    ),
+                  ),
+                  WsIconButton(
+                    icon: Icons.close_rounded,
+                    tooltip: 'Close',
+                    onPressed: () => Navigator.of(context).maybePop(),
+                  ),
+                ],
+              ),
+            ),
+            Flexible(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(24, 16, 24, 20),
+                child: child,
+              ),
+            ),
+            if (footer.isNotEmpty)
+              Container(
+                padding: const EdgeInsets.fromLTRB(24, 14, 24, 16),
+                decoration: const BoxDecoration(
+                  border: Border(top: BorderSide(color: WsColors.n100)),
+                ),
+                child: Wrap(
+                  alignment: WrapAlignment.end,
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: footer,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (onSubmit != null) {
+      dialog = CallbackShortcuts(
+        bindings: {
+          const SingleActivator(LogicalKeyboardKey.enter): onSubmit!,
+        },
+        child: dialog,
+      );
+    }
+    return dialog;
+  }
+}
+
+/// Neutral floating message; errors use the danger tone.
+void showWsToast(BuildContext context, String message, {bool error = false}) {
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  if (messenger == null) return;
+  messenger
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        width: 420,
+        elevation: 0,
+        backgroundColor: error ? WsColors.red700 : WsColors.n900,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        content: Text(
+          message,
+          style: AppTypography.style(
+            AppTextRole.body,
+            fontSize: 13,
+            height: 1.4,
+            color: Colors.white,
+          ),
+        ),
+      ),
+    );
+}

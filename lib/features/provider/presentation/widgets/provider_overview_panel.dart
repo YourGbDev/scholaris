@@ -14,6 +14,7 @@ import '../../providers/provider_sub_role_provider.dart';
 import '../org/org_provider_theme.dart';
 import 'org_overview_workspace.dart';
 import 'provider_overview_card.dart';
+import '../workspace/ws_overview.dart';
 
 /// Uses the existing provider-scoped repositories; no new writes or permissions.
 class ProviderOverview extends ConsumerWidget {
@@ -27,7 +28,11 @@ class ProviderOverview extends ConsumerWidget {
     this.onAnalytics,
     this.onSupport,
     this.onPendingApplications,
+    this.onProgram,
+    this.onNewProgram,
   });
+  final ValueChanged<String>? onProgram;
+  final VoidCallback? onNewProgram;
   final bool individual;
   final VoidCallback onApplications;
   final VoidCallback onScholarships;
@@ -39,6 +44,16 @@ class ProviderOverview extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (!individual) {
+      return WsOverview(
+        individual: false,
+        onApplications: onApplications,
+        onPrograms: onScholarships,
+        onProgram: onProgram,
+        onNewProgram: onNewProgram,
+        onActivity: onActivity,
+      );
+    }
     final scholarships = ref.watch(providerScholarshipsProvider);
     final applications = ref.watch(incomingApplicationsProvider);
     final identity = ref.watch(providerSubRoleProvider);

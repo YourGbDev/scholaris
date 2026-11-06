@@ -15,7 +15,6 @@ import 'package:scholaris/features/applications/providers/applications_provider.
 import 'package:scholaris/features/profile/models/applicant_profile.dart';
 import 'package:scholaris/features/scholarships/models/scholarship.dart';
 import 'package:scholaris/shared/widgets/logout_confirmation_dialog.dart';
-import 'package:scholaris/shared/widgets/scholaris_logo.dart';
 
 import '../../providers/provider_scholarships_provider.dart';
 import '../../providers/provider_sub_role_provider.dart';
@@ -33,8 +32,10 @@ import '../widgets/org_workspace_transition.dart';
 import 'org_scholarships_tab.dart';
 import 'org_settings_tab.dart';
 import 'org_team_view.dart';
+import '../workspace/ws_components.dart';
+import '../workspace/ws_shell.dart';
+import '../workspace/ws_tokens.dart';
 import '../../../../core/auth/landing_redirect.dart';
-import '../../../../shared/theme/app_motion.dart';
 
 class OrgProviderShell extends ConsumerStatefulWidget {
   const OrgProviderShell({
@@ -138,42 +139,52 @@ class _OrgProviderShellState extends ConsumerState<OrgProviderShell> {
     final membership = ref.watch(organizationMembershipProvider);
     if (membership.isLoading) {
       return const Scaffold(
-        backgroundColor: kOrgCanvas,
-        body: Center(child: CircularProgressIndicator()),
+        backgroundColor: Colors.white,
+        body: Center(
+          child: SizedBox(
+            width: 20,
+            height: 20,
+            child: CircularProgressIndicator(strokeWidth: 2, color: WsColors.n400),
+          ),
+        ),
       );
     }
     final identity = ref.watch(providerSubRoleProvider);
     if (identity.role == ProviderSubRole.unavailable) {
       return Scaffold(
-        backgroundColor: kOrgCanvas,
-        appBar: AppBar(
-          backgroundColor: kOrgCanvas,
-          title: const Text('Organization access'),
-        ),
+        backgroundColor: Colors.white,
         body: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text('Organization membership is unavailable.'),
-              TextButton(
-                onPressed: () => ref.invalidate(organizationMembershipProvider),
-                child: const Text('Retry'),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: WsEmpty(
+              icon: Icons.lock_outline_rounded,
+              title: 'Organization access unavailable',
+              message:
+                  'We could not confirm your organization membership. Try again, or sign out and use a different account.',
+              action: Wrap(
+                spacing: 8,
+                children: [
+                  WsButton(
+                    label: 'Sign out',
+                    onPressed: () => _handleSignOut(context),
+                  ),
+                  WsButton.primary(
+                    label: 'Try again',
+                    onPressed: () =>
+                        ref.invalidate(organizationMembershipProvider),
+                  ),
+                ],
               ),
-              TextButton(
-                onPressed: () => _handleSignOut(context),
-                child: const Text('Sign out'),
-              ),
-            ],
+            ),
           ),
         ),
       );
     }
-    final isDesktop = MediaQuery.sizeOf(context).width >= 768;
 
     // RBAC tab enforcement:
-    // Finance Officer only has access to Disbursements (4), Analytics (3), Settings (5).
-    // Evaluator only has access to Applications (0), Decisioning (1), Scholarships (2), Settings (5).
-    // Org Admin controls (Team at 6, Activity Log at 7) are strictly reserved for Org Admin.
+    // Finance: Funding (4), Reports (3), Settings (5).
+    // Evaluator: Applications (0), Decisioning (1), Settings (5).
+    // Org admin: everything, including Team (6) and Activity (7).
     if (identity.isFinance && (_selectedTab < 3 || _selectedTab >= 6)) {
       _selectedTab = 4;
     } else if (identity.isEvaluator &&
@@ -184,9 +195,24 @@ class _OrgProviderShellState extends ConsumerState<OrgProviderShell> {
       _selectedTab = 0;
     }
 
+    final apps = ref.watch(incomingApplicationsProvider).valueOrNull ?? const [];
+    final scholarships =
+        ref.watch(providerScholarshipsProvider).valueOrNull ?? const [];
+    final awaitingDecision = apps
+        .where(
+          (a) =>
+              a.status == ApplicationStatus.underReview && a.endorsedBy != null,
+        )
+        .length;
+    final awaitingEndorsement = apps
+        .where((a) => a.status == ApplicationStatus.submitted)
+        .length;
+
     final tabs = [
       OrgIncomingApplicationsTab(
-        key: const ValueKey('org_applications_tab'),
+        key: ValueKey(
+          'org_applications_tab_${_applicationScholarshipId ?? 'all'}',
+        ),
         initialScholarshipId: _applicationScholarshipId,
       ),
       const OrgIncomingApplicationsTab(
@@ -195,14 +221,7 @@ class _OrgProviderShellState extends ConsumerState<OrgProviderShell> {
       ),
       OrgScholarshipsTab(
         key: const ValueKey('org_scholarships_tab'),
-        onViewApplicationsForScholarship: (scholarshipId) {
-          setState(() {
-            _applicationScholarshipId = scholarshipId.isEmpty
-                ? null
-                : scholarshipId;
-            _selectedTab = 0;
-          });
-        },
+        onViewApplicationsForScholarship: _openProgramApplications,
       ),
       identity.isOrgAdmin
           ? const OrgReviewAnalyticsTab(
@@ -215,128 +234,134 @@ class _OrgProviderShellState extends ConsumerState<OrgProviderShell> {
       const OrgActivityLogView(key: ValueKey('org_activity_log_view')),
       ProviderOverview(
         individual: false,
-        onApplications: () => setState(() => _selectedTab = 0),
-        onScholarships: () => setState(() => _selectedTab = 2),
-        onTeam: () => setState(() => _selectedTab = 6),
-        onActivity: () => setState(() => _selectedTab = 7),
-        onAnalytics: () => setState(() => _selectedTab = 3),
+        onApplications: () => _select(0),
+        onScholarships: () => _select(2),
+        onTeam: () => _select(6),
+        onActivity: () => _select(7),
+        onAnalytics: () => _select(3),
+        onProgram: _openProgramApplications,
+        onNewProgram: () => Navigator.of(context).push(
+          MaterialPageRoute<bool>(builder: (_) => const ScholarshipFormScreen()),
+        ),
       ),
     ];
 
-    final shellScaffold = isDesktop
-        ? Scaffold(
-            backgroundColor: kOrgCanvas,
-            body: Row(
-              children: [
-                // Persistent 256px Apple Light Sidebar
-                SizedBox(
-                  width: 240,
-                  child: _buildSidebarContent(
-                    context,
-                    identity,
-                    isDrawer: false,
-                  ),
-                ),
+    final sections = <WsNavSection>[
+      if (identity.isOrgAdmin) ...[
+        WsNavSection(
+          items: [
+            const WsNavItem(id: 8, label: 'Home', icon: Icons.home_outlined),
+            const WsNavItem(
+              id: 2,
+              label: 'Programs',
+              icon: Icons.folder_outlined,
+            ),
+            WsNavItem(
+              id: 0,
+              label: 'Applications',
+              icon: Icons.inbox_outlined,
+              badge: awaitingDecision,
+            ),
+            const WsNavItem(
+              id: 6,
+              label: 'Team & access',
+              icon: Icons.people_outline_rounded,
+            ),
+            const WsNavItem(
+              id: 7,
+              label: 'Activity log',
+              icon: Icons.history_rounded,
+            ),
+          ],
+        ),
+        const WsNavSection(
+          title: 'Oversight',
+          items: [
+            WsNavItem(
+              id: 4,
+              label: 'Funding',
+              icon: Icons.account_balance_wallet_outlined,
+            ),
+            WsNavItem(id: 3, label: 'Reports', icon: Icons.bar_chart_rounded),
+          ],
+        ),
+      ] else if (identity.isEvaluator)
+        WsNavSection(
+          items: [
+            WsNavItem(
+              id: 0,
+              label: 'Applications',
+              icon: Icons.inbox_outlined,
+              count: awaitingEndorsement,
+            ),
+          ],
+        )
+      else if (identity.isFinance)
+        const WsNavSection(
+          items: [
+            WsNavItem(
+              id: 4,
+              label: 'Funding',
+              icon: Icons.account_balance_wallet_outlined,
+            ),
+            WsNavItem(id: 3, label: 'Reports', icon: Icons.bar_chart_rounded),
+          ],
+        ),
+    ];
 
-                // Main Workspace (Top Bar + Active Tab Surface)
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _buildTopBar(context, identity),
-                      const ProviderVerificationBanner(),
-                      Expanded(
-                        child: OrgWorkspaceTransition(
-                          activeKey: ValueKey<int>(_selectedTab),
-                          child: tabs[_selectedTab],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          )
-        : Scaffold(
-            backgroundColor: kOrgCanvas,
-            appBar: AppBar(
-              backgroundColor: kOrgSidebarLight,
-              elevation: 0,
-              scrolledUnderElevation: 0,
-              shape: const Border(
-                bottom: BorderSide(color: kOrgHairline, width: 1),
+    final programLinks = identity.isFinance
+        ? const <WsProgramLink>[]
+        : [
+            for (final (i, s) in scholarships.where((s) => s.isActive).indexed)
+              WsProgramLink(
+                id: s.id,
+                label: s.title,
+                color: WsColors.programDots[i % WsColors.programDots.length],
+                trailing: '${apps.where((a) => a.scholarshipId == s.id).length}',
               ),
-              leading: Builder(
-                builder: (ctx) => IconButton(
-                  icon: const Icon(Icons.menu_rounded, color: kOrgTextPrimary),
-                  onPressed: () => Scaffold.of(ctx).openDrawer(),
-                ),
-              ),
-              title: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const ScholarisLogo(
-                    compact: true,
-                    showWordmark: false,
-                    badgeSize: 26,
-                  ),
-                  const SizedBox(width: 8),
-                  Flexible(
-                    child: Text(
-                      'Provider Console',
-                      style: AppTypography.style(
-                        AppTextRole.screenTitle,
-                        fontSize: 16,
-                        color: kOrgTextPrimary,
-                        height: 1.2,
-                        letterSpacing: -0.15,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
-              ),
-              actions: [
-                IconButton(
-                  tooltip: 'Search (⌘K)',
-                  icon: const Icon(
-                    Icons.search_rounded,
-                    color: kOrgTextPrimary,
-                    size: 20,
-                  ),
-                  onPressed: () => _openCommandPalette(context),
-                ),
-                IconButton(
-                  tooltip: 'Sign out',
-                  icon: const Icon(
-                    Icons.logout_rounded,
-                    color: kOrgError,
-                    size: 20,
-                  ),
-                  onPressed: () => _handleSignOut(context),
-                ),
-              ],
-            ),
-            drawer: Drawer(
-              backgroundColor: kOrgSidebarLight,
-              child: SafeArea(
-                child: _buildSidebarContent(context, identity, isDrawer: true),
-              ),
-            ),
-            body: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const ProviderVerificationBanner(),
-                Expanded(
-                  child: OrgWorkspaceTransition(
-                    activeKey: ValueKey<int>(_selectedTab),
-                    child: tabs[_selectedTab],
-                  ),
-                ),
-              ],
-            ),
-          );
+          ];
+
+    // Applications covers the old Decisioning entry, so keep it highlighted.
+    final navSelected = _selectedTab == 1 ? 0 : _selectedTab;
+
+    final shell = WsShellScaffold(
+      compactTitle: identity.name,
+      onSearch: () => _openCommandPalette(context),
+      banner: const ProviderVerificationBanner(),
+      sidebarBuilder: (onClose) => WsSidebar(
+        workspaceName: identity.name,
+        workspaceCaption: identity.roleSubtitle,
+        sections: sections,
+        selectedId: navSelected,
+        onSelect: (id) {
+          onClose?.call();
+          if (id == 0) _applicationScholarshipId = null;
+          _select(id);
+        },
+        onSearch: () {
+          onClose?.call();
+          _openCommandPalette(context);
+        },
+        programs: programLinks,
+        onProgram: (id) {
+          onClose?.call();
+          _openProgramApplications(id);
+        },
+        footerItem: const WsNavItem(
+          id: 5,
+          label: 'Settings',
+          icon: Icons.settings_outlined,
+        ),
+        userName: identity.name,
+        userCaption: identity.roleSubtitle,
+        onSignOut: () => _handleSignOut(context),
+        onClose: onClose,
+      ),
+      body: OrgWorkspaceTransition(
+        activeKey: ValueKey<int>(_selectedTab),
+        child: tabs[_selectedTab],
+      ),
+    );
 
     return Focus(
       autofocus: true,
@@ -350,429 +375,16 @@ class _OrgProviderShellState extends ConsumerState<OrgProviderShell> {
         }
         return KeyEventResult.ignored;
       },
-      child: PageStorage(bucket: _metricMotionBucket, child: shellScaffold),
+      child: PageStorage(bucket: _metricMotionBucket, child: shell),
     );
   }
 
-  Widget _buildTopBar(BuildContext context, ProviderIdentityInfo identity) =>
-      Container(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          border: Border(bottom: BorderSide(color: kOrgHairline)),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                'Organization workspace',
-                style: AppTypography.style(
-                  AppTextRole.navigation,
-                  fontSize: 13,
-                  height: 1.3,
-                  color: kOrgTextSecondary,
-                  letterSpacing: 0,
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            IconButton(
-              tooltip: 'Search (⌘K)',
-              onPressed: () => _openCommandPalette(context),
-              icon: const Icon(Icons.search_rounded, color: kOrgTextSecondary),
-            ),
-          ],
-        ),
-      );
+  void _select(int tab) => setState(() => _selectedTab = tab);
 
-  Widget _buildSidebarContent(
-    BuildContext context,
-    ProviderIdentityInfo identity, {
-    required bool isDrawer,
-  }) {
-    return Container(
-      decoration: BoxDecoration(
-        color: kOrgSidebarLight,
-        border: isDrawer
-            ? null
-            : const Border(right: BorderSide(color: kOrgHairline, width: 1)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Branding Header with real Scholaris Logo (NO window-chrome dots)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 20, 16, 14),
-            child: Row(
-              children: [
-                const ScholarisLogo(
-                  badgeSize: 30,
-                  iconSize: 18,
-                  fontSize: 18,
-                  compact: true,
-                  showWordmark: false,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    'Scholaris',
-                    style: AppTypography.style(
-                      AppTextRole.label,
-                      fontSize: 15.5,
-                      color: kOrgPrimary,
-                      height: 1.2,
-                      letterSpacing: -0.15,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                if (isDrawer) ...[
-                  const SizedBox(width: 4),
-                  IconButton(
-                    icon: const Icon(
-                      Icons.close_rounded,
-                      size: 18,
-                      color: kOrgTextSecondary,
-                    ),
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
-                ],
-              ],
-            ),
-          ),
-          const Divider(height: 1, color: kOrgHairline),
-
-          // Scrollable Nav Items (Strict RBAC Filtered)
-          Expanded(
-            child: SingleChildScrollView(
-              physics: const AppleBouncingScrollPhysics(),
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (identity.isOrgAdmin)
-                    _buildNavItem(
-                      index: 8,
-                      icon: Icons.home_outlined,
-                      activeIcon: Icons.home_rounded,
-                      label: 'Overview',
-                      isDrawer: isDrawer,
-                    ),
-                  if (identity.isEvaluator || identity.isOrgAdmin) ...[
-                    _sectionHeader('Academic & Intake'),
-                    _buildNavItem(
-                      index: 0,
-                      icon: Icons.inbox_outlined,
-                      activeIcon: Icons.inbox_rounded,
-                      label: 'Applications',
-                      isDrawer: isDrawer,
-                    ),
-                    _buildNavItem(
-                      index: 1,
-                      icon: Icons.rate_review_outlined,
-                      activeIcon: Icons.rate_review_rounded,
-                      label: 'Decisioning',
-                      isDrawer: isDrawer,
-                    ),
-                    if (identity.isOrgAdmin)
-                      _buildNavItem(
-                        index: 2,
-                        icon: Icons.folder_special_outlined,
-                        activeIcon: Icons.folder_special_rounded,
-                        label: 'My Scholarships',
-                        isDrawer: isDrawer,
-                      ),
-                  ] else if (identity.isFinance) ...[
-                    _sectionHeader('Treasury & Operations'),
-                    _buildNavItem(
-                      index: 4,
-                      icon: Icons.payments_outlined,
-                      activeIcon: Icons.payments_rounded,
-                      label: 'Disbursements',
-                      isDrawer: isDrawer,
-                    ),
-                    _buildNavItem(
-                      index: 3,
-                      icon: Icons.insights_outlined,
-                      activeIcon: Icons.insights_rounded,
-                      label: 'Analytics & Impact',
-                      isDrawer: isDrawer,
-                    ),
-                  ],
-                  if (identity.isOrgAdmin) ...[
-                    const SizedBox(height: 12),
-                    _sectionHeader('Organization Controls'),
-                    _buildNavItem(
-                      index: 3,
-                      icon: Icons.insights_outlined,
-                      activeIcon: Icons.insights_rounded,
-                      label: 'Analytics',
-                      isDrawer: isDrawer,
-                    ),
-                    _buildNavItem(
-                      index: 6,
-                      icon: Icons.groups_outlined,
-                      activeIcon: Icons.groups_rounded,
-                      label: 'Team & Reviewers',
-                      isDrawer: isDrawer,
-                    ),
-                    _buildNavItem(
-                      index: 7,
-                      icon: Icons.history_edu_outlined,
-                      activeIcon: Icons.history_edu_rounded,
-                      label: 'Activity Log',
-                      isDrawer: isDrawer,
-                    ),
-                  ],
-                  const SizedBox(height: 12),
-                  _sectionHeader('Account'),
-                  _buildNavItem(
-                    index: 5,
-                    icon: Icons.manage_accounts_outlined,
-                    activeIcon: Icons.manage_accounts_rounded,
-                    label: 'Settings',
-                    isDrawer: isDrawer,
-                  ),
-                ],
-              ),
-            ),
-          ),
-
-          // Profile / Sign-out footer block
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              border: Border(top: BorderSide(color: kOrgHairline, width: 1)),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  children: [
-                    CircleAvatar(
-                      radius: 17,
-                      backgroundColor: kOrgPrimary,
-                      child: Text(
-                        identity.initials,
-                        style: AppTypography.style(
-                          AppTextRole.label,
-                          fontSize: 11,
-                          color: Colors.white,
-                          height: 1.3,
-                          letterSpacing: 0,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            identity.name,
-                            style: AppTypography.style(
-                              AppTextRole.bodyEmphasis,
-                              fontSize: 13,
-                              color: kOrgTextPrimary,
-                              height: 1.2,
-                              letterSpacing: -0.15,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          Text(
-                            identity.roleSubtitle,
-                            style: AppTypography.style(
-                              AppTextRole.subtitle,
-                              fontSize: 11,
-                              color: kOrgTextSecondary,
-                              height: 1.3,
-                              letterSpacing: 0,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                const Divider(height: 1, color: kOrgHairline),
-                const SizedBox(height: 8),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Flexible(
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(6),
-                        onTap: () => _handleSignOut(context),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 4,
-                            vertical: 4,
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(
-                                Icons.logout_rounded,
-                                size: 14,
-                                color: kOrgError,
-                              ),
-                              const SizedBox(width: 4),
-                              Flexible(
-                                child: Text(
-                                  'Sign Out',
-                                  style: AppTypography.style(
-                                    AppTextRole.button,
-                                    fontSize: 11.5,
-                                    color: kOrgError,
-                                    height: 1.3,
-                                    letterSpacing: 0,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _sectionHeader(String title) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
-      child: Text(
-        title,
-        style: AppTypography.style(
-          AppTextRole.label,
-          fontSize: 11,
-          color: kOrgTextMuted,
-          height: 1.3,
-          letterSpacing: 0,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildNavItem({
-    required int index,
-    required IconData icon,
-    required IconData activeIcon,
-    required String label,
-    required bool isDrawer,
-  }) {
-    final isSelected = _selectedTab == index;
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-      child: PressableScale(
-        scale: 0.98,
-        child: Material(
-          color: Colors.transparent,
-          borderRadius: BorderRadius.circular(999),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(999),
-            splashColor: Colors.transparent,
-            highlightColor: kOrgPrimary.withValues(alpha: 0.10),
-            focusColor: kOrgPrimary.withValues(alpha: 0.16),
-            hoverColor: isSelected
-                ? Colors.transparent
-                : const Color(0xFFE2E4E3),
-            onTap: () {
-              setState(() => _selectedTab = index);
-              if (isDrawer) Navigator.of(context).pop();
-            },
-            child: AnimatedContainer(
-              duration: isReducedMotion(context)
-                  ? Duration.zero
-                  : kDurationStandard,
-              curve: kEaseInOut,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-              decoration: BoxDecoration(
-                // Interpolates strictly in green channel alpha without ever touching transparent black
-                color: isSelected
-                    ? kOrgActiveNavBg
-                    : kOrgActiveNavBg.withValues(alpha: 0),
-                borderRadius: BorderRadius.circular(999),
-                boxShadow: [
-                  BoxShadow(
-                    color: isSelected
-                        ? const Color(0x1F0F4D2E)
-                        : const Color(0x000F4D2E),
-                    blurRadius: 4,
-                    offset: const Offset(0, 1),
-                  ),
-                ],
-              ),
-              child: Row(
-                children: [
-                  TweenAnimationBuilder<Color?>(
-                    duration: isReducedMotion(context)
-                        ? Duration.zero
-                        : kDurationStandard,
-                    curve: kEaseInOut,
-                    tween: ColorTween(
-                      begin: isSelected
-                          ? const Color(0xFF5E6D66)
-                          : kOrgActiveNavText,
-                      end: isSelected
-                          ? kOrgActiveNavText
-                          : const Color(0xFF5E6D66),
-                    ),
-                    builder: (context, color, _) {
-                      return Icon(
-                        isSelected ? activeIcon : icon,
-                        size: 19,
-                        color: color,
-                      );
-                    },
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: AnimatedDefaultTextStyle(
-                      duration: isReducedMotion(context)
-                          ? Duration.zero
-                          : kDurationStandard,
-                      curve: kEaseInOut,
-                      style: AppTypography.style(
-                        AppTextRole.navigation,
-                        fontSize: 13.5,
-                        color: isSelected
-                            ? kOrgActiveNavText
-                            : kOrgInactiveNavText,
-                        height: 1.4,
-                        letterSpacing: 0,
-                      ),
-                      child: Text(
-                        label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  void _openProgramApplications(String scholarshipId) => setState(() {
+    _applicationScholarshipId = scholarshipId.isEmpty ? null : scholarshipId;
+    _selectedTab = 0;
+  });
 }
 
 class _OrgCommandPaletteDialog extends ConsumerStatefulWidget {

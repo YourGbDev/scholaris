@@ -1,3 +1,4 @@
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:scholaris/shared/theme/app_typography.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -148,7 +149,7 @@ class AdminReviewPriorities extends ConsumerWidget {
             AppTextRole.sectionTitle,
             fontSize: 17,
             height: 1.4,
-            color: kAdminTextPrimary,
+            color: context.adapt(kAdminTextPrimary),
             letterSpacing: 0,
           ),
         ),
@@ -203,26 +204,26 @@ class AdminReviewPriorities extends ConsumerWidget {
     final Color buttonFg;
 
     if (urgent) {
-      badgeBg = const Color(0xFFFBE8E4);
-      badgeFg = const Color(0xFF9A3412);
-      cardBg = const Color(0xFFFFF7F5);
-      borderColor = const Color(0xFFE2B3A7);
-      buttonBg = const Color(0xFF9A3412);
-      buttonFg = Colors.white;
+      badgeBg = context.adapt(Color(0xFFFBE8E4));
+      badgeFg = context.adapt(Color(0xFF9A3412));
+      cardBg = context.adapt(Color(0xFFFFF7F5));
+      borderColor = context.adapt(Color(0xFFE2B3A7));
+      buttonBg = context.adapt(Color(0xFF9A3412));
+      buttonFg = context.adapt(Colors.white);
     } else if (isError) {
-      badgeBg = const Color(0xFFFEECEB);
-      badgeFg = const Color(0xFFB42318);
-      cardBg = const Color(0xFFFEF6F6);
-      borderColor = const Color(0xFFFECDCA);
-      buttonBg = const Color(0xFFB42318);
-      buttonFg = Colors.white;
+      badgeBg = context.adapt(Color(0xFFFEECEB));
+      badgeFg = context.adapt(Color(0xFFB42318));
+      cardBg = context.adapt(Color(0xFFFEF6F6));
+      borderColor = context.adapt(Color(0xFFFECDCA));
+      buttonBg = context.adapt(Color(0xFFB42318));
+      buttonFg = context.adapt(Colors.white);
     } else {
-      badgeBg = kWorkspaceSubtle;
-      badgeFg = kAdminTextPrimary;
-      cardBg = Colors.white;
-      borderColor = kAdminHairline;
-      buttonBg = kAdminBridgeGreen;
-      buttonFg = Colors.white;
+      badgeBg = context.adapt(kWorkspaceSubtle);
+      badgeFg = context.adapt(kAdminTextPrimary);
+      cardBg = context.adapt(Colors.white);
+      borderColor = context.adapt(kAdminHairline);
+      buttonBg = context.adapt(kAdminBridgeGreen);
+      buttonFg = context.adapt(Colors.white);
     }
 
     return Container(
@@ -284,7 +285,7 @@ class AdminReviewPriorities extends ConsumerWidget {
                     style: AppTypography.style(
                       AppTextRole.badge,
                       fontSize: 11,
-                      color: Colors.white,
+                      color: context.adapt(Colors.white),
                     ),
                   ),
                 ),
@@ -297,7 +298,7 @@ class AdminReviewPriorities extends ConsumerWidget {
               AppTextRole.cardTitle,
               fontSize: 17,
               height: 1.4,
-              color: kAdminTextPrimary,
+              color: context.adapt(kAdminTextPrimary),
               letterSpacing: 0,
             ),
           ),
@@ -307,7 +308,7 @@ class AdminReviewPriorities extends ConsumerWidget {
             style: AppTypography.style(
               AppTextRole.subtitle,
               fontSize: 13,
-              color: kAdminTextSecondary,
+              color: context.adapt(kAdminTextSecondary),
               height: 1.4,
               letterSpacing: 0,
             ),

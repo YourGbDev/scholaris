@@ -40,12 +40,12 @@ class ScholarisLogoBadge extends StatelessWidget {
     final badge = Container(
       width: size,
       height: size,
-      decoration: const BoxDecoration(
-        color: kPrimarySoft,
+      decoration: BoxDecoration(
+        color: context.adapt(kPrimarySoft),
         shape: BoxShape.circle,
       ),
       alignment: Alignment.center,
-      child: Icon(Icons.school, size: size * 0.46, color: kPrimary),
+      child: Icon(Icons.school, size: size * 0.46, color: context.colors.brand),
     );
 
     if (heroTag == null) return badge;

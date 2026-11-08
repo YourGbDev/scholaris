@@ -88,7 +88,7 @@ class _CeremonyScreenState extends State<CeremonyScreen> {
     final hasBanner = widget.title != null || widget.subtitle != null;
 
     return Scaffold(
-      backgroundColor: kBackground,
+      backgroundColor: context.colors.background,
       body: Stack(
         children: [
           GraduationCeremony(
@@ -109,10 +109,10 @@ class _CeremonyScreenState extends State<CeremonyScreen> {
                       vertical: 12,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.95),
+                      color: context.adapt(Colors.white).withValues(alpha: 0.95),
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
-                        color: kBorderLight,
+                        color: context.colors.cardBorder,
                         width: 1,
                       ),
                       boxShadow: [
@@ -133,7 +133,7 @@ class _CeremonyScreenState extends State<CeremonyScreen> {
                             style: AppTypography.style(
                               AppTextRole.screenTitle,
                               fontSize: 15,
-                              color: kPrimary,
+                              color: context.colors.brand,
                               height: 1.25,
                               letterSpacing: 0,
                             ),
@@ -145,7 +145,7 @@ class _CeremonyScreenState extends State<CeremonyScreen> {
                             style: AppTypography.style(
                               AppTextRole.subtitle,
                               fontSize: 12,
-                              color: kTextSecondary,
+                              color: context.colors.textSecondary,
                               height: 1.25,
                               letterSpacing: 0,
                             ),
@@ -172,15 +172,15 @@ class _CeremonyScreenState extends State<CeremonyScreen> {
                     label: 'Close ceremony celebration',
                     child: IconButton(
                       key: const ValueKey('ceremony-close-btn'),
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.close_rounded,
-                        color: kPrimary,
+                        color: context.colors.brand,
                       ),
                       tooltip: 'Close celebration',
                       onPressed: _onContinuePressed,
                       style: IconButton.styleFrom(
                         minimumSize: const Size(44, 44),
-                        backgroundColor: Colors.white.withValues(alpha: 0.9),
+                        backgroundColor: context.adapt(Colors.white).withValues(alpha: 0.9),
                         elevation: 2,
                         shape: const CircleBorder(),
                       ),

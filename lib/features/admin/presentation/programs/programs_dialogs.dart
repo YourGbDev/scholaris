@@ -1,6 +1,7 @@
 // Dialogs for the super-admin Programs screen: program details and the
 // "flag for review" form.
 
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:scholaris/features/provider/presentation/workspace/ws_components.dart';
 import 'package:scholaris/features/provider/presentation/workspace/ws_format.dart';
@@ -78,7 +79,7 @@ Future<ProgramAction?> showProgramDetails(BuildContext context, ProgramRow r) {
           if (s.description != null && s.description!.isNotEmpty) ...[
             const AdminGroupTitle('Description'),
             const SizedBox(height: 4),
-            Text(s.description!, style: WsText.body()),
+            Text(s.description!, style: WsText.body(context.adapt(WsColors.n700))),
           ],
         ],
       ),
@@ -164,10 +165,10 @@ class _FlagDialogState extends State<_FlagDialog> {
       children: [
         Text(
           'Record a compliance notice for administrative follow-up. This is logged in the audit trail.',
-          style: WsText.body(WsColors.n600),
+          style: WsText.body(context.adapt(WsColors.n600)),
         ),
         const SizedBox(height: 16),
-        Text('Reason', style: WsText.label(WsColors.n700)),
+        Text('Reason', style: WsText.label(context.adapt(WsColors.n700))),
         const SizedBox(height: 6),
         TextField(
           controller: _reason,
@@ -175,14 +176,14 @@ class _FlagDialogState extends State<_FlagDialog> {
           maxLines: 5,
           autofocus: true,
           enabled: !_busy,
-          style: WsText.body(WsColors.n900),
+          style: WsText.body(context.adapt(WsColors.n900)),
           decoration: wsInputDecoration(
             hint: 'For example: quota allocation audit or residency clause inquiry',
           ),
         ),
         if (_error != null) ...[
           const SizedBox(height: 8),
-          Text(_error!, style: WsText.small(WsColors.red700)),
+          Text(_error!, style: WsText.small(context.adapt(WsColors.red700))),
         ],
       ],
     ),

@@ -3,6 +3,7 @@
 // Organization "Activity log": immutable audit trail of evaluations,
 // endorsements, approvals and reviewer assignments, grouped by day.
 
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -59,7 +60,7 @@ class _OrgActivityLogViewState extends ConsumerState<OrgActivityLogView> {
         ref.invalidate(organizationActivityLogsProvider);
         await ref.read(organizationActivityLogsProvider.future);
       },
-      color: WsColors.brand600,
+      color: context.adapt(WsColors.brand600),
       child: WsPage(
         children: [
           const WsPageHeader(
@@ -135,7 +136,7 @@ class _OrgActivityLogViewState extends ConsumerState<OrgActivityLogView> {
     if (filtered.isEmpty) {
       return [
         Container(
-          decoration: wsPanel(),
+          decoration: wsPanel(context: context),
           child: const WsEmpty(
             icon: Icons.receipt_long_outlined,
             title: 'No activity recorded',
@@ -156,7 +157,7 @@ class _OrgActivityLogViewState extends ConsumerState<OrgActivityLogView> {
       for (final e in groups.entries) ...[
         Padding(
           padding: const EdgeInsets.only(bottom: 8),
-          child: Text(e.key, style: WsText.label()),
+          child: Text(e.key, style: WsText.label(context.adapt(WsColors.n500))),
         ),
         WsList(
           children: [
@@ -221,17 +222,17 @@ class _LogRow extends StatelessWidget {
                         children: [
                           TextSpan(
                             text: log.actorName,
-                            style: WsText.rowTitle(),
+                            style: WsText.rowTitle(context.adapt(WsColors.n900)),
                           ),
                           TextSpan(
                             text: ' ${wsActivityVerb(log)}',
-                            style: WsText.body(WsColors.n600),
+                            style: WsText.body(context.adapt(WsColors.n600)),
                           ),
                         ],
                       ),
                     ),
                     const SizedBox(height: 2),
-                    Text(targetLine, style: WsText.small(WsColors.n400)),
+                    Text(targetLine, style: WsText.small(context.adapt(WsColors.n400))),
                   ],
                 ),
               ),
@@ -245,7 +246,7 @@ class _LogRow extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.end,
-                  style: WsText.tabular(WsText.small(WsColors.n400)),
+                  style: WsText.tabular(WsText.small(context.adapt(WsColors.n400))),
                 ),
               ),
               if (hasDetails) ...[
@@ -255,7 +256,7 @@ class _LogRow extends StatelessWidget {
                       ? Icons.keyboard_arrow_up_rounded
                       : Icons.keyboard_arrow_down_rounded,
                   size: 16,
-                  color: WsColors.n400,
+                  color: context.adapt(WsColors.n400),
                 ),
               ],
             ],
@@ -270,9 +271,9 @@ class _LogRow extends StatelessWidget {
                   vertical: 10,
                 ),
                 decoration: BoxDecoration(
-                  color: WsColors.n50,
+                  color: context.adapt(WsColors.n50),
                   borderRadius: BorderRadius.circular(WsRadius.control),
-                  border: Border.all(color: WsColors.n100),
+                  border: Border.all(color: context.adapt(WsColors.n100)),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -285,11 +286,11 @@ class _LogRow extends StatelessWidget {
                             children: [
                               TextSpan(
                                 text: '${e.key}: ',
-                                style: WsText.small(WsColors.n500),
+                                style: WsText.small(context.adapt(WsColors.n500)),
                               ),
                               TextSpan(
                                 text: '${e.value}',
-                                style: WsText.small(WsColors.n800),
+                                style: WsText.small(context.adapt(WsColors.n800)),
                               ),
                             ],
                           ),

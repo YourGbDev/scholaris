@@ -1,6 +1,7 @@
 // Table for the super-admin Users screen: avatar + identity, role, status,
 // affiliation, joined date and a trailing action menu. Collapses to stacked
 // rows on narrow widths.
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:scholaris/core/security/login_lockout_service.dart';
 import 'package:scholaris/features/profile/models/student_profile.dart';
@@ -109,26 +110,26 @@ class AdminUsersTable extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                 child: Row(
                   children: [
-                    Expanded(flex: 4, child: Text('User', style: WsText.label())),
+                    Expanded(flex: 4, child: Text('User', style: WsText.label(context.adapt(WsColors.n500)))),
                     const SizedBox(width: 16),
                     SizedBox(
                       width: _roleW,
-                      child: Text('Role', style: WsText.label()),
+                      child: Text('Role', style: WsText.label(context.adapt(WsColors.n500))),
                     ),
                     const SizedBox(width: 16),
                     SizedBox(
                       width: _statusW,
-                      child: Text('Status', style: WsText.label()),
+                      child: Text('Status', style: WsText.label(context.adapt(WsColors.n500))),
                     ),
                     const SizedBox(width: 16),
                     Expanded(
                       flex: 3,
-                      child: Text('Affiliation', style: WsText.label()),
+                      child: Text('Affiliation', style: WsText.label(context.adapt(WsColors.n500))),
                     ),
                     const SizedBox(width: 16),
                     SizedBox(
                       width: _joinedW,
-                      child: Text('Joined', style: WsText.label()),
+                      child: Text('Joined', style: WsText.label(context.adapt(WsColors.n500))),
                     ),
                     const SizedBox(width: _menuW),
                   ],
@@ -180,14 +181,14 @@ class _UserRow extends StatelessWidget {
             children: [
               Text(
                 name,
-                style: WsText.rowTitle(),
+                style: WsText.rowTitle(context.adapt(WsColors.n900)),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
               Text(
                 u.email ??
                     'ID: ${u.id.length >= 10 ? u.id.substring(0, 10) : u.id}…',
-                style: WsText.small(),
+                style: WsText.small(context.adapt(WsColors.n500)),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -209,14 +210,14 @@ class _UserRow extends StatelessWidget {
       children: [
         Text(
           aff1,
-          style: WsText.body(WsColors.n900),
+          style: WsText.body(context.adapt(WsColors.n900)),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
         if (aff2.isNotEmpty)
           Text(
             aff2,
-            style: WsText.small(),
+            style: WsText.small(context.adapt(WsColors.n500)),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -244,7 +245,7 @@ class _UserRow extends StatelessWidget {
                 const SizedBox(width: 16),
                 SizedBox(
                   width: AdminUsersTable._joinedW,
-                  child: Text(joined, style: WsText.tabular(WsText.body())),
+                  child: Text(joined, style: WsText.tabular(WsText.body(context.adapt(WsColors.n700)))),
                 ),
                 SizedBox(width: AdminUsersTable._menuW, child: menu),
               ],
@@ -268,12 +269,12 @@ class _UserRow extends StatelessWidget {
                     WsBadge(status.label, tone: status.tone),
                     Text(
                       aff2.isEmpty ? aff1 : '$aff1 · $aff2',
-                      style: WsText.small(),
+                      style: WsText.small(context.adapt(WsColors.n500)),
                     ),
                     if (u.createdAt != null)
                       Text(
                         'Joined $joined',
-                        style: WsText.tabular(WsText.small()),
+                        style: WsText.tabular(WsText.small(context.adapt(WsColors.n500))),
                       ),
                   ],
                 ),
@@ -294,6 +295,7 @@ class _Menu extends StatelessWidget {
   final ValueChanged<AdminUserAction> onAction;
 
   PopupMenuItem<AdminUserAction> _item(
+    BuildContext context,
     AdminUserAction a,
     String label, {
     bool danger = false,
@@ -302,7 +304,7 @@ class _Menu extends StatelessWidget {
     height: 36,
     child: Text(
       label,
-      style: WsText.body(danger ? WsColors.red700 : WsColors.n800),
+      style: WsText.body(danger ? context.adapt(WsColors.red700) : context.adapt(WsColors.n800)),
     ),
   );
 
@@ -310,31 +312,32 @@ class _Menu extends StatelessWidget {
   Widget build(BuildContext context) => PopupMenuButton<AdminUserAction>(
     tooltip: 'User actions',
     padding: EdgeInsets.zero,
-    color: Colors.white,
+    color: context.adapt(Colors.white),
     surfaceTintColor: Colors.transparent,
     elevation: 3,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(10),
-      side: kWsHairline,
+      side: BorderSide(color: context.adapt(WsColors.n200)),
     ),
     onSelected: onAction,
     itemBuilder: (_) => [
-      _item(AdminUserAction.view, 'View details'),
-      _item(AdminUserAction.edit, 'Edit role / status'),
-      if (locked) _item(AdminUserAction.unlock, 'Unlock account'),
+      _item(context, AdminUserAction.view, 'View details'),
+      _item(context, AdminUserAction.edit, 'Edit role / status'),
+      if (locked) _item(context, AdminUserAction.unlock, 'Unlock account'),
       _item(
+        context,
         AdminUserAction.toggle,
         user.status == 'deactivated'
             ? 'Reactivate account'
             : 'Deactivate account',
         danger: user.status != 'deactivated',
       ),
-      _item(AdminUserAction.delete, 'Delete account', danger: true),
+      _item(context, AdminUserAction.delete, 'Delete account', danger: true),
     ],
-    child: const SizedBox(
+    child: SizedBox(
       width: 32,
       height: 32,
-      child: Icon(Icons.more_horiz_rounded, size: 18, color: WsColors.n500),
+      child: Icon(Icons.more_horiz_rounded, size: 18, color: context.adapt(WsColors.n500)),
     ),
   );
 }

@@ -22,6 +22,16 @@ These rules apply to every contributor and agent, including Codex and Archi. Rea
 - White search fields and light controls must retain visible neutral edges. Keep purpose-specific shapes and semantic status colors. Header notification/settings shortcuts use the shared glass material with a visible rim on white and a solid high-contrast fallback; do not replace them with a borderless white capsule.
 - Provider entry pages and workspace canvases use white, including loading/access-error surfaces. Student authentication/recovery pages retain their white canvas and outlined fields. Landing keeps its existing warm off-white section canvas; do not flatten its composition as a side effect of app surface changes.
 
+## Dark mode
+
+- User-approved November 9: the app gets a System / Light / Dark appearance setting (default System). The white-canvas rules in this file describe **light mode** and still apply there unchanged.
+- Dark mode uses the near-black neutral palette: `#0B0B0C` canvas, `#161618` cards, `#26262A` card/field edges, `#EDEDED` primary text, `#A1A1A1` supporting text, lightened brand green `#4CA675` for text, icons and filled buttons (with near-black text on fills). Status colors stay meaningful but desaturated. Cards keep a visible edge instead of a shadow.
+- `lib/shared/theme/scholaris_colors.dart` is the single source of light/dark color values. Shared colors are `ScholarisColors` tokens (`context.colors.<token>`); their light values must equal the legacy `k*` constants. Legacy one-off colors go through `context.adapt(color)`, which returns the color unchanged in light mode and `scholarisDarkVariant(color)` in dark mode. Never wrap a color that is already dark-specific in `adapt`, and never write a new bare color literal in a widget: use a token, or `context.adapt` for a genuine one-off.
+- In an `async` method, don't read `context.colors`/`context.adapt` after an `await` (the widget may be gone): snapshot `final palette = context.colors;` at the top. Shared workspace helpers take a context for dark mode: `wsPanel(context: context)`, `wsInputDecoration(context: context)`, `ApplicationStatusUi.of(status, context: context)`.
+- Dark mode is on in every build since November 9 (Appearance control in student Settings and in organization, individual and admin settings). `--dart-define=SCHOLARIS_DARK_MODE=false` is a kill switch that forces light and hides the control. Previews take `?appearance=dark|light|system` (student) or `?appearance=dark` (provider/admin).
+- The landing page and the CAPTCHA dialog/challenge page stay light. Mascot and avatar artwork is not recolored for dark mode.
+- Verify both modes with `test/dark_mode_capture_test.dart` (`--dart-define=DARK_CAPTURE_DIR=<folder>` writes PNGs) and on a real device.
+
 ## Quiet student surfaces
 
 - User-approved November 3: student page canvases use `kStudentCanvas` (white); ordinary inset rows use neutral `kStudentSurfaceSubtle` and `kStudentDivider`. Keep the open white mascot hero and meaningful status colors. Guide scrims are neutral black, with white speech bubbles.

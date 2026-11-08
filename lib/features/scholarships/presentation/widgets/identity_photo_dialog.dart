@@ -43,7 +43,7 @@ class IdentityPhotoRequiredDialog extends ConsumerWidget {
 
     return AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      backgroundColor: Colors.white,
+      backgroundColor: context.adapt(Colors.white),
       contentPadding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
       content: SizedBox(
         width: 440,
@@ -57,15 +57,15 @@ class IdentityPhotoRequiredDialog extends ConsumerWidget {
                 width: 64,
                 height: 64,
                 decoration: BoxDecoration(
-                  color: kSurfaceContainer,
+                  color: context.adapt(kSurfaceContainer),
                   shape: BoxShape.circle,
-                  border: Border.all(color: const Color(0xFFC3D2FF), width: 2),
+                  border: Border.all(color: context.adapt(Color(0xFFC3D2FF)), width: 2),
                 ),
-                child: const Center(
+                child: Center(
                   child: Icon(
                     Icons.add_a_photo_rounded,
                     size: 30,
-                    color: kNavyTrust,
+                    color: context.adapt(kNavyTrust),
                   ),
                 ),
               ),
@@ -78,7 +78,7 @@ class IdentityPhotoRequiredDialog extends ConsumerWidget {
                 style: AppTypography.style(
                   AppTextRole.sectionTitle,
                   fontSize: 17,
-                  color: const Color(0xFF161C27),
+                  color: context.adapt(Color(0xFF161C27)),
                   height: 1.4,
                   letterSpacing: 0,
                 ),
@@ -91,7 +91,7 @@ class IdentityPhotoRequiredDialog extends ConsumerWidget {
                 style: AppTypography.style(
                   AppTextRole.subtitle,
                   fontSize: 12,
-                  color: kPrimary,
+                  color: context.colors.brand,
                   letterSpacing: 0.5,
                   height: 1.4,
                 ),
@@ -102,9 +102,9 @@ class IdentityPhotoRequiredDialog extends ConsumerWidget {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF8F9FA),
+                  color: context.adapt(Color(0xFFF8F9FA)),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFE2E8E5)),
+                  border: Border.all(color: context.adapt(Color(0xFFE2E8E5))),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -112,10 +112,10 @@ class IdentityPhotoRequiredDialog extends ConsumerWidget {
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.verified_user_rounded,
                           size: 16,
-                          color: Color(0xFF145131),
+                          color: context.adapt(Color(0xFF145131)),
                         ),
                         const SizedBox(width: 8),
                         Expanded(
@@ -125,7 +125,7 @@ class IdentityPhotoRequiredDialog extends ConsumerWidget {
                               AppTextRole.body,
                               fontSize: 12,
                               height: 1.45,
-                              color: const Color(0xFF404942),
+                              color: context.adapt(Color(0xFF404942)),
                               letterSpacing: 0,
                             ),
                           ),
@@ -138,7 +138,7 @@ class IdentityPhotoRequiredDialog extends ConsumerWidget {
                       style: AppTypography.style(
                         AppTextRole.caption,
                         fontSize: 11,
-                        color: const Color(0xFFBA1A1A),
+                        color: context.adapt(Color(0xFFBA1A1A)),
                         height: 1.4,
                         letterSpacing: 0,
                       ),
@@ -154,8 +154,8 @@ class IdentityPhotoRequiredDialog extends ConsumerWidget {
                 child: ElevatedButton.icon(
                   key: const ValueKey('photo-upload-camera'),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: kPrimary,
-                    foregroundColor: Colors.white,
+                    backgroundColor: context.colors.brand,
+                    foregroundColor: context.adapt(Colors.white),
                     padding: const EdgeInsets.symmetric(vertical: 13),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
@@ -187,22 +187,22 @@ class IdentityPhotoRequiredDialog extends ConsumerWidget {
                   key: const ValueKey('photo-upload-gallery'),
                   style: OutlinedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 13),
-                    side: const BorderSide(color: kPrimary),
+                    side: BorderSide(color: context.colors.brand),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
                     ),
                   ),
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.photo_library_rounded,
                     size: 18,
-                    color: kPrimary,
+                    color: context.colors.brand,
                   ),
                   label: Text(
                     'Upload from Gallery',
                     style: AppTypography.style(
                       AppTextRole.button,
                       fontSize: 13,
-                      color: kPrimary,
+                      color: context.colors.brand,
                       height: 1.4,
                       letterSpacing: 0,
                     ),
@@ -231,7 +231,7 @@ class IdentityPhotoRequiredDialog extends ConsumerWidget {
                 style: AppTypography.style(
                   AppTextRole.button,
                   fontSize: 13,
-                  color: const Color(0xFF707971),
+                  color: context.adapt(Color(0xFF707971)),
                   height: 1.4,
                   letterSpacing: 0,
                 ),
@@ -245,7 +245,7 @@ class IdentityPhotoRequiredDialog extends ConsumerWidget {
                 style: AppTypography.style(
                   AppTextRole.button,
                   fontSize: 12,
-                  color: kPrimary,
+                  color: context.colors.brand,
                   height: 1.4,
                   letterSpacing: 0,
                 ),

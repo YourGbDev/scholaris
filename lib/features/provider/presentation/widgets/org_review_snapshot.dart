@@ -1,3 +1,4 @@
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:scholaris/shared/theme/app_typography.dart';
 import 'package:flutter/material.dart';
 
@@ -28,7 +29,7 @@ class OrgReviewSnapshot extends StatelessWidget {
             style: AppTypography.style(
               AppTextRole.label,
               fontSize: 10,
-              color: const Color(0xFFD2E3CE),
+              color: context.adapt(Color(0xFFD2E3CE)),
               letterSpacing: 1.4,
               height: 1.3,
             ),
@@ -41,7 +42,7 @@ class OrgReviewSnapshot extends StatelessWidget {
             style: AppTypography.style(
               AppTextRole.cardTitle,
               fontSize: 17,
-              color: Colors.white,
+              color: context.adapt(Colors.white),
               height: 1.2,
               letterSpacing: -0.15,
             ),
@@ -52,7 +53,7 @@ class OrgReviewSnapshot extends StatelessWidget {
             style: AppTypography.style(
               AppTextRole.body,
               fontSize: 14,
-              color: const Color(0xFFD2E3CE),
+              color: context.adapt(Color(0xFFD2E3CE)),
               height: 1.4,
               letterSpacing: 0,
             ),
@@ -64,8 +65,8 @@ class OrgReviewSnapshot extends StatelessWidget {
             children: [
               FilledButton.icon(
                 style: FilledButton.styleFrom(
-                  backgroundColor: Colors.white,
-                  foregroundColor: kOrgPrimary,
+                  backgroundColor: context.adapt(Colors.white),
+                  foregroundColor: context.adapt(kOrgPrimary),
                   minimumSize: const Size(0, 44),
                 ),
                 onPressed: onReview,
@@ -75,7 +76,7 @@ class OrgReviewSnapshot extends StatelessWidget {
               if (onAnalytics != null)
                 TextButton.icon(
                   style: TextButton.styleFrom(
-                    foregroundColor: Colors.white,
+                    foregroundColor: context.adapt(Colors.white),
                     minimumSize: const Size(0, 44),
                   ),
                   onPressed: onAnalytics,
@@ -101,8 +102,8 @@ class OrgReviewSnapshot extends StatelessWidget {
                     child: CircularProgressIndicator(
                       value: progress,
                       strokeWidth: 8,
-                      color: const Color(0xFFC7DCA4),
-                      backgroundColor: const Color(0xFF356244),
+                      color: context.adapt(Color(0xFFC7DCA4)),
+                      backgroundColor: context.adapt(Color(0xFF356244)),
                     ),
                   ),
                   Column(
@@ -113,7 +114,7 @@ class OrgReviewSnapshot extends StatelessWidget {
                         style: AppTypography.style(
                           AppTextRole.metric,
                           fontSize: 24,
-                          color: Colors.white,
+                          color: context.adapt(Colors.white),
                           height: 1.2,
                           letterSpacing: -0.3,
                         ),
@@ -123,7 +124,7 @@ class OrgReviewSnapshot extends StatelessWidget {
                         style: AppTypography.style(
                           AppTextRole.label,
                           fontSize: 11,
-                          color: const Color(0xFFD2E3CE),
+                          color: context.adapt(Color(0xFFD2E3CE)),
                           height: 1.4,
                           letterSpacing: 0,
                         ),
@@ -140,7 +141,7 @@ class OrgReviewSnapshot extends StatelessWidget {
             style: AppTypography.style(
               AppTextRole.label,
               fontSize: 12,
-              color: const Color(0xFFD2E3CE),
+              color: context.adapt(Color(0xFFD2E3CE)),
               height: 1.4,
               letterSpacing: 0,
             ),
@@ -151,7 +152,7 @@ class OrgReviewSnapshot extends StatelessWidget {
         width: double.infinity,
         padding: EdgeInsets.all(compact ? 24 : 32),
         decoration: BoxDecoration(
-          color: kOrgPrimary,
+          color: context.adapt(kOrgPrimary),
           borderRadius: BorderRadius.circular(20),
         ),
         child: compact

@@ -1,6 +1,6 @@
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:scholaris/shared/theme/app_typography.dart';
 
-import '../../../../shared/theme/app_theme.dart' show kSoftCardDecoration;
 import 'individual_support_summary.dart';
 
 import 'package:flutter/material.dart';
@@ -73,7 +73,7 @@ class ProviderOverview extends ConsumerWidget {
                   AppTextRole.cardTitle,
                   fontSize: 20,
                   height: 1.2,
-                  color: kOrgTextPrimary,
+                  color: context.adapt(kOrgTextPrimary),
                   letterSpacing: -0.3,
                 ),
               ),
@@ -213,19 +213,19 @@ class ProviderOverviewPanel extends StatelessWidget {
         final heroCard = Container(
           width: double.infinity,
           padding: EdgeInsets.all(compact ? 18 : 20),
-          decoration: kSoftCardDecoration,
+          decoration: context.colors.cardDecoration,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  const CircleAvatar(
+                  CircleAvatar(
                     radius: 17,
-                    backgroundColor: kWorkspaceSubtle,
+                    backgroundColor: context.adapt(kWorkspaceSubtle),
                     child: Icon(
                       Icons.school_rounded,
                       size: 19,
-                      color: kOrgPrimary,
+                      color: context.adapt(kOrgPrimary),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -239,7 +239,7 @@ class ProviderOverviewPanel extends StatelessWidget {
                       style: AppTypography.style(
                         AppTextRole.badge,
                         fontSize: 11,
-                        color: kOrgPrimary,
+                        color: context.adapt(kOrgPrimary),
                         letterSpacing: 1,
                         height: 1.3,
                       ),
@@ -257,7 +257,7 @@ class ProviderOverviewPanel extends StatelessWidget {
                 style: AppTypography.style(
                   AppTextRole.cardTitle,
                   fontSize: 17,
-                  color: kOrgPrimary,
+                  color: context.adapt(kOrgPrimary),
                   height: 1.2,
                   letterSpacing: -0.15,
                 ),
@@ -274,7 +274,7 @@ class ProviderOverviewPanel extends StatelessWidget {
                 style: AppTypography.style(
                   AppTextRole.body,
                   fontSize: 14,
-                  color: kOrgTextSecondary,
+                  color: context.adapt(kOrgTextSecondary),
                   height: 1.4,
                   letterSpacing: 0,
                 ),
@@ -291,8 +291,8 @@ class ProviderOverviewPanel extends StatelessWidget {
                       : 'Review applications',
                 ),
                 style: FilledButton.styleFrom(
-                  backgroundColor: kOrgPrimary,
-                  foregroundColor: Colors.white,
+                  backgroundColor: context.adapt(kOrgPrimary),
+                  foregroundColor: context.adapt(Colors.white),
                   minimumSize: const Size(0, 44),
                 ),
               ),
@@ -317,7 +317,7 @@ class ProviderOverviewPanel extends StatelessWidget {
                             style: AppTypography.style(
                               AppTextRole.label,
                               fontSize: 10,
-                              color: kOrgTextSecondary,
+                              color: context.adapt(kOrgTextSecondary),
                               letterSpacing: 1,
                               height: 1.3,
                             ),
@@ -329,7 +329,7 @@ class ProviderOverviewPanel extends StatelessWidget {
                               AppTextRole.screenTitle,
                               fontSize: compact ? 20 : 24,
                               height: 1.2,
-                              color: kOrgTextPrimary,
+                              color: context.adapt(kOrgTextPrimary),
                               letterSpacing: ((compact ? 20 : 24) >= 20
                                   ? -.3
                                   : -.15),
@@ -341,7 +341,7 @@ class ProviderOverviewPanel extends StatelessWidget {
                             style: AppTypography.style(
                               AppTextRole.subtitle,
                               fontSize: 14,
-                              color: kOrgTextSecondary,
+                              color: context.adapt(kOrgTextSecondary),
                               height: 1.4,
                               letterSpacing: 0,
                             ),
@@ -372,13 +372,13 @@ class ProviderOverviewPanel extends StatelessWidget {
                           AppTextRole.sectionTitle,
                           fontSize: 17,
                           height: 1.2,
-                          color: kOrgTextPrimary,
+                          color: context.adapt(kOrgTextPrimary),
                           letterSpacing: -0.15,
                         ),
                       ),
                       OutlinedButton.icon(
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: kOrgPrimary,
+                          foregroundColor: context.adapt(kOrgPrimary),
                         ),
                         onPressed: onScholarships,
                         icon: const Icon(Icons.arrow_forward_rounded, size: 18),
@@ -399,7 +399,7 @@ class ProviderOverviewPanel extends StatelessWidget {
                               AppTextRole.cardTitle,
                               fontSize: 17,
                               height: 1.2,
-                              color: kOrgTextPrimary,
+                              color: context.adapt(kOrgTextPrimary),
                               letterSpacing: -0.15,
                             ),
                           ),
@@ -408,7 +408,7 @@ class ProviderOverviewPanel extends StatelessWidget {
                             'Set your support, requirements, and application deadline in your scholarship workspace.',
                             style: AppTypography.style(
                               AppTextRole.caption,
-                              color: kOrgTextSecondary,
+                              color: context.adapt(kOrgTextSecondary),
                               fontSize: 13.5,
                               height: 1.4,
                               letterSpacing: 0,
@@ -437,7 +437,7 @@ class ProviderOverviewPanel extends StatelessWidget {
                                       AppTextRole.cardTitle,
                                       fontSize: 15,
                                       height: 1.2,
-                                      color: kOrgTextPrimary,
+                                      color: context.adapt(kOrgTextPrimary),
                                       letterSpacing: -.15,
                                     ),
                                   ),
@@ -454,8 +454,8 @@ class ProviderOverviewPanel extends StatelessWidget {
                                       fontSize: 12,
                                       height: 1.3,
                                       color: scholarship.isActive
-                                          ? kOrgPrimary
-                                          : kOrgTextSecondary,
+                                          ? context.adapt(kOrgPrimary)
+                                          : context.adapt(kOrgTextSecondary),
                                       letterSpacing: 0,
                                     ),
                                   ),
@@ -468,7 +468,7 @@ class ProviderOverviewPanel extends StatelessWidget {
                                   AppTextRole.metric,
                                   fontSize: 13.5,
                                   height: 1.4,
-                                  color: kOrgTextSecondary,
+                                  color: context.adapt(kOrgTextSecondary),
                                   letterSpacing: 0,
                                 ),
                               ),
@@ -479,7 +479,7 @@ class ProviderOverviewPanel extends StatelessWidget {
                                   AppTextRole.caption,
                                   fontSize: 13.5,
                                   height: 1.4,
-                                  color: kOrgTextSecondary,
+                                  color: context.adapt(kOrgTextSecondary),
                                   letterSpacing: 0,
                                 ),
                               ),

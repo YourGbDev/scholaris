@@ -29,9 +29,9 @@ class StudentHeaderActions extends StatelessWidget {
                     minWidth: 44,
                     minHeight: 44,
                   ),
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.notifications_none_rounded,
-                    color: kPrimary,
+                    color: context.colors.brand,
                     size: 24,
                   ),
                   onPressed: () => showStudentNotificationsSheet(context),
@@ -43,9 +43,9 @@ class StudentHeaderActions extends StatelessWidget {
                     minWidth: 44,
                     minHeight: 44,
                   ),
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.settings_outlined,
-                    color: kPrimary,
+                    color: context.colors.brand,
                     size: 24,
                   ),
                   onPressed: () => Navigator.of(context).push(

@@ -93,7 +93,7 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
     final savedCount = bookmarksAsync.valueOrNull?.length ?? 0;
 
     return Scaffold(
-      backgroundColor: kStudentCanvas,
+      backgroundColor: context.colors.canvas,
       body: SafeArea(
         child: ResponsiveContainer(
           child: Column(
@@ -121,7 +121,7 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
                             style: AppTypography.style(
                               AppTextRole.screenTitle,
                               fontSize: 20,
-                              color: const Color(0xFF161C27),
+                              color: context.adapt(Color(0xFF161C27)),
                               letterSpacing: -0.3,
                               height: 1.4,
                             ),
@@ -131,7 +131,7 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
                             style: AppTypography.style(
                               AppTextRole.badge,
                               fontSize: 13,
-                              color: const Color(0xFF404942),
+                              color: context.adapt(Color(0xFF404942)),
                               height: 1.4,
                               letterSpacing: 0,
                             ),
@@ -142,7 +142,7 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
                     PressableScale(
                       child: Material(
                         color: _searchOpen
-                            ? kStudentSurfaceSubtle
+                            ? context.colors.surfaceSubtle
                             : Colors.transparent,
                         shape: const CircleBorder(),
                         child: IconButton(
@@ -152,7 +152,7 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
                                 ? Icons.close_rounded
                                 : Icons.search_rounded,
                             size: 22,
-                            color: const Color(0xFF404942),
+                            color: context.adapt(Color(0xFF404942)),
                           ),
                           onPressed: () {
                             setState(() {
@@ -181,14 +181,14 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
                       hintStyle: AppTypography.style(
                         AppTextRole.placeholder,
                         fontSize: 13.5,
-                        color: const Color(0xFF707971),
+                        color: context.adapt(Color(0xFF707971)),
                         height: 1.4,
                         letterSpacing: 0,
                       ),
-                      prefixIcon: const Icon(
+                      prefixIcon: Icon(
                         Icons.search_rounded,
                         size: 20,
-                        color: Color(0xFF436084),
+                        color: context.adapt(Color(0xFF436084)),
                       ),
                       suffixIcon: _searchQuery.isNotEmpty
                           ? IconButton(
@@ -197,23 +197,23 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
                             )
                           : null,
                       filled: true,
-                      fillColor: Colors.white,
+                      fillColor: context.adapt(Colors.white),
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 14,
                         vertical: 10,
                       ),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: Color(0xFFE2E8E5)),
+                        borderSide: BorderSide(color: context.adapt(Color(0xFFE2E8E5))),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: Color(0xFFE2E8E5)),
+                        borderSide: BorderSide(color: context.adapt(Color(0xFFE2E8E5))),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(
-                          color: kPrimary,
+                        borderSide: BorderSide(
+                          color: context.colors.brand,
                           width: 1.5,
                         ),
                       ),
@@ -311,10 +311,10 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.search_off_rounded,
                     size: 48,
-                    color: Color(0xFF707971),
+                    color: context.adapt(Color(0xFF707971)),
                   ),
                   const SizedBox(height: 12),
                   Text(
@@ -322,7 +322,7 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
                     style: AppTypography.style(
                       AppTextRole.sectionTitle,
                       fontSize: 15,
-                      color: const Color(0xFF161C27),
+                      color: context.adapt(Color(0xFF161C27)),
                       height: 1.4,
                       letterSpacing: 0,
                     ),
@@ -333,7 +333,7 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
                     style: AppTypography.style(
                       AppTextRole.body,
                       fontSize: 13,
-                      color: const Color(0xFF404942),
+                      color: context.adapt(Color(0xFF404942)),
                       height: 1.4,
                       letterSpacing: 0,
                     ),
@@ -347,7 +347,7 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
                         style: AppTypography.style(
                           AppTextRole.button,
                           fontSize: 13,
-                          color: kPrimary,
+                          color: context.colors.brand,
                           height: 1.4,
                           letterSpacing: 0,
                         ),
@@ -395,6 +395,10 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
   }
 
   Future<void> _toggleBookmark(WidgetRef ref, String id) async {
+    // Snapshot the palette: this body uses colors after awaits.
+    final palette = context.colors;
+    Color adaptNow(Color c) =>
+        palette.isDark ? scholarisDarkVariant(c) : c;
     try {
       final added = await ref.read(bookmarksProvider.notifier).toggle(id);
       if (mounted) {
@@ -403,7 +407,7 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               behavior: SnackBarBehavior.floating,
-              backgroundColor: const Color(0xFF2A303D),
+              backgroundColor: adaptNow(Color(0xFF2A303D)),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -413,7 +417,7 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
                     added
                         ? Icons.check_circle_rounded
                         : Icons.info_outline_rounded,
-                    color: const Color(0xFFB3F1C6),
+                    color: adaptNow(Color(0xFFB3F1C6)),
                     size: 18,
                   ),
                   const SizedBox(width: 8),
@@ -424,7 +428,7 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
                     style: AppTypography.style(
                       AppTextRole.body,
                       fontSize: 13,
-                      color: Colors.white,
+                      color: adaptNow(Colors.white),
                       height: 1.4,
                       letterSpacing: 0,
                     ),
@@ -458,7 +462,7 @@ class _SavedEmptyState extends ConsumerWidget {
           // Hero Card with Dual Concentric Halo
           Container(
             padding: const EdgeInsets.all(16),
-            decoration: kSoftCardDecoration,
+            decoration: context.colors.cardDecoration,
             child: Column(
               children: [
                 // Consoling Mascot Hero
@@ -471,7 +475,7 @@ class _SavedEmptyState extends ConsumerWidget {
                   style: AppTypography.style(
                     AppTextRole.sectionTitle,
                     fontSize: 17,
-                    color: const Color(0xFF161C27),
+                    color: context.adapt(Color(0xFF161C27)),
                     letterSpacing: -0.2,
                     height: 1.4,
                   ),
@@ -483,7 +487,7 @@ class _SavedEmptyState extends ConsumerWidget {
                   style: AppTypography.style(
                     AppTextRole.subtitle,
                     fontSize: 12,
-                    color: const Color(0xFF0F4D2E),
+                    color: context.adapt(Color(0xFF0F4D2E)),
                     height: 1.4,
                     letterSpacing: 0,
                   ),
@@ -497,7 +501,7 @@ class _SavedEmptyState extends ConsumerWidget {
                   style: AppTypography.style(
                     AppTextRole.caption,
                     fontSize: 12,
-                    color: const Color(0xFF404942),
+                    color: context.adapt(Color(0xFF404942)),
                     height: 1.4,
                     letterSpacing: 0,
                   ),
@@ -514,7 +518,7 @@ class _SavedEmptyState extends ConsumerWidget {
                         backgroundColor: const Color(
                           0xFF0F4D2E,
                         ), // Stitch primary-container
-                        foregroundColor: Colors.white,
+                        foregroundColor: context.adapt(Colors.white),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
@@ -546,10 +550,10 @@ class _SavedEmptyState extends ConsumerWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.local_fire_department_rounded,
                       size: 18,
-                      color: kTextSecondary,
+                      color: context.colors.textSecondary,
                     ),
                     const SizedBox(width: 6),
                     Flexible(
@@ -558,7 +562,7 @@ class _SavedEmptyState extends ConsumerWidget {
                         style: AppTypography.style(
                           AppTextRole.sectionTitle,
                           fontSize: 14.5,
-                          color: const Color(0xFF161C27),
+                          color: context.adapt(Color(0xFF161C27)),
                           height: 1.4,
                           letterSpacing: 0,
                         ),
@@ -574,16 +578,16 @@ class _SavedEmptyState extends ConsumerWidget {
                   vertical: 2.5,
                 ),
                 decoration: BoxDecoration(
-                  color: kStudentSurfaceSubtle,
+                  color: context.colors.surfaceSubtle,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: kStudentDivider),
+                  border: Border.all(color: context.colors.divider),
                 ),
                 child: Text(
                   'Suggested',
                   style: AppTypography.style(
                     AppTextRole.badge,
                     fontSize: 10.5,
-                    color: kTextSecondary,
+                    color: context.colors.textSecondary,
                     letterSpacing: 0,
                     height: 1.4,
                   ),
@@ -685,7 +689,7 @@ class _SuggestedGrantCard extends ConsumerWidget {
         },
         child: Container(
           padding: const EdgeInsets.all(16),
-          decoration: kSoftCardDecoration,
+          decoration: context.colors.cardDecoration,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -702,7 +706,7 @@ class _SuggestedGrantCard extends ConsumerWidget {
                             vertical: 2,
                           ),
                           decoration: BoxDecoration(
-                            color: kStudentSurfaceSubtle,
+                            color: context.colors.surfaceSubtle,
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Text(
@@ -710,7 +714,7 @@ class _SuggestedGrantCard extends ConsumerWidget {
                             style: AppTypography.style(
                               AppTextRole.label,
                               fontSize: 10.5,
-                              color: const Color(0xFF404942),
+                              color: context.adapt(Color(0xFF404942)),
                               height: 1.4,
                               letterSpacing: 0,
                             ),
@@ -722,7 +726,7 @@ class _SuggestedGrantCard extends ConsumerWidget {
                           style: AppTypography.style(
                             AppTextRole.cardTitle,
                             fontSize: 14.5,
-                            color: const Color(0xFF161C27),
+                            color: context.adapt(Color(0xFF161C27)),
                             height: 1.4,
                             letterSpacing: 0,
                           ),
@@ -733,7 +737,7 @@ class _SuggestedGrantCard extends ConsumerWidget {
                           style: AppTypography.style(
                             AppTextRole.subtitle,
                             fontSize: 12,
-                            color: const Color(0xFF404942),
+                            color: context.adapt(Color(0xFF404942)),
                             height: 1.4,
                             letterSpacing: 0,
                           ),
@@ -744,11 +748,15 @@ class _SuggestedGrantCard extends ConsumerWidget {
                   const SizedBox(width: 8),
                   PressableScale(
                     child: Material(
-                      color: kStudentSurfaceSubtle,
+                      color: context.colors.surfaceSubtle,
                       shape: const CircleBorder(),
                       child: InkWell(
                         customBorder: const CircleBorder(),
                         onTap: () async {
+                          // Snapshot the palette: this body uses colors after awaits.
+                          final palette = context.colors;
+                          Color adaptNow(Color c) =>
+                              palette.isDark ? scholarisDarkVariant(c) : c;
                           try {
                             final added = await ref
                                 .read(bookmarksProvider.notifier)
@@ -759,7 +767,7 @@ class _SuggestedGrantCard extends ConsumerWidget {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
                                   behavior: SnackBarBehavior.floating,
-                                  backgroundColor: const Color(0xFF2A303D),
+                                  backgroundColor: adaptNow(Color(0xFF2A303D)),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(12),
                                   ),
@@ -769,7 +777,7 @@ class _SuggestedGrantCard extends ConsumerWidget {
                                         added
                                             ? Icons.check_circle_rounded
                                             : Icons.info_outline_rounded,
-                                        color: const Color(0xFFB3F1C6),
+                                        color: adaptNow(Color(0xFFB3F1C6)),
                                         size: 18,
                                       ),
                                       const SizedBox(width: 8),
@@ -780,7 +788,7 @@ class _SuggestedGrantCard extends ConsumerWidget {
                                         style: AppTypography.style(
                                           AppTextRole.body,
                                           fontSize: 13,
-                                          color: Colors.white,
+                                          color: adaptNow(Colors.white),
                                           height: 1.4,
                                           letterSpacing: 0,
                                         ),
@@ -799,7 +807,7 @@ class _SuggestedGrantCard extends ConsumerWidget {
                                 ? Icons.bookmark_rounded
                                 : Icons.bookmark_outline_rounded,
                             size: 18,
-                            color: isSaved ? kAccent : kTextSecondary,
+                            color: isSaved ? context.adapt(kAccent) : context.colors.textSecondary,
                           ),
                         ),
                       ),
@@ -814,9 +822,9 @@ class _SuggestedGrantCard extends ConsumerWidget {
                   vertical: 6,
                 ),
                 decoration: BoxDecoration(
-                  color: kStudentSurfaceSubtle,
+                  color: context.colors.surfaceSubtle,
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: kStudentDivider),
+                  border: Border.all(color: context.colors.divider),
                 ),
                 child: Wrap(
                   alignment: WrapAlignment.spaceBetween,
@@ -834,7 +842,7 @@ class _SuggestedGrantCard extends ConsumerWidget {
                           style: AppTypography.style(
                             AppTextRole.metric,
                             fontSize: 15,
-                            color: kTextPrimary,
+                            color: context.colors.textPrimary,
                             height: 1.4,
                             letterSpacing: 0,
                           ),
@@ -844,7 +852,7 @@ class _SuggestedGrantCard extends ConsumerWidget {
                           style: AppTypography.style(
                             AppTextRole.caption,
                             fontSize: 11,
-                            color: const Color(0xFF404942),
+                            color: context.adapt(Color(0xFF404942)),
                             height: 1.4,
                             letterSpacing: 0,
                           ),
@@ -857,21 +865,21 @@ class _SuggestedGrantCard extends ConsumerWidget {
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: context.adapt(Colors.white),
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: kStudentDivider),
+                        border: Border.all(color: context.colors.divider),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(badgeIcon, size: 12, color: kTextSecondary),
+                          Icon(badgeIcon, size: 12, color: context.colors.textSecondary),
                           const SizedBox(width: 3),
                           Text(
                             badgeText,
                             style: AppTypography.style(
                               AppTextRole.badge,
                               fontSize: 10.5,
-                              color: kTextSecondary,
+                              color: context.colors.textSecondary,
                               height: 1.4,
                               letterSpacing: 0,
                             ),

@@ -8,6 +8,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 
 import '../../features/admin/presentation/admin_home_screen.dart';
 import '../../features/provider/presentation/workspace/ws_components.dart';
@@ -137,7 +138,7 @@ class PlatformOverviewScreen extends ConsumerWidget {
     return WsPage(
       maxWidth: 1180,
       children: [
-        Text(wsLongDate(now), style: WsText.small().copyWith(fontSize: 13)),
+        Text(wsLongDate(now), style: WsText.small(context.adapt(WsColors.n500)).copyWith(fontSize: 13)),
         const SizedBox(height: 4),
         WsPageHeader(
           greeting: true,
@@ -218,7 +219,7 @@ class PlatformOverviewScreen extends ConsumerWidget {
             Text(
               'What these numbers are not: listed award value is the sum of program amounts, not funding held or money sent. '
               'Counts reflect the current platform state; historical trends will appear as the platform grows.',
-              style: WsText.small(),
+              style: WsText.small(context.adapt(WsColors.n500)),
             ),
           ],
         ),
@@ -228,7 +229,7 @@ class PlatformOverviewScreen extends ConsumerWidget {
         const SizedBox(height: 8),
         Text(
           'Existing queues only. Reports are not findings of wrongdoing.',
-          style: WsText.small(),
+          style: WsText.small(context.adapt(WsColors.n500)),
         ),
         const SizedBox(height: 40),
         WsSectionHeader(
@@ -389,10 +390,10 @@ class _AttentionRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (bg, fg) = switch (tone) {
-      WsTone.warning => (WsColors.amber50, WsColors.amber700),
-      WsTone.danger => (WsColors.red50, WsColors.red700),
-      WsTone.success => (WsColors.brand50, WsColors.brand700),
-      _ => (WsColors.n100, WsColors.n700),
+      WsTone.warning => (context.adapt(WsColors.amber50), context.adapt(WsColors.amber700)),
+      WsTone.danger => (context.adapt(WsColors.red50), context.adapt(WsColors.red700)),
+      WsTone.success => (context.adapt(WsColors.brand50), context.adapt(WsColors.brand700)),
+      _ => (context.adapt(WsColors.n100), context.adapt(WsColors.n700)),
     };
     final iconBox = Container(
       width: 32,
@@ -406,9 +407,9 @@ class _AttentionRow extends StatelessWidget {
     final copy = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: WsText.rowTitle().copyWith(fontSize: 14)),
+        Text(title, style: WsText.rowTitle(context.adapt(WsColors.n900)).copyWith(fontSize: 14)),
         const SizedBox(height: 2),
-        Text(body, style: WsText.small().copyWith(fontSize: 13, height: 1.5)),
+        Text(body, style: WsText.small(context.adapt(WsColors.n500)).copyWith(fontSize: 13, height: 1.5)),
       ],
     );
     final button = action == null
@@ -461,7 +462,7 @@ class _RecentActivity extends ConsumerWidget {
       data: (rows) {
         if (rows.isEmpty) {
           return Container(
-            decoration: wsPanel(),
+            decoration: wsPanel(context: context),
             child: const WsEmpty(
               icon: Icons.history_rounded,
               title: 'No activity recorded yet',
@@ -489,14 +490,14 @@ class _RecentActivity extends ConsumerWidget {
                             e.action.replaceAll('_', ' '),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: WsText.rowTitle(),
+                            style: WsText.rowTitle(context.adapt(WsColors.n900)),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             '${e.actorEmail ?? 'System'} · ${e.targetType}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: WsText.small(),
+                            style: WsText.small(context.adapt(WsColors.n500)),
                           ),
                         ],
                       ),
@@ -504,7 +505,7 @@ class _RecentActivity extends ConsumerWidget {
                     const SizedBox(width: 12),
                     Text(
                       wsRelative(e.createdAt),
-                      style: WsText.tabular(WsText.small(WsColors.n400)),
+                      style: WsText.tabular(WsText.small(context.adapt(WsColors.n400))),
                     ),
                   ],
                 ),

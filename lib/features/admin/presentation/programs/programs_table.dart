@@ -1,6 +1,7 @@
 // Programs table (>= 1100px) and stacked rows (narrower) for the super-admin
 // Programs screen.
 
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:scholaris/features/provider/presentation/workspace/ws_components.dart';
 import 'package:scholaris/features/provider/presentation/workspace/ws_format.dart';
@@ -15,9 +16,9 @@ enum ProgramAction { inspect, toggle, flag }
 /// sidebar and gutters are subtracted); narrower content uses stacked rows.
 const double kProgramsTableWidth = 880;
 
-Color _dotFor(String id) {
+Color _dotFor(BuildContext context, String id) {
   final sum = id.codeUnits.fold<int>(0, (a, b) => a + b);
-  return WsColors.programDots[sum % WsColors.programDots.length];
+  return context.adapt(WsColors.programDots[sum % WsColors.programDots.length]);
 }
 
 WsBadge programStatusBadge(ProgramRow r) => r.isActive
@@ -116,14 +117,14 @@ class ProgramsTable extends StatelessWidget {
                 5,
                 Row(
                   children: [
-                    WsDot(color: _dotFor(r.id), size: 8),
+                    WsDot(color: _dotFor(context, r.id), size: 8),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         r.scholarship.title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: WsText.rowTitle(),
+                        style: WsText.rowTitle(context.adapt(WsColors.n900)),
                       ),
                     ),
                   ],
@@ -137,7 +138,7 @@ class ProgramsTable extends StatelessWidget {
                   textAlign: TextAlign.end,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: WsText.tabular(WsText.body(WsColors.n900)),
+                  style: WsText.tabular(WsText.body(context.adapt(WsColors.n900))),
                 ),
               ),
               (
@@ -148,8 +149,8 @@ class ProgramsTable extends StatelessWidget {
                   textAlign: TextAlign.end,
                   style: WsText.tabular(
                     r.scholarship.slots == null
-                        ? WsText.body(WsColors.n400)
-                        : WsText.body(),
+                        ? WsText.body(context.adapt(WsColors.n400))
+                        : WsText.body(context.adapt(WsColors.n700)),
                   ),
                 ),
               ),
@@ -160,7 +161,7 @@ class ProgramsTable extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: WsText.tabular(
-                    WsText.body(r.isClosed ? WsColors.n400 : WsColors.n700),
+                    WsText.body(r.isClosed ? context.adapt(WsColors.n400) : context.adapt(WsColors.n700)),
                   ),
                 ),
               ),
@@ -169,7 +170,7 @@ class ProgramsTable extends StatelessWidget {
                 Text(
                   wsCount(r.demand),
                   textAlign: TextAlign.end,
-                  style: WsText.tabular(WsText.body()),
+                  style: WsText.tabular(WsText.body(context.adapt(WsColors.n700))),
                 ),
               ),
               (
@@ -204,18 +205,18 @@ class _ProviderCell extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: WsText.body(
-            row.providerName == kNotRecorded ? WsColors.n400 : WsColors.n700,
+            row.providerName == kNotRecorded ? context.adapt(WsColors.n400) : context.adapt(WsColors.n700),
           ),
         ),
       ),
       if (row.verified) ...[
         const SizedBox(width: 4),
-        const Tooltip(
+        Tooltip(
           message: 'Approved provider',
           child: Icon(
             Icons.verified_outlined,
             size: 14,
-            color: WsColors.brand500,
+            color: context.adapt(WsColors.brand500),
           ),
         ),
       ],
@@ -251,14 +252,14 @@ class ProgramsStackedList extends StatelessWidget {
                 children: [
                   Padding(
                     padding: const EdgeInsets.only(top: 6),
-                    child: WsDot(color: _dotFor(r.id), size: 8),
+                    child: WsDot(color: _dotFor(context, r.id), size: 8),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(r.scholarship.title, style: WsText.rowTitle()),
+                        Text(r.scholarship.title, style: WsText.rowTitle(context.adapt(WsColors.n900))),
                         const SizedBox(height: 2),
                         _ProviderCell(r),
                       ],
@@ -282,21 +283,21 @@ class ProgramsStackedList extends StatelessWidget {
                     programStatusBadge(r),
                     Text(
                       wsPeso(r.scholarship.amount),
-                      style: WsText.tabular(WsText.label(WsColors.n900)),
+                      style: WsText.tabular(WsText.label(context.adapt(WsColors.n900))),
                     ),
                     Text(
                       r.scholarship.slots == null
                           ? 'Slots not recorded'
                           : wsPlural(r.scholarship.slots!, 'slot'),
-                      style: WsText.small(),
+                      style: WsText.small(context.adapt(WsColors.n500)),
                     ),
                     Text(
                       'Deadline ${wsShortDate(r.scholarship.deadline)}',
-                      style: WsText.tabular(WsText.small()),
+                      style: WsText.tabular(WsText.small(context.adapt(WsColors.n500))),
                     ),
                     Text(
                       wsPlural(r.demand, 'application'),
-                      style: WsText.tabular(WsText.small()),
+                      style: WsText.tabular(WsText.small(context.adapt(WsColors.n500))),
                     ),
                   ],
                 ),

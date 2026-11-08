@@ -1,6 +1,7 @@
 // Catalog breakdown below the Programs table (discipline and scope). The
 // Analytics tab does not cover these, so they stay here, quietly.
 
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:scholaris/features/provider/presentation/workspace/ws_components.dart';
 import 'package:scholaris/features/provider/presentation/workspace/ws_format.dart';
@@ -52,8 +53,8 @@ class ProgramsInsights extends StatelessWidget {
     }
 
     final total = scholarships.length;
-    final discipline = _panel('By discipline', [stem, health, general], total);
-    final scope = _panel('By scope', [nationwide, ncr, regional], total);
+    final discipline = _panel(context, 'By discipline', [stem, health, general], total);
+    final scope = _panel(context, 'By scope', [nationwide, ncr, regional], total);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -83,12 +84,12 @@ class ProgramsInsights extends StatelessWidget {
     );
   }
 
-  Widget _panel(String title, List<_Bucket> buckets, int total) => WsList(
+  Widget _panel(BuildContext context, String title, List<_Bucket> buckets, int total) => WsList(
     header: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
       child: Align(
         alignment: Alignment.centerLeft,
-        child: Text(title, style: WsText.label()),
+        child: Text(title, style: WsText.label(context.adapt(WsColors.n500))),
       ),
     ),
     children: [
@@ -104,10 +105,10 @@ class ProgramsInsights extends StatelessWidget {
                 spacing: 12,
                 runSpacing: 2,
                 children: [
-                  Text(b.label, style: WsText.rowTitle()),
+                  Text(b.label, style: WsText.rowTitle(context.adapt(WsColors.n900))),
                   Text(
                     '${wsPlural(b.count, 'program')} · ${wsPeso(b.value)}',
-                    style: WsText.tabular(WsText.small()),
+                    style: WsText.tabular(WsText.small(context.adapt(WsColors.n500))),
                   ),
                 ],
               ),
@@ -117,8 +118,8 @@ class ProgramsInsights extends StatelessWidget {
                 child: LinearProgressIndicator(
                   value: total == 0 ? 0 : b.count / total,
                   minHeight: 4,
-                  backgroundColor: WsColors.n100,
-                  valueColor: const AlwaysStoppedAnimation(WsColors.brand500),
+                  backgroundColor: context.adapt(WsColors.n100),
+                  valueColor: AlwaysStoppedAnimation(context.adapt(WsColors.brand500)),
                 ),
               ),
             ],

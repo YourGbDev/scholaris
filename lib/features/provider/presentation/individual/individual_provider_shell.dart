@@ -1,4 +1,5 @@
 
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'individual_support_tab.dart';
 // lib/features/provider/presentation/individual/individual_provider_shell.dart
 //
@@ -131,7 +132,7 @@ class _IndividualProviderShellState
               WsProgramLink(
                 id: s.id,
                 label: s.title,
-                color: WsColors.programDots[i % WsColors.programDots.length],
+                color: context.adapt(WsColors.programDots[i % WsColors.programDots.length]),
                 trailing: '${apps.where((a) => a.scholarshipId == s.id).length}',
               ),
           ],

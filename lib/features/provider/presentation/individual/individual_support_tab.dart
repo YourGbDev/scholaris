@@ -1,3 +1,4 @@
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 // Budget & support for individual providers: what you set aside, what you
 // promised, and what you recorded as sent. Approving a student commits support
 // but never moves money, and these records are not a bank balance.
@@ -231,7 +232,7 @@ class _IndividualSupportTabState extends ConsumerState<IndividualSupportTab> {
         ),
         if (progList.isEmpty)
           Container(
-            decoration: wsPanel(),
+            decoration: wsPanel(context: context),
             child: const _GentleEmpty(
               title: 'No programs to budget yet',
               message:
@@ -254,7 +255,7 @@ class _IndividualSupportTabState extends ConsumerState<IndividualSupportTab> {
           ),
           if (records.isEmpty)
             Container(
-              decoration: wsPanel(),
+              decoration: wsPanel(context: context),
               child: const _GentleEmpty(
                 title: 'No approved students yet',
                 message:
@@ -274,7 +275,7 @@ class _IndividualSupportTabState extends ConsumerState<IndividualSupportTab> {
             const SizedBox(height: 12),
             if (shown.isEmpty)
               Container(
-                decoration: wsPanel(),
+                decoration: wsPanel(context: context),
                 child: WsEmpty(
                   icon: Icons.search_rounded,
                   title: 'No matches',
@@ -369,13 +370,13 @@ class _GentleEmpty extends StatelessWidget {
           child: MascotPoseView(pose: MascotPose.searching, height: 100),
         ),
         const SizedBox(height: 12),
-        Text(title, style: WsText.rowTitle(), textAlign: TextAlign.center),
+        Text(title, style: WsText.rowTitle(context.adapt(WsColors.n900)), textAlign: TextAlign.center),
         const SizedBox(height: 4),
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 360),
           child: Text(
             message,
-            style: WsText.small(),
+            style: WsText.small(context.adapt(WsColors.n500)),
             textAlign: TextAlign.center,
           ),
         ),
@@ -388,15 +389,15 @@ class _GentleEmpty extends StatelessWidget {
 // Programs
 // ---------------------------------------------------------------------------
 
-Widget _valueCell(String label, String value, {bool danger = false}) => Column(
+Widget _valueCell(BuildContext context, String label, String value, {bool danger = false}) => Column(
   crossAxisAlignment: CrossAxisAlignment.start,
   children: [
-    Text(label, style: WsText.small(WsColors.n400)),
+    Text(label, style: WsText.small(context.adapt(WsColors.n400))),
     const SizedBox(height: 2),
     Text(
       value,
       style: WsText.tabular(
-        WsText.rowTitle(danger ? WsColors.red700 : WsColors.n900),
+        WsText.rowTitle(danger ? context.adapt(WsColors.red700) : context.adapt(WsColors.n900)),
       ),
     ),
   ],
@@ -429,19 +430,19 @@ class _ProgramList extends StatelessWidget {
                   children: [
                     Expanded(
                       flex: 4,
-                      child: Text('Program', style: WsText.label()),
+                      child: Text('Program', style: WsText.label(context.adapt(WsColors.n500))),
                     ),
                     Expanded(
                       flex: 2,
-                      child: Text('Budget', style: WsText.label()),
+                      child: Text('Budget', style: WsText.label(context.adapt(WsColors.n500))),
                     ),
                     Expanded(
                       flex: 2,
-                      child: Text('Promised', style: WsText.label()),
+                      child: Text('Promised', style: WsText.label(context.adapt(WsColors.n500))),
                     ),
                     Expanded(
                       flex: 2,
-                      child: Text('Left', style: WsText.label()),
+                      child: Text('Left', style: WsText.label(context.adapt(WsColors.n500))),
                     ),
                     const SizedBox(width: 120),
                   ],
@@ -503,11 +504,11 @@ class _ProgramRow extends StatelessWidget {
     final title = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(program.title, style: WsText.rowTitle()),
+        Text(program.title, style: WsText.rowTitle(context.adapt(WsColors.n900))),
         const SizedBox(height: 2),
         Text(
           budget?['cycle_label'] as String? ?? 'No cycle budget set',
-          style: WsText.small(),
+          style: WsText.small(context.adapt(WsColors.n500)),
         ),
       ],
     );
@@ -532,14 +533,14 @@ class _ProgramRow extends StatelessWidget {
                   flex: 2,
                   child: Text(
                     budgetText,
-                    style: WsText.tabular(WsText.body(WsColors.n900)),
+                    style: WsText.tabular(WsText.body(context.adapt(WsColors.n900))),
                   ),
                 ),
                 Expanded(
                   flex: 2,
                   child: Text(
                     supportMoney(committed),
-                    style: WsText.tabular(WsText.body(WsColors.n900)),
+                    style: WsText.tabular(WsText.body(context.adapt(WsColors.n900))),
                   ),
                 ),
                 Expanded(
@@ -547,7 +548,7 @@ class _ProgramRow extends StatelessWidget {
                   child: Text(
                     over ? 'Over by ${supportMoney(-remaining)}' : leftText,
                     style: WsText.tabular(
-                      WsText.body(over ? WsColors.red700 : WsColors.n900),
+                      WsText.body(over ? context.adapt(WsColors.red700) : context.adapt(WsColors.n900)),
                     ),
                   ),
                 ),
@@ -564,9 +565,10 @@ class _ProgramRow extends StatelessWidget {
               spacing: 24,
               runSpacing: 10,
               children: [
-                _valueCell('Budget', budgetText),
-                _valueCell('Promised', supportMoney(committed)),
+                _valueCell(context, 'Budget', budgetText),
+                _valueCell(context, 'Promised', supportMoney(committed)),
                 _valueCell(
+                  context,
                   over ? 'Over budget' : 'Left',
                   over ? supportMoney(-remaining) : leftText,
                   danger: over,
@@ -594,7 +596,7 @@ class _ProgramRow extends StatelessWidget {
                   : cents > 0
                   ? 'At the current listed award of ${supportMoney(cents)}, this budget can cover ${remaining ~/ cents} more full awards.'
                   : 'Set a listed award amount to estimate additional support.',
-              style: WsText.small(over ? WsColors.red700 : WsColors.n500),
+              style: WsText.small(over ? context.adapt(WsColors.red700) : context.adapt(WsColors.n500)),
             ),
           ],
           if (missing > 0) ...[
@@ -603,7 +605,7 @@ class _ProgramRow extends StatelessWidget {
               '${wsCount(missing)} approved ${missing == 1 ? 'application has' : 'applications have'} no recorded commitment yet. Totals are incomplete until you record the agreed amounts.',
               // Incomplete records are a warning (amber), matching the same
               // notice on Applications; red stays reserved for over-budget.
-              style: WsText.small(WsColors.amber700),
+              style: WsText.small(context.adapt(WsColors.amber700)),
             ),
           ],
         ],
@@ -628,10 +630,10 @@ class _ProgressBar extends StatelessWidget {
         child: LayoutBuilder(
           builder: (context, c) => Stack(
             children: [
-              Container(color: WsColors.n100),
+              Container(color: context.adapt(WsColors.n100)),
               Container(
                 width: c.maxWidth * value,
-                color: danger ? WsColors.red600 : WsColors.brand600,
+                color: danger ? context.adapt(WsColors.red600) : context.adapt(WsColors.brand600),
               ),
             ],
           ),
@@ -653,11 +655,11 @@ class _StudentHeader extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
     child: Row(
       children: [
-        Expanded(flex: 4, child: Text('Student', style: WsText.label())),
-        Expanded(flex: 2, child: Text('Promised', style: WsText.label())),
-        Expanded(flex: 2, child: Text('Marked sent', style: WsText.label())),
-        Expanded(flex: 2, child: Text('Confirmed', style: WsText.label())),
-        Expanded(flex: 2, child: Text('To send', style: WsText.label())),
+        Expanded(flex: 4, child: Text('Student', style: WsText.label(context.adapt(WsColors.n500)))),
+        Expanded(flex: 2, child: Text('Promised', style: WsText.label(context.adapt(WsColors.n500)))),
+        Expanded(flex: 2, child: Text('Marked sent', style: WsText.label(context.adapt(WsColors.n500)))),
+        Expanded(flex: 2, child: Text('Confirmed', style: WsText.label(context.adapt(WsColors.n500)))),
+        Expanded(flex: 2, child: Text('To send', style: WsText.label(context.adapt(WsColors.n500)))),
       ],
     ),
   );
@@ -700,9 +702,9 @@ class _StudentBlock extends StatelessWidget {
     final who = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(record.name, style: WsText.rowTitle()),
+        Text(record.name, style: WsText.rowTitle(context.adapt(WsColors.n900))),
         const SizedBox(height: 2),
-        Text(record.program.title, style: WsText.small()),
+        Text(record.program.title, style: WsText.small(context.adapt(WsColors.n500))),
         const SizedBox(height: 6),
         Align(alignment: Alignment.centerLeft, child: status),
       ],
@@ -733,7 +735,7 @@ class _StudentBlock extends StatelessWidget {
                     flex: 2,
                     child: Text(
                       c.$2,
-                      style: WsText.tabular(WsText.body(WsColors.n900)),
+                      style: WsText.tabular(WsText.body(context.adapt(WsColors.n900))),
                     ),
                   ),
                 if (cells == null)
@@ -741,7 +743,7 @@ class _StudentBlock extends StatelessWidget {
                     flex: 8,
                     child: Text(
                       'Record the amount you agreed with this student.',
-                      style: WsText.small(),
+                      style: WsText.small(context.adapt(WsColors.n500)),
                     ),
                   ),
               ],
@@ -753,7 +755,7 @@ class _StudentBlock extends StatelessWidget {
               Wrap(
                 spacing: 24,
                 runSpacing: 10,
-                children: [for (final c in cells) _valueCell(c.$1, c.$2)],
+                children: [for (final c in cells) _valueCell(context, c.$1, c.$2)],
               ),
             ],
           ],
@@ -763,7 +765,7 @@ class _StudentBlock extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 8),
               child: Text(
                 'Support fully marked sent — no payment remains planned.',
-                style: WsText.small(),
+                style: WsText.small(context.adapt(WsColors.n500)),
               ),
             ),
           if (commitment != null && outstanding > 0 && due != null)
@@ -771,7 +773,7 @@ class _StudentBlock extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 8),
               child: Text(
                 'Planned payment date: ${wsShortDate(due)}',
-                style: WsText.small(),
+                style: WsText.small(context.adapt(WsColors.n500)),
               ),
             ),
           Wrap(
@@ -834,9 +836,9 @@ class _PaymentEntry extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: WsColors.n50,
+        color: context.adapt(WsColors.n50),
         borderRadius: BorderRadius.circular(WsRadius.control),
-        border: Border.all(color: WsColors.n200),
+        border: Border.all(color: context.adapt(WsColors.n200)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -848,17 +850,17 @@ class _PaymentEntry extends StatelessWidget {
             children: [
               Text(
                 supportMoney((payment['amount_cents'] as num).toInt()),
-                style: WsText.tabular(WsText.rowTitle()),
+                style: WsText.tabular(WsText.rowTitle(context.adapt(WsColors.n900))),
               ),
               Text(
                 '${supportMethods[payment['method']] ?? payment['method']}',
-                style: WsText.body(),
+                style: WsText.body(context.adapt(WsColors.n700)),
               ),
               status,
             ],
           ),
           const SizedBox(height: 4),
-          Text('Reference: ${payment['reference']}', style: WsText.small()),
+          Text('Reference: ${payment['reference']}', style: WsText.small(context.adapt(WsColors.n500))),
           SupportPaymentTimes(payment: payment),
           SupportPaymentCorrection(payment: payment),
         ],
@@ -954,19 +956,19 @@ class _SupportRecordDialogState extends ConsumerState<_SupportRecordDialog> {
   }
 
   InputDecoration _decoration({String? hint, String? prefix, String? helper}) {
-    final base = wsInputDecoration(hint: hint);
-    const err = OutlineInputBorder(
+    final base = wsInputDecoration(hint: hint, context: context);
+    final err = OutlineInputBorder(
       borderRadius: BorderRadius.all(Radius.circular(WsRadius.control)),
-      borderSide: BorderSide(color: WsColors.red600),
+      borderSide: BorderSide(color: context.adapt(WsColors.red600)),
     );
     return base.copyWith(
       prefixText: prefix,
-      prefixStyle: WsText.body(WsColors.n500),
+      prefixStyle: WsText.body(context.adapt(WsColors.n500)),
       helperText: helper,
       helperMaxLines: 3,
-      helperStyle: WsText.small(),
+      helperStyle: WsText.small(context.adapt(WsColors.n500)),
       errorMaxLines: 3,
-      errorStyle: WsText.small(WsColors.red700),
+      errorStyle: WsText.small(context.adapt(WsColors.red700)),
       errorBorder: err,
       focusedErrorBorder: err,
       disabledBorder: base.enabledBorder,
@@ -977,7 +979,7 @@ class _SupportRecordDialogState extends ConsumerState<_SupportRecordDialog> {
   Widget _field(String label, Widget input) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text(label, style: WsText.label(WsColors.n700)),
+      Text(label, style: WsText.label(context.adapt(WsColors.n700))),
       const SizedBox(height: 6),
       input,
     ],
@@ -1022,7 +1024,7 @@ class _SupportRecordDialogState extends ConsumerState<_SupportRecordDialog> {
                   controller: _label,
                   enabled: !_busy,
                   maxLength: 80,
-                  style: WsText.body(WsColors.n900),
+                  style: WsText.body(context.adapt(WsColors.n900)),
                   decoration: _decoration(hint: '2026–2027 academic year'),
                   validator: (v) => v == null || v.trim().isEmpty
                       ? 'Enter a cycle label'
@@ -1039,7 +1041,7 @@ class _SupportRecordDialogState extends ConsumerState<_SupportRecordDialog> {
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
-                style: WsText.tabular(WsText.body(WsColors.n900)),
+                style: WsText.tabular(WsText.body(context.adapt(WsColors.n900))),
                 decoration: _decoration(hint: '0.00', prefix: '₱ '),
                 validator: (v) {
                   final cents = parsePesoCents(v ?? '');
@@ -1060,7 +1062,7 @@ class _SupportRecordDialogState extends ConsumerState<_SupportRecordDialog> {
                 DropdownButtonFormField<String>(
                   initialValue: _method,
                   isExpanded: true,
-                  style: WsText.body(WsColors.n900),
+                  style: WsText.body(context.adapt(WsColors.n900)),
                   decoration: _decoration(),
                   items: supportMethods.entries
                       .map(
@@ -1080,7 +1082,7 @@ class _SupportRecordDialogState extends ConsumerState<_SupportRecordDialog> {
                   padding: const EdgeInsets.only(top: 12),
                   child: Text(
                     'Use a school or official public venue with staff present. Never require a private meeting, favor, or release fee.',
-                    style: WsText.small(WsColors.amber700),
+                    style: WsText.small(context.adapt(WsColors.amber700)),
                   ),
                 ),
               const SizedBox(height: 16),
@@ -1090,7 +1092,7 @@ class _SupportRecordDialogState extends ConsumerState<_SupportRecordDialog> {
                   controller: _reference,
                   enabled: !_busy,
                   maxLength: 100,
-                  style: WsText.body(WsColors.n900),
+                  style: WsText.body(context.adapt(WsColors.n900)),
                   decoration: _decoration(
                     helper:
                         'Do not enter account numbers, passwords, PINs or OTPs.',
@@ -1103,7 +1105,7 @@ class _SupportRecordDialogState extends ConsumerState<_SupportRecordDialog> {
               const SizedBox(height: 12),
               Text(
                 'The student must independently confirm receipt. A payment screenshot alone is not confirmation.',
-                style: WsText.small(),
+                style: WsText.small(context.adapt(WsColors.n500)),
               ),
             ],
             if (_error != null)
@@ -1111,7 +1113,7 @@ class _SupportRecordDialogState extends ConsumerState<_SupportRecordDialog> {
                 padding: const EdgeInsets.only(top: 12),
                 child: Semantics(
                   liveRegion: true,
-                  child: Text(_error!, style: WsText.body(WsColors.red700)),
+                  child: Text(_error!, style: WsText.body(context.adapt(WsColors.red700))),
                 ),
               ),
           ],

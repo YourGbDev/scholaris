@@ -1,3 +1,4 @@
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:scholaris/shared/theme/app_typography.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -20,7 +21,7 @@ class IndividualSupportSummary extends ConsumerWidget {
           AppTextRole.cardTitle,
           fontSize: 17,
           height: 1.2,
-          color: kOrgTextPrimary,
+          color: context.adapt(kOrgTextPrimary),
           letterSpacing: -0.15,
         ),
       ),

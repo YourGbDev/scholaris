@@ -182,7 +182,7 @@ class _SignupScreenState extends State<SignupScreen> {
                   ? Icons.check_circle_rounded
                   : Icons.radio_button_unchecked_rounded,
               size: 14,
-              color: met ? kPrimary : kTextSupporting,
+              color: met ? context.colors.brand : context.colors.textSupporting,
             ),
           ),
           const SizedBox(width: 8),
@@ -192,7 +192,7 @@ class _SignupScreenState extends State<SignupScreen> {
               style: AppTypography.style(
                 AppTextRole.caption,
                 fontSize: 12,
-                color: met ? kPrimary : kTextSupporting,
+                color: met ? context.colors.brand : context.colors.textSupporting,
                 height: 1.4,
                 letterSpacing: 0,
               ),
@@ -208,13 +208,13 @@ class _SignupScreenState extends State<SignupScreen> {
       message,
       style: AppTypography.style(
         AppTextRole.body,
-        color: Colors.white,
+        color: context.adapt(Colors.white),
         fontSize: 13,
         height: 1.4,
         letterSpacing: 0,
       ),
     ),
-    backgroundColor: const Color(0xFF161C27),
+    backgroundColor: context.adapt(Color(0xFF161C27)),
     behavior: SnackBarBehavior.floating,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
   );
@@ -222,9 +222,9 @@ class _SignupScreenState extends State<SignupScreen> {
   /// Strength color: neutral before input, amber while weak/fair, green when
   /// strong. Red is reserved for validation errors.
   Color _strengthColor(int score) {
-    if (score <= 0) return kStudentDivider;
-    if (score >= 3) return kPrimary;
-    return _kStrengthAmber;
+    if (score <= 0) return context.colors.divider;
+    if (score >= 3) return context.colors.brand;
+    return context.adapt(_kStrengthAmber);
   }
 
   Widget _promoRow() {
@@ -236,7 +236,7 @@ class _SignupScreenState extends State<SignupScreen> {
       return Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 16, color: kTextSupporting),
+          Icon(icon, size: 16, color: context.colors.textSupporting),
           const SizedBox(width: 6),
           Flexible(
             child: Text(
@@ -244,7 +244,7 @@ class _SignupScreenState extends State<SignupScreen> {
               style: AppTypography.style(
                 role,
                 fontSize: 13,
-                color: kTextPrimary,
+                color: context.colors.textPrimary,
                 height: 1.4,
                 letterSpacing: 0,
               ),
@@ -258,9 +258,9 @@ class _SignupScreenState extends State<SignupScreen> {
       key: const ValueKey('signup-promo-row'),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: kStudentSurfaceSubtle,
+        color: context.colors.surfaceSubtle,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: kStudentDivider),
+        border: Border.all(color: context.colors.divider),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -284,7 +284,7 @@ class _SignupScreenState extends State<SignupScreen> {
             style: AppTypography.style(
               AppTextRole.caption,
               fontSize: 12,
-              color: kTextSupporting,
+              color: context.colors.textSupporting,
               height: 1.4,
               letterSpacing: 0,
             ),
@@ -302,9 +302,9 @@ class _SignupScreenState extends State<SignupScreen> {
         ElevatedButton(
           onPressed: _isLoading ? null : _onSignUp,
           style: ElevatedButton.styleFrom(
-            backgroundColor: kPrimary,
-            foregroundColor: Colors.white,
-            disabledBackgroundColor: _isLoading ? kPrimary : null,
+            backgroundColor: context.colors.brand,
+            foregroundColor: context.adapt(Colors.white),
+            disabledBackgroundColor: _isLoading ? context.colors.brand : null,
             elevation: 0,
             minimumSize: const Size(double.infinity, 48),
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
@@ -313,12 +313,12 @@ class _SignupScreenState extends State<SignupScreen> {
             ),
           ),
           child: _isLoading
-              ? const SizedBox(
+              ? SizedBox(
                   height: 20,
                   width: 20,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: Colors.white,
+                    color: context.adapt(Colors.white),
                   ),
                 )
               : Text(
@@ -327,7 +327,7 @@ class _SignupScreenState extends State<SignupScreen> {
                   style: AppTypography.style(
                     AppTextRole.button,
                     fontSize: 14,
-                    color: Colors.white,
+                    color: context.adapt(Colors.white),
                     height: 1.4,
                     letterSpacing: 0,
                   ),
@@ -343,7 +343,7 @@ class _SignupScreenState extends State<SignupScreen> {
               style: AppTypography.style(
                 AppTextRole.body,
                 fontSize: 13,
-                color: kTextSecondary,
+                color: context.colors.textSecondary,
                 height: 1.4,
                 letterSpacing: 0,
               ),
@@ -352,7 +352,7 @@ class _SignupScreenState extends State<SignupScreen> {
               onPressed: () => context.go('/login'),
               style: TextButton.styleFrom(
                 minimumSize: const Size(44, 44),
-                foregroundColor: kPrimary,
+                foregroundColor: context.colors.brand,
               ),
               child: Text(
                 'Sign in',
@@ -392,7 +392,7 @@ class _SignupScreenState extends State<SignupScreen> {
             style: AppTypography.style(
               AppTextRole.screenTitle,
               fontSize: 24,
-              color: kTextPrimary,
+              color: context.colors.textPrimary,
               height: 1.25,
               letterSpacing: -.3,
             ),
@@ -403,7 +403,7 @@ class _SignupScreenState extends State<SignupScreen> {
             style: AppTypography.style(
               AppTextRole.subtitle,
               fontSize: 14,
-              color: kTextSecondary,
+              color: context.colors.textSecondary,
               height: 1.45,
               letterSpacing: 0,
             ),
@@ -473,7 +473,7 @@ class _SignupScreenState extends State<SignupScreen> {
                 _obscurePassword
                     ? Icons.visibility_outlined
                     : Icons.visibility_off_outlined,
-                color: kTextSecondary,
+                color: context.colors.textSecondary,
                 size: 20,
               ),
               onPressed: () =>
@@ -493,7 +493,7 @@ class _SignupScreenState extends State<SignupScreen> {
                       decoration: BoxDecoration(
                         color: passwordStrength >= i
                             ? strengthColor
-                            : kStudentDivider,
+                            : context.colors.divider,
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -512,7 +512,7 @@ class _SignupScreenState extends State<SignupScreen> {
                   style: AppTypography.style(
                     AppTextRole.label,
                     fontSize: 12,
-                    color: kTextSecondary,
+                    color: context.colors.textSecondary,
                     height: 1.4,
                     letterSpacing: 0,
                   ),
@@ -522,7 +522,7 @@ class _SignupScreenState extends State<SignupScreen> {
                   style: AppTypography.style(
                     AppTextRole.label,
                     fontSize: 12,
-                    color: passwordStrength >= 3 ? kPrimary : _kStrengthAmber,
+                    color: passwordStrength >= 3 ? context.colors.brand : context.adapt(_kStrengthAmber),
                     height: 1.4,
                     letterSpacing: 0,
                   ),
@@ -534,9 +534,9 @@ class _SignupScreenState extends State<SignupScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
-              color: kStudentSurfaceSubtle,
+              color: context.colors.surfaceSubtle,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: kStudentDivider),
+              border: Border.all(color: context.colors.divider),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -580,7 +580,7 @@ class _SignupScreenState extends State<SignupScreen> {
                 _obscureConfirm
                     ? Icons.visibility_outlined
                     : Icons.visibility_off_outlined,
-                color: kTextSecondary,
+                color: context.colors.textSecondary,
                 size: 20,
               ),
               onPressed: () =>
@@ -592,12 +592,12 @@ class _SignupScreenState extends State<SignupScreen> {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Padding(
+                Padding(
                   padding: EdgeInsets.only(top: 1),
                   child: Icon(
                     Icons.check_circle_rounded,
                     size: 14,
-                    color: kPrimary,
+                    color: context.colors.brand,
                   ),
                 ),
                 const SizedBox(width: 6),
@@ -607,7 +607,7 @@ class _SignupScreenState extends State<SignupScreen> {
                     style: AppTypography.style(
                       AppTextRole.caption,
                       fontSize: 12,
-                      color: kPrimary,
+                      color: context.colors.brand,
                       height: 1.4,
                       letterSpacing: 0,
                     ),
@@ -636,7 +636,7 @@ class _SignupScreenState extends State<SignupScreen> {
                         height: 24,
                         child: Checkbox(
                           value: _agreedToPrivacy,
-                          activeColor: kPrimary,
+                          activeColor: context.colors.brand,
                           materialTapTargetSize:
                               MaterialTapTargetSize.shrinkWrap,
                           visualDensity: VisualDensity.compact,
@@ -655,7 +655,7 @@ class _SignupScreenState extends State<SignupScreen> {
                           style: AppTypography.style(
                             AppTextRole.caption,
                             fontSize: 13,
-                            color: kTextSecondary,
+                            color: context.colors.textSecondary,
                             height: 1.4,
                             letterSpacing: 0,
                           ),
@@ -676,7 +676,7 @@ class _SignupScreenState extends State<SignupScreen> {
     );
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: context.adapt(Colors.white),
       body: SafeArea(
         child: Column(
           children: [
@@ -725,9 +725,9 @@ class _SignupScreenState extends State<SignupScreen> {
             if (!footerScrolls)
               Container(
                 padding: const EdgeInsets.fromLTRB(24, 12, 24, 12),
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  border: Border(top: BorderSide(color: kStudentDivider)),
+                decoration: BoxDecoration(
+                  color: context.adapt(Colors.white),
+                  border: Border(top: BorderSide(color: context.colors.divider)),
                 ),
                 child: Center(
                   child: ConstrainedBox(
@@ -755,7 +755,7 @@ class _SignupScreenState extends State<SignupScreen> {
     labelStyle: AppTypography.style(
       AppTextRole.label,
       fontSize: 14,
-      color: kTextPrimary,
+      color: context.colors.textPrimary,
       height: 1.4,
       letterSpacing: 0,
     ),
@@ -763,7 +763,7 @@ class _SignupScreenState extends State<SignupScreen> {
     hintStyle: AppTypography.style(
       AppTextRole.placeholder,
       fontSize: 14,
-      color: kTextSecondary,
+      color: context.colors.textSecondary,
       height: 1.4,
       letterSpacing: 0,
     ),
@@ -772,7 +772,7 @@ class _SignupScreenState extends State<SignupScreen> {
     helperStyle: AppTypography.style(
       AppTextRole.caption,
       fontSize: 12,
-      color: kTextSupporting,
+      color: context.colors.textSupporting,
       height: 1.4,
       letterSpacing: 0,
     ),
@@ -780,38 +780,38 @@ class _SignupScreenState extends State<SignupScreen> {
     prefixStyle: AppTypography.style(
       AppTextRole.input,
       fontSize: 14,
-      color: kTextPrimary,
+      color: context.colors.textPrimary,
       height: 1.4,
       letterSpacing: 0,
     ),
     suffixIcon: suffixIcon,
     filled: true,
-    fillColor: Colors.white,
+    fillColor: context.adapt(Colors.white),
     contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
     border: OutlineInputBorder(
       borderRadius: BorderRadius.circular(12),
-      borderSide: const BorderSide(color: Color(0xFFCDD5CF)),
+      borderSide: BorderSide(color: context.adapt(Color(0xFFCDD5CF))),
     ),
     enabledBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(12),
-      borderSide: const BorderSide(color: Color(0xFFCDD5CF)),
+      borderSide: BorderSide(color: context.adapt(Color(0xFFCDD5CF))),
     ),
     focusedBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(12),
-      borderSide: const BorderSide(color: kPrimary, width: 1.5),
+      borderSide: BorderSide(color: context.colors.brand, width: 1.5),
     ),
     errorBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(12),
-      borderSide: const BorderSide(color: kError),
+      borderSide: BorderSide(color: context.colors.error),
     ),
     focusedErrorBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(12),
-      borderSide: const BorderSide(color: kError, width: 1.5),
+      borderSide: BorderSide(color: context.colors.error, width: 1.5),
     ),
     errorStyle: AppTypography.style(
       AppTextRole.caption,
       fontSize: 12,
-      color: kError,
+      color: context.colors.error,
       height: 1.4,
       letterSpacing: 0,
     ),
@@ -845,7 +845,7 @@ class _SignupScreenState extends State<SignupScreen> {
       style: AppTypography.style(
         AppTextRole.input,
         fontSize: 14,
-        color: kTextPrimary,
+        color: context.colors.textPrimary,
         height: 1.4,
         letterSpacing: 0,
       ),
@@ -874,7 +874,7 @@ class _SignupScreenState extends State<SignupScreen> {
       style: AppTypography.style(
         AppTextRole.input,
         fontSize: 14,
-        color: kTextPrimary,
+        color: context.colors.textPrimary,
         height: 1.4,
         letterSpacing: 0,
       ),

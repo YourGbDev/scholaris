@@ -10,6 +10,9 @@ import 'package:scholaris/shared/theme/app_typography.dart';
 import 'package:flutter/material.dart';
 
 import 'app_motion.dart';
+import 'scholaris_colors.dart';
+
+export 'scholaris_colors.dart';
 
 // --- Stitch Color Tokens ----------------------------------------------------
 
@@ -143,18 +146,24 @@ const LinearGradient kHeroSurface = LinearGradient(
 
 // --- ThemeData --------------------------------------------------------------
 
-ThemeData scholarisTheme() {
+/// The Scholaris dark theme (near-black neutral palette, approved Nov 9).
+ThemeData scholarisDarkTheme() => scholarisTheme(colors: ScholarisColors.dark);
+
+/// The Scholaris theme for [colors]; light by default.
+ThemeData scholarisTheme({ScholarisColors colors = ScholarisColors.light}) {
+  final c = colors;
   final colorScheme = ColorScheme.fromSeed(
     seedColor: kPrimaryContainer,
-    primary: kPrimaryContainer,
-    onPrimary: kOnPrimary,
-    secondary: kSecondary,
-    onSecondary: kOnSecondary,
+    brightness: c.brightness,
+    primary: c.isDark ? c.brand : kPrimaryContainer,
+    onPrimary: c.isDark ? const Color(0xFF00210F) : kOnPrimary,
+    secondary: c.isDark ? c.infoInk : kSecondary,
+    onSecondary: c.isDark ? c.infoSurface : kOnSecondary,
     tertiary: kAccent,
-    error: kError,
-    onError: kOnError,
-    surface: kSurfaceContainerLowest,
-    onSurface: kOnSurface,
+    error: c.error,
+    onError: c.isDark ? const Color(0xFF690005) : kOnError,
+    surface: c.surface,
+    onSurface: c.onSurface,
   );
 
   // Shared hierarchy for all roles; surfaces may refine size, never font family.
@@ -163,76 +172,76 @@ ThemeData scholarisTheme() {
       AppTextRole.screenTitle,
       fontSize: 32,
       height: 1.25,
-      color: kTextPrimary,
+      color: c.textPrimary,
       letterSpacing: -0.6,
     ),
     displayMedium: AppTypography.style(
       AppTextRole.screenTitle,
       fontSize: 28,
       height: 1.25,
-      color: kTextPrimary,
+      color: c.textPrimary,
       letterSpacing: -0.6,
     ),
     displaySmall: AppTypography.style(
       AppTextRole.screenTitle,
       fontSize: 24,
       height: 1.25,
-      color: kTextPrimary,
+      color: c.textPrimary,
       letterSpacing: -0.3,
     ),
     headlineLarge: AppTypography.style(
       AppTextRole.screenTitle,
       fontSize: 24,
       height: 1.25,
-      color: kTextPrimary,
+      color: c.textPrimary,
       letterSpacing: -0.3,
     ),
     headlineMedium: AppTypography.style(
       AppTextRole.screenTitle,
       fontSize: 22,
       height: 1.25,
-      color: kTextPrimary,
+      color: c.textPrimary,
       letterSpacing: -0.3,
     ),
     headlineSmall: AppTypography.style(
       AppTextRole.screenTitle,
       fontSize: 20,
       height: 1.25,
-      color: kTextPrimary,
+      color: c.textPrimary,
       letterSpacing: -0.3,
     ),
     titleLarge: AppTypography.style(
       AppTextRole.screenTitle,
       fontSize: 17,
       height: 1.25,
-      color: kTextPrimary,
+      color: c.textPrimary,
       letterSpacing: -0.15,
     ),
     titleMedium: AppTypography.style(
       AppTextRole.cardTitle,
       fontSize: 15,
       height: 1.3,
-      color: kTextPrimary,
+      color: c.textPrimary,
       letterSpacing: -.15,
     ),
     bodyLarge: AppTypography.style(
       AppTextRole.body,
       fontSize: 14,
-      color: kTextSecondary,
+      color: c.textSecondary,
       height: 1.4,
       letterSpacing: 0,
     ),
     bodyMedium: AppTypography.style(
       AppTextRole.body,
       fontSize: 13,
-      color: kTextSecondary,
+      color: c.textSecondary,
       height: 1.4,
       letterSpacing: 0,
     ),
     bodySmall: AppTypography.style(
       AppTextRole.caption,
       fontSize: 12,
-      color: kTextSecondary,
+      color: c.textSecondary,
       height: 1.4,
       letterSpacing: 0,
     ),
@@ -252,34 +261,36 @@ ThemeData scholarisTheme() {
       AppTextRole.label,
       fontSize: 11,
       height: 1.3,
-      color: kTextSupporting,
+      color: c.textSupporting,
       letterSpacing: .6,
     ),
   );
 
   return applyScholarisTypography(ThemeData(
     useMaterial3: true,
+    brightness: c.brightness,
+    extensions: [c],
     colorScheme: colorScheme,
-    scaffoldBackgroundColor: kBackground,
+    scaffoldBackgroundColor: c.background,
     fontFamily: AppTypography.familyFor(14),
     textTheme: baseTextTheme,
     appBarTheme: AppBarTheme(
-      backgroundColor: kSurfaceContainerLowest,
+      backgroundColor: c.surface,
       elevation: 0,
       centerTitle: false,
       titleTextStyle: AppTypography.style(
         AppTextRole.screenTitle,
         fontSize: 18,
-        color: kOnSurface,
+        color: c.onSurface,
         height: 1.25,
         letterSpacing: -0.15,
       ),
-      iconTheme: const IconThemeData(color: kOnSurface),
+      iconTheme: IconThemeData(color: c.onSurface),
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
-        backgroundColor: kPrimaryContainer,
-        foregroundColor: Colors.white,
+        backgroundColor: c.brandFill,
+        foregroundColor: c.onBrand,
         minimumSize: const Size.fromHeight(48),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(kRadiusInput),
@@ -294,27 +305,27 @@ ThemeData scholarisTheme() {
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: kSurfaceContainerLowest,
+      fillColor: c.surface,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(kRadiusInput),
-        borderSide: const BorderSide(color: kBorderLight),
+        borderSide: BorderSide(color: c.cardBorder),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(kRadiusInput),
-        borderSide: const BorderSide(color: kBorderLight),
+        borderSide: BorderSide(color: c.cardBorder),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(kRadiusInput),
-        borderSide: const BorderSide(color: kPrimaryContainer, width: 1.5),
+        borderSide: BorderSide(color: c.brand, width: 1.5),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(kRadiusInput),
-        borderSide: const BorderSide(color: kError),
+        borderSide: BorderSide(color: c.error),
       ),
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(kRadiusInput),
-        borderSide: const BorderSide(color: kError, width: 1.5),
+        borderSide: BorderSide(color: c.error, width: 1.5),
       ),
     ),
     pageTransitionsTheme: const PageTransitionsTheme(
@@ -327,10 +338,10 @@ ThemeData scholarisTheme() {
       },
     ),
     snackBarTheme: SnackBarThemeData(
-      backgroundColor: kOnSurface,
+      backgroundColor: c.inverseSurface,
       contentTextStyle: AppTypography.style(
         AppTextRole.body,
-        color: Colors.white,
+        color: c.onInverseSurface,
         fontSize: 13,
         letterSpacing: -.1,
         height: 1.4,
@@ -340,21 +351,21 @@ ThemeData scholarisTheme() {
         borderRadius: BorderRadius.circular(kRadiusInput),
       ),
     ),
-    dialogTheme: const DialogThemeData(
-      backgroundColor: kSurfaceContainerLowest,
+    dialogTheme: DialogThemeData(
+      backgroundColor: c.surface,
       surfaceTintColor: Colors.transparent,
     ),
-    cardTheme: const CardThemeData(
-      color: kSurfaceContainerLowest,
+    cardTheme: CardThemeData(
+      color: c.surface,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(kRadiusCard)),
-        side: kHairlineBorderSide,
+        borderRadius: const BorderRadius.all(Radius.circular(kRadiusCard)),
+        side: c.hairline,
       ),
     ),
-    bottomSheetTheme: const BottomSheetThemeData(
-      backgroundColor: kSurfaceContainerLowest,
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: c.surface,
       surfaceTintColor: Colors.transparent,
     ),
   ));

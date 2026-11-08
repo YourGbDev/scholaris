@@ -203,13 +203,13 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
       message,
       style: AppTypography.style(
         AppTextRole.body,
-        color: Colors.white,
+        color: context.adapt(Colors.white),
         fontSize: 13,
         height: 1.4,
         letterSpacing: 0,
       ),
     ),
-    backgroundColor: const Color(0xFF161C27),
+    backgroundColor: context.adapt(Color(0xFF161C27)),
     behavior: SnackBarBehavior.floating,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
   );
@@ -220,7 +220,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
     final hasEmail = email != null && email.isNotEmpty;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: context.adapt(Colors.white),
       body: SafeArea(
         child: Column(
           children: [
@@ -230,9 +230,9 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
               child: Row(
                 children: [
                   IconButton(
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.arrow_back_rounded,
-                      color: kTextPrimary,
+                      color: context.colors.textPrimary,
                     ),
                     onPressed: () {
                       if (Navigator.of(context).canPop()) {
@@ -251,10 +251,10 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.help_outline_rounded,
                       size: 22,
-                      color: kTextSecondary,
+                      color: context.colors.textSecondary,
                     ),
                     tooltip: 'Help and support',
                     onPressed: () => _showSupportSheet(context),
@@ -296,7 +296,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                           style: AppTypography.style(
                             AppTextRole.screenTitle,
                             fontSize: 24,
-                            color: kTextPrimary,
+                            color: context.colors.textPrimary,
                             height: 1.25,
                             letterSpacing: -.3,
                           ),
@@ -310,7 +310,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                           style: AppTypography.style(
                             AppTextRole.subtitle,
                             fontSize: 14,
-                            color: kTextSecondary,
+                            color: context.colors.textSecondary,
                             height: 1.45,
                             letterSpacing: 0,
                           ),
@@ -321,15 +321,15 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                         Container(
                           padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
                           decoration: BoxDecoration(
-                            color: kStudentSurfaceSubtle,
+                            color: context.colors.surfaceSubtle,
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: kStudentDivider),
+                            border: Border.all(color: context.colors.divider),
                           ),
                           child: Row(
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.mail_outline_rounded,
-                                color: kTextSupporting,
+                                color: context.colors.textSupporting,
                                 size: 20,
                               ),
                               const SizedBox(width: 12),
@@ -342,7 +342,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                                       style: AppTypography.style(
                                         AppTextRole.label,
                                         fontSize: 12,
-                                        color: kTextSupporting,
+                                        color: context.colors.textSupporting,
                                         height: 1.4,
                                         letterSpacing: 0,
                                       ),
@@ -355,7 +355,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                                       style: AppTypography.style(
                                         AppTextRole.bodyEmphasis,
                                         fontSize: 13,
-                                        color: kTextPrimary,
+                                        color: context.colors.textPrimary,
                                         height: 1.4,
                                         letterSpacing: 0,
                                       ),
@@ -374,7 +374,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                                   },
                                   style: TextButton.styleFrom(
                                     minimumSize: const Size(44, 44),
-                                    foregroundColor: kPrimary,
+                                    foregroundColor: context.colors.brand,
                                   ),
                                   icon: const Icon(
                                     Icons.edit_outlined,
@@ -402,7 +402,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                           style: AppTypography.style(
                             AppTextRole.caption,
                             fontSize: 12,
-                            color: kTextSecondary,
+                            color: context.colors.textSecondary,
                             height: 1.45,
                             letterSpacing: 0,
                           ),
@@ -448,8 +448,8 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                               ? _onResend
                               : null,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: kPrimary,
-                            foregroundColor: Colors.white,
+                            backgroundColor: context.colors.brand,
+                            foregroundColor: context.adapt(Colors.white),
                             elevation: 2,
                             padding: const EdgeInsets.symmetric(vertical: 14),
                             shape: RoundedRectangleBorder(
@@ -457,12 +457,12 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                             ),
                           ),
                           child: _isLoading
-                              ? const SizedBox(
+                              ? SizedBox(
                                   height: 20,
                                   width: 20,
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2,
-                                    color: Colors.white,
+                                    color: context.adapt(Colors.white),
                                   ),
                                 )
                               : Row(
@@ -484,7 +484,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                                         style: AppTypography.style(
                                           AppTextRole.button,
                                           fontSize: 15,
-                                          color: Colors.white,
+                                          color: context.adapt(Colors.white),
                                           height: 1.2,
                                           letterSpacing: -0.15,
                                         ),
@@ -499,14 +499,14 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                           Container(
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              color: kPrimaryLight.withValues(alpha: 0.3),
+                              color: context.colors.brandSoft.withValues(alpha: 0.3),
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: Row(
                               children: [
-                                const Icon(
+                                Icon(
                                   Icons.check_circle_rounded,
-                                  color: kPrimary,
+                                  color: context.colors.brand,
                                   size: 18,
                                 ),
                                 const SizedBox(width: 8),
@@ -516,7 +516,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                                     style: AppTypography.style(
                                       AppTextRole.caption,
                                       fontSize: 12,
-                                      color: kPrimary,
+                                      color: context.colors.brand,
                                       height: 1.4,
                                       letterSpacing: 0,
                                     ),
@@ -532,19 +532,19 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                         Container(
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            color: kStudentSurfaceSubtle,
+                            color: context.colors.surfaceSubtle,
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: kStudentDivider),
+                            border: Border.all(color: context.colors.divider),
                           ),
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Padding(
+                              Padding(
                                 padding: EdgeInsets.only(top: 1),
                                 child: Icon(
                                   Icons.info_outline_rounded,
                                   size: 18,
-                                  color: kTextSupporting,
+                                  color: context.colors.textSupporting,
                                 ),
                               ),
                               const SizedBox(width: 12),
@@ -557,7 +557,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                                       style: AppTypography.style(
                                         AppTextRole.cardTitle,
                                         fontSize: 13,
-                                        color: kTextPrimary,
+                                        color: context.colors.textPrimary,
                                         height: 1.4,
                                         letterSpacing: 0,
                                       ),
@@ -568,7 +568,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                                       style: AppTypography.style(
                                         AppTextRole.caption,
                                         fontSize: 12,
-                                        color: kTextSecondary,
+                                        color: context.colors.textSecondary,
                                         height: 1.4,
                                         letterSpacing: 0,
                                       ),
@@ -587,7 +587,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                             onPressed: () => context.go('/login'),
                             style: TextButton.styleFrom(
                               minimumSize: const Size(44, 44),
-                              foregroundColor: kPrimary,
+                              foregroundColor: context.colors.brand,
                             ),
                             icon: const Icon(
                               Icons.keyboard_backspace_rounded,
@@ -619,7 +619,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
   void _showSupportSheet(BuildContext context) {
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: context.adapt(Colors.white),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -635,7 +635,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: kSurfaceContainerHighest,
+                    color: context.adapt(kSurfaceContainerHighest),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -646,7 +646,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                 style: AppTypography.style(
                   AppTextRole.sectionTitle,
                   fontSize: 17,
-                  color: kTextPrimary,
+                  color: context.colors.textPrimary,
                   height: 1.2,
                   letterSpacing: -0.15,
                 ),
@@ -657,7 +657,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                 style: AppTypography.style(
                   AppTextRole.subtitle,
                   fontSize: 13,
-                  color: kTextSecondary,
+                  color: context.colors.textSecondary,
                   height: 1.4,
                   letterSpacing: 0,
                 ),
@@ -714,9 +714,9 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: kStudentSurfaceSubtle,
+          color: context.colors.surfaceSubtle,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: kStudentDivider),
+          border: Border.all(color: context.colors.divider),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -724,10 +724,10 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: kPrimary.withValues(alpha: 0.1),
+                color: context.colors.brand.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: Icon(icon, size: 20, color: kPrimary),
+              child: Icon(icon, size: 20, color: context.colors.brand),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -739,7 +739,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                     style: AppTypography.style(
                       AppTextRole.cardTitle,
                       fontSize: 13,
-                      color: kTextPrimary,
+                      color: context.colors.textPrimary,
                       height: 1.2,
                       letterSpacing: -0.15,
                     ),
@@ -750,7 +750,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                     style: AppTypography.style(
                       AppTextRole.body,
                       fontSize: 12,
-                      color: kTextSecondary,
+                      color: context.colors.textSecondary,
                       height: 1.4,
                       letterSpacing: 0,
                     ),
@@ -759,10 +759,10 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
               ),
             ),
             if (onTap != null)
-              const Icon(
+              Icon(
                 Icons.chevron_right_rounded,
                 size: 20,
-                color: kTextSecondary,
+                color: context.colors.textSecondary,
               ),
           ],
         ),

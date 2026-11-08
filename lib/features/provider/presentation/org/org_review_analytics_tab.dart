@@ -1,3 +1,4 @@
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -264,7 +265,7 @@ class _ReviewAnalyticsPanelState extends State<ReviewAnalyticsPanel> {
                   cohort.isEmpty
                       ? 'No submitted applications in this selection.'
                       : 'Current status of ${cohort.length} ${cohort.length == 1 ? 'application' : 'applications'} in this submission cohort.',
-                  style: WsText.small(),
+                  style: WsText.small(context.adapt(WsColors.n500)),
                 ),
                 const SizedBox(height: 20),
                 WsBarList(
@@ -279,8 +280,8 @@ class _ReviewAnalyticsPanelState extends State<ReviewAnalyticsPanel> {
                         color:
                             e.key == ApplicationStatus.rejected ||
                                 e.key == ApplicationStatus.withdrawn
-                            ? WsColors.n300
-                            : WsColors.brand500,
+                            ? context.adapt(WsColors.n300)
+                            : context.adapt(WsColors.brand500),
                       ),
                   ],
                 ),
@@ -293,7 +294,7 @@ class _ReviewAnalyticsPanelState extends State<ReviewAnalyticsPanel> {
           title: 'Program comparison',
           child: programs.isEmpty
               ? Container(
-                  decoration: wsPanel(),
+                  decoration: wsPanel(context: context),
                   child: const WsEmpty(
                     icon: Icons.school_outlined,
                     title: 'No programs yet',
@@ -322,7 +323,7 @@ class _ReviewAnalyticsPanelState extends State<ReviewAnalyticsPanel> {
         const SizedBox(height: WsSpace.x6),
         Text(
           'Drafts are excluded. Date filters use submission time; undated applications appear only in All time. Decision time uses recorded submission and decision timestamps. Scholarship values describe offered support, not money disbursed.',
-          style: WsText.small(WsColors.n400),
+          style: WsText.small(context.adapt(WsColors.n400)),
         ),
       ],
     );
@@ -349,7 +350,7 @@ class _ProgramHeader extends StatelessWidget {
             flex: flex,
             child: Padding(
               padding: const EdgeInsets.only(right: 12),
-              child: Text(label, style: WsText.label()),
+              child: Text(label, style: WsText.label(context.adapt(WsColors.n500))),
             ),
           ),
       ],
@@ -379,7 +380,7 @@ class _ProgramRow extends StatelessWidget {
         .length;
     final slots = s.slots?.toString() ?? 'Unspecified';
     final support = '${s.formattedAmount} · ${s.frequency}';
-    final figure = WsText.tabular(WsText.body(WsColors.n900));
+    final figure = WsText.tabular(WsText.body(context.adapt(WsColors.n900)));
 
     if (wide) {
       return WsRow(
@@ -389,7 +390,7 @@ class _ProgramRow extends StatelessWidget {
               flex: 5,
               child: Text(
                 s.title,
-                style: WsText.rowTitle(),
+                style: WsText.rowTitle(context.adapt(WsColors.n900)),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -404,11 +405,11 @@ class _ProgramRow extends StatelessWidget {
               child: Text(
                 slots,
                 style: s.slots == null
-                    ? WsText.tabular(WsText.body(WsColors.n400))
+                    ? WsText.tabular(WsText.body(context.adapt(WsColors.n400)))
                     : figure,
               ),
             ),
-            Expanded(flex: 3, child: Text(support, style: WsText.body())),
+            Expanded(flex: 3, child: Text(support, style: WsText.body(context.adapt(WsColors.n700)))),
           ],
         ),
       );
@@ -417,7 +418,7 @@ class _ProgramRow extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(s.title, style: WsText.rowTitle()),
+          Text(s.title, style: WsText.rowTitle(context.adapt(WsColors.n900))),
           const SizedBox(height: 8),
           WsKeyValue('Applications', '${applications.length}'),
           WsKeyValue('Approved / awarded', '$approved'),

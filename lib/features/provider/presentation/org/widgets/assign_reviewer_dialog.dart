@@ -3,6 +3,7 @@
 // Modal dialog allowing Organization Admins to assign or unassign active
 // academic evaluators/reviewers to a specific scholarship grant program.
 
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:scholaris/shared/theme/app_typography.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -67,7 +68,7 @@ class _AssignReviewerDialogState extends ConsumerState<AssignReviewerDialog> {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
-          backgroundColor: kOrgPrimary,
+          backgroundColor: context.adapt(kOrgPrimary),
           duration: const Duration(seconds: 2),
           content: Text(
             isCurrentlyAssigned
@@ -75,7 +76,7 @@ class _AssignReviewerDialogState extends ConsumerState<AssignReviewerDialog> {
                 : 'Assigned ${member.fullName} to "${widget.scholarship.title}".',
             style: AppTypography.style(
               AppTextRole.body,
-              color: Colors.white,
+              color: context.adapt(Colors.white),
               fontSize: 13,
               height: 1.4,
               letterSpacing: 0,
@@ -91,12 +92,12 @@ class _AssignReviewerDialogState extends ConsumerState<AssignReviewerDialog> {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
-          backgroundColor: kOrgError,
+          backgroundColor: context.adapt(kOrgError),
           content: Text(
             'Failed to update assignment: $e',
             style: AppTypography.style(
               AppTextRole.body,
-              color: Colors.white,
+              color: context.adapt(Colors.white),
               fontSize: 13,
               height: 1.4,
               letterSpacing: 0,
@@ -129,7 +130,7 @@ class _AssignReviewerDialogState extends ConsumerState<AssignReviewerDialog> {
           width: 480,
           constraints: const BoxConstraints(maxHeight: 560),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: context.adapt(Colors.white),
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: kOrgHairline),
             boxShadow: const [
@@ -153,13 +154,13 @@ class _AssignReviewerDialogState extends ConsumerState<AssignReviewerDialog> {
                       width: 40,
                       height: 40,
                       decoration: BoxDecoration(
-                        color: kWorkspaceSubtle,
+                        color: context.adapt(kWorkspaceSubtle),
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: const Center(
+                      child: Center(
                         child: Icon(
                           Icons.assignment_ind_rounded,
-                          color: kOrgPrimary,
+                          color: context.adapt(kOrgPrimary),
                           size: 22,
                         ),
                       ),
@@ -174,7 +175,7 @@ class _AssignReviewerDialogState extends ConsumerState<AssignReviewerDialog> {
                             style: AppTypography.style(
                               AppTextRole.cardTitle,
                               fontSize: 16.5,
-                              color: kOrgTextPrimary,
+                              color: context.adapt(kOrgTextPrimary),
                               height: 1.2,
                               letterSpacing: -0.15,
                             ),
@@ -185,7 +186,7 @@ class _AssignReviewerDialogState extends ConsumerState<AssignReviewerDialog> {
                             style: AppTypography.style(
                               AppTextRole.subtitle,
                               fontSize: 12,
-                              color: kOrgTextSecondary,
+                              color: context.adapt(kOrgTextSecondary),
                               height: 1.3,
                               letterSpacing: 0,
                             ),
@@ -196,10 +197,10 @@ class _AssignReviewerDialogState extends ConsumerState<AssignReviewerDialog> {
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.close_rounded,
                         size: 20,
-                        color: kOrgTextSecondary,
+                        color: context.adapt(kOrgTextSecondary),
                       ),
                       onPressed: () => Navigator.of(context).pop(),
                     ),
@@ -214,13 +215,13 @@ class _AssignReviewerDialogState extends ConsumerState<AssignReviewerDialog> {
                   horizontal: 20,
                   vertical: 10,
                 ),
-                color: const Color(0xFFF8F8F8),
+                color: context.adapt(Color(0xFFF8F8F8)),
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.info_outline_rounded,
                       size: 15,
-                      color: kOrgTextSecondary,
+                      color: context.adapt(kOrgTextSecondary),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
@@ -229,7 +230,7 @@ class _AssignReviewerDialogState extends ConsumerState<AssignReviewerDialog> {
                         style: AppTypography.style(
                           AppTextRole.body,
                           fontSize: 11.5,
-                          color: kOrgTextSecondary,
+                          color: context.adapt(kOrgTextSecondary),
                           height: 1.4,
                           letterSpacing: 0,
                         ),
@@ -254,7 +255,7 @@ class _AssignReviewerDialogState extends ConsumerState<AssignReviewerDialog> {
                         'Could not load organization roster: $err',
                         style: AppTypography.style(
                           AppTextRole.body,
-                          color: kOrgError,
+                          color: context.adapt(kOrgError),
                           fontSize: 13,
                           height: 1.4,
                           letterSpacing: 0,
@@ -275,10 +276,10 @@ class _AssignReviewerDialogState extends ConsumerState<AssignReviewerDialog> {
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.group_off_rounded,
                                 size: 36,
-                                color: kOrgTextSecondary,
+                                color: context.adapt(kOrgTextSecondary),
                               ),
                               const SizedBox(height: 10),
                               Text(
@@ -287,7 +288,7 @@ class _AssignReviewerDialogState extends ConsumerState<AssignReviewerDialog> {
                                   AppTextRole.cardTitle,
                                   fontSize: 14,
                                   height: 1.2,
-                                  color: kOrgTextPrimary,
+                                  color: context.adapt(kOrgTextPrimary),
                                   letterSpacing: -0.15,
                                 ),
                               ),
@@ -297,7 +298,7 @@ class _AssignReviewerDialogState extends ConsumerState<AssignReviewerDialog> {
                                 style: AppTypography.style(
                                   AppTextRole.body,
                                   fontSize: 12,
-                                  color: kOrgTextSecondary,
+                                  color: context.adapt(kOrgTextSecondary),
                                   height: 1.4,
                                   letterSpacing: 0,
                                 ),
@@ -341,8 +342,8 @@ class _AssignReviewerDialogState extends ConsumerState<AssignReviewerDialog> {
                           leading: CircleAvatar(
                             radius: 18,
                             backgroundColor: isAssigned
-                                ? kOrgPrimary
-                                : const Color(0xFFE2E4E3),
+                                ? context.adapt(kOrgPrimary)
+                                : context.adapt(Color(0xFFE2E4E3)),
                             child: Text(
                               member.fullName.isNotEmpty
                                   ? member.fullName[0].toUpperCase()
@@ -351,8 +352,8 @@ class _AssignReviewerDialogState extends ConsumerState<AssignReviewerDialog> {
                                 AppTextRole.label,
                                 fontSize: 13,
                                 color: isAssigned
-                                    ? Colors.white
-                                    : kOrgTextPrimary,
+                                    ? context.adapt(Colors.white)
+                                    : context.adapt(kOrgTextPrimary),
                                 height: 1.3,
                                 letterSpacing: 0,
                               ),
@@ -363,7 +364,7 @@ class _AssignReviewerDialogState extends ConsumerState<AssignReviewerDialog> {
                             style: AppTypography.style(
                               AppTextRole.cardTitle,
                               fontSize: 13.5,
-                              color: kOrgTextPrimary,
+                              color: context.adapt(kOrgTextPrimary),
                               height: 1.2,
                               letterSpacing: -0.15,
                             ),
@@ -373,7 +374,7 @@ class _AssignReviewerDialogState extends ConsumerState<AssignReviewerDialog> {
                             style: AppTypography.style(
                               AppTextRole.subtitle,
                               fontSize: 11.5,
-                              color: kOrgTextSecondary,
+                              color: context.adapt(kOrgTextSecondary),
                               height: 1.4,
                               letterSpacing: 0,
                             ),
@@ -388,7 +389,7 @@ class _AssignReviewerDialogState extends ConsumerState<AssignReviewerDialog> {
                                 )
                               : Switch.adaptive(
                                   value: isAssigned,
-                                  activeTrackColor: kOrgPrimary,
+                                  activeTrackColor: context.adapt(kOrgPrimary),
                                   onChanged: (val) {
                                     _toggleAssignment(
                                       member: member,
@@ -417,7 +418,7 @@ class _AssignReviewerDialogState extends ConsumerState<AssignReviewerDialog> {
                     ElevatedButton(
                       onPressed: () => Navigator.of(context).pop(),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: kOrgPrimary,
+                        backgroundColor: context.adapt(kOrgPrimary),
                         elevation: 0,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10),
@@ -432,7 +433,7 @@ class _AssignReviewerDialogState extends ConsumerState<AssignReviewerDialog> {
                         style: AppTypography.style(
                           AppTextRole.button,
                           fontSize: 13,
-                          color: Colors.white,
+                          color: context.adapt(Colors.white),
                           height: 1.3,
                           letterSpacing: 0,
                         ),

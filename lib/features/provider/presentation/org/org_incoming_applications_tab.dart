@@ -3,6 +3,7 @@
 // Organization Applications list: queue filter, search, compact extra filters
 // and a sortable table of applicants. Every row opens the shared three-pane
 // applicant review through openApplicantReview.
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -317,7 +318,7 @@ class _OrgIncomingApplicationsTabState
         const SizedBox(height: 16),
         if (displayApps.isEmpty)
           Container(
-            decoration: wsPanel(),
+            decoration: wsPanel(context: context),
             child: WsEmpty(
               title: 'No applications in this view',
               message:
@@ -336,7 +337,7 @@ class _OrgIncomingApplicationsTabState
         const SizedBox(height: 12),
         Text(
           'Showing ${wsCount(displayApps.length)} of ${wsCount(apps.length)} applications$awardNote',
-          style: WsText.tabular(WsText.small(WsColors.n400)),
+          style: WsText.tabular(WsText.small(context.adapt(WsColors.n400))),
         ),
       ],
     );
@@ -480,7 +481,7 @@ class _OrgIncomingApplicationsTabState
                         children: [
                           Text(
                             name,
-                            style: WsText.rowTitle(),
+                            style: WsText.rowTitle(context.adapt(WsColors.n900)),
                             maxLines: columns ? 1 : null,
                             overflow: columns ? TextOverflow.ellipsis : null,
                           ),
@@ -498,12 +499,12 @@ class _OrgIncomingApplicationsTabState
                                   line,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: WsText.small(),
+                                  style: WsText.small(context.adapt(WsColors.n500)),
                                 ),
                           ] else if (detailParts.isNotEmpty)
                             Text(
                               detailParts.join(' · '),
-                              style: WsText.small(),
+                              style: WsText.small(context.adapt(WsColors.n500)),
                             ),
                         ],
                       ),
@@ -512,19 +513,19 @@ class _OrgIncomingApplicationsTabState
                 );
                 final program = Row(
                   children: [
-                    const WsDot(color: WsColors.n400),
+                    WsDot(color: context.adapt(WsColors.n400)),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         scholarship?.title ?? 'Program unavailable',
-                        style: WsText.body(),
+                        style: WsText.body(context.adapt(WsColors.n700)),
                       ),
                     ),
                   ],
                 );
                 final submitted = Text(
                   date == null ? 'Date unavailable' : wsShortDate(date),
-                  style: WsText.tabular(WsText.body()),
+                  style: WsText.tabular(WsText.body(context.adapt(WsColors.n700))),
                 );
                 final status = Align(
                   alignment: Alignment.centerLeft,
@@ -576,7 +577,7 @@ class _OrgIncomingApplicationsTabState
             ),
         ];
 
-        Widget head(String text) => Text(text, style: WsText.label());
+        Widget head(String text) => Text(text, style: WsText.label(context.adapt(WsColors.n500)));
         Widget sortHead(String text, _Sort s) => Semantics(
           button: true,
           label: 'Sort by $text',
@@ -590,7 +591,7 @@ class _OrgIncomingApplicationsTabState
                   child: Text(
                     text,
                     style: WsText.label(
-                      _sort == s ? WsColors.n900 : WsColors.n500,
+                      _sort == s ? context.adapt(WsColors.n900) : context.adapt(WsColors.n500),
                     ),
                   ),
                 ),
@@ -601,7 +602,7 @@ class _OrgIncomingApplicationsTabState
                         ? Icons.arrow_upward_rounded
                         : Icons.arrow_downward_rounded,
                     size: 12,
-                    color: WsColors.n700,
+                    color: context.adapt(WsColors.n700),
                   ),
                 ],
               ],
@@ -646,7 +647,7 @@ class _OrgIncomingApplicationsTabState
                     spacing: 16,
                     runSpacing: 4,
                     children: [
-                      Text('Sort', style: WsText.label()),
+                      Text('Sort', style: WsText.label(context.adapt(WsColors.n500))),
                       sortHead('Name', _Sort.name),
                       sortHead('Submitted', _Sort.date),
                     ],
@@ -676,11 +677,11 @@ class _FilterMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) => PopupMenuButton<String>(
     tooltip: 'Filter by $label',
-    color: Colors.white,
+    color: context.adapt(Colors.white),
     surfaceTintColor: Colors.transparent,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(WsRadius.control),
-      side: const BorderSide(color: WsColors.n200),
+      side: BorderSide(color: context.adapt(WsColors.n200)),
     ),
     onSelected: onSelected,
     itemBuilder: (_) => [
@@ -688,37 +689,37 @@ class _FilterMenu extends StatelessWidget {
         PopupMenuItem<String>(
           value: value,
           height: 36,
-          child: Text(text, style: WsText.body(WsColors.n900)),
+          child: Text(text, style: WsText.body(context.adapt(WsColors.n900))),
         ),
     ],
     child: Container(
       height: 32,
       padding: const EdgeInsets.symmetric(horizontal: 10),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.adapt(Colors.white),
         borderRadius: BorderRadius.circular(WsRadius.control),
-        border: Border.all(color: WsColors.n200),
+        border: Border.all(color: context.adapt(WsColors.n200)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text('$label: ', style: WsText.label()),
+          Text('$label: ', style: WsText.label(context.adapt(WsColors.n500))),
           Flexible(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 140),
               child: Text(
                 valueText,
-                style: WsText.label(WsColors.n900),
+                style: WsText.label(context.adapt(WsColors.n900)),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
             ),
           ),
           const SizedBox(width: 4),
-          const Icon(
+          Icon(
             Icons.expand_more_rounded,
             size: 16,
-            color: WsColors.n400,
+            color: context.adapt(WsColors.n400),
           ),
         ],
       ),
@@ -736,40 +737,40 @@ class _WrappingStatus extends StatelessWidget {
   Widget build(BuildContext context) {
     final (bg, border, fg, dot) = switch (badge.tone) {
       WsTone.success => (
-        WsColors.brand50,
-        WsColors.brand200,
-        WsColors.brand700,
-        WsColors.brand500,
+        context.adapt(WsColors.brand50),
+        context.adapt(WsColors.brand200),
+        context.adapt(WsColors.brand700),
+        context.adapt(WsColors.brand500),
       ),
       WsTone.warning => (
-        Colors.white,
-        WsColors.n200,
-        WsColors.n700,
-        WsColors.amber500,
+        context.adapt(Colors.white),
+        context.adapt(WsColors.n200),
+        context.adapt(WsColors.n700),
+        context.adapt(WsColors.amber500),
       ),
       WsTone.info => (
-        Colors.white,
-        WsColors.n200,
-        WsColors.n700,
-        WsColors.sky500,
+        context.adapt(Colors.white),
+        context.adapt(WsColors.n200),
+        context.adapt(WsColors.n700),
+        context.adapt(WsColors.sky500),
       ),
       WsTone.danger => (
-        WsColors.red50,
-        WsColors.red200,
-        WsColors.red700,
-        WsColors.red600,
+        context.adapt(WsColors.red50),
+        context.adapt(WsColors.red200),
+        context.adapt(WsColors.red700),
+        context.adapt(WsColors.red600),
       ),
       WsTone.muted => (
-        Colors.white,
-        WsColors.n200,
-        WsColors.n400,
-        WsColors.n300,
+        context.adapt(Colors.white),
+        context.adapt(WsColors.n200),
+        context.adapt(WsColors.n400),
+        context.adapt(WsColors.n300),
       ),
       WsTone.neutral => (
-        Colors.white,
-        WsColors.n200,
-        WsColors.n700,
-        WsColors.n400,
+        context.adapt(Colors.white),
+        context.adapt(WsColors.n200),
+        context.adapt(WsColors.n700),
+        context.adapt(WsColors.n400),
       ),
     };
     return Container(

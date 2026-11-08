@@ -29,7 +29,7 @@ class StudentSwipeCue extends StatelessWidget {
               child: Container(
                 width: 3,
                 decoration: BoxDecoration(
-                  color: const Color(0x80FFFFFF),
+                  color: Color(0x80FFFFFF),
                   borderRadius: BorderRadius.circular(3),
                 ),
               ),
@@ -66,7 +66,7 @@ class _ArrowTip extends CustomPainter {
       ..lineTo(7.5, 3)
       ..lineTo(14, 10),
     Paint()
-      ..color = const Color(0xDDFFFFFF)
+      ..color = Color(0xDDFFFFFF)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 3
       ..strokeCap = StrokeCap.round
@@ -99,7 +99,7 @@ class _HandPainter extends CustomPainter {
     canvas.drawPath(
       hand,
       Paint()
-        ..shader = const LinearGradient(
+        ..shader = LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [Color(0xFFFFE8C8), Color(0xFFECC79F), Color(0xFFBE936D)],
@@ -108,7 +108,7 @@ class _HandPainter extends CustomPainter {
     canvas.drawPath(
       hand,
       Paint()
-        ..color = const Color(0xFFB78E68)
+        ..color = Color(0xFFB78E68)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.4
         ..strokeJoin = StrokeJoin.round,
@@ -125,7 +125,7 @@ class _HandPainter extends CustomPainter {
     canvas.drawPath(
       creases,
       Paint()
-        ..color = const Color(0x66885F3B)
+        ..color = Color(0x66885F3B)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.5
         ..strokeCap = StrokeCap.round,
@@ -139,7 +139,7 @@ class _HandPainter extends CustomPainter {
     canvas.drawPath(
       cuff,
       Paint()
-        ..shader = const LinearGradient(
+        ..shader = LinearGradient(
           colors: [Color(0xFF7CA88A), Color(0xFF215338)],
         ).createShader(const Rect.fromLTWH(32, 94, 45, 24)),
     );

@@ -4,6 +4,7 @@
 // Faithfully implements the cartoon/doodle style from Stitch design references
 // (flat, illustrated, non-photorealistic) and verified identity badges.
 
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -84,14 +85,14 @@ class AvatarDisplay extends StatelessWidget {
               child: Container(
                 width: (size * 0.32).clamp(16.0, 24.0),
                 height: (size * 0.32).clamp(16.0, 24.0),
-                decoration: const BoxDecoration(
-                  color: Color(0xFF145131),
+                decoration: BoxDecoration(
+                  color: context.adapt(Color(0xFF145131)),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
                   Icons.check_rounded,
                   size: (size * 0.22).clamp(10.0, 16.0),
-                  color: Colors.white,
+                  color: context.adapt(Colors.white),
                 ),
               ),
             ),
@@ -103,14 +104,14 @@ class AvatarDisplay extends StatelessWidget {
                 width: (size * 0.34).clamp(18.0, 26.0),
                 height: (size * 0.34).clamp(18.0, 26.0),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF145131),
+                  color: context.adapt(Color(0xFF145131)),
                   shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 2),
+                  border: Border.all(color: context.adapt(Colors.white), width: 2),
                 ),
                 child: Icon(
                   Icons.edit_rounded,
                   size: (size * 0.2).clamp(10.0, 14.0),
-                  color: Colors.white,
+                  color: context.adapt(Colors.white),
                 ),
               ),
             ),
@@ -142,7 +143,7 @@ class AvatarDisplay extends StatelessWidget {
               image: NetworkImage(photoPath!),
               fit: BoxFit.cover,
             ),
-            border: Border.all(color: const Color(0xFF145131), width: 2),
+            border: Border.all(color: context.adapt(Color(0xFF145131)), width: 2),
           ),
         );
       } else if (!kIsWeb) {
@@ -157,7 +158,7 @@ class AvatarDisplay extends StatelessWidget {
                 image: FileImage(file),
                 fit: BoxFit.cover,
               ),
-              border: Border.all(color: const Color(0xFF145131), width: 2),
+              border: Border.all(color: context.adapt(Color(0xFF145131)), width: 2),
             ),
           );
         }
@@ -170,18 +171,18 @@ class AvatarDisplay extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        gradient: const LinearGradient(
-          colors: [Color(0xFF264653), Color(0xFF2A9D8F)],
+        gradient: LinearGradient(
+          colors: [context.adapt(Color(0xFF264653)), context.adapt(Color(0xFF2A9D8F))],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        border: Border.all(color: const Color(0xFF145131), width: 2),
+        border: Border.all(color: context.adapt(Color(0xFF145131)), width: 2),
       ),
       child: Center(
         child: Icon(
           Icons.face_rounded,
           size: size * 0.55,
-          color: Colors.white.withValues(alpha: 0.95),
+          color: context.adapt(Colors.white).withValues(alpha: 0.95),
         ),
       ),
     );

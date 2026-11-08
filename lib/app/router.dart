@@ -107,7 +107,7 @@ final routerProvider = Provider<GoRouter>((ref) {
     initialLocation: '/splash',
     redirect: (context, state) => _redirect(ref, state),
     errorBuilder: (context, state) => Scaffold(
-      backgroundColor: const Color(0xFFF9F9FF),
+      backgroundColor: context.adapt(Color(0xFFF9F9FF)),
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -121,7 +121,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                 style: AppTypography.style(
                   AppTextRole.screenTitle,
                   fontSize: 22,
-                  color: const Color(0xFF161C27),
+                  color: context.adapt(Color(0xFF161C27)),
                   height: 1.4,
                   letterSpacing: 0,
                 ),
@@ -133,7 +133,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                 style: AppTypography.style(
                   AppTextRole.subtitle,
                   fontSize: 14,
-                  color: const Color(0xFF404942),
+                  color: context.adapt(Color(0xFF404942)),
                   height: 1.4,
                   letterSpacing: 0,
                 ),
@@ -142,8 +142,8 @@ final routerProvider = Provider<GoRouter>((ref) {
               ElevatedButton.icon(
                 key: const ValueKey('error-page-return-home'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF0F4D2E),
-                  foregroundColor: Colors.white,
+                  backgroundColor: context.adapt(Color(0xFF0F4D2E)),
+                  foregroundColor: context.adapt(Colors.white),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 24,
                     vertical: 12,
@@ -371,11 +371,11 @@ final routerProvider = Provider<GoRouter>((ref) {
           final profileAsync = ref.watch(profileCompleteProvider);
           final isComplete = profileAsync.valueOrNull ?? false;
           if (profileAsync.isLoading || !isComplete) {
-            return const Scaffold(
-              backgroundColor: kSurfaceWarm,
+            return Scaffold(
+              backgroundColor: context.adapt(kSurfaceWarm),
               body: Center(
                 child: CircularProgressIndicator(
-                  color: kPrimary,
+                  color: context.colors.brand,
                   strokeWidth: 2.5,
                 ),
               ),

@@ -7,8 +7,10 @@
 // get its own Save button (busy state + toast).
 
 import 'package:flutter/material.dart';
+import 'package:scholaris/features/provider/presentation/workspace/ws_appearance.dart';
 import 'package:scholaris/features/provider/presentation/workspace/ws_components.dart';
 import 'package:scholaris/features/provider/presentation/workspace/ws_tokens.dart';
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 
 class AdminSettingsScreen extends StatelessWidget {
   const AdminSettingsScreen({super.key});
@@ -26,19 +28,19 @@ class AdminSettingsScreen extends StatelessWidget {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
-            color: WsColors.n50,
+            color: context.adapt(WsColors.n50),
             borderRadius: BorderRadius.circular(WsRadius.panel),
-            border: Border.all(color: WsColors.n200),
+            border: Border.all(color: context.adapt(WsColors.n200)),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(top: 1),
                 child: Icon(
                   Icons.info_outline_rounded,
                   size: 16,
-                  color: WsColors.n500,
+                  color: context.adapt(WsColors.n500),
                 ),
               ),
               const SizedBox(width: 10),
@@ -47,12 +49,14 @@ class AdminSettingsScreen extends StatelessWidget {
                   'Settings configuration will be available once the '
                   'platform_settings table is provisioned. These controls are '
                   'planned for v2 and cannot be changed yet.',
-                  style: WsText.small(WsColors.n600),
+                  style: WsText.small(context.adapt(WsColors.n600)),
                 ),
               ),
             ],
           ),
         ),
+        const SizedBox(height: WsSpace.x8),
+        const WsAppearanceSetting(),
         const SizedBox(height: WsSpace.x8),
         const _Group(
           title: 'Platform',
@@ -128,7 +132,7 @@ class _SettingRow extends StatelessWidget {
             runSpacing: WsSpace.x1,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text(title, style: WsText.rowTitle(WsColors.n500)),
+              Text(title, style: WsText.rowTitle(context.adapt(WsColors.n500))),
               const WsBadge('Planned', tone: WsTone.muted, dot: false),
             ],
           ),
@@ -143,11 +147,11 @@ class _SettingRow extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
-              color: WsColors.n50,
+              color: context.adapt(WsColors.n50),
               borderRadius: BorderRadius.circular(WsRadius.control),
-              border: Border.all(color: WsColors.n200),
+              border: Border.all(color: context.adapt(WsColors.n200)),
             ),
-            child: Text('—', style: WsText.label(WsColors.n400)),
+            child: Text('—', style: WsText.label(context.adapt(WsColors.n400))),
           ),
       ],
     ),

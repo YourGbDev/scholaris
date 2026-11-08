@@ -1,3 +1,4 @@
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:scholaris/shared/theme/app_typography.dart';
 import 'package:flutter/material.dart';
 import 'package:scholaris/features/applications/models/application.dart';
@@ -29,7 +30,7 @@ class ApplicationDecisionLetter extends StatelessWidget {
       appBar: AppBar(
         title: Text(awarded ? 'Award certificate' : 'Approval letter'),
       ),
-      backgroundColor: const Color(0xFFF5F4EE),
+      backgroundColor: context.adapt(Color(0xFFF5F4EE)),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
@@ -39,9 +40,9 @@ class ApplicationDecisionLetter extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: context.adapt(Colors.white),
                   border: Border.all(
-                    color: const Color(0xFFB38A35),
+                    color: context.adapt(Color(0xFFB38A35)),
                     width: awarded ? 2.0 : 1.5,
                   ),
                   borderRadius: BorderRadius.circular(16),
@@ -60,8 +61,8 @@ class ApplicationDecisionLetter extends StatelessWidget {
                           Icon(
                             Icons.workspace_premium_outlined,
                             color: awarded
-                                ? const Color(0xFFB38A35)
-                                : const Color(0xFF0F4D2E),
+                                ? context.adapt(Color(0xFFB38A35))
+                                : context.adapt(Color(0xFF0F4D2E)),
                             size: 48,
                           ),
                           const SizedBox(height: 12),
@@ -71,7 +72,7 @@ class ApplicationDecisionLetter extends StatelessWidget {
                             style: AppTypography.style(
                               AppTextRole.label,
                               fontSize: 13,
-                              color: const Color(0xFF0F4D2E),
+                              color: context.adapt(Color(0xFF0F4D2E)),
                               letterSpacing: 2,
                               height: 1.25,
                             ),
@@ -83,7 +84,7 @@ class ApplicationDecisionLetter extends StatelessWidget {
                             style: AppTypography.style(
                               AppTextRole.sectionTitle,
                               fontSize: 20,
-                              color: const Color(0xFF0F4D2E),
+                              color: context.adapt(Color(0xFF0F4D2E)),
                               height: 1.25,
                               letterSpacing: -0.3,
                             ),
@@ -110,7 +111,7 @@ class ApplicationDecisionLetter extends StatelessWidget {
                             style: AppTypography.style(
                               AppTextRole.subtitle,
                               fontSize: 13,
-                              color: const Color(0xFF404942),
+                              color: context.adapt(Color(0xFF404942)),
                               height: 1.4,
                               letterSpacing: 0,
                             ),
@@ -134,7 +135,7 @@ class ApplicationDecisionLetter extends StatelessWidget {
                               style: AppTypography.style(
                                 AppTextRole.subtitle,
                                 fontSize: 13,
-                                color: const Color(0xFF707971),
+                                color: context.adapt(Color(0xFF707971)),
                                 height: 1.4,
                                 letterSpacing: 0,
                               ),
@@ -153,7 +154,7 @@ class ApplicationDecisionLetter extends StatelessWidget {
                               style: AppTypography.style(
                                 AppTextRole.caption,
                                 fontSize: 13,
-                                color: const Color(0xFF404942),
+                                color: context.adapt(Color(0xFF404942)),
                                 height: 1.4,
                                 letterSpacing: 0,
                               ),
@@ -165,7 +166,7 @@ class ApplicationDecisionLetter extends StatelessWidget {
                             style: AppTypography.style(
                               AppTextRole.caption,
                               fontSize: 13,
-                              color: const Color(0xFF707971),
+                              color: context.adapt(Color(0xFF707971)),
                               height: 1.4,
                               letterSpacing: 0,
                             ),
@@ -179,7 +180,7 @@ class ApplicationDecisionLetter extends StatelessWidget {
                             style: AppTypography.style(
                               AppTextRole.body,
                               fontSize: 13,
-                              color: const Color(0xFF404942),
+                              color: context.adapt(Color(0xFF404942)),
                               height: 1.5,
                               letterSpacing: 0,
                             ),

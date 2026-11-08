@@ -53,7 +53,7 @@ class ApplicationDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      backgroundColor: kStudentCanvas,
+      backgroundColor: context.colors.canvas,
       appBar: AppBar(
         // Deep links open this screen with nothing to pop back to, so the
         // back button falls back to the tracker.
@@ -174,10 +174,14 @@ class _DetailBodyState extends ConsumerState<_DetailBody> {
   }
 
   Future<void> _confirmWithdraw() async {
+    // Snapshot the palette: this body uses colors after awaits.
+    final palette = context.colors;
+    Color adaptNow(Color c) =>
+        palette.isDark ? scholarisDarkVariant(c) : c;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: Colors.white,
+        backgroundColor: adaptNow(Colors.white),
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(kRadiusCard),
@@ -197,7 +201,7 @@ class _DetailBodyState extends ConsumerState<_DetailBody> {
           ),
           TextButton(
             key: const ValueKey('withdraw-confirm'),
-            style: TextButton.styleFrom(foregroundColor: kError),
+            style: TextButton.styleFrom(foregroundColor: palette.error),
             onPressed: () => Navigator.of(dialogContext).pop(true),
             child: const Text('Withdraw'),
           ),
@@ -288,14 +292,14 @@ class _DetailBodyState extends ConsumerState<_DetailBody> {
                 button: true,
                 label: 'View scholarship details',
                 child: Material(
-                  color: Colors.white,
+                  color: context.adapt(Colors.white),
                   borderRadius: BorderRadius.circular(kRadiusCard),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(kRadiusCard),
                     onTap: _openScholarship,
                     child: Container(
                       padding: const EdgeInsets.all(16),
-                      decoration: kSoftCardDecoration,
+                      decoration: context.colors.cardDecoration,
                       child: Row(
                         children: [
                           Expanded(
@@ -307,7 +311,7 @@ class _DetailBodyState extends ConsumerState<_DetailBody> {
                                   style: AppTypography.style(
                                     AppTextRole.screenTitle,
                                     fontSize: 17,
-                                    color: kPrimary,
+                                    color: context.colors.brand,
                                     height: 1.2,
                                     letterSpacing: -0.15,
                                   ),
@@ -319,7 +323,7 @@ class _DetailBodyState extends ConsumerState<_DetailBody> {
                                   style: AppTypography.style(
                                     AppTextRole.subtitle,
                                     fontSize: 13,
-                                    color: const Color(0xFF404942),
+                                    color: context.adapt(Color(0xFF404942)),
                                     height: 1.4,
                                     letterSpacing: 0,
                                   ),
@@ -328,9 +332,9 @@ class _DetailBodyState extends ConsumerState<_DetailBody> {
                             ),
                           ),
                           const SizedBox(width: 8),
-                          const Icon(
+                          Icon(
                             Icons.chevron_right_rounded,
-                            color: Color(0xFF707971),
+                            color: context.adapt(Color(0xFF707971)),
                           ),
                         ],
                       ),
@@ -345,13 +349,13 @@ class _DetailBodyState extends ConsumerState<_DetailBody> {
             index: 0,
             child: Container(
               padding: const EdgeInsets.all(16),
-              decoration: kSoftCardDecoration,
+              decoration: context.colors.cardDecoration,
               child: Text(
                 'This scholarship is no longer active.',
                 style: AppTypography.style(
                   AppTextRole.body,
                   fontSize: 13,
-                  color: const Color(0xFF404942),
+                  color: context.adapt(Color(0xFF404942)),
                   height: 1.4,
                   letterSpacing: 0,
                 ),
@@ -444,14 +448,14 @@ class _StatusSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ui = ApplicationStatusUi.of(application.status);
+    final ui = ApplicationStatusUi.of(application.status, context: context);
     final isCelebratory =
         application.status == ApplicationStatus.approved ||
         application.status == ApplicationStatus.awarded;
 
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: kSoftCardDecoration,
+      decoration: context.colors.cardDecoration,
       child: Row(
         children: [
           if (isCelebratory)
@@ -482,7 +486,7 @@ class _StatusSection extends StatelessWidget {
                   style: AppTypography.style(
                     AppTextRole.label,
                     fontSize: 12,
-                    color: const Color(0xFF707971),
+                    color: context.adapt(Color(0xFF707971)),
                     height: 1.4,
                     letterSpacing: 0,
                   ),
@@ -522,8 +526,8 @@ class _DecisionLetterCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: kSoftCardDecoration.copyWith(
-        border: Border.all(color: kPrimary, width: 1),
+      decoration: context.colors.cardDecoration.copyWith(
+        border: Border.all(color: context.colors.brand, width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -546,7 +550,7 @@ class _DecisionLetterCard extends StatelessWidget {
                         vertical: 3,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFDCF3E5),
+                        color: context.adapt(Color(0xFFDCF3E5)),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
@@ -556,7 +560,7 @@ class _DecisionLetterCard extends StatelessWidget {
                         style: AppTypography.style(
                           AppTextRole.badge,
                           fontSize: 12,
-                          color: const Color(0xFF0F4D2E),
+                          color: context.adapt(Color(0xFF0F4D2E)),
                           letterSpacing: 0,
                           height: 1.25,
                         ),
@@ -570,7 +574,7 @@ class _DecisionLetterCard extends StatelessWidget {
                       style: AppTypography.style(
                         AppTextRole.cardTitle,
                         fontSize: 15,
-                        color: const Color(0xFF0F4D2E),
+                        color: context.adapt(Color(0xFF0F4D2E)),
                         height: 1.25,
                         letterSpacing: 0,
                       ),
@@ -586,7 +590,7 @@ class _DecisionLetterCard extends StatelessWidget {
             style: AppTypography.style(
               AppTextRole.subtitle,
               fontSize: 13,
-              color: const Color(0xFF404942),
+              color: context.adapt(Color(0xFF404942)),
               height: 1.4,
               letterSpacing: 0,
             ),
@@ -598,8 +602,8 @@ class _DecisionLetterCard extends StatelessWidget {
               child: FilledButton.icon(
                 key: const ValueKey('view-decision-letter-btn'),
                 style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFF0F4D2E),
-                  foregroundColor: Colors.white,
+                  backgroundColor: context.adapt(Color(0xFF0F4D2E)),
+                  foregroundColor: context.adapt(Colors.white),
                   elevation: 0,
                   minimumSize: const Size(44, 44),
                   padding: const EdgeInsets.symmetric(
@@ -641,7 +645,7 @@ class _RejectedConsolingBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(20),
-      decoration: kSoftCardDecoration,
+      decoration: context.colors.cardDecoration,
       child: Column(
         children: [
           const MascotPoseView(pose: MascotPose.consoling, height: 120),
@@ -652,7 +656,7 @@ class _RejectedConsolingBanner extends StatelessWidget {
             style: AppTypography.style(
               AppTextRole.cardTitle,
               fontSize: 19,
-              color: const Color(0xFF161C27),
+              color: context.adapt(Color(0xFF161C27)),
               height: 1.2,
               letterSpacing: -0.15,
             ),
@@ -664,7 +668,7 @@ class _RejectedConsolingBanner extends StatelessWidget {
             style: AppTypography.style(
               AppTextRole.caption,
               fontSize: 13.5,
-              color: const Color(0xFF404942),
+              color: context.adapt(Color(0xFF404942)),
               height: 1.4,
               letterSpacing: 0,
             ),
@@ -673,9 +677,9 @@ class _RejectedConsolingBanner extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             decoration: BoxDecoration(
-              color: kStudentSurfaceSubtle,
+              color: context.colors.surfaceSubtle,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: kStudentDivider),
+              border: Border.all(color: context.colors.divider),
             ),
             child: Text(
               '$programName — Not selected',
@@ -683,7 +687,7 @@ class _RejectedConsolingBanner extends StatelessWidget {
               style: AppTypography.style(
                 AppTextRole.cardTitle,
                 fontSize: 13,
-                color: kOnSurface,
+                color: context.colors.onSurface,
                 height: 1.2,
                 letterSpacing: -0.15,
               ),
@@ -697,7 +701,7 @@ class _RejectedConsolingBanner extends StatelessWidget {
               style: AppTypography.style(
                 AppTextRole.body,
                 fontSize: 12.5,
-                color: const Color(0xFF707971),
+                color: context.adapt(Color(0xFF707971)),
                 fontStyle: FontStyle.italic,
                 height: 1.4,
                 letterSpacing: 0,
@@ -711,8 +715,8 @@ class _RejectedConsolingBanner extends StatelessWidget {
               child: ElevatedButton(
                 onPressed: () => context.go('/discover'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: kPrimary,
-                  foregroundColor: Colors.white,
+                  backgroundColor: context.colors.brand,
+                  foregroundColor: context.adapt(Colors.white),
                   padding: const EdgeInsets.symmetric(vertical: 13),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -762,7 +766,7 @@ class _FactsCard extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: kSoftCardDecoration,
+      decoration: context.colors.cardDecoration,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -771,7 +775,7 @@ class _FactsCard extends StatelessWidget {
             style: AppTypography.style(
               AppTextRole.sectionTitle,
               fontSize: 15,
-              color: const Color(0xFF161C27),
+              color: context.adapt(Color(0xFF161C27)),
               height: 1.2,
               letterSpacing: -0.15,
             ),
@@ -780,7 +784,7 @@ class _FactsCard extends StatelessWidget {
           for (final fact in facts) ...[
             Row(
               children: [
-                Icon(fact.$1, size: 16, color: kPrimary),
+                Icon(fact.$1, size: 16, color: context.colors.brand),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
@@ -788,7 +792,7 @@ class _FactsCard extends StatelessWidget {
                     style: AppTypography.style(
                       AppTextRole.body,
                       fontSize: 13,
-                      color: const Color(0xFF404942),
+                      color: context.adapt(Color(0xFF404942)),
                       height: 1.4,
                       letterSpacing: 0,
                     ),
@@ -833,13 +837,13 @@ class _SubmittedDocumentsCard extends ConsumerWidget {
 
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: kSoftCardDecoration,
+      decoration: context.colors.cardDecoration,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.attach_file_rounded, size: 18, color: kPrimary),
+              Icon(Icons.attach_file_rounded, size: 18, color: context.colors.brand),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -847,7 +851,7 @@ class _SubmittedDocumentsCard extends ConsumerWidget {
                   style: AppTypography.style(
                     AppTextRole.sectionTitle,
                     fontSize: 14.5,
-                    color: const Color(0xFF161C27),
+                    color: context.adapt(Color(0xFF161C27)),
                     height: 1.2,
                     letterSpacing: -0.15,
                   ),
@@ -871,7 +875,7 @@ class _SubmittedDocumentsCard extends ConsumerWidget {
                     ),
                   ),
                   style: TextButton.styleFrom(
-                    foregroundColor: kPrimary,
+                    foregroundColor: context.colors.brand,
                     minimumSize: const Size(44, 44),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 8,
@@ -901,7 +905,7 @@ class _SubmittedDocumentsCard extends ConsumerWidget {
                 style: AppTypography.style(
                   AppTextRole.body,
                   fontSize: 12.5,
-                  color: kError,
+                  color: context.colors.error,
                   height: 1.4,
                   letterSpacing: 0,
                 ),
@@ -916,7 +920,7 @@ class _SubmittedDocumentsCard extends ConsumerWidget {
                     style: AppTypography.style(
                       AppTextRole.body,
                       fontSize: 12.5,
-                      color: const Color(0xFF707971),
+                      color: context.adapt(Color(0xFF707971)),
                       fontStyle: FontStyle.italic,
                       height: 1.4,
                       letterSpacing: 0,
@@ -935,13 +939,13 @@ class _SubmittedDocumentsCard extends ConsumerWidget {
                           Container(
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
-                              color: kPrimary.withValues(alpha: 0.08),
+                              color: context.colors.brand.withValues(alpha: 0.08),
                               borderRadius: BorderRadius.circular(8),
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Icons.description_outlined,
                               size: 18,
-                              color: kPrimary,
+                              color: context.colors.brand,
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -954,7 +958,7 @@ class _SubmittedDocumentsCard extends ConsumerWidget {
                                   style: AppTypography.style(
                                     AppTextRole.label,
                                     fontSize: 13,
-                                    color: const Color(0xFF161C27),
+                                    color: context.adapt(Color(0xFF161C27)),
                                     height: 1.2,
                                     letterSpacing: -0.15,
                                   ),
@@ -965,7 +969,7 @@ class _SubmittedDocumentsCard extends ConsumerWidget {
                                   style: AppTypography.style(
                                     AppTextRole.caption,
                                     fontSize: 12,
-                                    color: const Color(0xFF707971),
+                                    color: context.adapt(Color(0xFF707971)),
                                     height: 1.4,
                                     letterSpacing: 0,
                                   ),
@@ -977,10 +981,10 @@ class _SubmittedDocumentsCard extends ConsumerWidget {
                       ),
                     ),
                     if (i < docs.length - 1)
-                      const Divider(
+                      Divider(
                         height: 12,
                         thickness: 0.5,
-                        color: Color(0xFFE2E8E5),
+                        color: context.adapt(Color(0xFFE2E8E5)),
                       ),
                   ],
                 ],
@@ -1010,7 +1014,7 @@ class _NotesCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: kSoftCardDecoration,
+      decoration: context.colors.cardDecoration,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1019,7 +1023,7 @@ class _NotesCard extends StatelessWidget {
             style: AppTypography.style(
               AppTextRole.sectionTitle,
               fontSize: 15,
-              color: const Color(0xFF161C27),
+              color: context.adapt(Color(0xFF161C27)),
               height: 1.2,
               letterSpacing: -0.15,
             ),
@@ -1032,7 +1036,7 @@ class _NotesCard extends StatelessWidget {
             style: AppTypography.style(
               AppTextRole.caption,
               fontSize: 12,
-              color: const Color(0xFF707971),
+              color: context.adapt(Color(0xFF707971)),
               height: 1.4,
               letterSpacing: 0,
             ),
@@ -1048,7 +1052,7 @@ class _NotesCard extends StatelessWidget {
             style: AppTypography.style(
               AppTextRole.input,
               fontSize: 13.5,
-              color: const Color(0xFF161C27),
+              color: context.adapt(Color(0xFF161C27)),
               height: 1.4,
               letterSpacing: 0,
             ),
@@ -1059,24 +1063,24 @@ class _NotesCard extends StatelessWidget {
               hintStyle: AppTypography.style(
                 AppTextRole.placeholder,
                 fontSize: 13.5,
-                color: const Color(0xFF707971),
+                color: context.adapt(Color(0xFF707971)),
                 height: 1.4,
                 letterSpacing: 0,
               ),
               filled: true,
-              fillColor: kStudentSurfaceSubtle,
+              fillColor: context.colors.surfaceSubtle,
               contentPadding: const EdgeInsets.all(12),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: Color(0xFFE2E8E5)),
+                borderSide: BorderSide(color: context.adapt(Color(0xFFE2E8E5))),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(color: Color(0xFFE2E8E5)),
+                borderSide: BorderSide(color: context.adapt(Color(0xFFE2E8E5))),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(color: kPrimary, width: 1.5),
+                borderSide: BorderSide(color: context.colors.brand, width: 1.5),
               ),
             ),
           ),
@@ -1111,7 +1115,7 @@ class _WithdrawCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: kSoftCardDecoration,
+      decoration: context.colors.cardDecoration,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1120,7 +1124,7 @@ class _WithdrawCard extends StatelessWidget {
             style: AppTypography.style(
               AppTextRole.cardTitle,
               fontSize: 15,
-              color: kOnSurface,
+              color: context.colors.onSurface,
               height: 1.2,
               letterSpacing: -0.15,
             ),
@@ -1132,7 +1136,7 @@ class _WithdrawCard extends StatelessWidget {
             style: AppTypography.style(
               AppTextRole.body,
               fontSize: 13,
-              color: const Color(0xFF404942),
+              color: context.adapt(Color(0xFF404942)),
               height: 1.4,
               letterSpacing: 0,
             ),
@@ -1153,9 +1157,9 @@ class _WithdrawCard extends StatelessWidget {
                     : const Icon(Icons.unsubscribe_rounded),
                 label: const Text('Withdraw application'),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: kOnSurface,
+                  foregroundColor: context.colors.onSurface,
                   minimumSize: const Size(44, 44),
-                  side: const BorderSide(color: kStudentDivider),
+                  side: BorderSide(color: context.colors.divider),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -1191,13 +1195,13 @@ class _TerminalNote extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: kStudentSurfaceSubtle,
+        color: context.colors.surfaceSubtle,
         borderRadius: BorderRadius.circular(kRadiusCard),
-        border: Border.all(color: const Color(0xFFE2E8E5), width: 1.0),
+        border: Border.all(color: context.adapt(Color(0xFFE2E8E5)), width: 1.0),
       ),
       child: Row(
         children: [
-          const Icon(Icons.info_outline, color: kOnSurfaceVariant, size: 20),
+          Icon(Icons.info_outline, color: context.adapt(kOnSurfaceVariant), size: 20),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
@@ -1205,7 +1209,7 @@ class _TerminalNote extends StatelessWidget {
               style: AppTypography.style(
                 AppTextRole.body,
                 fontSize: 13,
-                color: kOnSurfaceVariant,
+                color: context.adapt(kOnSurfaceVariant),
                 height: 1.4,
                 letterSpacing: 0,
               ),
@@ -1226,16 +1230,16 @@ class _ContinueApplicationCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: kSoftCardDecoration,
+      decoration: context.colors.cardDecoration,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.edit_note_rounded,
                 size: 20,
-                color: kPrimaryContainer,
+                color: context.colors.brand,
               ),
               const SizedBox(width: 8),
               Text(
@@ -1243,7 +1247,7 @@ class _ContinueApplicationCard extends StatelessWidget {
                 style: AppTypography.style(
                   AppTextRole.cardTitle,
                   fontSize: 15,
-                  color: kOnSurface,
+                  color: context.colors.onSurface,
                   height: 1.25,
                   letterSpacing: 0,
                 ),
@@ -1256,7 +1260,7 @@ class _ContinueApplicationCard extends StatelessWidget {
             style: AppTypography.style(
               AppTextRole.caption,
               fontSize: 13,
-              color: const Color(0xFF404942),
+              color: context.adapt(Color(0xFF404942)),
               height: 1.35,
               letterSpacing: 0,
             ),
@@ -1268,8 +1272,8 @@ class _ContinueApplicationCard extends StatelessWidget {
               child: ElevatedButton.icon(
                 key: const ValueKey('detail-continue-application'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: kPrimary,
-                  foregroundColor: Colors.white,
+                  backgroundColor: context.colors.brand,
+                  foregroundColor: context.adapt(Colors.white),
                   minimumSize: const Size(44, 44),
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   shape: RoundedRectangleBorder(

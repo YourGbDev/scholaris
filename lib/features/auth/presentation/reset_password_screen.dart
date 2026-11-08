@@ -127,13 +127,13 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       message,
       style: AppTypography.style(
         AppTextRole.body,
-        color: Colors.white,
+        color: context.adapt(Colors.white),
         fontSize: 13,
         height: 1.4,
         letterSpacing: 0,
       ),
     ),
-    backgroundColor: const Color(0xFF161C27),
+    backgroundColor: context.adapt(Color(0xFF161C27)),
     behavior: SnackBarBehavior.floating,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
   );
@@ -153,7 +153,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     final passwordsMatch = pwd.isNotEmpty && pwd == confirmPwd;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: context.adapt(Colors.white),
       body: SafeArea(
         child: Column(
           children: [
@@ -163,9 +163,9 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
               child: Row(
                 children: [
                   IconButton(
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.arrow_back_rounded,
-                      color: kTextPrimary,
+                      color: context.colors.textPrimary,
                     ),
                     tooltip: 'Go back',
                     onPressed: () {
@@ -205,7 +205,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                             style: AppTypography.style(
                               AppTextRole.screenTitle,
                               fontSize: 24,
-                              color: kTextPrimary,
+                              color: context.colors.textPrimary,
                               height: 1.25,
                               letterSpacing: -.3,
                             ),
@@ -216,7 +216,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                             style: AppTypography.style(
                               AppTextRole.subtitle,
                               fontSize: 14,
-                              color: kTextSecondary,
+                              color: context.colors.textSecondary,
                               height: 1.45,
                               letterSpacing: 0,
                             ),
@@ -227,18 +227,18 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                           Container(
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
-                              color: kStudentSurfaceSubtle,
+                              color: context.colors.surfaceSubtle,
                               borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: kStudentDivider),
+                              border: Border.all(color: context.colors.divider),
                             ),
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Padding(
+                                Padding(
                                   padding: EdgeInsets.only(top: 2),
                                   child: Icon(
                                     Icons.verified_rounded,
-                                    color: kPrimary,
+                                    color: context.colors.brand,
                                     size: 20,
                                   ),
                                 ),
@@ -253,7 +253,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                                         style: AppTypography.style(
                                           AppTextRole.label,
                                           fontSize: 12,
-                                          color: kTextSupporting,
+                                          color: context.colors.textSupporting,
                                           height: 1.4,
                                           letterSpacing: 0,
                                         ),
@@ -264,7 +264,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                                         style: AppTypography.style(
                                           AppTextRole.bodyEmphasis,
                                           fontSize: 13,
-                                          color: kTextPrimary,
+                                          color: context.colors.textPrimary,
                                           height: 1.4,
                                           letterSpacing: 0,
                                         ),
@@ -289,7 +289,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                                 style: AppTypography.style(
                                   AppTextRole.label,
                                   fontSize: 13,
-                                  color: kTextPrimary,
+                                  color: context.colors.textPrimary,
                                   height: 1.4,
                                   letterSpacing: 0,
                                 ),
@@ -301,8 +301,8 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                                     AppTextRole.label,
                                     fontSize: 12,
                                     color: strength >= 3
-                                        ? kPrimary
-                                        : _kStrengthAmber,
+                                        ? context.colors.brand
+                                        : context.adapt(_kStrengthAmber),
                                     height: 1.4,
                                     letterSpacing: 0,
                                   ),
@@ -323,7 +323,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                                 _obscurePassword
                                     ? Icons.visibility_off
                                     : Icons.visibility,
-                                color: kTextSecondary,
+                                color: context.colors.textSecondary,
                                 size: 20,
                               ),
                               onPressed: () => setState(
@@ -345,9 +345,9 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                                     decoration: BoxDecoration(
                                       color: strength >= i
                                           ? (strength >= 3
-                                                ? kPrimary
-                                                : _kStrengthAmber)
-                                          : kStudentDivider,
+                                                ? context.colors.brand
+                                                : context.adapt(_kStrengthAmber))
+                                          : context.colors.divider,
                                       borderRadius: BorderRadius.circular(2),
                                     ),
                                   ),
@@ -361,9 +361,9 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                           Container(
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
-                              color: kStudentSurfaceSubtle,
+                              color: context.colors.surfaceSubtle,
                               borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: kStudentDivider),
+                              border: Border.all(color: context.colors.divider),
                             ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -373,7 +373,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                                   style: AppTypography.style(
                                     AppTextRole.sectionTitle,
                                     fontSize: 13,
-                                    color: kTextPrimary,
+                                    color: context.colors.textPrimary,
                                     letterSpacing: 0,
                                     height: 1.4,
                                   ),
@@ -415,7 +415,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                                 style: AppTypography.style(
                                   AppTextRole.label,
                                   fontSize: 13,
-                                  color: kTextPrimary,
+                                  color: context.colors.textPrimary,
                                   height: 1.4,
                                   letterSpacing: 0,
                                 ),
@@ -424,10 +424,10 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                                 Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    const Icon(
+                                    Icon(
                                       Icons.check_circle_rounded,
                                       size: 14,
-                                      color: kPrimary,
+                                      color: context.colors.brand,
                                     ),
                                     const SizedBox(width: 4),
                                     Flexible(
@@ -436,7 +436,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                                         style: AppTypography.style(
                                           AppTextRole.caption,
                                           fontSize: 12,
-                                          color: kPrimary,
+                                          color: context.colors.brand,
                                           height: 1.4,
                                           letterSpacing: 0,
                                         ),
@@ -461,7 +461,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                                 _obscureConfirm
                                     ? Icons.visibility_off
                                     : Icons.visibility,
-                                color: kTextSecondary,
+                                color: context.colors.textSecondary,
                                 size: 20,
                               ),
                               onPressed: () => setState(
@@ -475,10 +475,10 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                           ElevatedButton(
                             onPressed: _isLoading ? null : _onSubmit,
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: kPrimary,
-                              foregroundColor: Colors.white,
+                              backgroundColor: context.colors.brand,
+                              foregroundColor: context.adapt(Colors.white),
                               disabledBackgroundColor: _isLoading
-                                  ? kPrimary
+                                  ? context.colors.brand
                                   : null,
                               elevation: 0,
                               minimumSize: const Size(double.infinity, 48),
@@ -491,12 +491,12 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                               ),
                             ),
                             child: _isLoading
-                                ? const SizedBox(
+                                ? SizedBox(
                                     height: 20,
                                     width: 20,
                                     child: CircularProgressIndicator(
                                       strokeWidth: 2,
-                                      color: Colors.white,
+                                      color: context.adapt(Colors.white),
                                     ),
                                   )
                                 : Text(
@@ -505,7 +505,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                                     style: AppTypography.style(
                                       AppTextRole.button,
                                       fontSize: 14,
-                                      color: Colors.white,
+                                      color: context.adapt(Colors.white),
                                       height: 1.4,
                                       letterSpacing: 0,
                                     ),
@@ -526,7 +526,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                               },
                               style: TextButton.styleFrom(
                                 minimumSize: const Size(44, 44),
-                                foregroundColor: kTextSecondary,
+                                foregroundColor: context.colors.textSecondary,
                               ),
                               child: Text(
                                 'Cancel and back to sign in',
@@ -546,19 +546,19 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                           Container(
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
-                              color: kStudentSurfaceSubtle,
+                              color: context.colors.surfaceSubtle,
                               borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: kStudentDivider),
+                              border: Border.all(color: context.colors.divider),
                             ),
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Padding(
+                                Padding(
                                   padding: EdgeInsets.only(top: 1),
                                   child: Icon(
                                     Icons.security_update_good_rounded,
                                     size: 16,
-                                    color: kTextSupporting,
+                                    color: context.colors.textSupporting,
                                   ),
                                 ),
                                 const SizedBox(width: 8),
@@ -568,7 +568,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                                     style: AppTypography.style(
                                       AppTextRole.caption,
                                       fontSize: 12,
-                                      color: kTextSecondary,
+                                      color: context.colors.textSecondary,
                                       height: 1.4,
                                       letterSpacing: 0,
                                     ),
@@ -597,13 +597,13 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
           width: 16,
           height: 16,
           decoration: BoxDecoration(
-            color: met ? kPrimaryLight : kStudentDivider,
+            color: met ? context.colors.brandSoft : context.colors.divider,
             shape: BoxShape.circle,
           ),
           child: Icon(
             met ? Icons.check_rounded : Icons.remove_rounded,
             size: 11,
-            color: met ? kPrimary : kTextSupporting,
+            color: met ? context.colors.brand : context.colors.textSupporting,
           ),
         ),
         const SizedBox(width: 8),
@@ -613,7 +613,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
             style: AppTypography.style(
               AppTextRole.body,
               fontSize: 12,
-              color: met ? kPrimary : kTextSecondary,
+              color: met ? context.colors.brand : context.colors.textSecondary,
               height: 1.4,
               letterSpacing: 0,
             ),
@@ -645,7 +645,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       style: AppTypography.style(
         AppTextRole.input,
         fontSize: 13,
-        color: kTextPrimary,
+        color: context.colors.textPrimary,
         height: 1.4,
         letterSpacing: 0,
       ),
@@ -655,39 +655,39 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
         hintStyle: AppTypography.style(
           AppTextRole.placeholder,
           fontSize: 13,
-          color: kTextSecondary,
+          color: context.colors.textSecondary,
           height: 1.4,
           letterSpacing: 0,
         ),
         prefixIcon: prefixIcon != null
-            ? Icon(prefixIcon, size: 20, color: kTextSecondary)
+            ? Icon(prefixIcon, size: 20, color: context.colors.textSecondary)
             : null,
         suffixIcon: suffixIcon,
         filled: true,
-        fillColor: Colors.white,
+        fillColor: context.adapt(Colors.white),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 14,
           vertical: 12,
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: kBorderLight),
+          borderSide: BorderSide(color: context.colors.cardBorder),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: kBorderLight),
+          borderSide: BorderSide(color: context.colors.cardBorder),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: kPrimary, width: 1.5),
+          borderSide: BorderSide(color: context.colors.brand, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: kError),
+          borderSide: BorderSide(color: context.colors.error),
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: kError, width: 1.5),
+          borderSide: BorderSide(color: context.colors.error, width: 1.5),
         ),
       ),
     );

@@ -1,6 +1,7 @@
 // Super-admin Programs screen: header, metric strip, filters, table, and the
 // catalog breakdown. All Supabase access stays in admin_scholarships_provider.
 
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -259,7 +260,7 @@ class _AdminProgramsViewState extends ConsumerState<AdminProgramsView> {
         const SizedBox(height: WsSpace.x4),
         if (filtered.isEmpty)
           Container(
-            decoration: wsPanel(),
+            decoration: wsPanel(context: context),
             child: WsEmpty(
               icon: Icons.school_outlined,
               title: rows.isEmpty
@@ -295,7 +296,7 @@ class _AdminProgramsViewState extends ConsumerState<AdminProgramsView> {
             filtered.length == rows.length
                 ? wsPlural(rows.length, 'program')
                 : '${filtered.length} of ${wsPlural(rows.length, 'program')}',
-            style: WsText.tabular(WsText.small(WsColors.n400)),
+            style: WsText.tabular(WsText.small(context.adapt(WsColors.n400))),
           ),
         ],
         if (rows.isNotEmpty) ...[

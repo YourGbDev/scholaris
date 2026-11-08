@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:scholaris/features/provider/presentation/workspace/ws_components.dart';
 import 'package:scholaris/features/provider/presentation/workspace/ws_format.dart';
 import 'package:scholaris/features/provider/presentation/workspace/ws_tokens.dart';
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 
 import '../../features/admin/presentation/admin_applicants_provider.dart';
 import '../../features/provider/models/support_ledger.dart';
@@ -88,12 +89,12 @@ class SupportConcernsBody extends ConsumerWidget {
           Text(
             'Review the facts and update the reporter. Requests do not '
             'automatically change access, decisions or payments.',
-            style: WsText.small(),
+            style: WsText.small(context.adapt(WsColors.n500)),
           ),
           const SizedBox(height: WsSpace.x3),
           if (rows.isEmpty)
             Container(
-              decoration: wsPanel(),
+              decoration: wsPanel(context: context),
               child: const WsEmpty(
                 title: 'No support concerns',
                 message: 'No support concerns have been reported.',
@@ -187,12 +188,12 @@ class _ConcernRowState extends ConsumerState<_ConcernRow> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: WsText.rowTitle()),
+                    Text(title, style: WsText.rowTitle(context.adapt(WsColors.n900))),
                     const SizedBox(height: 2),
                     Text(
                       'Reporter: $reporter'
                       '${received == null ? '' : ' · ${adminStamp(received)}'}',
-                      style: WsText.small(),
+                      style: WsText.small(context.adapt(WsColors.n500)),
                     ),
                   ],
                 ),
@@ -205,14 +206,14 @@ class _ConcernRowState extends ConsumerState<_ConcernRow> {
                     ? Icons.expand_less_rounded
                     : Icons.expand_more_rounded,
                 size: 18,
-                color: WsColors.n400,
+                color: context.adapt(WsColors.n400),
               ),
             ],
           ),
         ),
         if (_expanded)
           Container(
-            color: WsColors.n50,
+            color: context.adapt(WsColors.n50),
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -221,19 +222,19 @@ class _ConcernRowState extends ConsumerState<_ConcernRow> {
                   appId.isEmpty
                       ? 'Application: Not recorded'
                       : 'Application on file',
-                  style: WsText.small(),
+                  style: WsText.small(context.adapt(WsColors.n500)),
                 ),
                 const SizedBox(height: WsSpace.x3),
                 SelectableText(
                   (row['description'] as String?) ?? 'Description unavailable',
-                  style: WsText.body(),
+                  style: WsText.body(context.adapt(WsColors.n700)),
                 ),
                 if (row['resolution_note'] != null)
                   Padding(
                     padding: const EdgeInsets.only(top: WsSpace.x3),
                     child: Text(
                       'Latest update: ${row['resolution_note']}',
-                      style: WsText.rowTitle(),
+                      style: WsText.rowTitle(context.adapt(WsColors.n900)),
                     ),
                   ),
                 if (!closed) ...[
@@ -330,13 +331,13 @@ class _ConcernUpdateDialogState extends State<_ConcernUpdateDialog> {
           minLines: 3,
           maxLines: 5,
           maxLength: 1000,
-          style: WsText.body(WsColors.n900),
-          decoration: wsInputDecoration(hint: 'Explain the next step or outcome')
+          style: WsText.body(context.adapt(WsColors.n900)),
+          decoration: wsInputDecoration(hint: 'Explain the next step or outcome', context: context)
               .copyWith(
                 labelText: widget.providerRequest
                     ? 'Update for provider'
                     : 'Update for student',
-                labelStyle: WsText.small(),
+                labelStyle: WsText.small(context.adapt(WsColors.n500)),
               ),
           validator: (v) => (v?.trim().length ?? 0) < 10
               ? 'Include at least 10 characters'
@@ -359,7 +360,7 @@ class _ConcernPayments extends ConsumerWidget {
           padding: const EdgeInsets.only(top: WsSpace.x4),
           child: Text(
             'Loading related payment records…',
-            style: WsText.small(),
+            style: WsText.small(context.adapt(WsColors.n500)),
           ),
         ),
         error: (_, _) => Padding(
@@ -385,20 +386,20 @@ class _ConcernPayments extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SizedBox(height: WsSpace.x4),
-              const Divider(height: 1, color: WsColors.n200),
+              Divider(height: 1, color: context.adapt(WsColors.n200)),
               const SizedBox(height: WsSpace.x4),
               Text(
                 paymentId == null
                     ? 'Related payment records'
                     : 'Requested payment record',
-                style: WsText.section(),
+                style: WsText.section(context.adapt(WsColors.n950)),
               ),
               if (payments.isEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: WsSpace.x2),
                   child: Text(
                     'No recorded support payments for this application.',
-                    style: WsText.small(),
+                    style: WsText.small(context.adapt(WsColors.n500)),
                   ),
                 ),
               for (final p in payments)
@@ -409,17 +410,17 @@ class _ConcernPayments extends ConsumerWidget {
                     children: [
                       SelectableText(
                         'Payment ID: ${p['id']}',
-                        style: WsText.small(),
+                        style: WsText.small(context.adapt(WsColors.n500)),
                       ),
                       Text(
                         '${supportMoney((p['amount_cents'] as num).toInt())} · ${p['reference']}',
-                        style: WsText.tabular(WsText.body()),
+                        style: WsText.tabular(WsText.body(context.adapt(WsColors.n700))),
                       ),
                       Text(
                         p['received_at'] == null
                             ? 'Student receipt not confirmed'
                             : 'Student confirmed receipt',
-                        style: WsText.small(),
+                        style: WsText.small(context.adapt(WsColors.n500)),
                       ),
                       SupportPaymentTimes(payment: p),
                       SupportPaymentCorrection(payment: p, admin: true),

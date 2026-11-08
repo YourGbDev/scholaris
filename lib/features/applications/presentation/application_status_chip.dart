@@ -5,10 +5,15 @@
 // in [ApplicationStatusUi] so the tracking surface and any future surface share one
 // consistent rendering.
 
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:scholaris/shared/theme/app_typography.dart';
 import 'package:flutter/material.dart';
 
 import 'package:scholaris/features/applications/models/application.dart';
+
+/// Adapts [light] to the active brightness when a [context] is available.
+Color _a(BuildContext? context, Color light) =>
+    context == null ? light : context.adapt(light);
 
 /// Per-status presentation metadata for the supported application lifecycle statuses.
 class ApplicationStatusUi {
@@ -24,55 +29,55 @@ class ApplicationStatusUi {
   final Color background;
   final IconData icon;
 
-  static ApplicationStatusUi of(ApplicationStatus status) {
+  static ApplicationStatusUi of(ApplicationStatus status, {BuildContext? context}) {
     switch (status) {
       case ApplicationStatus.draft:
-        return const ApplicationStatusUi(
+        return ApplicationStatusUi(
           label: 'Draft',
-          foreground: Color(0xFF5D4200),
-          background: Color(0xFFFFDEA3),
+          foreground: _a(context, Color(0xFF5D4200)),
+          background: _a(context, Color(0xFFFFDEA3)),
           icon: Icons.edit_note_rounded,
         );
       case ApplicationStatus.submitted:
-        return const ApplicationStatusUi(
+        return ApplicationStatusUi(
           label: 'Submitted',
-          foreground: Color(0xFF1B3A5C),
-          background: Color(0xFFD2E4FF),
+          foreground: _a(context, Color(0xFF1B3A5C)),
+          background: _a(context, Color(0xFFD2E4FF)),
           icon: Icons.send_rounded,
         );
       case ApplicationStatus.underReview:
-        return const ApplicationStatusUi(
+        return ApplicationStatusUi(
           label: 'Under review',
-          foreground: Color(0xFF001C38),
-          background: Color(0xFFD2E4FF),
+          foreground: _a(context, Color(0xFF001C38)),
+          background: _a(context, Color(0xFFD2E4FF)),
           icon: Icons.schedule_rounded,
         );
       case ApplicationStatus.approved:
-        return const ApplicationStatusUi(
+        return ApplicationStatusUi(
           label: 'Approved',
-          foreground: Color(0xFF145131),
-          background: Color(0xFFB3F1C6),
+          foreground: _a(context, Color(0xFF145131)),
+          background: _a(context, Color(0xFFB3F1C6)),
           icon: Icons.celebration_rounded,
         );
       case ApplicationStatus.rejected:
-        return const ApplicationStatusUi(
+        return ApplicationStatusUi(
           label: 'Rejected',
-          foreground: Color(0xFFBA1A1A),
-          background: Color(0xFFFFDAD6),
+          foreground: _a(context, Color(0xFFBA1A1A)),
+          background: _a(context, Color(0xFFFFDAD6)),
           icon: Icons.cancel_outlined,
         );
       case ApplicationStatus.withdrawn:
-        return const ApplicationStatusUi(
+        return ApplicationStatusUi(
           label: 'Withdrawn',
-          foreground: Color(0xFF5F6368),
-          background: Color(0xFFE9EAEE),
+          foreground: _a(context, Color(0xFF5F6368)),
+          background: _a(context, Color(0xFFE9EAEE)),
           icon: Icons.unsubscribe_rounded,
         );
       case ApplicationStatus.awarded:
-        return const ApplicationStatusUi(
+        return ApplicationStatusUi(
           label: 'Awarded',
-          foreground: Color(0xFF145131),
-          background: Color(0xFFB3F1C6),
+          foreground: _a(context, Color(0xFF145131)),
+          background: _a(context, Color(0xFFB3F1C6)),
           icon: Icons.workspace_premium_rounded,
         );
     }
@@ -86,7 +91,7 @@ class ApplicationStatusChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ui = ApplicationStatusUi.of(status);
+    final ui = ApplicationStatusUi.of(status, context: context);
     return Semantics(
       label: 'Status: ${ui.label}',
       child: Container(

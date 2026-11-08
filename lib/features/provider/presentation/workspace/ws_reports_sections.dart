@@ -2,6 +2,7 @@
 // island groups and family income. Plain bordered panels with direct-labelled
 // single-hue bars; no legends, gradients or animation.
 
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:flutter/material.dart';
 
 import 'ws_components.dart';
@@ -118,7 +119,7 @@ class WsUniversitySection extends StatelessWidget {
                 child: Text(
                   'No partner university data available yet',
                   textAlign: TextAlign.center,
-                  style: WsText.small(WsColors.n400),
+                  style: WsText.small(context.adapt(WsColors.n400)),
                 ),
               )
             else
@@ -136,7 +137,7 @@ class WsUniversitySection extends StatelessWidget {
               const SizedBox(height: 16),
               Text(
                 'Single partner HEI active. Additional institution footprints appear as new scholars are admitted.',
-                style: WsText.small(WsColors.n400),
+                style: WsText.small(context.adapt(WsColors.n400)),
               ),
             ],
             WsPanelFooter(
@@ -187,7 +188,7 @@ class WsGeographySection extends StatelessWidget {
               const SizedBox(height: 16),
               Text(
                 'Single-scholar intake baseline: geographic distribution updates as regional cohorts enroll.',
-                style: WsText.small(WsColors.n400),
+                style: WsText.small(context.adapt(WsColors.n400)),
               ),
             ],
           ],
@@ -225,7 +226,7 @@ class WsIncomeSection extends StatelessWidget {
                   label: 'Lower-middle income',
                   value: '${wsPct(mid, total)} · ${scholarCount(mid)}',
                   fraction: total > 0 ? mid / total : 0,
-                  color: WsColors.n300,
+                  color: context.adapt(WsColors.n300),
                   detail: 'Annual household income PHP 300,000 – 840,000',
                 ),
               ],

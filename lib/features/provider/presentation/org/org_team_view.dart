@@ -4,6 +4,7 @@
 // officers, plus reviewer scholarship assignments. Built from the shared
 // provider-workspace kit.
 
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -38,6 +39,10 @@ class _OrgTeamViewState extends ConsumerState<OrgTeamView> {
   Future<void> _openScholarshipAssignmentPicker(
     OrganizationTeamMember reviewer,
   ) async {
+    // Snapshot the palette: this body uses colors after awaits.
+    final palette = context.colors;
+    Color adaptNow(Color c) =>
+        palette.isDark ? scholarisDarkVariant(c) : c;
     final scholarships = await ref.read(providerScholarshipsProvider.future);
     if (!mounted) return;
 
@@ -69,19 +74,19 @@ class _OrgTeamViewState extends ConsumerState<OrgTeamView> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(s.title, style: WsText.rowTitle()),
+                          Text(s.title, style: WsText.rowTitle(adaptNow(WsColors.n900))),
                           const SizedBox(height: 2),
                           Text(
                             '₱${s.awardAmount} / yr',
-                            style: WsText.tabular(WsText.small()),
+                            style: WsText.tabular(WsText.small(adaptNow(WsColors.n500))),
                           ),
                         ],
                       ),
                     ),
-                    const Icon(
+                    Icon(
                       Icons.chevron_right_rounded,
                       size: 16,
-                      color: WsColors.n400,
+                      color: adaptNow(WsColors.n400),
                     ),
                   ],
                 ),
@@ -101,7 +106,7 @@ class _OrgTeamViewState extends ConsumerState<OrgTeamView> {
         ref.invalidate(organizationRosterProvider);
         await ref.read(organizationRosterProvider.future);
       },
-      color: WsColors.brand600,
+      color: context.adapt(WsColors.brand600),
       child: WsPage(
         children: [
           const WsPageHeader(
@@ -183,7 +188,7 @@ class _OrgTeamViewState extends ConsumerState<OrgTeamView> {
       const SizedBox(height: WsSpace.x4),
       if (filtered.isEmpty)
         Container(
-          decoration: wsPanel(),
+          decoration: wsPanel(context: context),
           // Describe the real state: an empty team is not a filter miss.
           child: _searchQuery.trim().isEmpty && _selectedRoleFilter == null
               ? const WsEmpty(
@@ -237,13 +242,13 @@ class _TableHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     Widget h(String t, double w) => SizedBox(
       width: w,
-      child: Text(t, style: WsText.label()),
+      child: Text(t, style: WsText.label(context.adapt(WsColors.n500))),
     );
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
       child: Row(
         children: [
-          Expanded(child: Text('Member', style: WsText.label())),
+          Expanded(child: Text('Member', style: WsText.label(context.adapt(WsColors.n500)))),
           h('Role', _colRole),
           h('Status', _colStatus),
           h('Joined', _colJoined),
@@ -298,14 +303,14 @@ class _MemberRow extends StatelessWidget {
             children: [
               Text(
                 m.fullName,
-                style: WsText.rowTitle(),
+                style: WsText.rowTitle(context.adapt(WsColors.n900)),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
               const SizedBox(height: 2),
               Text(
                 _memberCaption(m),
-                style: WsText.small(),
+                style: WsText.small(context.adapt(WsColors.n500)),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -321,7 +326,7 @@ class _MemberRow extends StatelessWidget {
     );
     final joined = Text(
       m.createdAt == null ? '—' : wsShortDate(m.createdAt!),
-      style: WsText.tabular(WsText.small()),
+      style: WsText.tabular(WsText.small(context.adapt(WsColors.n500))),
     );
     final assign = onAssign == null
         ? null
@@ -375,7 +380,7 @@ class _MemberRow extends StatelessWidget {
                   children: [
                     Text(
                       _roleLabel(m),
-                      style: WsText.small(WsColors.n700),
+                      style: WsText.small(context.adapt(WsColors.n700)),
                     ),
                     status,
                   ],
@@ -390,7 +395,7 @@ class _MemberRow extends StatelessWidget {
                       if (m.createdAt != null)
                         Text(
                           'Joined ${wsShortDate(m.createdAt!)}',
-                          style: WsText.tabular(WsText.small()),
+                          style: WsText.tabular(WsText.small(context.adapt(WsColors.n500))),
                         ),
                       ?assign,
                     ],
@@ -431,8 +436,8 @@ class _RoleDescriptions extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
           child: LayoutBuilder(
             builder: (context, c) {
-              final name = Text(r.$1, style: WsText.rowTitle());
-              final desc = Text(r.$2, style: WsText.body(WsColors.n500));
+              final name = Text(r.$1, style: WsText.rowTitle(context.adapt(WsColors.n900)));
+              final desc = Text(r.$2, style: WsText.body(context.adapt(WsColors.n500)));
               if (c.maxWidth < 560) {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

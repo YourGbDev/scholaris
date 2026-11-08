@@ -167,7 +167,7 @@ class _SubmitApplicationReviewDialogState
         maxHeight: MediaQuery.sizeOf(context).height * 0.9,
       ),
       decoration: BoxDecoration(
-        color: kBackground,
+        color: context.colors.background,
         borderRadius: BorderRadius.circular(kRadiusCard),
         boxShadow: const [
           BoxShadow(
@@ -229,7 +229,7 @@ class _SubmitApplicationReviewDialogState
   Widget _buildHeaderCard() {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: kSoftCardDecoration,
+      decoration: context.colors.cardDecoration,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -247,7 +247,7 @@ class _SubmitApplicationReviewDialogState
                         vertical: 3,
                       ),
                       decoration: BoxDecoration(
-                        color: kSurfaceContainer,
+                        color: context.adapt(kSurfaceContainer),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Row(
@@ -256,8 +256,8 @@ class _SubmitApplicationReviewDialogState
                           Container(
                             width: 6,
                             height: 6,
-                            decoration: const BoxDecoration(
-                              color: kPrimaryContainer,
+                            decoration: BoxDecoration(
+                              color: context.colors.brand,
                               shape: BoxShape.circle,
                             ),
                           ),
@@ -270,7 +270,7 @@ class _SubmitApplicationReviewDialogState
                               style: AppTypography.style(
                                 AppTextRole.label,
                                 fontSize: 11,
-                                color: kSecondary,
+                                color: context.adapt(kSecondary),
                                 letterSpacing: 0.5,
                                 height: 1.4,
                               ),
@@ -285,7 +285,7 @@ class _SubmitApplicationReviewDialogState
                       style: AppTypography.style(
                         AppTextRole.sectionTitle,
                         fontSize: 20,
-                        color: kOnSurface,
+                        color: context.colors.onSurface,
                         letterSpacing: -0.2,
                         height: 1.4,
                       ),
@@ -297,7 +297,7 @@ class _SubmitApplicationReviewDialogState
                       style: AppTypography.style(
                         AppTextRole.cardTitle,
                         fontSize: 12,
-                        color: kSecondary,
+                        color: context.adapt(kSecondary),
                         height: 1.4,
                         letterSpacing: 0,
                       ),
@@ -310,7 +310,7 @@ class _SubmitApplicationReviewDialogState
                       style: AppTypography.style(
                         AppTextRole.subtitle,
                         fontSize: 12,
-                        color: kOnSurfaceVariant,
+                        color: context.adapt(kOnSurfaceVariant),
                         height: 1.4,
                         letterSpacing: 0,
                       ),
@@ -325,14 +325,14 @@ class _SubmitApplicationReviewDialogState
                 icon: Container(
                   width: 36,
                   height: 36,
-                  decoration: const BoxDecoration(
-                    color: kSurfaceContainerLow,
+                  decoration: BoxDecoration(
+                    color: context.adapt(kSurfaceContainerLow),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.close_rounded,
                     size: 20,
-                    color: kOnSurfaceVariant,
+                    color: context.adapt(kOnSurfaceVariant),
                   ),
                 ),
                 tooltip: 'Close',
@@ -353,7 +353,7 @@ class _SubmitApplicationReviewDialogState
                   style: AppTypography.style(
                     AppTextRole.badge,
                     fontSize: 12,
-                    color: kPrimaryDark,
+                    color: context.adapt(kPrimaryDark),
                     height: 1.4,
                     letterSpacing: 0,
                   ),
@@ -368,7 +368,7 @@ class _SubmitApplicationReviewDialogState
                   style: AppTypography.style(
                     AppTextRole.badge,
                     fontSize: 12,
-                    color: kOnSurfaceVariant,
+                    color: context.adapt(kOnSurfaceVariant),
                     height: 1.4,
                     letterSpacing: 0,
                   ),
@@ -384,7 +384,7 @@ class _SubmitApplicationReviewDialogState
                 child: Container(
                   height: 6,
                   decoration: BoxDecoration(
-                    color: kPrimaryContainer,
+                    color: context.colors.brand,
                     borderRadius: BorderRadius.circular(3),
                   ),
                 ),
@@ -394,7 +394,7 @@ class _SubmitApplicationReviewDialogState
                 child: Container(
                   height: 6,
                   decoration: BoxDecoration(
-                    color: kPrimaryContainer,
+                    color: context.colors.brand,
                     borderRadius: BorderRadius.circular(3),
                   ),
                 ),
@@ -404,7 +404,7 @@ class _SubmitApplicationReviewDialogState
                 child: Container(
                   height: 6,
                   decoration: BoxDecoration(
-                    color: kPrimaryContainer,
+                    color: context.colors.brand,
                     borderRadius: BorderRadius.circular(3),
                   ),
                 ),
@@ -449,14 +449,14 @@ class _SubmitApplicationReviewDialogState
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 14, color: kPrimaryContainer),
+        Icon(icon, size: 14, color: context.colors.brand),
         const SizedBox(width: 4),
         Text(
           label,
           style: AppTypography.style(
             AppTextRole.label,
             fontSize: 11,
-            color: kPrimaryDark,
+            color: context.adapt(kPrimaryDark),
             height: 1.4,
             letterSpacing: 0,
           ),
@@ -472,14 +472,14 @@ class _SubmitApplicationReviewDialogState
 
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: kSoftCardDecoration,
+      decoration: context.colors.cardDecoration,
       child: Column(
         children: [
           // Award Value & Fit Row
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: kSurfaceContainerLow,
+              color: context.adapt(kSurfaceContainerLow),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Row(
@@ -494,7 +494,7 @@ class _SubmitApplicationReviewDialogState
                         style: AppTypography.style(
                           AppTextRole.label,
                           fontSize: 10,
-                          color: kOnSurfaceVariant,
+                          color: context.adapt(kOnSurfaceVariant),
                           letterSpacing: 0.5,
                           height: 1.4,
                         ),
@@ -509,7 +509,7 @@ class _SubmitApplicationReviewDialogState
                             style: AppTypography.style(
                               AppTextRole.metric,
                               fontSize: 20,
-                              color: kPrimaryDark,
+                              color: context.adapt(kPrimaryDark),
                               height: 1.4,
                               letterSpacing: 0,
                             ),
@@ -519,7 +519,7 @@ class _SubmitApplicationReviewDialogState
                                 style: AppTypography.style(
                                   AppTextRole.caption,
                                   fontSize: 12,
-                                  color: kOnSurfaceVariant,
+                                  color: context.adapt(kOnSurfaceVariant),
                                   height: 1.4,
                                   letterSpacing: 0,
                                 ),
@@ -541,7 +541,7 @@ class _SubmitApplicationReviewDialogState
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: kPrimaryFixed,
+                        color: context.adapt(kPrimaryFixed),
                         borderRadius: BorderRadius.circular(20),
                         boxShadow: const [
                           BoxShadow(
@@ -554,10 +554,10 @@ class _SubmitApplicationReviewDialogState
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.stars_rounded,
                             size: 14,
-                            color: kOnPrimaryFixedVariant,
+                            color: context.adapt(kOnPrimaryFixedVariant),
                           ),
                           const SizedBox(width: 4),
                           Text(
@@ -565,7 +565,7 @@ class _SubmitApplicationReviewDialogState
                             style: AppTypography.style(
                               AppTextRole.badge,
                               fontSize: 11,
-                              color: kOnPrimaryFixedVariant,
+                              color: context.adapt(kOnPrimaryFixedVariant),
                               height: 1.4,
                               letterSpacing: 0,
                             ),
@@ -579,7 +579,7 @@ class _SubmitApplicationReviewDialogState
                       style: AppTypography.style(
                         AppTextRole.badge,
                         fontSize: 10,
-                        color: kOnSurfaceVariant,
+                        color: context.adapt(kOnSurfaceVariant),
                         height: 1.4,
                         letterSpacing: 0,
                       ),
@@ -600,7 +600,7 @@ class _SubmitApplicationReviewDialogState
                     vertical: 8,
                   ),
                   decoration: BoxDecoration(
-                    color: kSurfaceContainerLow,
+                    color: context.adapt(kSurfaceContainerLow),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Row(
@@ -609,13 +609,13 @@ class _SubmitApplicationReviewDialogState
                         width: 32,
                         height: 32,
                         decoration: BoxDecoration(
-                          color: kSurfaceContainer,
+                          color: context.adapt(kSurfaceContainer),
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.event_rounded,
                           size: 18,
-                          color: kPrimaryDark,
+                          color: context.adapt(kPrimaryDark),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -628,7 +628,7 @@ class _SubmitApplicationReviewDialogState
                               style: AppTypography.style(
                                 AppTextRole.label,
                                 fontSize: 10,
-                                color: kOnSurfaceVariant,
+                                color: context.adapt(kOnSurfaceVariant),
                                 height: 1.4,
                                 letterSpacing: 0,
                               ),
@@ -642,7 +642,7 @@ class _SubmitApplicationReviewDialogState
                               style: AppTypography.style(
                                 AppTextRole.caption,
                                 fontSize: 12,
-                                color: kError,
+                                color: context.colors.error,
                                 height: 1.4,
                                 letterSpacing: 0,
                               ),
@@ -662,7 +662,7 @@ class _SubmitApplicationReviewDialogState
                     vertical: 8,
                   ),
                   decoration: BoxDecoration(
-                    color: kSurfaceContainerLow,
+                    color: context.adapt(kSurfaceContainerLow),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Row(
@@ -671,13 +671,13 @@ class _SubmitApplicationReviewDialogState
                         width: 32,
                         height: 32,
                         decoration: BoxDecoration(
-                          color: kSurfaceContainer,
+                          color: context.adapt(kSurfaceContainer),
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.account_balance_rounded,
                           size: 18,
-                          color: kSecondary,
+                          color: context.adapt(kSecondary),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -690,7 +690,7 @@ class _SubmitApplicationReviewDialogState
                               style: AppTypography.style(
                                 AppTextRole.label,
                                 fontSize: 10,
-                                color: kOnSurfaceVariant,
+                                color: context.adapt(kOnSurfaceVariant),
                                 height: 1.4,
                                 letterSpacing: 0,
                               ),
@@ -702,7 +702,7 @@ class _SubmitApplicationReviewDialogState
                               style: AppTypography.style(
                                 AppTextRole.bodyEmphasis,
                                 fontSize: 12,
-                                color: kOnSurface,
+                                color: context.colors.onSurface,
                                 height: 1.4,
                                 letterSpacing: 0,
                               ),
@@ -733,7 +733,7 @@ class _SubmitApplicationReviewDialogState
         : ref.watch(applicationDocumentsProvider(application.id));
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: kSoftCardDecoration,
+      decoration: context.colors.cardDecoration,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -754,7 +754,7 @@ class _SubmitApplicationReviewDialogState
           if (documents == null)
             const Text('No supporting documents attached yet.'),
           if (_packetError != null)
-            Text(_packetError!, style: const TextStyle(color: Colors.red)),
+            Text(_packetError!, style: TextStyle(color: context.adapt(Colors.red))),
           if (documents != null)
             documents.when(
               loading: () => const CircularProgressIndicator(),
@@ -817,16 +817,16 @@ class _SubmitApplicationReviewDialogState
     return Container(
       key: widget.tour?.confirmationsKey,
       padding: const EdgeInsets.all(16),
-      decoration: kSoftCardDecoration,
+      decoration: context.colors.cardDecoration,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.gavel_rounded,
                 size: 20,
-                color: kPrimaryContainer,
+                color: context.colors.brand,
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -837,7 +837,7 @@ class _SubmitApplicationReviewDialogState
                   style: AppTypography.style(
                     AppTextRole.sectionTitle,
                     fontSize: 15,
-                    color: kOnSurface,
+                    color: context.colors.onSurface,
                     height: 1.4,
                     letterSpacing: 0,
                   ),
@@ -885,7 +885,7 @@ class _SubmitApplicationReviewDialogState
       child: Container(
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          color: kSurfaceContainerLow,
+          color: context.adapt(kSurfaceContainerLow),
           borderRadius: BorderRadius.circular(10),
         ),
         child: Row(
@@ -897,7 +897,7 @@ class _SubmitApplicationReviewDialogState
               child: Checkbox(
                 value: value,
                 onChanged: onChanged,
-                activeColor: kPrimaryContainer,
+                activeColor: context.colors.brand,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(4),
                 ),
@@ -910,7 +910,7 @@ class _SubmitApplicationReviewDialogState
                 style: AppTypography.style(
                   AppTextRole.body,
                   fontSize: 12,
-                  color: kOnSurface,
+                  color: context.colors.onSurface,
                   height: 1.4,
                   letterSpacing: 0,
                 ),
@@ -926,7 +926,7 @@ class _SubmitApplicationReviewDialogState
   Widget _buildDigitalSignatureCard({required String studentName}) {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: kSoftCardDecoration,
+      decoration: context.colors.cardDecoration,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -941,7 +941,7 @@ class _SubmitApplicationReviewDialogState
                 style: AppTypography.style(
                   AppTextRole.label,
                   fontSize: 10,
-                  color: kOnSurfaceVariant,
+                  color: context.adapt(kOnSurfaceVariant),
                   letterSpacing: 0.5,
                   height: 1.4,
                 ),
@@ -949,10 +949,10 @@ class _SubmitApplicationReviewDialogState
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.fingerprint_rounded,
                     size: 14,
-                    color: kPrimaryContainer,
+                    color: context.colors.brand,
                   ),
                   const SizedBox(width: 4),
                   Text(
@@ -960,7 +960,7 @@ class _SubmitApplicationReviewDialogState
                     style: AppTypography.style(
                       AppTextRole.badge,
                       fontSize: 11,
-                      color: kPrimaryContainer,
+                      color: context.colors.brand,
                       height: 1.4,
                       letterSpacing: 0,
                     ),
@@ -974,7 +974,7 @@ class _SubmitApplicationReviewDialogState
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: kSurfaceContainerLow,
+              color: context.adapt(kSurfaceContainerLow),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Column(
@@ -992,7 +992,7 @@ class _SubmitApplicationReviewDialogState
                             style: AppTypography.style(
                               AppTextRole.label,
                               fontSize: 10,
-                              color: kOnSurfaceVariant,
+                              color: context.adapt(kOnSurfaceVariant),
                               height: 1.4,
                               letterSpacing: 0,
                             ),
@@ -1006,7 +1006,7 @@ class _SubmitApplicationReviewDialogState
                               AppTextRole.bodyEmphasis,
                               fontSize: 20,
                               fontStyle: FontStyle.italic,
-                              color: kPrimaryDark,
+                              color: context.adapt(kPrimaryDark),
                               letterSpacing: 0.5,
                               height: 1.4,
                             ),
@@ -1015,10 +1015,10 @@ class _SubmitApplicationReviewDialogState
                       ),
                     ),
                     const SizedBox(width: 8),
-                    const Icon(
+                    Icon(
                       Icons.verified_user_rounded,
                       size: 26,
-                      color: kPrimaryContainer,
+                      color: context.colors.brand,
                     ),
                   ],
                 ),
@@ -1033,7 +1033,7 @@ class _SubmitApplicationReviewDialogState
                         style: AppTypography.style(
                           AppTextRole.caption,
                           fontSize: 10,
-                          color: kOnSurfaceVariant,
+                          color: context.adapt(kOnSurfaceVariant),
                           height: 1.4,
                           letterSpacing: 0,
                         ),
@@ -1045,7 +1045,7 @@ class _SubmitApplicationReviewDialogState
                       style: AppTypography.style(
                         AppTextRole.caption,
                         fontSize: 11,
-                        color: kPrimaryContainer,
+                        color: context.colors.brand,
                         height: 1.4,
                         letterSpacing: 0,
                       ),
@@ -1060,12 +1060,12 @@ class _SubmitApplicationReviewDialogState
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: kSurfaceContainer,
+              color: context.adapt(kSurfaceContainer),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Row(
               children: [
-                const Icon(Icons.shield_outlined, size: 16, color: kSecondary),
+                Icon(Icons.shield_outlined, size: 16, color: context.adapt(kSecondary)),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -1073,7 +1073,7 @@ class _SubmitApplicationReviewDialogState
                     style: AppTypography.style(
                       AppTextRole.caption,
                       fontSize: 11,
-                      color: kOnSurfaceVariant,
+                      color: context.adapt(kOnSurfaceVariant),
                       height: 1.4,
                       letterSpacing: 0,
                     ),
@@ -1091,10 +1091,10 @@ class _SubmitApplicationReviewDialogState
   Widget _buildActionsCard() {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: context.adapt(Colors.white),
         borderRadius: BorderRadius.vertical(bottom: Radius.circular(20)),
-        border: Border(top: BorderSide(color: Color(0xFFE2E8F3))),
+        border: Border(top: BorderSide(color: context.adapt(Color(0xFFE2E8F3)))),
         boxShadow: [
           BoxShadow(
             color: Color(0x0A161C27),
@@ -1115,12 +1115,12 @@ class _SubmitApplicationReviewDialogState
             child: FilledButton(
               key: widget.tour?.submitKey ?? const ValueKey('apply-confirm'),
               style: FilledButton.styleFrom(
-                backgroundColor: kPrimaryContainer,
-                foregroundColor: Colors.white,
-                disabledBackgroundColor: kPrimaryContainer.withValues(
+                backgroundColor: context.colors.brand,
+                foregroundColor: context.adapt(Colors.white),
+                disabledBackgroundColor: context.colors.brand.withValues(
                   alpha: 0.5,
                 ),
-                disabledForegroundColor: Colors.white70,
+                disabledForegroundColor: context.adapt(Colors.white70),
                 elevation: 2,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
@@ -1177,7 +1177,7 @@ class _SubmitApplicationReviewDialogState
                   style: AppTypography.style(
                     AppTextRole.button,
                     fontSize: 13,
-                    color: const Color(0xFF707971),
+                    color: context.adapt(Color(0xFF707971)),
                     height: 1.4,
                     letterSpacing: 0,
                   ),
@@ -1200,7 +1200,7 @@ class _SubmitApplicationReviewDialogState
                         style: AppTypography.style(
                           AppTextRole.button,
                           fontSize: 13,
-                          color: kPrimaryContainer,
+                          color: context.colors.brand,
                           height: 1.4,
                           letterSpacing: 0,
                         ),
@@ -1217,7 +1217,7 @@ class _SubmitApplicationReviewDialogState
             style: AppTypography.style(
               AppTextRole.caption,
               fontSize: 10,
-              color: kOnSurfaceVariant,
+              color: context.adapt(kOnSurfaceVariant),
               height: 1.3,
               letterSpacing: 0,
             ),

@@ -2,6 +2,7 @@
 // recipient ledger. Approving an application does not move money; releases
 // are authorized here.
 
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -268,7 +269,7 @@ class _WsFundingState extends ConsumerState<WsFunding> {
           const WsLoadingRows(count: 4)
         else if (visible.isEmpty)
           Container(
-            decoration: wsPanel(),
+            decoration: wsPanel(context: context),
             child: WsEmpty(
               icon: Icons.account_balance_wallet_outlined,
               title: records.isEmpty
@@ -308,12 +309,12 @@ class _WsFundingState extends ConsumerState<WsFunding> {
                     children: [
                       Text(
                         'Commission on Higher Education (CHED) & BIR liquidation protocol',
-                        style: WsText.rowTitle(),
+                        style: WsText.rowTitle(context.adapt(WsColors.n900)),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         'Scholar disbursement batches are strictly audited against verified university registrars\' official receipts (OR) and certified enrollment rosters before subsequent tranches can be authorized by the Foundation Treasurer.',
-                        style: WsText.small(),
+                        style: WsText.small(context.adapt(WsColors.n500)),
                       ),
                     ],
                   );
@@ -374,19 +375,19 @@ class _TrackSelect extends StatelessWidget {
     constraints: const BoxConstraints(maxWidth: 240),
     padding: const EdgeInsets.symmetric(horizontal: 12),
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: context.adapt(Colors.white),
       borderRadius: BorderRadius.circular(WsRadius.control),
-      border: Border.all(color: WsColors.n200),
+      border: Border.all(color: context.adapt(WsColors.n200)),
     ),
     child: DropdownButtonHideUnderline(
       child: DropdownButton<String>(
         value: value,
         isExpanded: true,
         isDense: true,
-        dropdownColor: Colors.white,
+        dropdownColor: context.adapt(Colors.white),
         borderRadius: BorderRadius.circular(WsRadius.control),
-        icon: const Icon(Icons.expand_more_rounded, size: 16, color: WsColors.n400),
-        style: WsText.body(WsColors.n900),
+        icon: Icon(Icons.expand_more_rounded, size: 16, color: context.adapt(WsColors.n400)),
+        style: WsText.body(context.adapt(WsColors.n900)),
         onChanged: (v) {
           if (v != null) onChanged(v);
         },
@@ -477,9 +478,9 @@ class _TrancheRow extends StatelessWidget {
         final text = Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(title, style: WsText.rowTitle()),
+            Text(title, style: WsText.rowTitle(context.adapt(WsColors.n900))),
             const SizedBox(height: 2),
-            Text(detail, style: WsText.small()),
+            Text(detail, style: WsText.small(context.adapt(WsColors.n500))),
             const SizedBox(height: 8),
             Wrap(spacing: 12, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [badge, ?action]),
           ],
@@ -487,8 +488,8 @@ class _TrancheRow extends StatelessWidget {
         final figures = Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            Text(amount, style: WsText.tabular(WsText.rowTitle())),
-            Text('$meta · $date', style: WsText.tabular(WsText.small())),
+            Text(amount, style: WsText.tabular(WsText.rowTitle(context.adapt(WsColors.n900)))),
+            Text('$meta · $date', style: WsText.tabular(WsText.small(context.adapt(WsColors.n500)))),
           ],
         );
         if (c.maxWidth / MediaQuery.textScalerOf(context).scale(1) < 560) {
@@ -499,7 +500,7 @@ class _TrancheRow extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 '$amount · $meta · $date',
-                style: WsText.tabular(WsText.small(WsColors.n700)),
+                style: WsText.tabular(WsText.small(context.adapt(WsColors.n700))),
               ),
             ],
           );

@@ -90,13 +90,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       message,
       style: AppTypography.style(
         AppTextRole.body,
-        color: Colors.white,
+        color: context.adapt(Colors.white),
         fontSize: 13,
         height: 1.4,
         letterSpacing: 0,
       ),
     ),
-    backgroundColor: const Color(0xFF161C27),
+    backgroundColor: context.adapt(Color(0xFF161C27)),
     behavior: SnackBarBehavior.floating,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
   );
@@ -105,7 +105,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: context.adapt(Colors.white),
       body: SafeArea(
         child: Column(
           children: [
@@ -157,13 +157,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                               width: 48,
                               height: 48,
                               decoration: BoxDecoration(
-                                color: kStudentSurfaceSubtle,
+                                color: context.colors.surfaceSubtle,
                                 shape: BoxShape.circle,
-                                border: Border.all(color: kStudentDivider),
+                                border: Border.all(color: context.colors.divider),
                               ),
-                              child: const Icon(
+                              child: Icon(
                                 Icons.lock_reset_rounded,
-                                color: kTextPrimary,
+                                color: context.colors.textPrimary,
                                 size: 24,
                               ),
                             ),
@@ -174,7 +174,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                             style: AppTypography.style(
                               AppTextRole.screenTitle,
                               fontSize: 24,
-                              color: kTextPrimary,
+                              color: context.colors.textPrimary,
                               height: 1.25,
                               letterSpacing: -.3,
                             ),
@@ -185,7 +185,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                             style: AppTypography.style(
                               AppTextRole.subtitle,
                               fontSize: 14,
-                              color: kTextSecondary,
+                              color: context.colors.textSecondary,
                               height: 1.45,
                               letterSpacing: 0,
                             ),
@@ -201,7 +201,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                             style: AppTypography.style(
                               AppTextRole.input,
                               fontSize: 14,
-                              color: kTextPrimary,
+                              color: context.colors.textPrimary,
                               height: 1.4,
                               letterSpacing: 0,
                             ),
@@ -213,7 +213,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                               labelStyle: AppTypography.style(
                                 AppTextRole.label,
                                 fontSize: 14,
-                                color: kTextPrimary,
+                                color: context.colors.textPrimary,
                                 height: 1.4,
                                 letterSpacing: 0,
                               ),
@@ -221,7 +221,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                               hintStyle: AppTypography.style(
                                 AppTextRole.placeholder,
                                 fontSize: 14,
-                                color: kTextSecondary,
+                                color: context.colors.textSecondary,
                                 height: 1.4,
                                 letterSpacing: 0,
                               ),
@@ -230,50 +230,50 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                               helperStyle: AppTypography.style(
                                 AppTextRole.caption,
                                 fontSize: 12,
-                                color: kTextSupporting,
+                                color: context.colors.textSupporting,
                                 height: 1.4,
                                 letterSpacing: 0,
                               ),
                               filled: true,
-                              fillColor: Colors.white,
+                              fillColor: context.adapt(Colors.white),
                               contentPadding: const EdgeInsets.symmetric(
                                 horizontal: 16,
                                 vertical: 18,
                               ),
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12),
-                                borderSide: const BorderSide(
-                                  color: Color(0xFFCDD5CF),
+                                borderSide: BorderSide(
+                                  color: context.adapt(Color(0xFFCDD5CF)),
                                 ),
                               ),
                               enabledBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12),
-                                borderSide: const BorderSide(
-                                  color: Color(0xFFCDD5CF),
+                                borderSide: BorderSide(
+                                  color: context.adapt(Color(0xFFCDD5CF)),
                                 ),
                               ),
                               focusedBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12),
-                                borderSide: const BorderSide(
-                                  color: kPrimary,
+                                borderSide: BorderSide(
+                                  color: context.colors.brand,
                                   width: 1.5,
                                 ),
                               ),
                               errorBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12),
-                                borderSide: const BorderSide(color: kError),
+                                borderSide: BorderSide(color: context.colors.error),
                               ),
                               focusedErrorBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12),
-                                borderSide: const BorderSide(
-                                  color: kError,
+                                borderSide: BorderSide(
+                                  color: context.colors.error,
                                   width: 1.5,
                                 ),
                               ),
                               errorStyle: AppTypography.style(
                                 AppTextRole.caption,
                                 fontSize: 12,
-                                color: kError,
+                                color: context.colors.error,
                                 height: 1.4,
                                 letterSpacing: 0,
                               ),
@@ -284,10 +284,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                           ElevatedButton(
                             onPressed: _isLoading ? null : _onSubmit,
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: kPrimary,
-                              foregroundColor: Colors.white,
+                              backgroundColor: context.colors.brand,
+                              foregroundColor: context.adapt(Colors.white),
                               disabledBackgroundColor: _isLoading
-                                  ? kPrimary
+                                  ? context.colors.brand
                                   : null,
                               elevation: 0,
                               minimumSize: const Size(double.infinity, 48),
@@ -300,12 +300,12 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                               ),
                             ),
                             child: _isLoading
-                                ? const SizedBox(
+                                ? SizedBox(
                                     height: 20,
                                     width: 20,
                                     child: CircularProgressIndicator(
                                       strokeWidth: 2,
-                                      color: Colors.white,
+                                      color: context.adapt(Colors.white),
                                     ),
                                   )
                                 : Text(
@@ -314,7 +314,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                                     style: AppTypography.style(
                                       AppTextRole.button,
                                       fontSize: 14,
-                                      color: Colors.white,
+                                      color: context.adapt(Colors.white),
                                       height: 1.4,
                                       letterSpacing: 0,
                                     ),
@@ -326,16 +326,16 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                             Container(
                               padding: const EdgeInsets.all(12),
                               decoration: BoxDecoration(
-                                color: kStudentSurfaceSubtle,
+                                color: context.colors.surfaceSubtle,
                                 borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: kStudentDivider),
+                                border: Border.all(color: context.colors.divider),
                               ),
                               child: Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Icon(
+                                  Icon(
                                     Icons.mark_email_read_rounded,
-                                    color: kPrimary,
+                                    color: context.colors.brand,
                                     size: 20,
                                   ),
                                   const SizedBox(width: 12),
@@ -345,7 +345,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                                       style: AppTypography.style(
                                         AppTextRole.caption,
                                         fontSize: 13,
-                                        color: kTextPrimary,
+                                        color: context.colors.textPrimary,
                                         height: 1.4,
                                         letterSpacing: 0,
                                       ),
@@ -366,7 +366,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                                 style: AppTypography.style(
                                   AppTextRole.body,
                                   fontSize: 13,
-                                  color: kTextSecondary,
+                                  color: context.colors.textSecondary,
                                   height: 1.4,
                                   letterSpacing: 0,
                                 ),
@@ -375,7 +375,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                                 onPressed: () => context.go('/login'),
                                 style: TextButton.styleFrom(
                                   minimumSize: const Size(44, 44),
-                                  foregroundColor: kPrimary,
+                                  foregroundColor: context.colors.brand,
                                 ),
                                 child: Text(
                                   'Sign in',
@@ -399,20 +399,20 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                                 vertical: 6,
                               ),
                               decoration: BoxDecoration(
-                                color: kStudentSurfaceSubtle,
+                                color: context.colors.surfaceSubtle,
                                 borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: kStudentDivider),
+                                border: Border.all(color: context.colors.divider),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Padding(
+                                  Padding(
                                     padding: EdgeInsets.only(top: 2),
                                     child: Icon(
                                       Icons.shield_outlined,
                                       size: 14,
-                                      color: kTextSupporting,
+                                      color: context.colors.textSupporting,
                                     ),
                                   ),
                                   const SizedBox(width: 6),
@@ -422,7 +422,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                                       style: AppTypography.style(
                                         AppTextRole.caption,
                                         fontSize: 12,
-                                        color: kTextSupporting,
+                                        color: context.colors.textSupporting,
                                         height: 1.4,
                                         letterSpacing: 0,
                                       ),

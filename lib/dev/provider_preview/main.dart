@@ -1,4 +1,5 @@
-import 'package:scholaris/shared/theme/app_theme.dart' show applyScholarisTypography;
+import 'package:scholaris/shared/theme/app_theme.dart'
+    show applyScholarisTypography, scholarisDarkTheme;
 import 'package:scholaris/shared/theme/app_typography.dart';
 import 'package:scholaris/features/applications/providers/application_document_provider.dart';
 import 'package:scholaris/features/applications/models/application_document.dart';
@@ -224,10 +225,19 @@ Widget _buildScope({
           ],
         );
       },
-      theme: applyScholarisTypography(ThemeData(
-        fontFamily: AppTypography.familyFor(14),
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF0F4D2E)),
-      )),
+      theme: applyScholarisTypography(
+        ThemeData(
+          fontFamily: AppTypography.familyFor(14),
+          colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF0F4D2E)),
+        ),
+      ),
+      // `?appearance=dark` previews the dark-mode rollout.
+      darkTheme: scholarisDarkTheme(),
+      themeMode:
+          debugPreviewThemeMode ??
+          (Uri.base.queryParameters['appearance'] == 'dark'
+              ? ThemeMode.dark
+              : ThemeMode.light),
       home: showAdminSupport
           ? const Scaffold(body: SupportConcernsScreen())
           : individual
@@ -271,3 +281,6 @@ class _PreviewApplicationDocuments extends ApplicationDocumentsNotifier {
   @override
   Future<List<ApplicationDocument>> build(String arg) async => [];
 }
+
+/// Test hook: forces the preview theme mode (the URL decides otherwise).
+ThemeMode? debugPreviewThemeMode;

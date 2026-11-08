@@ -2,6 +2,7 @@
 // rows. Only the organization name is persisted today; other fields stay
 // visible but unavailable, exactly as before.
 
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -13,6 +14,7 @@ import 'package:scholaris/features/scholarships/models/scholarship.dart';
 import '../../../../core/auth/landing_redirect.dart';
 import '../../../../shared/theme/app_motion.dart';
 import '../../providers/provider_scholarships_provider.dart';
+import 'ws_appearance.dart';
 import 'ws_components.dart';
 import 'ws_settings_parts.dart';
 import 'ws_tokens.dart';
@@ -271,7 +273,7 @@ class _WsSettingsState extends ConsumerState<WsSettings> {
                 onChanged: (_) => setState(() {}),
                 trailing: Text(
                   '${_missionController.text.length} / 500',
-                  style: WsText.tabular(WsText.small(WsColors.n400)),
+                  style: WsText.tabular(WsText.small(context.adapt(WsColors.n400))),
                 ),
               ),
               const SizedBox(height: 20),
@@ -359,6 +361,8 @@ class _WsSettingsState extends ConsumerState<WsSettings> {
           ),
         ),
         const SizedBox(height: 40),
+        const WsAppearanceSetting(),
+        const SizedBox(height: 40),
         const WsSectionHeader(title: 'Danger zone'),
         SettingsDangerZone(onSignOut: _signOut),
       ],
@@ -381,14 +385,14 @@ class _SealRow extends StatelessWidget {
             runSpacing: 4,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text('Organization seal & insignia', style: WsText.rowTitle()),
+              Text('Organization seal & insignia', style: WsText.rowTitle(context.adapt(WsColors.n900))),
               const WsBadge('Demo seal', tone: WsTone.muted, dot: false),
             ],
           ),
           const SizedBox(height: 2),
           Text(
             'PNG, SVG or WEBP vector format. Recommended 800x800px. Appears on formal grant offer letters and certifications.',
-            style: WsText.small(),
+            style: WsText.small(context.adapt(WsColors.n500)),
           ),
           const SizedBox(height: 10),
           const Wrap(
@@ -413,7 +417,7 @@ class _SealRow extends StatelessWidget {
             children: [
               WsAvatar(name: orgName, size: 56),
               const SizedBox(height: 6),
-              Text('NCR, PH', style: WsText.small(WsColors.n400)),
+              Text('NCR, PH', style: WsText.small(context.adapt(WsColors.n400))),
             ],
           ),
           const SizedBox(width: 16),
@@ -431,9 +435,9 @@ class _PkiRow extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(
-      color: WsColors.n50,
+      color: context.adapt(WsColors.n50),
       borderRadius: BorderRadius.circular(WsRadius.control),
-      border: Border.all(color: WsColors.n200),
+      border: Border.all(color: context.adapt(WsColors.n200)),
     ),
     child: Wrap(
       spacing: 16,
@@ -446,11 +450,11 @@ class _PkiRow extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Registered digital PKI signature', style: WsText.rowTitle()),
+              Text('Registered digital PKI signature', style: WsText.rowTitle(context.adapt(WsColors.n900))),
               const SizedBox(height: 2),
               Text(
                 'Digital signature: not enrolled with PNPKI • pending administrative registration',
-                style: WsText.small(),
+                style: WsText.small(context.adapt(WsColors.n500)),
               ),
             ],
           ),

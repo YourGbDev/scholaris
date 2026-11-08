@@ -56,6 +56,10 @@ class _ProviderScholarshipsTabState
     Scholarship scholarship,
     int applicantCount,
   ) async {
+    // Snapshot the palette: this body uses colors after awaits.
+    final palette = context.colors;
+    Color adaptNow(Color c) =>
+        palette.isDark ? scholarisDarkVariant(c) : c;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -86,14 +90,14 @@ class _ProviderScholarshipsTabState
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: kErrorSoft,
+                  color: palette.errorSoft,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.warning_amber_rounded,
-                      color: kError,
+                      color: palette.error,
                       size: 20,
                     ),
                     const SizedBox(width: 8),
@@ -104,7 +108,7 @@ class _ProviderScholarshipsTabState
                         style: AppTypography.style(
                           AppTextRole.body,
                           fontSize: 12,
-                          color: kError,
+                          color: palette.error,
                           height: 1.4,
                           letterSpacing: 0,
                         ),
@@ -123,20 +127,20 @@ class _ProviderScholarshipsTabState
               'Cancel',
               style: AppTypography.style(
                 AppTextRole.button,
-                color: Colors.black54,
+                color: adaptNow(Colors.black54),
                 height: 1.4,
                 letterSpacing: 0,
               ),
             ),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: kError),
+            style: FilledButton.styleFrom(backgroundColor: palette.error),
             onPressed: () => Navigator.of(ctx).pop(true),
             child: Text(
               'Delete',
               style: AppTypography.style(
                 AppTextRole.button,
-                color: Colors.white,
+                color: adaptNow(Colors.white),
                 height: 1.4,
                 letterSpacing: 0,
               ),
@@ -194,16 +198,16 @@ class _ProviderScholarshipsTabState
                             vertical: 3,
                           ),
                           decoration: BoxDecoration(
-                            color: kPrimarySoft,
+                            color: context.adapt(kPrimarySoft),
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.verified_rounded,
                                 size: 13,
-                                color: kPrimary,
+                                color: context.colors.brand,
                               ),
                               const SizedBox(width: 4),
                               Text(
@@ -211,7 +215,7 @@ class _ProviderScholarshipsTabState
                                 style: AppTypography.style(
                                   AppTextRole.badge,
                                   fontSize: 10,
-                                  color: kPrimary,
+                                  color: context.colors.brand,
                                   height: 1.2,
                                   letterSpacing: -0.15,
                                 ),
@@ -226,7 +230,7 @@ class _ProviderScholarshipsTabState
                             vertical: 3,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.04),
+                            color: context.adapt(Colors.black).withValues(alpha: 0.04),
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Text(
@@ -234,7 +238,7 @@ class _ProviderScholarshipsTabState
                             style: AppTypography.style(
                               AppTextRole.badge,
                               fontSize: 10,
-                              color: Colors.black54,
+                              color: context.adapt(Colors.black54),
                               height: 1.4,
                               letterSpacing: 0,
                             ),
@@ -257,7 +261,7 @@ class _ProviderScholarshipsTabState
                             style: AppTypography.style(
                               AppTextRole.screenTitle,
                               fontSize: 15,
-                              color: kPrimary,
+                              color: context.colors.brand,
                               height: 1.2,
                               letterSpacing: -0.15,
                             ),
@@ -268,7 +272,7 @@ class _ProviderScholarshipsTabState
                             style: AppTypography.style(
                               AppTextRole.subtitle,
                               fontSize: 11,
-                              color: Colors.black54,
+                              color: context.adapt(Colors.black54),
                               height: 1.4,
                               letterSpacing: 0,
                             ),
@@ -290,8 +294,8 @@ class _ProviderScholarshipsTabState
                         ),
                       ),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: kPrimary,
-                        foregroundColor: Colors.white,
+                        backgroundColor: context.colors.brand,
+                        foregroundColor: context.adapt(Colors.white),
                         elevation: 0,
                         padding: const EdgeInsets.symmetric(
                           horizontal: 14,
@@ -322,25 +326,25 @@ class _ProviderScholarshipsTabState
                     _MetricPill(
                       label: 'Total',
                       count: all.length,
-                      color: kPrimary,
+                      color: context.colors.brand,
                     ),
                     const SizedBox(width: 8),
                     _MetricPill(
                       label: 'Active',
                       count: activeCount,
-                      color: const Color(0xFF1B7A43),
+                      color: context.adapt(Color(0xFF1B7A43)),
                     ),
                     const SizedBox(width: 8),
                     _MetricPill(
                       label: 'Closed',
                       count: closedCount,
-                      color: Colors.black54,
+                      color: context.adapt(Colors.black54),
                     ),
                     const SizedBox(width: 8),
                     _MetricPill(
                       label: 'Applicants',
                       count: incomingApps.length,
-                      color: kNavyTrust,
+                      color: context.adapt(kNavyTrust),
                     ),
                   ],
                 ),
@@ -370,14 +374,14 @@ class _ProviderScholarshipsTabState
                         hintStyle: AppTypography.style(
                           AppTextRole.placeholder,
                           fontSize: 12,
-                          color: Colors.black38,
+                          color: context.adapt(Colors.black38),
                           height: 1.4,
                           letterSpacing: 0,
                         ),
-                        prefixIcon: const Icon(
+                        prefixIcon: Icon(
                           Icons.search_rounded,
                           size: 18,
-                          color: Colors.black45,
+                          color: context.adapt(Colors.black45),
                         ),
                         suffixIcon: _searchController.text.isNotEmpty
                             ? IconButton(
@@ -400,14 +404,14 @@ class _ProviderScholarshipsTabState
                           vertical: 0,
                         ),
                         filled: true,
-                        fillColor: Colors.white,
+                        fillColor: context.adapt(Colors.white),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
-                          borderSide: const BorderSide(color: Colors.black12),
+                          borderSide: BorderSide(color: context.adapt(Colors.black12)),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
-                          borderSide: const BorderSide(color: Colors.black12),
+                          borderSide: BorderSide(color: context.adapt(Colors.black12)),
                         ),
                       ),
                       onChanged: (val) {
@@ -497,14 +501,14 @@ class _ProviderScholarshipsTabState
                         children: [
                           Container(
                             padding: const EdgeInsets.all(16),
-                            decoration: const BoxDecoration(
-                              color: kPrimarySoft,
+                            decoration: BoxDecoration(
+                              color: context.adapt(kPrimarySoft),
                               shape: BoxShape.circle,
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Icons.school_outlined,
                               size: 36,
-                              color: kPrimary,
+                              color: context.colors.brand,
                             ),
                           ),
                           const SizedBox(height: 14),
@@ -513,7 +517,7 @@ class _ProviderScholarshipsTabState
                             style: AppTypography.style(
                               AppTextRole.cardTitle,
                               fontSize: 18,
-                              color: kPrimary,
+                              color: context.colors.brand,
                               height: 1.2,
                               letterSpacing: -0.15,
                             ),
@@ -525,7 +529,7 @@ class _ProviderScholarshipsTabState
                             style: AppTypography.style(
                               AppTextRole.body,
                               fontSize: 13,
-                              color: Colors.black54,
+                              color: context.adapt(Colors.black54),
                               height: 1.4,
                               letterSpacing: 0,
                             ),
@@ -536,8 +540,8 @@ class _ProviderScholarshipsTabState
                             icon: const Icon(Icons.add_rounded),
                             label: const Text('Create First Scholarship'),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: kPrimary,
-                              foregroundColor: Colors.white,
+                              backgroundColor: context.colors.brand,
+                              foregroundColor: context.adapt(Colors.white),
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 20,
                                 vertical: 12,
@@ -654,10 +658,10 @@ class _FilterChip extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          color: selected ? const Color(0xFF25282A) : Colors.white,
+          color: selected ? context.adapt(Color(0xFF25282A)) : context.adapt(Colors.white),
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
-            color: selected ? const Color(0xFF25282A) : kBorderLight,
+            color: selected ? context.adapt(Color(0xFF25282A)) : context.colors.cardBorder,
           ),
         ),
         child: Text(
@@ -665,7 +669,7 @@ class _FilterChip extends StatelessWidget {
           style: AppTypography.style(
             AppTextRole.label,
             fontSize: 12,
-            color: selected ? Colors.white : Colors.black87,
+            color: selected ? context.adapt(Colors.white) : context.adapt(Colors.black87),
             height: 1.4,
             letterSpacing: 0,
           ),
@@ -698,12 +702,12 @@ class _ScholarshipCard extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.adapt(Colors.white),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: isActive
-              ? Colors.black12
-              : Colors.black.withValues(alpha: 0.06),
+              ? context.adapt(Colors.black12)
+              : context.adapt(Colors.black).withValues(alpha: 0.06),
         ),
         boxShadow: [
           BoxShadow(
@@ -731,7 +735,7 @@ class _ScholarshipCard extends StatelessWidget {
                         style: AppTypography.style(
                           AppTextRole.cardTitle,
                           fontSize: 15,
-                          color: isActive ? kPrimary : Colors.black54,
+                          color: isActive ? context.colors.brand : context.adapt(Colors.black54),
                           height: 1.2,
                           letterSpacing: -0.15,
                         ),
@@ -743,7 +747,7 @@ class _ScholarshipCard extends StatelessWidget {
                           style: AppTypography.style(
                             AppTextRole.caption,
                             fontSize: 12,
-                            color: Colors.black54,
+                            color: context.adapt(Colors.black54),
                             height: 1.4,
                             letterSpacing: 0,
                           ),
@@ -760,8 +764,8 @@ class _ScholarshipCard extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: isActive
-                        ? const Color(0xFF1B7A43).withValues(alpha: 0.12)
-                        : Colors.black.withValues(alpha: 0.08),
+                        ? context.adapt(Color(0xFF1B7A43)).withValues(alpha: 0.12)
+                        : context.adapt(Colors.black).withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
@@ -770,8 +774,8 @@ class _ScholarshipCard extends StatelessWidget {
                       AppTextRole.badge,
                       fontSize: 11,
                       color: isActive
-                          ? const Color(0xFF1B7A43)
-                          : Colors.black54,
+                          ? context.adapt(Color(0xFF1B7A43))
+                          : context.adapt(Colors.black54),
                       height: 1.4,
                       letterSpacing: 0,
                     ),
@@ -786,7 +790,7 @@ class _ScholarshipCard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.02),
+                color: context.adapt(Colors.black).withValues(alpha: 0.02),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Row(
@@ -794,10 +798,10 @@ class _ScholarshipCard extends StatelessWidget {
                   Expanded(
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.group_rounded,
                           size: 16,
-                          color: kPrimary,
+                          color: context.colors.brand,
                         ),
                         const SizedBox(width: 6),
                         Expanded(
@@ -809,7 +813,7 @@ class _ScholarshipCard extends StatelessWidget {
                                 style: AppTypography.style(
                                   AppTextRole.label,
                                   fontSize: 10,
-                                  color: Colors.black45,
+                                  color: context.adapt(Colors.black45),
                                   height: 1.4,
                                   letterSpacing: 0,
                                 ),
@@ -819,7 +823,7 @@ class _ScholarshipCard extends StatelessWidget {
                                 style: AppTypography.style(
                                   AppTextRole.metric,
                                   fontSize: 12,
-                                  color: Colors.black87,
+                                  color: context.adapt(Colors.black87),
                                   height: 1.2,
                                   letterSpacing: -0.15,
                                 ),
@@ -835,10 +839,10 @@ class _ScholarshipCard extends StatelessWidget {
                   Expanded(
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.event_available_rounded,
                           size: 16,
-                          color: Color(0xFFD97706),
+                          color: context.adapt(Color(0xFFD97706)),
                         ),
                         const SizedBox(width: 6),
                         Expanded(
@@ -850,7 +854,7 @@ class _ScholarshipCard extends StatelessWidget {
                                 style: AppTypography.style(
                                   AppTextRole.label,
                                   fontSize: 10,
-                                  color: Colors.black45,
+                                  color: context.adapt(Colors.black45),
                                   height: 1.4,
                                   letterSpacing: 0,
                                 ),
@@ -860,7 +864,7 @@ class _ScholarshipCard extends StatelessWidget {
                                 style: AppTypography.style(
                                   AppTextRole.caption,
                                   fontSize: 12,
-                                  color: Colors.black87,
+                                  color: context.adapt(Colors.black87),
                                   height: 1.2,
                                   letterSpacing: -0.15,
                                 ),
@@ -886,8 +890,8 @@ class _ScholarshipCard extends StatelessWidget {
                   icon: const Icon(Icons.edit_outlined, size: 14),
                   label: const Text('Edit'),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: kPrimary,
-                    side: BorderSide(color: kPrimary.withValues(alpha: 0.3)),
+                    foregroundColor: context.colors.brand,
+                    side: BorderSide(color: context.colors.brand.withValues(alpha: 0.3)),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 10,
                       vertical: 6,
@@ -902,7 +906,7 @@ class _ScholarshipCard extends StatelessWidget {
                 IconButton(
                   icon: const Icon(Icons.qr_code_rounded, size: 18),
                   tooltip: 'Show QR Code',
-                  color: kPrimary,
+                  color: context.colors.brand,
                   onPressed: () =>
                       showScholarshipQrDialog(context, scholarship),
                   visualDensity: VisualDensity.compact,
@@ -910,7 +914,7 @@ class _ScholarshipCard extends StatelessWidget {
                 IconButton(
                   icon: const Icon(Icons.delete_outline_rounded, size: 18),
                   tooltip: 'Delete Scholarship',
-                  color: kError,
+                  color: context.colors.error,
                   onPressed: onDelete,
                   visualDensity: VisualDensity.compact,
                 ),
@@ -923,7 +927,7 @@ class _ScholarshipCard extends StatelessWidget {
                       style: AppTypography.style(
                         AppTextRole.badge,
                         fontSize: 11,
-                        color: isActive ? kPrimary : Colors.black45,
+                        color: isActive ? context.colors.brand : context.adapt(Colors.black45),
                         height: 1.4,
                         letterSpacing: 0,
                       ),
@@ -931,7 +935,7 @@ class _ScholarshipCard extends StatelessWidget {
                     const SizedBox(width: 4),
                     Switch.adaptive(
                       value: isActive,
-                      activeTrackColor: kPrimary,
+                      activeTrackColor: context.colors.brand,
                       onChanged: onToggleActive,
                       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),

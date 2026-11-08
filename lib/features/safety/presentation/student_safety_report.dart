@@ -18,7 +18,8 @@ import '../../auth/controllers/auth_controller.dart';
 import '../data/safety_report_repository.dart';
 
 /// Shared input decoration for the report form fields.
-InputDecoration _fieldDecoration({
+InputDecoration _fieldDecoration(
+  BuildContext context, {
   String? hintText,
   EdgeInsetsGeometry? contentPadding,
 }) {
@@ -27,19 +28,19 @@ InputDecoration _fieldDecoration({
     hintStyle: AppTypography.style(
       AppTextRole.placeholder,
       fontSize: 13,
-      color: kTextSupporting,
+      color: context.colors.textSupporting,
     ),
     border: OutlineInputBorder(
       borderRadius: BorderRadius.circular(8),
-      borderSide: const BorderSide(color: kStudentDivider),
+      borderSide: BorderSide(color: context.colors.divider),
     ),
     enabledBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(8),
-      borderSide: const BorderSide(color: kStudentDivider),
+      borderSide: BorderSide(color: context.colors.divider),
     ),
     focusedBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(8),
-      borderSide: const BorderSide(color: kPrimary, width: 1.5),
+      borderSide: BorderSide(color: context.colors.brand, width: 1.5),
     ),
     contentPadding:
         contentPadding ??
@@ -64,10 +65,10 @@ class StudentSafetyReportButton extends ConsumerWidget {
     if (isIconOnly) {
       return IconButton(
         tooltip: 'Report',
-        icon: const Icon(
+        icon: Icon(
           Icons.outlined_flag_rounded,
           size: 22,
-          color: kOnSurface,
+          color: context.colors.onSurface,
         ),
         onPressed: () => _openDialog(context),
       );
@@ -75,8 +76,8 @@ class StudentSafetyReportButton extends ConsumerWidget {
 
     return OutlinedButton.icon(
       style: OutlinedButton.styleFrom(
-        foregroundColor: kTextPrimary,
-        side: const BorderSide(color: kStudentDivider),
+        foregroundColor: context.colors.textPrimary,
+        side: BorderSide(color: context.colors.divider),
         minimumSize: const Size(44, 44),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
@@ -305,21 +306,21 @@ class _StudentSafetyReportDialogState
     final bodyStyle = AppTypography.style(
       AppTextRole.body,
       fontSize: 13,
-      color: kTextPrimary,
+      color: context.colors.textPrimary,
     );
     final labelStyle = AppTypography.style(
       AppTextRole.label,
       fontSize: 13,
-      color: kTextPrimary,
+      color: context.colors.textPrimary,
     );
 
     if (_submitted) {
       return AlertDialog(
-        backgroundColor: Colors.white,
+        backgroundColor: context.adapt(Colors.white),
         surfaceTintColor: Colors.transparent,
         title: Row(
           children: [
-            const Icon(Icons.check_circle_rounded, color: kPrimary),
+            Icon(Icons.check_circle_rounded, color: context.colors.brand),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
@@ -327,7 +328,7 @@ class _StudentSafetyReportDialogState
                 style: AppTypography.style(
                   AppTextRole.screenTitle,
                   fontSize: 17,
-                  color: kTextPrimary,
+                  color: context.colors.textPrimary,
                 ),
               ),
             ),
@@ -348,7 +349,7 @@ class _StudentSafetyReportDialogState
                 style: AppTypography.style(
                   AppTextRole.body,
                   fontSize: 13,
-                  color: kTextSecondary,
+                  color: context.colors.textSecondary,
                 ),
               ),
             ],
@@ -357,7 +358,7 @@ class _StudentSafetyReportDialogState
         actions: [
           FilledButton(
             style: FilledButton.styleFrom(
-              backgroundColor: kPrimary,
+              backgroundColor: context.colors.brand,
               minimumSize: const Size(44, 44),
             ),
             onPressed: () => Navigator.pop(context, true),
@@ -375,7 +376,7 @@ class _StudentSafetyReportDialogState
     // The title and subtitle live inside the scrollable content so that at
     // enlarged text sizes they scroll with the form instead of squeezing it.
     return AlertDialog(
-      backgroundColor: Colors.white,
+      backgroundColor: context.adapt(Colors.white),
       surfaceTintColor: Colors.transparent,
       content: SizedBox(
         width: 480,
@@ -389,11 +390,11 @@ class _StudentSafetyReportDialogState
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.only(top: 2),
                       child: Icon(
                         Icons.outlined_flag_rounded,
-                        color: kTextPrimary,
+                        color: context.colors.textPrimary,
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -403,7 +404,7 @@ class _StudentSafetyReportDialogState
                         style: AppTypography.style(
                           AppTextRole.screenTitle,
                           fontSize: 17,
-                          color: kTextPrimary,
+                          color: context.colors.textPrimary,
                           height: 1.3,
                         ),
                       ),
@@ -416,7 +417,7 @@ class _StudentSafetyReportDialogState
                   style: AppTypography.style(
                     AppTextRole.subtitle,
                     fontSize: 13,
-                    color: kTextSecondary,
+                    color: context.colors.textSecondary,
                     height: 1.4,
                   ),
                 ),
@@ -424,16 +425,16 @@ class _StudentSafetyReportDialogState
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: kStudentSurfaceSubtle,
+                    color: context.colors.surfaceSubtle,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.lock_outline,
                         size: 18,
-                        color: kTextSecondary,
+                        color: context.colors.textSecondary,
                       ),
                       const SizedBox(width: 8),
                       Expanded(
@@ -442,7 +443,7 @@ class _StudentSafetyReportDialogState
                           style: AppTypography.style(
                             AppTextRole.body,
                             fontSize: 12,
-                            color: kTextSecondary,
+                            color: context.colors.textSecondary,
                             height: 1.4,
                           ),
                         ),
@@ -455,7 +456,7 @@ class _StudentSafetyReportDialogState
                   alignment: Alignment.centerLeft,
                   child: TextButton.icon(
                     style: TextButton.styleFrom(
-                      foregroundColor: kPrimary,
+                      foregroundColor: context.colors.brand,
                       minimumSize: const Size(44, 44),
                     ),
                     icon: const Icon(Icons.history, size: 16),
@@ -482,7 +483,7 @@ class _StudentSafetyReportDialogState
                 DropdownButtonFormField<String>(
                   initialValue: _selectedCategory,
                   isExpanded: true,
-                  decoration: _fieldDecoration(),
+                  decoration: _fieldDecoration(context),
                   items: _categories
                       .map(
                         (c) => DropdownMenuItem(
@@ -503,7 +504,7 @@ class _StudentSafetyReportDialogState
                 DropdownButtonFormField<String>(
                   initialValue: _selectedRelationship,
                   isExpanded: true,
-                  decoration: _fieldDecoration(),
+                  decoration: _fieldDecoration(context),
                   items: _relationships
                       .map(
                         (r) => DropdownMenuItem(
@@ -527,7 +528,7 @@ class _StudentSafetyReportDialogState
                     Text('Incident date (optional)', style: labelStyle),
                     TextButton.icon(
                       style: TextButton.styleFrom(
-                        foregroundColor: kPrimary,
+                        foregroundColor: context.colors.brand,
                         minimumSize: const Size(44, 44),
                       ),
                       onPressed: locked ? null : _pickIncidentDate,
@@ -555,9 +556,10 @@ class _StudentSafetyReportDialogState
                   style: AppTypography.style(
                     AppTextRole.input,
                     fontSize: 13,
-                    color: kTextPrimary,
+                    color: context.colors.textPrimary,
                   ),
                   decoration: _fieldDecoration(
+                    context,
                     hintText: 'Describe what happened.',
                     contentPadding: const EdgeInsets.all(12),
                   ),
@@ -580,8 +582,8 @@ class _StudentSafetyReportDialogState
                     Text('Evidence files (optional, up to 3)', style: labelStyle),
                     OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: kTextPrimary,
-                        side: const BorderSide(color: kStudentDivider),
+                        foregroundColor: context.colors.textPrimary,
+                        side: BorderSide(color: context.colors.divider),
                         minimumSize: const Size(44, 44),
                       ),
                       onPressed: _submitting || _attachedFiles.length >= 3
@@ -606,13 +608,13 @@ class _StudentSafetyReportDialogState
                     children: [
                       for (var i = 0; i < _attachedFiles.length; i++)
                         Chip(
-                          backgroundColor: kStudentSurfaceSubtle,
-                          side: const BorderSide(color: kStudentDivider),
+                          backgroundColor: context.colors.surfaceSubtle,
+                          side: BorderSide(color: context.colors.divider),
                           avatar: _attachedIds.contains(_attachedFiles[i].id)
-                              ? const Icon(
+                              ? Icon(
                                   Icons.check_circle_rounded,
                                   size: 16,
-                                  color: kPrimary,
+                                  color: context.colors.brand,
                                 )
                               : null,
                           label: Text(
@@ -620,7 +622,7 @@ class _StudentSafetyReportDialogState
                             style: AppTypography.style(
                               AppTextRole.caption,
                               fontSize: 12,
-                              color: kTextPrimary,
+                              color: context.colors.textPrimary,
                             ),
                           ),
                           deleteIcon:
@@ -642,16 +644,16 @@ class _StudentSafetyReportDialogState
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: kErrorSoft,
+                      color: context.colors.errorSoft,
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: kErrorContainer),
+                      border: Border.all(color: context.adapt(kErrorContainer)),
                     ),
                     child: Text(
                       _errorMessage!,
                       style: AppTypography.style(
                         AppTextRole.body,
                         fontSize: 13,
-                        color: kError,
+                        color: context.colors.error,
                         height: 1.4,
                       ),
                     ),
@@ -659,7 +661,7 @@ class _StudentSafetyReportDialogState
                 ],
                 if (_submitting) ...[
                   const SizedBox(height: 12),
-                  const LinearProgressIndicator(color: kPrimary),
+                  LinearProgressIndicator(color: context.colors.brand),
                 ],
               ],
             ),
@@ -669,7 +671,7 @@ class _StudentSafetyReportDialogState
       actions: [
         TextButton(
           style: TextButton.styleFrom(
-            foregroundColor: kTextSecondary,
+            foregroundColor: context.colors.textSecondary,
             minimumSize: const Size(44, 44),
           ),
           onPressed: _submitting
@@ -683,8 +685,8 @@ class _StudentSafetyReportDialogState
         // Submitting a report is not destructive: primary green action.
         FilledButton(
           style: FilledButton.styleFrom(
-            backgroundColor: kPrimary,
-            foregroundColor: Colors.white,
+            backgroundColor: context.colors.brand,
+            foregroundColor: context.adapt(Colors.white),
             minimumSize: const Size(44, 44),
           ),
           onPressed: _submitting ? null : _submit,
@@ -712,16 +714,16 @@ class StudentSafetyReportHistoryDialog extends ConsumerWidget {
     final titleStyle = AppTypography.style(
       AppTextRole.screenTitle,
       fontSize: 17,
-      color: kTextPrimary,
+      color: context.colors.textPrimary,
     );
     final bodyStyle = AppTypography.style(
       AppTextRole.body,
       fontSize: 13,
-      color: kTextPrimary,
+      color: context.colors.textPrimary,
     );
     final closeButton = TextButton(
       style: TextButton.styleFrom(
-        foregroundColor: kPrimary,
+        foregroundColor: context.colors.brand,
         minimumSize: const Size(44, 44),
       ),
       onPressed: () => Navigator.pop(context),
@@ -734,7 +736,7 @@ class StudentSafetyReportHistoryDialog extends ConsumerWidget {
     final userId = ref.watch(currentUserIdProvider);
     if (userId == null) {
       return AlertDialog(
-        backgroundColor: Colors.white,
+        backgroundColor: context.adapt(Colors.white),
         surfaceTintColor: Colors.transparent,
         title: Text('Report history', style: titleStyle),
         content: Text(
@@ -748,11 +750,11 @@ class StudentSafetyReportHistoryDialog extends ConsumerWidget {
     final reportsAsync = ref.watch(studentSafetyReportsProvider(userId));
 
     return AlertDialog(
-      backgroundColor: Colors.white,
+      backgroundColor: context.adapt(Colors.white),
       surfaceTintColor: Colors.transparent,
       title: Row(
         children: [
-          const Icon(Icons.history, color: kTextSecondary),
+          Icon(Icons.history, color: context.colors.textSecondary),
           const SizedBox(width: 8),
           Expanded(child: Text('Your safety reports', style: titleStyle)),
         ],
@@ -760,10 +762,10 @@ class StudentSafetyReportHistoryDialog extends ConsumerWidget {
       content: SizedBox(
         width: 500,
         child: reportsAsync.when(
-          loading: () => const Center(
+          loading: () => Center(
             child: Padding(
               padding: EdgeInsets.all(24),
-              child: CircularProgressIndicator(color: kPrimary),
+              child: CircularProgressIndicator(color: context.colors.brand),
             ),
           ),
           error: (e, _) => Column(
@@ -773,7 +775,7 @@ class StudentSafetyReportHistoryDialog extends ConsumerWidget {
               const SizedBox(height: 8),
               TextButton(
                 style: TextButton.styleFrom(
-                  foregroundColor: kPrimary,
+                  foregroundColor: context.colors.brand,
                   minimumSize: const Size(44, 44),
                 ),
                 onPressed: () =>
@@ -796,7 +798,7 @@ class StudentSafetyReportHistoryDialog extends ConsumerWidget {
                     style: AppTypography.style(
                       AppTextRole.body,
                       fontSize: 13,
-                      color: kTextSecondary,
+                      color: context.colors.textSecondary,
                     ),
                   ),
                 ),
@@ -806,21 +808,21 @@ class StudentSafetyReportHistoryDialog extends ConsumerWidget {
               shrinkWrap: true,
               itemCount: reports.length,
               separatorBuilder: (_, _) =>
-                  const Divider(height: 24, color: kStudentDivider),
+                  Divider(height: 24, color: context.colors.divider),
               itemBuilder: (ctx, index) {
                 final r = reports[index];
                 // Green = resolved, neutral = dismissed, amber = in review.
                 final Color chipBg;
                 final Color chipFg;
                 if (r.isResolved) {
-                  chipBg = kPrimarySoft;
-                  chipFg = kPrimary;
+                  chipBg = context.adapt(kPrimarySoft);
+                  chipFg = context.colors.brand;
                 } else if (r.isDismissed) {
-                  chipBg = kStudentSurfaceSubtle;
-                  chipFg = kTextSecondary;
+                  chipBg = context.colors.surfaceSubtle;
+                  chipFg = context.colors.textSecondary;
                 } else {
-                  chipBg = kTertiaryFixed;
-                  chipFg = kOnTertiaryFixedVariant;
+                  chipBg = context.adapt(kTertiaryFixed);
+                  chipFg = context.adapt(kOnTertiaryFixedVariant);
                 }
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -836,7 +838,7 @@ class StudentSafetyReportHistoryDialog extends ConsumerWidget {
                           style: AppTypography.style(
                             AppTextRole.cardTitle,
                             fontSize: 13,
-                            color: kTextPrimary,
+                            color: context.colors.textPrimary,
                           ),
                         ),
                         Container(
@@ -865,7 +867,7 @@ class StudentSafetyReportHistoryDialog extends ConsumerWidget {
                       style: AppTypography.style(
                         AppTextRole.caption,
                         fontSize: 12,
-                        color: kTextSecondary,
+                        color: context.colors.textSecondary,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -879,16 +881,16 @@ class StudentSafetyReportHistoryDialog extends ConsumerWidget {
                       Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: kStudentSurfaceSubtle,
+                          color: context.colors.surfaceSubtle,
                           borderRadius: BorderRadius.circular(6),
-                          border: Border.all(color: kStudentDivider),
+                          border: Border.all(color: context.colors.divider),
                         ),
                         child: Text(
                           'Update from safety team: ${r.resolutionNote}',
                           style: AppTypography.style(
                             AppTextRole.body,
                             fontSize: 12,
-                            color: kTextPrimary,
+                            color: context.colors.textPrimary,
                             fontStyle: FontStyle.italic,
                           ),
                         ),

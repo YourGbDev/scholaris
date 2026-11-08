@@ -12,6 +12,7 @@
 //   and text never wears the series color. Every value is reachable without
 //   hovering, through the table view and the screen-reader summary.
 
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -110,13 +111,14 @@ class WsSparkline extends StatelessWidget {
   Widget build(BuildContext context) => SizedBox(
     height: height,
     width: double.infinity,
-    child: CustomPaint(painter: _SparklinePainter(values)),
+    child: CustomPaint(painter: _SparklinePainter(values, context.adapt)),
   );
 }
 
 class _SparklinePainter extends CustomPainter {
-  _SparklinePainter(this.values);
+  _SparklinePainter(this.values, this.adapt);
   final List<int> values;
+  final Color Function(Color) adapt;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -136,18 +138,18 @@ class _SparklinePainter extends CustomPainter {
     canvas.drawPath(
       _monotonePath(pts),
       Paint()
-        ..color = WsColors.n400
+        ..color = adapt(WsColors.n400)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round,
     );
-    canvas.drawCircle(pts.last, 6, Paint()..color = Colors.white);
-    canvas.drawCircle(pts.last, 4, Paint()..color = WsColors.brand500);
+    canvas.drawCircle(pts.last, 6, Paint()..color = adapt(Colors.white));
+    canvas.drawCircle(pts.last, 4, Paint()..color = adapt(WsColors.brand500));
   }
 
   @override
-  bool shouldRepaint(_SparklinePainter old) => old.values != values;
+  bool shouldRepaint(_SparklinePainter old) => true;
 }
 
 /// Card holding one weekly trend: title, plain-language summary, a
@@ -214,10 +216,10 @@ class _WsTrendCardState extends State<WsTrendCard> {
       children: [
         Semantics(
           header: true,
-          child: Text(widget.title, style: WsText.rowTitle()),
+          child: Text(widget.title, style: WsText.rowTitle(context.adapt(WsColors.n900))),
         ),
         const SizedBox(height: 2),
-        Text(_summary, style: WsText.tabular(WsText.small())),
+        Text(_summary, style: WsText.tabular(WsText.small(context.adapt(WsColors.n500)))),
       ],
     );
     final toggle = WsSegmented<bool>(
@@ -227,7 +229,7 @@ class _WsTrendCardState extends State<WsTrendCard> {
     );
     return Container(
       padding: const EdgeInsets.all(20),
-      decoration: wsPanel(),
+      decoration: wsPanel(context: context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -366,7 +368,7 @@ class _WsTrendChartState extends State<WsTrendChart> {
                     children: [
                       Positioned.fill(
                         child: CustomPaint(
-                          painter: _TrendPainter(g, active),
+                          painter: _TrendPainter(g, active, context.adapt),
                         ),
                       ),
                       if (g.maxCount == 0)
@@ -379,7 +381,7 @@ class _WsTrendChartState extends State<WsTrendChart> {
                             child: Text(
                               'No ${widget.unitPlural} in these weeks',
                               textAlign: TextAlign.center,
-                              style: WsText.small(WsColors.n400),
+                              style: WsText.small(context.adapt(WsColors.n400)),
                             ),
                           ),
                         ),
@@ -412,9 +414,9 @@ class _WsTrendChartState extends State<WsTrendChart> {
           ),
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: context.adapt(Colors.white),
               borderRadius: BorderRadius.circular(8),
-              border: const Border.fromBorderSide(kWsHairline),
+              border: Border.fromBorderSide(BorderSide(color: context.adapt(WsColors.n200))),
               boxShadow: const [
                 BoxShadow(
                   color: Color(0x14000000),
@@ -432,12 +434,12 @@ class _WsTrendChartState extends State<WsTrendChart> {
                   // Value leads, label follows.
                   Text(
                     wsPlural(week.count, widget.unit, widget.unitPlural),
-                    style: WsText.tabular(WsText.rowTitle()),
+                    style: WsText.tabular(WsText.rowTitle(context.adapt(WsColors.n900))),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     'Week of ${wsShortDate(week.weekStart)}',
-                    style: WsText.small(),
+                    style: WsText.small(context.adapt(WsColors.n500)),
                   ),
                 ],
               ),
@@ -580,21 +582,23 @@ class _TrendGeometry {
 }
 
 class _TrendPainter extends CustomPainter {
-  _TrendPainter(this.g, this.active);
+  _TrendPainter(this.g, this.active, this.adapt);
 
   final _TrendGeometry g;
   final int? active;
+  final Color Function(Color) adapt;
 
-  static const _line = WsColors.brand500;
+  static const _lineBase = WsColors.brand500;
+  Color get _line => adapt(_lineBase);
 
   @override
   void paint(Canvas canvas, Size size) {
     // Recessive solid hairlines; the zero baseline one step stronger.
     final grid = Paint()
-      ..color = WsColors.n100
+      ..color = adapt(WsColors.n100)
       ..strokeWidth = 1;
     final baseline = Paint()
-      ..color = WsColors.n200
+      ..color = adapt(WsColors.n200)
       ..strokeWidth = 1;
     for (var k = 0; k < g.ticks.length; k++) {
       final y = g.yFor(g.ticks[k]).roundToDouble() + 0.5;
@@ -606,7 +610,7 @@ class _TrendPainter extends CustomPainter {
       _text(
         canvas,
         g.tickLabel(g.ticks[k]),
-        g.axisStyle,
+        g.axisStyle.copyWith(color: adapt(WsColors.n400)),
         (s) => Offset(g.plot.left - 10 - s.width, y - s.height / 2),
       );
     }
@@ -635,7 +639,7 @@ class _TrendPainter extends CustomPainter {
         Offset(x, g.plot.top),
         Offset(x, g.plot.bottom),
         Paint()
-          ..color = WsColors.n300
+          ..color = adapt(WsColors.n300)
           ..strokeWidth = 1,
       );
       _dot(canvas, pts[a]);
@@ -646,13 +650,13 @@ class _TrendPainter extends CustomPainter {
     _text(
       canvas,
       wsCount(g.points.last.count),
-      g.endStyle,
+      g.endStyle.copyWith(color: adapt(WsColors.n900)),
       (s) => Offset(pts.last.dx + 10, pts.last.dy - s.height / 2),
     );
 
     final last = g.points.length - 1;
     for (final i in g.xLabels) {
-      _text(canvas, g.weekLabel(i), g.axisStyle, (s) {
+      _text(canvas, g.weekLabel(i), g.axisStyle.copyWith(color: adapt(WsColors.n400)), (s) {
         final x = pts[i].dx;
         final left = i == 0
             ? x
@@ -666,7 +670,7 @@ class _TrendPainter extends CustomPainter {
 
   void _dot(Canvas canvas, Offset p) {
     // 2px surface ring keeps the marker legible where it sits on the line.
-    canvas.drawCircle(p, 6, Paint()..color = Colors.white);
+    canvas.drawCircle(p, 6, Paint()..color = adapt(Colors.white));
     canvas.drawCircle(p, 4, Paint()..color = _line);
   }
 
@@ -748,7 +752,7 @@ class _TrendTable extends StatelessWidget {
           Expanded(
             child: Text(
               label,
-              style: header ? WsText.label() : WsText.body(),
+              style: header ? WsText.label(context.adapt(WsColors.n500)) : WsText.body(context.adapt(WsColors.n700)),
             ),
           ),
           const SizedBox(width: 12),
@@ -756,8 +760,8 @@ class _TrendTable extends StatelessWidget {
             value,
             textAlign: TextAlign.end,
             style: header
-                ? WsText.label()
-                : WsText.tabular(WsText.body(WsColors.n900)),
+                ? WsText.label(context.adapt(WsColors.n500))
+                : WsText.tabular(WsText.body(context.adapt(WsColors.n900))),
           ),
         ],
       ),
@@ -771,7 +775,7 @@ class _TrendTable extends StatelessWidget {
       children: [
         row('Week', heading, header: true),
         for (final (label, count) in rows) ...[
-          const Divider(height: 1, thickness: 1, color: WsColors.n100),
+          Divider(height: 1, thickness: 1, color: context.adapt(WsColors.n100)),
           row(label, wsCount(count), header: false),
         ],
       ],

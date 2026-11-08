@@ -1,3 +1,4 @@
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 // lib/features/provider/presentation/individual/individual_settings_tab.dart
 //
 // Personal benefactor Profile & settings: your details, verification and
@@ -15,6 +16,7 @@ import 'package:scholaris/shared/widgets/mascot_pose_view.dart';
 import '../../../../core/auth/landing_redirect.dart';
 import '../../providers/provider_type_provider.dart';
 import '../workspace/ws_components.dart';
+import '../workspace/ws_appearance.dart';
 import '../workspace/ws_settings_parts.dart';
 import '../workspace/ws_tokens.dart';
 
@@ -182,40 +184,40 @@ class _IndividualSettingsTabState extends ConsumerState<IndividualSettingsTab> {
                   children: [
                     Text(
                       'Full name / display title',
-                      style: WsText.label(WsColors.n700),
+                      style: WsText.label(context.adapt(WsColors.n700)),
                     ),
                     const SizedBox(height: 6),
                     TextFormField(
                       controller: _nameController,
                       enabled: !_isSaving,
                       maxLength: 100,
-                      cursorColor: WsColors.n900,
+                      cursorColor: context.adapt(WsColors.n900),
                       validator: (value) =>
                           value == null || value.trim().isEmpty
                           ? 'Enter your display name'
                           : value.trim().length > 100
                           ? 'Use 100 characters or fewer'
                           : null,
-                      style: WsText.body(WsColors.n900),
-                      decoration: wsInputDecoration(hint: 'Your name').copyWith(
+                      style: WsText.body(context.adapt(WsColors.n900)),
+                      decoration: wsInputDecoration(hint: 'Your name', context: context).copyWith(
                         counterText: '',
                         helperText:
                             'Students see this name on your scholarships.',
-                        helperStyle: WsText.small(),
-                        errorStyle: WsText.small(WsColors.red700),
-                        errorBorder: const OutlineInputBorder(
+                        helperStyle: WsText.small(context.adapt(WsColors.n500)),
+                        errorStyle: WsText.small(context.adapt(WsColors.red700)),
+                        errorBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.all(
                             Radius.circular(WsRadius.control),
                           ),
-                          borderSide: BorderSide(color: WsColors.red600),
+                          borderSide: BorderSide(color: context.adapt(WsColors.red600)),
                         ),
-                        focusedErrorBorder: const OutlineInputBorder(
+                        focusedErrorBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.all(
                             Radius.circular(WsRadius.control),
                           ),
-                          borderSide: BorderSide(color: WsColors.red600),
+                          borderSide: BorderSide(color: context.adapt(WsColors.red600)),
                         ),
-                        disabledBorder: wsInputDecoration().enabledBorder,
+                        disabledBorder: wsInputDecoration(context: context).enabledBorder,
                       ),
                     ),
                   ],
@@ -242,7 +244,7 @@ class _IndividualSettingsTabState extends ConsumerState<IndividualSettingsTab> {
                     liveRegion: true,
                     child: Text(
                       _saveError!,
-                      style: WsText.body(WsColors.red700),
+                      style: WsText.body(context.adapt(WsColors.red700)),
                     ),
                   ),
                 ),
@@ -305,8 +307,8 @@ class _IndividualSettingsTabState extends ConsumerState<IndividualSettingsTab> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Workspace options', style: WsText.rowTitle()),
-                          Text('Provider view settings', style: WsText.small()),
+                          Text('Workspace options', style: WsText.rowTitle(context.adapt(WsColors.n900))),
+                          Text('Provider view settings', style: WsText.small(context.adapt(WsColors.n500))),
                         ],
                       ),
                     ),
@@ -315,7 +317,7 @@ class _IndividualSettingsTabState extends ConsumerState<IndividualSettingsTab> {
                           ? Icons.expand_less_rounded
                           : Icons.expand_more_rounded,
                       size: 18,
-                      color: WsColors.n400,
+                      color: context.adapt(WsColors.n400),
                     ),
                   ],
                 ),
@@ -337,13 +339,15 @@ class _IndividualSettingsTabState extends ConsumerState<IndividualSettingsTab> {
           ),
         ),
         const SizedBox(height: 40),
+        const WsAppearanceSetting(),
+        const SizedBox(height: 40),
         section(
           'Sign out',
           Container(
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: context.adapt(Colors.white),
               borderRadius: BorderRadius.circular(WsRadius.panel),
-              border: Border.all(color: WsColors.red200),
+              border: Border.all(color: context.adapt(WsColors.red200)),
             ),
             clipBehavior: Clip.antiAlias,
             child: SettingsInfoRow(
@@ -381,11 +385,11 @@ class _ProfileIntro extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Hello, $name', style: WsText.rowTitle()),
+            Text('Hello, $name', style: WsText.rowTitle(context.adapt(WsColors.n900))),
             const SizedBox(height: 2),
             Text(
               '$guide is glad you are helping students reach their goals.',
-              style: WsText.small(),
+              style: WsText.small(context.adapt(WsColors.n500)),
             ),
           ],
         ),

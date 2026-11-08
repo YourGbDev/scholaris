@@ -5,6 +5,7 @@
 // primary actions, color only where it carries status.
 
 import 'package:flutter/material.dart';
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 
 /// Neutral ramp (matches the prototype's neutral-50..950).
 abstract final class WsColors {
@@ -100,11 +101,17 @@ abstract final class WsMotion {
 const kWsHairline = BorderSide(color: WsColors.n200);
 
 /// Bordered panel: the prototype's `rounded-xl border border-neutral-200`.
-BoxDecoration wsPanel({Color color = Colors.white}) => BoxDecoration(
-  color: color,
-  borderRadius: BorderRadius.circular(WsRadius.panel),
-  border: Border.fromBorderSide(kWsHairline),
-);
+///
+/// Pass [context] so the default white fill and the hairline follow dark
+/// mode. A caller-supplied [color] is used as is (callers adapt their own).
+BoxDecoration wsPanel({Color? color, BuildContext? context}) {
+  Color a(Color c) => context == null ? c : context.adapt(c);
+  return BoxDecoration(
+    color: color ?? a(Colors.white),
+    borderRadius: BorderRadius.circular(WsRadius.panel),
+    border: Border.fromBorderSide(BorderSide(color: a(WsColors.n200))),
+  );
+}
 
 /// Subtle 1px lift for raised controls (secondary buttons, selected nav).
 const kWsControlShadow = [

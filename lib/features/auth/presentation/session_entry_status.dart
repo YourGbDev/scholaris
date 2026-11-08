@@ -13,7 +13,7 @@ class SessionEntryStatus extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final failed = ref.watch(currentProfileProvider).hasError;
     return Scaffold(
-      backgroundColor: kStudentCanvas,
+      backgroundColor: context.colors.canvas,
       body: SafeArea(
         child: Center(
           child: Padding(

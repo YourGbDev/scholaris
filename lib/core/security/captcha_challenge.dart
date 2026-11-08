@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:scholaris/shared/theme/app_theme.dart' show scholarisTheme;
 
 import 'captcha_gate.dart';
 import 'captcha_view_stub.dart'
@@ -21,7 +22,10 @@ Future<CaptchaResult> acquireCaptcha(BuildContext context) {
       context: context,
       barrierDismissible: false,
       builder: (dialogContext) {
-        return AlertDialog(
+        // The challenge page is light-only, so its dialog stays light too.
+        return Theme(
+          data: scholarisTheme(),
+          child: AlertDialog(
           title: const Text('Security check'),
           content: SizedBox(
             width: 360,
@@ -33,6 +37,7 @@ Future<CaptchaResult> acquireCaptcha(BuildContext context) {
             ),
           ),
           actions: [TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: const Text('Cancel'))],
+          ),
         );
       },
       );

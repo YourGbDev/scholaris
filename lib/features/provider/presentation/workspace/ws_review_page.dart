@@ -5,6 +5,7 @@
 // copy as the previous review drawer. Evaluators endorse; only an org admin
 // (or an individual provider for their own programs) records a decision.
 
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -172,7 +173,7 @@ class _WsReviewPageState extends ConsumerState<WsReviewPage> {
               if (medium)
                 Container(
                   width: 380,
-                  decoration: const BoxDecoration(border: Border(left: kWsHairline)),
+                  decoration: BoxDecoration(border: Border(left: BorderSide(color: context.adapt(WsColors.n200)))),
                   child: _ReviewPanel(
                     key: ValueKey('panel-${active.id}'),
                     app: active,
@@ -198,7 +199,7 @@ class _WsReviewPageState extends ConsumerState<WsReviewPage> {
       child: Focus(
         autofocus: true,
         child: Scaffold(
-          backgroundColor: Colors.white,
+          backgroundColor: context.adapt(Colors.white),
           body: SafeArea(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -252,12 +253,12 @@ class _TopBar extends StatelessWidget {
     final wide = MediaQuery.sizeOf(context).width >= 760;
     final sep = Padding(
       padding: const EdgeInsets.symmetric(horizontal: 10),
-      child: Text('/', style: WsText.small(WsColors.n300)),
+      child: Text('/', style: WsText.small(context.adapt(WsColors.n300))),
     );
     return Container(
       constraints: const BoxConstraints(minHeight: 56),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: const BoxDecoration(border: Border(bottom: kWsHairline)),
+      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: context.adapt(WsColors.n200)))),
       child: Row(
         children: [
           if (!wide)
@@ -282,7 +283,7 @@ class _TopBar extends StatelessWidget {
                 programTitle!,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: WsText.small(WsColors.n600).copyWith(fontSize: 13),
+                style: WsText.small(context.adapt(WsColors.n600)).copyWith(fontSize: 13),
               ),
             ),
           ],
@@ -293,7 +294,7 @@ class _TopBar extends StatelessWidget {
                 name!,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: WsText.label(WsColors.n900).copyWith(fontSize: 13),
+                style: WsText.label(context.adapt(WsColors.n900)).copyWith(fontSize: 13),
               ),
             ),
           ],
@@ -304,13 +305,13 @@ class _TopBar extends StatelessWidget {
               const SizedBox(width: 3),
               const WsKbd('J'),
               const SizedBox(width: 6),
-              Text('to navigate', style: WsText.small(WsColors.n400).copyWith(fontSize: 12)),
+              Text('to navigate', style: WsText.small(context.adapt(WsColors.n400)).copyWith(fontSize: 12)),
               const SizedBox(width: 12),
             ],
             Container(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(WsRadius.control),
-                border: Border.all(color: WsColors.n200),
+                border: Border.all(color: context.adapt(WsColors.n200)),
               ),
               child: Row(
                 children: [
@@ -323,12 +324,12 @@ class _TopBar extends StatelessWidget {
                     height: 28,
                     alignment: Alignment.center,
                     padding: const EdgeInsets.symmetric(horizontal: 8),
-                    decoration: const BoxDecoration(
-                      border: Border.symmetric(vertical: kWsHairline),
+                    decoration: BoxDecoration(
+                      border: Border.symmetric(vertical: BorderSide(color: context.adapt(WsColors.n200))),
                     ),
                     child: Text(
                       '${index + 1} of $total',
-                      style: WsText.tabular(WsText.small(WsColors.n600).copyWith(fontSize: 12)),
+                      style: WsText.tabular(WsText.small(context.adapt(WsColors.n600)).copyWith(fontSize: 12)),
                     ),
                   ),
                   WsIconButton(
@@ -369,9 +370,9 @@ class _QueuePane extends StatelessWidget {
   Widget build(BuildContext context) {
     final done = queue.where((a) => !a.status.isPending || a.endorsedBy != null).length;
     return Container(
-      decoration: const BoxDecoration(
-        color: WsColors.sidebar,
-        border: Border(right: kWsHairline),
+      decoration: BoxDecoration(
+        color: context.adapt(WsColors.sidebar),
+        border: Border(right: BorderSide(color: context.adapt(WsColors.n200))),
       ),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(8, 16, 8, 16),
@@ -380,10 +381,10 @@ class _QueuePane extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
             child: Row(
               children: [
-                Expanded(child: Text('Queue', style: WsText.label())),
+                Expanded(child: Text('Queue', style: WsText.label(context.adapt(WsColors.n500)))),
                 Text(
                   '${wsCount(done)}/${wsCount(queue.length)} reviewed',
-                  style: WsText.tabular(WsText.small(WsColors.n400).copyWith(fontSize: 12)),
+                  style: WsText.tabular(WsText.small(context.adapt(WsColors.n400)).copyWith(fontSize: 12)),
                 ),
               ],
             ),
@@ -431,11 +432,11 @@ class _QueueItemState extends State<_QueueItem> {
     final a = widget.status;
     final trailing = switch (a.status) {
       ApplicationStatus.approved || ApplicationStatus.awarded =>
-        const Icon(Icons.check_rounded, size: 15, color: WsColors.brand600),
+        Icon(Icons.check_rounded, size: 15, color: context.adapt(WsColors.brand600)),
       ApplicationStatus.rejected =>
-        const Icon(Icons.remove_rounded, size: 15, color: WsColors.n400),
+        Icon(Icons.remove_rounded, size: 15, color: context.adapt(WsColors.n400)),
       ApplicationStatus.underReview when a.endorsedBy != null =>
-        Text('Endorsed', style: WsText.small(WsColors.brand700).copyWith(fontSize: 11.5)),
+        Text('Endorsed', style: WsText.small(context.adapt(WsColors.brand700)).copyWith(fontSize: 11.5)),
       _ => null,
     };
     return Semantics(
@@ -460,8 +461,8 @@ class _QueueItemState extends State<_QueueItem> {
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
             decoration: BoxDecoration(
               color: widget.selected
-                  ? Colors.white
-                  : (_hover ? WsColors.n100 : Colors.transparent),
+                  ? context.adapt(Colors.white)
+                  : (_hover ? context.adapt(WsColors.n100) : Colors.transparent),
               borderRadius: BorderRadius.circular(WsRadius.control),
               boxShadow: widget.selected ? kWsSelectedShadow : null,
             ),
@@ -481,7 +482,7 @@ class _QueueItemState extends State<_QueueItem> {
                           widget.selected ? AppTextRole.bodyEmphasis : AppTextRole.body,
                           fontSize: 13,
                           height: 1.3,
-                          color: widget.selected ? WsColors.n950 : WsColors.n800,
+                          color: widget.selected ? context.adapt(WsColors.n950) : context.adapt(WsColors.n800),
                         ),
                       ),
                       if (widget.course.isNotEmpty)
@@ -489,7 +490,7 @@ class _QueueItemState extends State<_QueueItem> {
                           widget.course,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: WsText.small().copyWith(fontSize: 11.5),
+                          style: WsText.small(context.adapt(WsColors.n500)).copyWith(fontSize: 11.5),
                         ),
                     ],
                   ),
@@ -612,7 +613,7 @@ class _ApplicationBodyState extends ConsumerState<_ApplicationBody> {
                               AppTextRole.screenTitle,
                               fontSize: 24,
                               height: 1.2,
-                              color: WsColors.n950,
+                              color: context.adapt(WsColors.n950),
                             ),
                           ),
                         ),
@@ -624,15 +625,15 @@ class _ApplicationBodyState extends ConsumerState<_ApplicationBody> {
                           children: [
                             Text(
                               [?yearLabel, school].join(' · '),
-                              style: WsText.small().copyWith(fontSize: 13.5),
+                              style: WsText.small(context.adapt(WsColors.n500)).copyWith(fontSize: 13.5),
                             ),
                             if (location.isNotEmpty)
                               Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Icon(Icons.place_outlined, size: 14, color: WsColors.n400),
+                                  Icon(Icons.place_outlined, size: 14, color: context.adapt(WsColors.n400)),
                                   const SizedBox(width: 3),
-                                  Text(location, style: WsText.small().copyWith(fontSize: 13.5)),
+                                  Text(location, style: WsText.small(context.adapt(WsColors.n500)).copyWith(fontSize: 13.5)),
                                 ],
                               ),
                           ],
@@ -700,7 +701,7 @@ class _ApplicationBodyState extends ConsumerState<_ApplicationBody> {
                 const SizedBox(height: 16),
                 Container(
                   height: (MediaQuery.sizeOf(context).height * 0.85).clamp(420.0, 760.0),
-                  decoration: wsPanel(),
+                  decoration: wsPanel(context: context),
                   clipBehavior: Clip.antiAlias,
                   child: widget.inlinePanel,
                 ),
@@ -722,7 +723,7 @@ class _ApplicationBodyState extends ConsumerState<_ApplicationBody> {
                       Container(
                         padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
                         decoration: BoxDecoration(
-                          color: WsColors.n50,
+                          color: context.adapt(WsColors.n50),
                           borderRadius: BorderRadius.circular(WsRadius.panel),
                         ),
                         child: Text(
@@ -731,7 +732,7 @@ class _ApplicationBodyState extends ConsumerState<_ApplicationBody> {
                             AppTextRole.body,
                             fontSize: 15,
                             height: 1.7,
-                            color: WsColors.n800,
+                            color: context.adapt(WsColors.n800),
                           ),
                         ),
                       ),
@@ -791,13 +792,13 @@ class _BodyHead extends StatelessWidget {
               AppTextRole.sectionTitle,
               fontSize: 16,
               height: 1.3,
-              color: WsColors.n950,
+              color: context.adapt(WsColors.n950),
             ),
           ),
         ),
       ),
       if (meta != null)
-        ConstrainedBox(constraints: const BoxConstraints(maxWidth: 240), child: Text(meta!, textAlign: TextAlign.end, style: WsText.small(WsColors.n400))),
+        ConstrainedBox(constraints: const BoxConstraints(maxWidth: 240), child: Text(meta!, textAlign: TextAlign.end, style: WsText.small(context.adapt(WsColors.n400)))),
     ],
   );
 }
@@ -840,14 +841,14 @@ class _Eligibility extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           'What this program asks for, next to what the applicant declared. Declarations are self-reported until verified.',
-          style: WsText.small().copyWith(fontSize: 13),
+          style: WsText.small(context.adapt(WsColors.n500)).copyWith(fontSize: 13),
         ),
         const SizedBox(height: 12),
         if (rows.isEmpty)
           Container(
-            decoration: wsPanel(),
+            decoration: wsPanel(context: context),
             padding: const EdgeInsets.all(16),
-            child: Text('This program lists no specific criteria.', style: WsText.small().copyWith(fontSize: 13)),
+            child: Text('This program lists no specific criteria.', style: WsText.small(context.adapt(WsColors.n500)).copyWith(fontSize: 13)),
           )
         else
           WsList(
@@ -855,9 +856,9 @@ class _Eligibility extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: Row(
                 children: [
-                  Expanded(flex: 4, child: Text('Criterion', style: WsText.label())),
-                  Expanded(flex: 4, child: Text('Program asks for', style: WsText.label())),
-                  Expanded(flex: 4, child: Text('Applicant declared', style: WsText.label())),
+                  Expanded(flex: 4, child: Text('Criterion', style: WsText.label(context.adapt(WsColors.n500)))),
+                  Expanded(flex: 4, child: Text('Program asks for', style: WsText.label(context.adapt(WsColors.n500)))),
+                  Expanded(flex: 4, child: Text('Applicant declared', style: WsText.label(context.adapt(WsColors.n500)))),
                 ],
               ),
             ),
@@ -868,9 +869,9 @@ class _Eligibility extends StatelessWidget {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(flex: 4, child: Text(r.$1, style: WsText.rowTitle().copyWith(fontSize: 13))),
-                      Expanded(flex: 4, child: Text(r.$2, style: WsText.small(WsColors.n600).copyWith(fontSize: 13))),
-                      Expanded(flex: 4, child: Text(r.$3, style: WsText.tabular(WsText.small(WsColors.n900).copyWith(fontSize: 13)))),
+                      Expanded(flex: 4, child: Text(r.$1, style: WsText.rowTitle(context.adapt(WsColors.n900)).copyWith(fontSize: 13))),
+                      Expanded(flex: 4, child: Text(r.$2, style: WsText.small(context.adapt(WsColors.n600)).copyWith(fontSize: 13))),
+                      Expanded(flex: 4, child: Text(r.$3, style: WsText.tabular(WsText.small(context.adapt(WsColors.n900)).copyWith(fontSize: 13)))),
                     ],
                   ),
                 ),
@@ -918,7 +919,7 @@ class _Documents extends ConsumerWidget {
           ),
           data: (list) => list.isEmpty
               ? Container(
-                  decoration: wsPanel(),
+                  decoration: wsPanel(context: context),
                   child: const WsEmpty(
                     icon: Icons.description_outlined,
                     title: 'No documents on file',
@@ -955,15 +956,15 @@ class _DocTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: Colors.white,
+    color: context.adapt(Colors.white),
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(WsRadius.panel),
-      side: kWsHairline,
+      side: BorderSide(color: context.adapt(WsColors.n200)),
     ),
     clipBehavior: Clip.antiAlias,
     child: InkWell(
       onTap: onOpen,
-      hoverColor: WsColors.n50,
+      hoverColor: context.adapt(WsColors.n50),
       splashColor: Colors.transparent,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -972,28 +973,28 @@ class _DocTile extends StatelessWidget {
             Container(
               width: 32,
               height: 32,
-              decoration: BoxDecoration(color: WsColors.n100, borderRadius: BorderRadius.circular(8)),
-              child: const Icon(Icons.description_outlined, size: 16, color: WsColors.n500),
+              decoration: BoxDecoration(color: context.adapt(WsColors.n100), borderRadius: BorderRadius.circular(8)),
+              child: Icon(Icons.description_outlined, size: 16, color: context.adapt(WsColors.n500)),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(doc.humanType, maxLines: 1, overflow: TextOverflow.ellipsis, style: WsText.rowTitle().copyWith(fontSize: 13)),
+                  Text(doc.humanType, maxLines: 1, overflow: TextOverflow.ellipsis, style: WsText.rowTitle(context.adapt(WsColors.n900)).copyWith(fontSize: 13)),
                   Text(
                     '${doc.fileName} · ${wsShortDate(doc.uploadedAt)}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: WsText.small().copyWith(fontSize: 12),
+                    style: WsText.small(context.adapt(WsColors.n500)).copyWith(fontSize: 12),
                   ),
                 ],
               ),
             ),
             const SizedBox(width: 8),
-            const Tooltip(
+            Tooltip(
               message: 'Open document',
-              child: Icon(Icons.open_in_new_rounded, size: 15, color: WsColors.n400),
+              child: Icon(Icons.open_in_new_rounded, size: 15, color: context.adapt(WsColors.n400)),
             ),
           ],
         ),
@@ -1056,6 +1057,10 @@ class _ReviewPanelState extends ConsumerState<_ReviewPanel> {
       : null;
 
   Future<void> _submit(String action) async {
+    // Snapshot the palette: this body uses colors after awaits.
+    final palette = context.colors;
+    Color adaptNow(Color c) =>
+        palette.isDark ? scholarisDarkVariant(c) : c;
     if (_busy) return;
     final identity = ref.read(providerSubRoleProvider);
     final app = widget.app;
@@ -1113,10 +1118,10 @@ class _ReviewPanelState extends ConsumerState<_ReviewPanel> {
               child: Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: WsColors.n50,
+                  color: adaptNow(WsColors.n50),
                   borderRadius: BorderRadius.circular(WsRadius.control),
                 ),
-                child: Text(budgetImpact, style: WsText.small(WsColors.n800).copyWith(fontSize: 13)),
+                child: Text(budgetImpact, style: WsText.small(adaptNow(WsColors.n800)).copyWith(fontSize: 13)),
               ),
             ),
     );
@@ -1182,7 +1187,7 @@ class _ReviewPanelState extends ConsumerState<_ReviewPanel> {
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
             child: Container(
               padding: const EdgeInsets.all(3),
-              decoration: BoxDecoration(color: WsColors.n100, borderRadius: BorderRadius.circular(10)),
+              decoration: BoxDecoration(color: context.adapt(WsColors.n100), borderRadius: BorderRadius.circular(10)),
               child: Row(
                 children: [
                   Expanded(
@@ -1217,7 +1222,7 @@ class _ReviewPanelState extends ConsumerState<_ReviewPanel> {
         Expanded(child: content),
         Container(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 14),
-          decoration: const BoxDecoration(border: Border(top: kWsHairline)),
+          decoration: BoxDecoration(border: Border(top: BorderSide(color: context.adapt(WsColors.n200)))),
           child: SizedBox(
             height: 36,
             child: WsButton(
@@ -1247,15 +1252,15 @@ class _ReviewPanelState extends ConsumerState<_ReviewPanel> {
             children: [
               Row(
                 children: [
-                  Expanded(child: Text('Your evaluation', style: WsText.section())),
+                  Expanded(child: Text('Your evaluation', style: WsText.section(context.adapt(WsColors.n950)))),
                   Text(
                     '${_scores.length}/${_rubric.length} scored',
-                    style: WsText.tabular(WsText.small(WsColors.n400).copyWith(fontSize: 12)),
+                    style: WsText.tabular(WsText.small(context.adapt(WsColors.n400)).copyWith(fontSize: 12)),
                   ),
                 ],
               ),
               const SizedBox(height: 4),
-              Text('Score each criterion from 1 to 10.', style: WsText.small()),
+              Text('Score each criterion from 1 to 10.', style: WsText.small(context.adapt(WsColors.n500))),
               const SizedBox(height: 20),
               for (final c in _rubric) ...[
                 _Criterion(
@@ -1269,34 +1274,34 @@ class _ReviewPanelState extends ConsumerState<_ReviewPanel> {
               ],
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                decoration: BoxDecoration(color: WsColors.n50, borderRadius: BorderRadius.circular(WsRadius.panel)),
+                decoration: BoxDecoration(color: context.adapt(WsColors.n50), borderRadius: BorderRadius.circular(WsRadius.panel)),
                 child: Row(
                   children: [
-                    Expanded(child: Text('Weighted score', style: WsText.small(WsColors.n600).copyWith(fontSize: 13))),
+                    Expanded(child: Text('Weighted score', style: WsText.small(context.adapt(WsColors.n600)).copyWith(fontSize: 13))),
                     Text(
                       weighted == null ? '–' : weighted.toStringAsFixed(1),
-                      style: WsText.metric(weighted == null ? WsColors.n300 : WsColors.n950),
+                      style: WsText.metric(weighted == null ? context.adapt(WsColors.n300) : context.adapt(WsColors.n950)),
                     ),
-                    Text(' /10', style: WsText.small(WsColors.n400).copyWith(fontSize: 13)),
+                    Text(' /10', style: WsText.small(context.adapt(WsColors.n400)).copyWith(fontSize: 13)),
                   ],
                 ),
               ),
               const SizedBox(height: 22),
-              Text('Notes for the org admin', style: WsText.rowTitle()),
+              Text('Notes for the org admin', style: WsText.rowTitle(context.adapt(WsColors.n900))),
               const SizedBox(height: 8),
               TextField(
                 controller: _endorseNotes,
                 minLines: 4,
                 maxLines: 8,
-                style: WsText.body(WsColors.n900),
-                decoration: wsInputDecoration(hint: 'What stood out? Anything to verify before a decision?'),
+                style: WsText.body(context.adapt(WsColors.n900)),
+                decoration: wsInputDecoration(hint: 'What stood out? Anything to verify before a decision?', context: context),
               ),
             ],
           ),
         ),
         Container(
           padding: const EdgeInsets.fromLTRB(20, 14, 20, 12),
-          decoration: const BoxDecoration(border: Border(top: kWsHairline)),
+          decoration: BoxDecoration(border: Border(top: BorderSide(color: context.adapt(WsColors.n200)))),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -1314,7 +1319,7 @@ class _ReviewPanelState extends ConsumerState<_ReviewPanel> {
                     ? 'Submitting does not record a decision.'
                     : 'Still needed: ${missing.join(', ')}',
                 textAlign: TextAlign.center,
-                style: WsText.small(WsColors.n400).copyWith(fontSize: 12),
+                style: WsText.small(context.adapt(WsColors.n400)).copyWith(fontSize: 12),
               ),
             ],
           ),
@@ -1348,21 +1353,21 @@ class _ReviewPanelState extends ConsumerState<_ReviewPanel> {
         ] else ...[
           Row(
             children: [
-              const Icon(Icons.verified_outlined, size: 16, color: WsColors.brand700),
+              Icon(Icons.verified_outlined, size: 16, color: context.adapt(WsColors.brand700)),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
                   app.endorsedAt == null ? 'Endorsed' : 'Endorsed ${wsShortDate(app.endorsedAt!)}',
-                  style: WsText.label(WsColors.brand700).copyWith(fontSize: 13),
+                  style: WsText.label(context.adapt(WsColors.brand700)).copyWith(fontSize: 13),
                 ),
               ),
               if (composite != null)
-                Text(composite.toStringAsFixed(1), style: WsText.tabular(WsText.rowTitle(WsColors.n950))),
-              if (composite != null) Text(' /10', style: WsText.small(WsColors.n400)),
+                Text(composite.toStringAsFixed(1), style: WsText.tabular(WsText.rowTitle(context.adapt(WsColors.n950)))),
+              if (composite != null) Text(' /10', style: WsText.small(context.adapt(WsColors.n400))),
             ],
           ),
           const SizedBox(height: 16),
-          Text('Rubric scores', style: WsText.rowTitle()),
+          Text('Rubric scores', style: WsText.rowTitle(context.adapt(WsColors.n900))),
           const SizedBox(height: 8),
           WsList(
             children: [
@@ -1371,11 +1376,11 @@ class _ReviewPanelState extends ConsumerState<_ReviewPanel> {
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                   child: Row(
                     children: [
-                      Expanded(child: Text(c.$2, style: WsText.small(WsColors.n700).copyWith(fontSize: 13))),
-                      Text('${(c.$4 * 100).round()}%  ', style: WsText.small(WsColors.n400).copyWith(fontSize: 12)),
+                      Expanded(child: Text(c.$2, style: WsText.small(context.adapt(WsColors.n700)).copyWith(fontSize: 13))),
+                      Text('${(c.$4 * 100).round()}%  ', style: WsText.small(context.adapt(WsColors.n400)).copyWith(fontSize: 12)),
                       Text(
                         score(c.$1)?.toStringAsFixed(1) ?? '—',
-                        style: WsText.tabular(WsText.label(WsColors.n900).copyWith(fontSize: 13)),
+                        style: WsText.tabular(WsText.label(context.adapt(WsColors.n900)).copyWith(fontSize: 13)),
                       ),
                     ],
                   ),
@@ -1384,14 +1389,14 @@ class _ReviewPanelState extends ConsumerState<_ReviewPanel> {
           ),
           if (notes != null && notes.isNotEmpty) ...[
             const SizedBox(height: 16),
-            Text('Evaluator notes', style: WsText.rowTitle()),
+            Text('Evaluator notes', style: WsText.rowTitle(context.adapt(WsColors.n900))),
             const SizedBox(height: 6),
-            Text(notes, style: WsText.body()),
+            Text(notes, style: WsText.body(context.adapt(WsColors.n700))),
           ],
           const SizedBox(height: 16),
           Text(
             'Endorsements are recommendations. Only an org admin can approve or decline.',
-            style: WsText.small(WsColors.n400).copyWith(fontSize: 12),
+            style: WsText.small(context.adapt(WsColors.n400)).copyWith(fontSize: 12),
           ),
         ],
       ],
@@ -1425,7 +1430,7 @@ class _ReviewPanelState extends ConsumerState<_ReviewPanel> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: approved ? WsColors.brand50 : WsColors.n50,
+              color: approved ? context.adapt(WsColors.brand50) : context.adapt(WsColors.n50),
               borderRadius: BorderRadius.circular(WsRadius.panel),
             ),
             child: Column(
@@ -1436,7 +1441,7 @@ class _ReviewPanelState extends ConsumerState<_ReviewPanel> {
                     Icon(
                       approved ? Icons.check_circle_outline_rounded : Icons.do_not_disturb_on_outlined,
                       size: 16,
-                      color: approved ? WsColors.brand700 : WsColors.n700,
+                      color: approved ? context.adapt(WsColors.brand700) : context.adapt(WsColors.n700),
                     ),
                     const SizedBox(width: 6),
                     Expanded(
@@ -1448,14 +1453,14 @@ class _ReviewPanelState extends ConsumerState<_ReviewPanel> {
                           ApplicationStatus.withdrawn => 'Withdrawn by the student',
                           _ => individual ? 'Declined' : 'Not selected',
                         },
-                        style: WsText.rowTitle(approved ? WsColors.brand700 : WsColors.n800).copyWith(fontSize: 14),
+                        style: WsText.rowTitle(approved ? context.adapt(WsColors.brand700) : context.adapt(WsColors.n800)).copyWith(fontSize: 14),
                       ),
                     ),
                   ],
                 ),
                 if (app.decidedAt != null) ...[
                   const SizedBox(height: 4),
-                  Text('Recorded ${wsShortDate(app.decidedAt!)}', style: WsText.small(WsColors.n600)),
+                  Text('Recorded ${wsShortDate(app.decidedAt!)}', style: WsText.small(context.adapt(WsColors.n600))),
                 ],
               ],
             ),
@@ -1464,7 +1469,7 @@ class _ReviewPanelState extends ConsumerState<_ReviewPanel> {
             const SizedBox(height: 12),
             Text(
               'Approval does not mean money has been sent. Track disbursements under Funding.',
-              style: WsText.small(WsColors.n400).copyWith(fontSize: 12),
+              style: WsText.small(context.adapt(WsColors.n400)).copyWith(fontSize: 12),
             ),
           ],
         ],
@@ -1497,13 +1502,13 @@ class _ReviewPanelState extends ConsumerState<_ReviewPanel> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
             children: [
-              Text('Record a decision', style: WsText.section()),
+              Text('Record a decision', style: WsText.section(context.adapt(WsColors.n950))),
               const SizedBox(height: 4),
               Text(
                 individual
                     ? 'Approving commits this program’s award amount. It does not send money.'
                     : 'Evaluators have finished. Only an org admin can approve or decline.',
-                style: WsText.small(),
+                style: WsText.small(context.adapt(WsColors.n500)),
               ),
               const SizedBox(height: 16),
               Row(
@@ -1530,23 +1535,23 @@ class _ReviewPanelState extends ConsumerState<_ReviewPanel> {
                 ],
               ),
               const SizedBox(height: 20),
-              Text('Decision note', style: WsText.rowTitle()),
+              Text('Decision note', style: WsText.rowTitle(context.adapt(WsColors.n900))),
               const SizedBox(height: 2),
-              Text('Optional. Saved with the decision record.', style: WsText.small(WsColors.n400).copyWith(fontSize: 12)),
+              Text('Optional. Saved with the decision record.', style: WsText.small(context.adapt(WsColors.n400)).copyWith(fontSize: 12)),
               const SizedBox(height: 8),
               TextField(
                 controller: _decisionNotes,
                 minLines: 3,
                 maxLines: 6,
-                style: WsText.body(WsColors.n900),
-                decoration: wsInputDecoration(hint: 'Reason or context for this decision'),
+                style: WsText.body(context.adapt(WsColors.n900)),
+                decoration: wsInputDecoration(hint: 'Reason or context for this decision', context: context),
               ),
             ],
           ),
         ),
         Container(
           padding: const EdgeInsets.fromLTRB(20, 14, 20, 12),
-          decoration: const BoxDecoration(border: Border(top: kWsHairline)),
+          decoration: BoxDecoration(border: Border(top: BorderSide(color: context.adapt(WsColors.n200)))),
           child: SizedBox(
             height: 36,
             child: WsButton(
@@ -1589,30 +1594,30 @@ class _PanelTab extends StatelessWidget {
     selected: selected,
     button: true,
     child: Material(
-      color: selected ? Colors.white : Colors.transparent,
+      color: selected ? context.adapt(Colors.white) : Colors.transparent,
       borderRadius: BorderRadius.circular(7),
       elevation: 0,
       child: InkWell(
         borderRadius: BorderRadius.circular(7),
         onTap: onTap,
-        hoverColor: Colors.white.withValues(alpha: 0.6),
+        hoverColor: context.adapt(Colors.white).withValues(alpha: 0.6),
         splashColor: Colors.transparent,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: selected
-              ? BoxDecoration(borderRadius: BorderRadius.circular(7), boxShadow: kWsSelectedShadow, color: Colors.white)
+              ? BoxDecoration(borderRadius: BorderRadius.circular(7), boxShadow: kWsSelectedShadow, color: context.adapt(Colors.white))
               : null,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  Flexible(child: Text(label, style: WsText.label(selected ? WsColors.n950 : WsColors.n600).copyWith(fontSize: 13))),
-                  if (dot) ...[const SizedBox(width: 6), const WsDot(color: WsColors.brand500)],
-                  if (locked) ...[const SizedBox(width: 6), const Icon(Icons.lock_outline_rounded, size: 12, color: WsColors.n400)],
+                  Flexible(child: Text(label, style: WsText.label(selected ? context.adapt(WsColors.n950) : context.adapt(WsColors.n600)).copyWith(fontSize: 13))),
+                  if (dot) ...[const SizedBox(width: 6), WsDot(color: context.adapt(WsColors.brand500))],
+                  if (locked) ...[const SizedBox(width: 6), Icon(Icons.lock_outline_rounded, size: 12, color: context.adapt(WsColors.n400))],
                 ],
               ),
-              Text(meta, style: WsText.small().copyWith(fontSize: 11.5)),
+              Text(meta, style: WsText.small(context.adapt(WsColors.n500)).copyWith(fontSize: 11.5)),
             ],
           ),
         ),
@@ -1641,11 +1646,11 @@ class _Criterion extends StatelessWidget {
     children: [
       Row(
         children: [
-          Expanded(child: Text(label, style: WsText.rowTitle())),
-          Text('${(weight * 100).round()}%', style: WsText.tabular(WsText.small(WsColors.n400).copyWith(fontSize: 12))),
+          Expanded(child: Text(label, style: WsText.rowTitle(context.adapt(WsColors.n900)))),
+          Text('${(weight * 100).round()}%', style: WsText.tabular(WsText.small(context.adapt(WsColors.n400)).copyWith(fontSize: 12))),
         ],
       ),
-      Text(hint, style: WsText.small().copyWith(fontSize: 12)),
+      Text(hint, style: WsText.small(context.adapt(WsColors.n500)).copyWith(fontSize: 12)),
       const SizedBox(height: 10),
       Semantics(
         label: '$label score',
@@ -1684,10 +1689,10 @@ class _ScoreButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (bg, border, fg) = selected
-        ? (WsColors.brand600, WsColors.brand600, Colors.white)
+        ? (context.adapt(WsColors.brand600), context.adapt(WsColors.brand600), context.adapt(Colors.white))
         : below
-        ? (WsColors.brand50, WsColors.brand100, WsColors.brand700)
-        : (Colors.white, WsColors.n200, WsColors.n600);
+        ? (context.adapt(WsColors.brand50), context.adapt(WsColors.brand100), context.adapt(WsColors.brand700))
+        : (context.adapt(Colors.white), context.adapt(WsColors.n200), context.adapt(WsColors.n600));
     return Semantics(
       inMutuallyExclusiveGroup: true,
       checked: selected,
@@ -1701,7 +1706,7 @@ class _ScoreButton extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
-          hoverColor: selected ? Colors.transparent : WsColors.n50,
+          hoverColor: selected ? Colors.transparent : context.adapt(WsColors.n50),
           splashColor: Colors.transparent,
           child: SizedBox(
             height: 32,
@@ -1739,25 +1744,25 @@ class _ChoiceCard extends StatelessWidget {
     inMutuallyExclusiveGroup: true,
     checked: selected,
     child: Material(
-      color: Colors.white,
+      color: context.adapt(Colors.white),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(WsRadius.control),
-        side: BorderSide(color: selected ? WsColors.n900 : WsColors.n200, width: selected ? 1.5 : 1),
+        side: BorderSide(color: selected ? context.adapt(WsColors.n900) : context.adapt(WsColors.n200), width: selected ? 1.5 : 1),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        hoverColor: WsColors.n50,
+        hoverColor: context.adapt(WsColors.n50),
         splashColor: Colors.transparent,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(icon, size: 16, color: selected ? WsColors.n900 : WsColors.n400),
+              Icon(icon, size: 16, color: selected ? context.adapt(WsColors.n900) : context.adapt(WsColors.n400)),
               const SizedBox(height: 6),
-              Text(label, style: WsText.label(WsColors.n900).copyWith(fontSize: 13)),
-              Text(caption, maxLines: 1, overflow: TextOverflow.ellipsis, style: WsText.small().copyWith(fontSize: 11.5)),
+              Text(label, style: WsText.label(context.adapt(WsColors.n900)).copyWith(fontSize: 13)),
+              Text(caption, maxLines: 1, overflow: TextOverflow.ellipsis, style: WsText.small(context.adapt(WsColors.n500)).copyWith(fontSize: 11.5)),
             ],
           ),
         ),
@@ -1784,15 +1789,15 @@ class _PanelNotice extends StatelessWidget {
       Container(
         width: 40,
         height: 40,
-        decoration: const BoxDecoration(color: WsColors.n100, shape: BoxShape.circle),
-        child: Icon(icon, size: 17, color: WsColors.n500),
+        decoration: BoxDecoration(color: context.adapt(WsColors.n100), shape: BoxShape.circle),
+        child: Icon(icon, size: 17, color: context.adapt(WsColors.n500)),
       ),
       const SizedBox(height: 12),
-      Text(title, textAlign: TextAlign.center, style: WsText.rowTitle().copyWith(fontSize: 14)),
+      Text(title, textAlign: TextAlign.center, style: WsText.rowTitle(context.adapt(WsColors.n900)).copyWith(fontSize: 14)),
       const SizedBox(height: 4),
       ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 280),
-        child: Text(message, textAlign: TextAlign.center, style: WsText.small()),
+        child: Text(message, textAlign: TextAlign.center, style: WsText.small(context.adapt(WsColors.n500))),
       ),
       if (footer != null) ...[const SizedBox(height: 16), footer!],
     ],

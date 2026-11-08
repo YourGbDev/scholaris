@@ -9,6 +9,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'scholaris_colors.dart';
 import 'package:flutter/physics.dart';
 
 // --- 5.1 Durations -----------------------------------------------------------
@@ -827,7 +828,7 @@ class _SkeletonBandState extends State<SkeletonBand>
           width: widget.width,
           height: widget.height,
           decoration: BoxDecoration(
-            color: widget.color.withValues(alpha: _pulse.value),
+            color: context.adapt(widget.color).withValues(alpha: _pulse.value),
             borderRadius: BorderRadius.circular(widget.borderRadius),
           ),
         );
@@ -861,7 +862,9 @@ void showScholarisToast(
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
-            color: isError ? const Color(0xFFBA1A1A) : const Color(0xFF161C27),
+            color: context.adapt(
+              isError ? const Color(0xFFBA1A1A) : const Color(0xFF161C27),
+            ),
             borderRadius: BorderRadius.circular(12),
             boxShadow: [
               BoxShadow(
@@ -875,7 +878,7 @@ void showScholarisToast(
             mainAxisSize: MainAxisSize.min,
             children: [
               if (icon != null) ...[
-                Icon(icon, size: 18, color: Colors.white),
+                Icon(icon, size: 18, color: context.adapt(Colors.white)),
                 const SizedBox(width: 8),
               ],
               Flexible(
@@ -885,7 +888,7 @@ void showScholarisToast(
                     AppTextRole.body,
                     fontSize: 13.5,
                     letterSpacing: -.1,
-                    color: Colors.white,
+                    color: context.adapt(Colors.white),
                   ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -1397,7 +1400,7 @@ class _AppleSpringSheetContainerState
     }
     if (widget.route.backgroundColor != null || widget.route.shape != null) {
       content = Material(
-        color: widget.route.backgroundColor ?? Colors.white,
+        color: widget.route.backgroundColor ?? context.adapt(Colors.white),
         shape:
             widget.route.shape ??
             const RoundedRectangleBorder(
@@ -1528,7 +1531,7 @@ class LiquidGlass extends StatelessWidget {
       Widget simpleContent = Container(
         padding: padding,
         decoration: BoxDecoration(
-          color: tintColor.withValues(alpha: math.min(1.0, tintOpacity + 0.1)),
+          color: context.adapt(tintColor).withValues(alpha: math.min(1.0, tintOpacity + 0.1)),
           borderRadius: BorderRadius.circular(borderRadius),
           border:
               border ??
@@ -1554,7 +1557,7 @@ class LiquidGlass extends StatelessWidget {
             Container(
               padding: padding,
               decoration: BoxDecoration(
-                color: tintColor.withValues(alpha: tintOpacity),
+                color: context.adapt(tintColor).withValues(alpha: tintOpacity),
                 borderRadius: BorderRadius.circular(borderRadius),
                 border:
                     border ??

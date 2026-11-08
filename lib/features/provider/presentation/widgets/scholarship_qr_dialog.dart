@@ -3,6 +3,7 @@
 // Provider modal dialog generating and displaying a shareable QR code for a published
 // scholarship using the canonical `scholaris://scholarships/{id}` URI scheme.
 
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:scholaris/shared/theme/app_typography.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -48,7 +49,7 @@ class _ScholarshipQrDialogState extends State<_ScholarshipQrDialog> {
     final s = widget.scholarship;
 
     return Dialog(
-      backgroundColor: Colors.white,
+      backgroundColor: context.adapt(Colors.white),
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       child: ConstrainedBox(
@@ -71,7 +72,7 @@ class _ScholarshipQrDialogState extends State<_ScholarshipQrDialog> {
                           style: AppTypography.style(
                             AppTextRole.cardTitle,
                             fontSize: 18,
-                            color: const Color(0xFF161C27),
+                            color: context.adapt(Color(0xFF161C27)),
                             height: 1.4,
                             letterSpacing: 0,
                           ),
@@ -84,7 +85,7 @@ class _ScholarshipQrDialogState extends State<_ScholarshipQrDialog> {
                           style: AppTypography.style(
                             AppTextRole.subtitle,
                             fontSize: 12.5,
-                            color: const Color(0xFF707971),
+                            color: context.adapt(Color(0xFF707971)),
                             height: 1.4,
                             letterSpacing: 0,
                           ),
@@ -104,21 +105,21 @@ class _ScholarshipQrDialogState extends State<_ScholarshipQrDialog> {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF9F9FF),
+                  color: context.adapt(Color(0xFFF9F9FF)),
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFFE2E8F3)),
+                  border: Border.all(color: context.adapt(Color(0xFFE2E8F3))),
                 ),
                 child: QrImageView(
                   data: _qrPayload,
                   version: QrVersions.auto,
                   size: 200,
-                  eyeStyle: const QrEyeStyle(
+                  eyeStyle: QrEyeStyle(
                     eyeShape: QrEyeShape.square,
-                    color: Color(0xFF0F4D2E),
+                    color: context.adapt(Color(0xFF0F4D2E)),
                   ),
-                  dataModuleStyle: const QrDataModuleStyle(
+                  dataModuleStyle: QrDataModuleStyle(
                     dataModuleShape: QrDataModuleShape.square,
-                    color: Color(0xFF00351C),
+                    color: context.adapt(Color(0xFF00351C)),
                   ),
                 ),
               ),
@@ -131,7 +132,7 @@ class _ScholarshipQrDialogState extends State<_ScholarshipQrDialog> {
                   vertical: 6,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF6F6F6),
+                  color: context.adapt(Color(0xFFF6F6F6)),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Row(
@@ -144,7 +145,7 @@ class _ScholarshipQrDialogState extends State<_ScholarshipQrDialog> {
                         style: AppTypography.style(
                           AppTextRole.caption,
                           fontSize: 11,
-                          color: const Color(0xFF404942),
+                          color: context.adapt(Color(0xFF404942)),
                           height: 1.4,
                           letterSpacing: 0,
                         ),
@@ -174,8 +175,8 @@ class _ScholarshipQrDialogState extends State<_ScholarshipQrDialog> {
                                     : Icons.copy_rounded,
                                 size: 14,
                                 color: _copied
-                                    ? const Color(0xFF0F4D2E)
-                                    : const Color(0xFF0058BC),
+                                    ? context.adapt(Color(0xFF0F4D2E))
+                                    : context.adapt(Color(0xFF0058BC)),
                               ),
                               const SizedBox(width: 4),
                               Text(
@@ -184,8 +185,8 @@ class _ScholarshipQrDialogState extends State<_ScholarshipQrDialog> {
                                   AppTextRole.button,
                                   fontSize: 11.5,
                                   color: _copied
-                                      ? const Color(0xFF0F4D2E)
-                                      : const Color(0xFF0058BC),
+                                      ? context.adapt(Color(0xFF0F4D2E))
+                                      : context.adapt(Color(0xFF0058BC)),
                                   height: 1.4,
                                   letterSpacing: 0,
                                 ),
@@ -206,7 +207,7 @@ class _ScholarshipQrDialogState extends State<_ScholarshipQrDialog> {
                 style: AppTypography.style(
                   AppTextRole.caption,
                   fontSize: 12,
-                  color: const Color(0xFF707971),
+                  color: context.adapt(Color(0xFF707971)),
                   height: 1.4,
                   letterSpacing: 0,
                 ),
@@ -219,8 +220,8 @@ class _ScholarshipQrDialogState extends State<_ScholarshipQrDialog> {
                 child: PressableScale(
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF0F4D2E),
-                      foregroundColor: Colors.white,
+                      backgroundColor: context.adapt(Color(0xFF0F4D2E)),
+                      foregroundColor: context.adapt(Colors.white),
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),

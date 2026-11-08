@@ -37,7 +37,7 @@ class ProfileTabScreen extends ConsumerWidget {
     final profileAsync = ref.watch(currentProfileProvider);
 
     return Scaffold(
-      backgroundColor: kStudentCanvas,
+      backgroundColor: context.colors.canvas,
       body: SafeArea(
         bottom: false,
         child: ResponsiveContainer(
@@ -176,7 +176,7 @@ class ProfileTabScreen extends ConsumerWidget {
         IconButton(
           tooltip: 'Notifications',
           icon: const Icon(Icons.notifications_none_rounded, size: 20),
-          color: kTextSecondary,
+          color: context.colors.textSecondary,
           constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
           onPressed: () => showStudentNotificationsSheet(context),
         ),
@@ -216,7 +216,7 @@ class ProfileTabScreen extends ConsumerWidget {
                   style: AppTypography.style(
                     AppTextRole.screenTitle,
                     fontSize: 20,
-                    color: kOnSurface,
+                    color: context.colors.onSurface,
                     height: 1.25,
                     letterSpacing: -0.3,
                   ),
@@ -227,7 +227,7 @@ class ProfileTabScreen extends ConsumerWidget {
                   style: AppTypography.style(
                     AppTextRole.caption,
                     fontSize: 12,
-                    color: kOnSurfaceVariant,
+                    color: context.adapt(kOnSurfaceVariant),
                     height: 1.4,
                     letterSpacing: 0,
                   ),
@@ -254,7 +254,7 @@ class ProfileTabScreen extends ConsumerWidget {
           style: AppTypography.style(
             AppTextRole.cardTitle,
             fontSize: 17,
-            color: kOnSurface,
+            color: context.colors.onSurface,
             height: 1.25,
             letterSpacing: -0.15,
           ),
@@ -267,7 +267,7 @@ class ProfileTabScreen extends ConsumerWidget {
           style: AppTypography.style(
             AppTextRole.subtitle,
             fontSize: 13,
-            color: kOnSurfaceVariant,
+            color: context.adapt(kOnSurfaceVariant),
             height: 1.4,
             letterSpacing: 0,
           ),
@@ -278,7 +278,7 @@ class ProfileTabScreen extends ConsumerWidget {
           style: AppTypography.style(
             AppTextRole.subtitle,
             fontSize: 12,
-            color: kTextSecondary,
+            color: context.colors.textSecondary,
             height: 1.4,
             letterSpacing: 0,
           ),
@@ -287,7 +287,7 @@ class ProfileTabScreen extends ConsumerWidget {
     );
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: kSoftCardDecoration,
+      decoration: context.colors.cardDecoration,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -339,7 +339,7 @@ class ProfileTabScreen extends ConsumerWidget {
             style: AppTypography.style(
               AppTextRole.sectionTitle,
               fontSize: 17,
-              color: kOnSurface,
+              color: context.colors.onSurface,
               height: 1.4,
               letterSpacing: 0,
             ),
@@ -380,12 +380,12 @@ class ProfileTabScreen extends ConsumerWidget {
   }
 
   Widget _buildAcademicCard(BuildContext context, StudentProfile profile) {
-    return _buildDetailsCard(
+    return _buildDetailsCard(context, 
       title: 'Academic information',
       icon: Icons.school_outlined,
       onEdit: () => context.go('/profile-setup/academic'),
       children: [
-        _buildGridItem(
+        _buildGridItem(context, 
           label: 'Reported grade',
           value: profile.gpa > 0
               ? profile.gpa.toStringAsFixed(2)
@@ -394,21 +394,21 @@ class ProfileTabScreen extends ConsumerWidget {
               ? gradingScaleLabel(profile.gpaScale)
               : '',
         ),
-        _buildGridItem(
+        _buildGridItem(context, 
           label: 'Course / degree program',
           value: profile.course.trim().isNotEmpty
               ? profile.course
               : 'Not provided',
           subtitle: '',
         ),
-        _buildGridItem(
+        _buildGridItem(context, 
           label: 'Year level',
           value: profile.yearLevel > 0
               ? '${profile.yearLevel}${_ordinal(profile.yearLevel)} Year'
               : 'Not provided',
           subtitle: '',
         ),
-        _buildGridItem(
+        _buildGridItem(context, 
           label: 'School or university',
           value: profile.school?.trim().isNotEmpty == true
               ? profile.school!
@@ -424,17 +424,17 @@ class ProfileTabScreen extends ConsumerWidget {
       profile.cityMunicipality,
       profile.province,
     ].whereType<String>().where((value) => value.trim().isNotEmpty).join(', ');
-    return _buildDetailsCard(
+    return _buildDetailsCard(context, 
       title: 'Location & residency',
       icon: Icons.location_on_outlined,
       onEdit: () => context.go('/profile-setup/financial'),
       children: [
-        _buildGridItem(
+        _buildGridItem(context, 
           label: 'City / municipality & province',
           value: address.isNotEmpty ? address : 'Not added (optional)',
           subtitle: '',
         ),
-        _buildGridItem(
+        _buildGridItem(context, 
           label: 'Region',
           value: profile.region.trim().isNotEmpty
               ? profile.region
@@ -450,17 +450,17 @@ class ProfileTabScreen extends ConsumerWidget {
       if (profile.isIndigenous) 'Indigenous Peoples (IP)',
       if (profile.hasDisability) 'Person with Disability (PWD)',
     ].join(', ');
-    return _buildDetailsCard(
+    return _buildDetailsCard(context, 
       title: 'Financial background',
       icon: Icons.account_balance_outlined,
       onEdit: () => context.go('/profile-setup/financial'),
       children: [
-        _buildGridItem(
+        _buildGridItem(context, 
           label: 'Monthly family income',
           value: _incomeLabel(profile),
           subtitle: 'Scholarship requirements vary by program.',
         ),
-        _buildGridItem(
+        _buildGridItem(context, 
           label: 'Self-declared demographic details',
           value: demographics.isNotEmpty
               ? demographics
@@ -471,7 +471,7 @@ class ProfileTabScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildDetailsCard({
+  Widget _buildDetailsCard(BuildContext context, {
     required String title,
     required IconData icon,
     required VoidCallback onEdit,
@@ -479,13 +479,13 @@ class ProfileTabScreen extends ConsumerWidget {
   }) {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: kSoftCardDecoration,
+      decoration: context.colors.cardDecoration,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(icon, size: 20, color: kTextSecondary),
+              Icon(icon, size: 20, color: context.colors.textSecondary),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
@@ -493,14 +493,14 @@ class ProfileTabScreen extends ConsumerWidget {
                   style: AppTypography.style(
                     AppTextRole.cardTitle,
                     fontSize: 15,
-                    color: kOnSurface,
+                    color: context.colors.onSurface,
                     height: 1.4,
                     letterSpacing: 0,
                   ),
                 ),
               ),
               const SizedBox(width: 8),
-              _buildEditBadge(onTap: onEdit),
+              _buildEditBadge(context, onTap: onEdit),
             ],
           ),
           const SizedBox(height: 8),
@@ -523,7 +523,7 @@ class ProfileTabScreen extends ConsumerWidget {
               style: AppTypography.style(
                 AppTextRole.sectionTitle,
                 fontSize: 17,
-                color: kOnSurface,
+                color: context.colors.onSurface,
                 height: 1.25,
                 letterSpacing: -0.15,
               ),
@@ -532,29 +532,29 @@ class ProfileTabScreen extends ConsumerWidget {
         ),
         const SizedBox(height: 12),
 
-        _buildComingSoonRow(
+        _buildComingSoonRow(context, 
           Icons.card_membership_outlined,
           'Scholaris Passport',
         ),
         const SizedBox(height: 12),
-        _buildComingSoonRow(Icons.sync_rounded, 'University transcript sync'),
+        _buildComingSoonRow(context, Icons.sync_rounded, 'University transcript sync'),
       ],
     );
   }
 
-  Widget _buildComingSoonRow(IconData icon, String title) {
+  Widget _buildComingSoonRow(BuildContext context, IconData icon, String title) {
     return Semantics(
       enabled: false,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         // Quiet inset row, not a full content card.
         decoration: BoxDecoration(
-          color: kStudentSurfaceSubtle,
+          color: context.colors.surfaceSubtle,
           borderRadius: BorderRadius.circular(kRadiusInput),
         ),
         child: Row(
           children: [
-            Icon(icon, size: 20, color: kTextSecondary),
+            Icon(icon, size: 20, color: context.colors.textSecondary),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -565,7 +565,7 @@ class ProfileTabScreen extends ConsumerWidget {
                     style: AppTypography.style(
                       AppTextRole.cardTitle,
                       fontSize: 13,
-                      color: kTextSecondary,
+                      color: context.colors.textSecondary,
                       height: 1.4,
                       letterSpacing: 0,
                     ),
@@ -576,7 +576,7 @@ class ProfileTabScreen extends ConsumerWidget {
                     style: AppTypography.style(
                       AppTextRole.badge,
                       fontSize: 12,
-                      color: kTextSecondary,
+                      color: context.colors.textSecondary,
                       height: 1.4,
                       letterSpacing: 0,
                     ),
@@ -603,7 +603,7 @@ class ProfileTabScreen extends ConsumerWidget {
               style: AppTypography.style(
                 AppTextRole.sectionTitle,
                 fontSize: 17,
-                color: kOnSurface,
+                color: context.colors.onSurface,
                 height: 1.25,
                 letterSpacing: -0.15,
               ),
@@ -663,8 +663,8 @@ class ProfileTabScreen extends ConsumerWidget {
                 ),
               ),
               style: OutlinedButton.styleFrom(
-                foregroundColor: kPrimary,
-                side: const BorderSide(color: kPrimary, width: 1.5),
+                foregroundColor: context.colors.brand,
+                side: BorderSide(color: context.colors.brand, width: 1.5),
                 minimumSize: const Size.fromHeight(48),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
@@ -699,7 +699,7 @@ class ProfileTabScreen extends ConsumerWidget {
                 ),
               ),
               style: TextButton.styleFrom(
-                foregroundColor: kTextSecondary,
+                foregroundColor: context.colors.textSecondary,
                 minimumSize: const Size(44, 44),
                 padding: const EdgeInsets.symmetric(horizontal: 16),
               ),
@@ -710,7 +710,7 @@ class ProfileTabScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildGridItem({
+  Widget _buildGridItem(BuildContext context, {
     required String label,
     required String value,
     required String subtitle,
@@ -729,7 +729,7 @@ class ProfileTabScreen extends ConsumerWidget {
             style: AppTypography.style(
               AppTextRole.label,
               fontSize: 12,
-              color: kTextSecondary,
+              color: context.colors.textSecondary,
               height: 1.4,
               letterSpacing: 0,
             ),
@@ -740,7 +740,7 @@ class ProfileTabScreen extends ConsumerWidget {
             style: AppTypography.style(
               AppTextRole.bodyEmphasis,
               fontSize: 15,
-              color: kOnSurface,
+              color: context.colors.onSurface,
               height: 1.25,
               letterSpacing: 0,
             ),
@@ -752,7 +752,7 @@ class ProfileTabScreen extends ConsumerWidget {
               style: AppTypography.style(
                 AppTextRole.subtitle,
                 fontSize: 12,
-                color: kTextSecondary,
+                color: context.colors.textSecondary,
                 height: 1.45,
                 letterSpacing: 0,
               ),
@@ -762,7 +762,7 @@ class ProfileTabScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildEditBadge({required VoidCallback onTap}) {
+  Widget _buildEditBadge(BuildContext context, {required VoidCallback onTap}) {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(14),
@@ -771,16 +771,16 @@ class ProfileTabScreen extends ConsumerWidget {
         alignment: Alignment.center,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          color: kStudentSurfaceSubtle,
+          color: context.colors.surfaceSubtle,
           borderRadius: BorderRadius.circular(14),
-          border: kCardBorderCrisp,
+          border: Border.fromBorderSide(context.colors.hairline),
         ),
         child: Text(
           'Edit',
           style: AppTypography.style(
             AppTextRole.button,
             fontSize: 13,
-            color: kPrimary,
+            color: context.colors.brand,
             height: 1.25,
             letterSpacing: 0,
           ),
@@ -798,13 +798,13 @@ class ProfileTabScreen extends ConsumerWidget {
   }) {
     return PressableScale(
       child: Material(
-        color: Colors.white,
+        color: context.adapt(Colors.white),
         borderRadius: BorderRadius.circular(kRadiusCard),
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(kRadiusCard),
           child: Container(
-            decoration: kSoftCardDecoration,
+            decoration: context.colors.cardDecoration,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Row(
               children: [
@@ -812,10 +812,10 @@ class ProfileTabScreen extends ConsumerWidget {
                   width: 36,
                   height: 36,
                   decoration: BoxDecoration(
-                    color: kStudentSurfaceSubtle,
+                    color: context.colors.surfaceSubtle,
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: Icon(icon, size: 18, color: kPrimary),
+                  child: Icon(icon, size: 18, color: context.colors.brand),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -827,7 +827,7 @@ class ProfileTabScreen extends ConsumerWidget {
                         style: AppTypography.style(
                           AppTextRole.navigation,
                           fontSize: 13,
-                          color: kTextPrimary,
+                          color: context.colors.textPrimary,
                           height: 1.25,
                           letterSpacing: 0,
                         ),
@@ -838,7 +838,7 @@ class ProfileTabScreen extends ConsumerWidget {
                         style: AppTypography.style(
                           AppTextRole.subtitle,
                           fontSize: 12,
-                          color: kTextSecondary,
+                          color: context.colors.textSecondary,
                           height: 1.4,
                           letterSpacing: 0,
                         ),
@@ -846,9 +846,9 @@ class ProfileTabScreen extends ConsumerWidget {
                     ],
                   ),
                 ),
-                const Icon(
+                Icon(
                   Icons.chevron_right_rounded,
-                  color: kTextSecondary,
+                  color: context.colors.textSecondary,
                   size: 20,
                 ),
               ],
@@ -895,7 +895,7 @@ class _ProfileMilestoneCard extends StatelessWidget {
           onTap: () => showMatchingPowerSheet(context, profile),
           child: Container(
             padding: const EdgeInsets.all(16),
-            decoration: kSoftCardDecoration,
+            decoration: context.colors.cardDecoration,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -908,7 +908,7 @@ class _ProfileMilestoneCard extends StatelessWidget {
                       style: AppTypography.style(
                         AppTextRole.sectionTitle,
                         fontSize: 15,
-                        color: kOnSurface,
+                        color: context.colors.onSurface,
                         height: 1.4,
                         letterSpacing: 0,
                       ),
@@ -919,7 +919,7 @@ class _ProfileMilestoneCard extends StatelessWidget {
                       style: AppTypography.style(
                         AppTextRole.metric,
                         fontSize: 15,
-                        color: kPrimary,
+                        color: context.colors.brand,
                         height: 1.4,
                         letterSpacing: 0,
                       ),
@@ -932,8 +932,8 @@ class _ProfileMilestoneCard extends StatelessWidget {
                   child: LinearProgressIndicator(
                     value: report.ratio,
                     minHeight: 4,
-                    backgroundColor: kStudentDivider,
-                    valueColor: const AlwaysStoppedAnimation<Color>(kPrimary),
+                    backgroundColor: context.colors.divider,
+                    valueColor: AlwaysStoppedAnimation<Color>(context.colors.brand),
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -942,7 +942,7 @@ class _ProfileMilestoneCard extends StatelessWidget {
                   style: AppTypography.style(
                     AppTextRole.caption,
                     fontSize: 12,
-                    color: kTextSecondary,
+                    color: context.colors.textSecondary,
                     height: 1.4,
                     letterSpacing: 0,
                   ),
@@ -955,7 +955,7 @@ class _ProfileMilestoneCard extends StatelessWidget {
                   style: AppTypography.style(
                     AppTextRole.body,
                     fontSize: 12,
-                    color: kTextSecondary,
+                    color: context.colors.textSecondary,
                     height: 1.45,
                     letterSpacing: 0,
                   ),
@@ -973,17 +973,17 @@ class _ProfileMilestoneCard extends StatelessWidget {
                           style: AppTypography.style(
                             AppTextRole.button,
                             fontSize: 13,
-                            color: kPrimary,
+                            color: context.colors.brand,
                             height: 1.4,
                             letterSpacing: 0,
                           ),
                         ),
                       ),
                       const SizedBox(width: 6),
-                      const Icon(
+                      Icon(
                         Icons.arrow_forward_rounded,
                         size: 16,
-                        color: kPrimary,
+                        color: context.colors.brand,
                       ),
                     ],
                   ),

@@ -91,13 +91,13 @@ class _ProviderApplicationDetailScreenState
 
     if (app == null) {
       if (incomingAppsAsync.isLoading) {
-        return const Scaffold(
-          backgroundColor: Colors.white,
+        return Scaffold(
+          backgroundColor: context.adapt(Colors.white),
           body: Center(child: LoadingView()),
         );
       }
       return Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: context.adapt(Colors.white),
         appBar: AppBar(title: const Text('Application Review')),
         body: const Center(
           child: EmptyView(
@@ -117,23 +117,23 @@ class _ProviderApplicationDetailScreenState
         );
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: context.adapt(Colors.white),
       appBar: AppBar(
         title: Text(
           'Application Review',
           style: AppTypography.style(
             AppTextRole.screenTitle,
             fontSize: 18,
-            color: kPrimary,
+            color: context.colors.brand,
             height: 1.2,
             letterSpacing: -0.15,
           ),
         ),
-        backgroundColor: Colors.white,
+        backgroundColor: context.adapt(Colors.white),
         elevation: 0,
         scrolledUnderElevation: 1,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: Colors.black87),
+          icon: Icon(Icons.arrow_back_rounded, color: context.adapt(Colors.black87)),
           tooltip: 'Back to Console',
           onPressed: () => Navigator.of(context).pop(),
         ),
@@ -143,9 +143,9 @@ class _ProviderApplicationDetailScreenState
             height: 32,
             margin: const EdgeInsets.only(right: 16),
             decoration: BoxDecoration(
-              color: kPrimarySoft,
+              color: context.adapt(kPrimarySoft),
               shape: BoxShape.circle,
-              border: Border.all(color: kPrimary.withValues(alpha: 0.2)),
+              border: Border.all(color: context.colors.brand.withValues(alpha: 0.2)),
             ),
             alignment: Alignment.center,
             child: Text(
@@ -153,7 +153,7 @@ class _ProviderApplicationDetailScreenState
               style: AppTypography.style(
                 AppTextRole.label,
                 fontSize: 12,
-                color: kPrimary,
+                color: context.colors.brand,
                 height: 1.2,
                 letterSpacing: -0.15,
               ),
@@ -163,7 +163,7 @@ class _ProviderApplicationDetailScreenState
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1),
           child: Container(
-            color: Colors.black.withValues(alpha: 0.06),
+            color: context.adapt(Colors.black).withValues(alpha: 0.06),
             height: 1,
           ),
         ),
@@ -229,10 +229,10 @@ class _ProviderApplicationDetailScreenState
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.arrow_back_rounded,
                       size: 16,
-                      color: kNavyTrust,
+                      color: context.adapt(kNavyTrust),
                     ),
                     const SizedBox(width: 4),
                     Text(
@@ -240,7 +240,7 @@ class _ProviderApplicationDetailScreenState
                       style: AppTypography.style(
                         AppTextRole.button,
                         fontSize: 12,
-                        color: kNavyTrust,
+                        color: context.adapt(kNavyTrust),
                         height: 1.2,
                         letterSpacing: -0.15,
                       ),
@@ -251,16 +251,16 @@ class _ProviderApplicationDetailScreenState
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: context.adapt(Colors.white),
                   borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: Colors.black12),
+                  border: Border.all(color: context.adapt(Colors.black12)),
                 ),
                 child: Text(
                   'Ref: $refCode',
                   style: AppTypography.style(
                     AppTextRole.caption,
                     fontSize: 11,
-                    color: Colors.black54,
+                    color: context.adapt(Colors.black54),
                     height: 1.4,
                     letterSpacing: 0,
                   ),
@@ -283,7 +283,7 @@ class _ProviderApplicationDetailScreenState
                       style: AppTypography.style(
                         AppTextRole.screenTitle,
                         fontSize: 17,
-                        color: Colors.black87,
+                        color: context.adapt(Colors.black87),
                         height: 1.2,
                         letterSpacing: -0.15,
                       ),
@@ -294,7 +294,7 @@ class _ProviderApplicationDetailScreenState
                       style: AppTypography.style(
                         AppTextRole.subtitle,
                         fontSize: 13,
-                        color: Colors.black54,
+                        color: context.adapt(Colors.black54),
                         height: 1.4,
                         letterSpacing: 0,
                       ),
@@ -309,9 +309,9 @@ class _ProviderApplicationDetailScreenState
                   vertical: 5,
                 ),
                 decoration: BoxDecoration(
-                  color: kPrimarySoft,
+                  color: context.adapt(kPrimarySoft),
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: kPrimary.withValues(alpha: 0.2)),
+                  border: Border.all(color: context.colors.brand.withValues(alpha: 0.2)),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -319,8 +319,8 @@ class _ProviderApplicationDetailScreenState
                     Container(
                       width: 6,
                       height: 6,
-                      decoration: const BoxDecoration(
-                        color: kPrimary,
+                      decoration: BoxDecoration(
+                        color: context.colors.brand,
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -330,7 +330,7 @@ class _ProviderApplicationDetailScreenState
                       style: AppTypography.style(
                         AppTextRole.badge,
                         fontSize: 12,
-                        color: kPrimary,
+                        color: context.colors.brand,
                         height: 1.2,
                         letterSpacing: -0.15,
                       ),
@@ -348,20 +348,20 @@ class _ProviderApplicationDetailScreenState
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
-                color: kNavyTrust,
+                color: context.adapt(kNavyTrust),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.sync_rounded, size: 15, color: Colors.white),
+                  Icon(Icons.sync_rounded, size: 15, color: context.adapt(Colors.white)),
                   const SizedBox(width: 6),
                   Text(
                     'STAGE: ${ApplicationStatusUi.of(app.status).label.toUpperCase()}',
                     style: AppTypography.style(
                       AppTextRole.badge,
                       fontSize: 11,
-                      color: Colors.white,
+                      color: context.adapt(Colors.white),
                       letterSpacing: 0.5,
                       height: 1.2,
                     ),
@@ -379,13 +379,13 @@ class _ProviderApplicationDetailScreenState
             badge: Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
-                color: kPrimarySoft,
+                color: context.adapt(kPrimarySoft),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.verified_rounded, size: 13, color: kPrimary),
+                  Icon(Icons.verified_rounded, size: 13, color: context.colors.brand),
                   const SizedBox(width: 4),
                   Text(
                     profile.setupComplete
@@ -394,7 +394,7 @@ class _ProviderApplicationDetailScreenState
                     style: AppTypography.style(
                       AppTextRole.badge,
                       fontSize: 10,
-                      color: profile.setupComplete ? kPrimary : Colors.black54,
+                      color: profile.setupComplete ? context.colors.brand : context.adapt(Colors.black54),
                       height: 1.2,
                       letterSpacing: -0.15,
                     ),
@@ -409,9 +409,9 @@ class _ProviderApplicationDetailScreenState
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: kPrimarySoft.withValues(alpha: 0.5),
+                    color: context.adapt(kPrimarySoft).withValues(alpha: 0.5),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: kPrimary.withValues(alpha: 0.15)),
+                    border: Border.all(color: context.colors.brand.withValues(alpha: 0.15)),
                   ),
                   child: Row(
                     children: [
@@ -424,7 +424,7 @@ class _ProviderApplicationDetailScreenState
                               style: AppTypography.style(
                                 AppTextRole.sectionTitle,
                                 fontSize: 10,
-                                color: Colors.black54,
+                                color: context.adapt(Colors.black54),
                                 letterSpacing: 0.5,
                                 height: 1.2,
                               ),
@@ -439,7 +439,7 @@ class _ProviderApplicationDetailScreenState
                                   style: AppTypography.style(
                                     AppTextRole.metric,
                                     fontSize: 26,
-                                    color: gpa > 0 ? kPrimary : Colors.black45,
+                                    color: gpa > 0 ? context.colors.brand : context.adapt(Colors.black45),
                                     height: 1.2,
                                     letterSpacing: -0.4,
                                   ),
@@ -450,7 +450,7 @@ class _ProviderApplicationDetailScreenState
                                   style: AppTypography.style(
                                     AppTextRole.label,
                                     fontSize: 12,
-                                    color: Colors.black45,
+                                    color: context.adapt(Colors.black45),
                                     height: 1.4,
                                     letterSpacing: 0,
                                   ),
@@ -460,10 +460,10 @@ class _ProviderApplicationDetailScreenState
                             const SizedBox(height: 4),
                             Row(
                               children: [
-                                const Icon(
+                                Icon(
                                   Icons.military_tech_rounded,
                                   size: 15,
-                                  color: Color(0xFFD97706),
+                                  color: context.adapt(Color(0xFFD97706)),
                                 ),
                                 const SizedBox(width: 4),
                                 Text(
@@ -481,8 +481,8 @@ class _ProviderApplicationDetailScreenState
                                         gpa > 0 &&
                                             (cutoffGpa == null ||
                                                 gpa <= cutoffGpa)
-                                        ? kPrimary
-                                        : Colors.black54,
+                                        ? context.colors.brand
+                                        : context.adapt(Colors.black54),
                                     height: 1.2,
                                     letterSpacing: -0.15,
                                   ),
@@ -496,15 +496,15 @@ class _ProviderApplicationDetailScreenState
                         width: 44,
                         height: 44,
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: context.adapt(Colors.white),
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: kPrimary.withValues(alpha: 0.2),
+                            color: context.colors.brand.withValues(alpha: 0.2),
                           ),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.workspace_premium_rounded,
-                          color: kPrimary,
+                          color: context.colors.brand,
                           size: 24,
                         ),
                       ),
@@ -533,7 +533,7 @@ class _ProviderApplicationDetailScreenState
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.03),
+                    color: context.adapt(Colors.black).withValues(alpha: 0.03),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Row(
@@ -544,8 +544,8 @@ class _ProviderApplicationDetailScreenState
                             : Icons.info_outline_rounded,
                         size: 16,
                         color: profile.setupComplete
-                            ? kPrimary
-                            : Colors.black45,
+                            ? context.colors.brand
+                            : context.adapt(Colors.black45),
                       ),
                       const SizedBox(width: 8),
                       Expanded(
@@ -556,7 +556,7 @@ class _ProviderApplicationDetailScreenState
                           style: AppTypography.style(
                             AppTextRole.label,
                             fontSize: 12,
-                            color: Colors.black87,
+                            color: context.adapt(Colors.black87),
                             height: 1.4,
                             letterSpacing: 0,
                           ),
@@ -581,19 +581,19 @@ class _ProviderApplicationDetailScreenState
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: Colors.amber.withValues(alpha: 0.08),
+                    color: context.adapt(Colors.amber).withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(
-                      color: Colors.amber.withValues(alpha: 0.2),
+                      color: context.adapt(Colors.amber).withValues(alpha: 0.2),
                     ),
                   ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.shield_outlined,
                         size: 16,
-                        color: Colors.amber,
+                        color: context.adapt(Colors.amber),
                       ),
                       const SizedBox(width: 8),
                       Expanded(
@@ -602,7 +602,7 @@ class _ProviderApplicationDetailScreenState
                           style: AppTypography.style(
                             AppTextRole.caption,
                             fontSize: 11,
-                            color: Colors.black87,
+                            color: context.adapt(Colors.black87),
                             height: 1.4,
                             letterSpacing: 0,
                           ),
@@ -617,10 +617,10 @@ class _ProviderApplicationDetailScreenState
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.02),
+                    color: context.adapt(Colors.black).withValues(alpha: 0.02),
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color: Colors.black.withValues(alpha: 0.06),
+                      color: context.adapt(Colors.black).withValues(alpha: 0.06),
                     ),
                   ),
                   child: Column(
@@ -634,7 +634,7 @@ class _ProviderApplicationDetailScreenState
                             style: AppTypography.style(
                               AppTextRole.sectionTitle,
                               fontSize: 10,
-                              color: Colors.black54,
+                              color: context.adapt(Colors.black54),
                               height: 1.2,
                               letterSpacing: -0.15,
                             ),
@@ -645,7 +645,7 @@ class _ProviderApplicationDetailScreenState
                               vertical: 2,
                             ),
                             decoration: BoxDecoration(
-                              color: kNavyTrust.withValues(alpha: 0.1),
+                              color: context.adapt(kNavyTrust).withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
@@ -653,7 +653,7 @@ class _ProviderApplicationDetailScreenState
                               style: AppTypography.style(
                                 AppTextRole.badge,
                                 fontSize: 9,
-                                color: kNavyTrust,
+                                color: context.adapt(kNavyTrust),
                                 height: 1.2,
                                 letterSpacing: -0.15,
                               ),
@@ -671,7 +671,7 @@ class _ProviderApplicationDetailScreenState
                         style: AppTypography.style(
                           AppTextRole.label,
                           fontSize: 14,
-                          color: Colors.black87,
+                          color: context.adapt(Colors.black87),
                           height: 1.2,
                           letterSpacing: -0.15,
                         ),
@@ -684,7 +684,7 @@ class _ProviderApplicationDetailScreenState
                         style: AppTypography.style(
                           AppTextRole.caption,
                           fontSize: 11,
-                          color: Colors.black54,
+                          color: context.adapt(Colors.black54),
                           height: 1.4,
                           letterSpacing: 0,
                         ),
@@ -716,7 +716,7 @@ class _ProviderApplicationDetailScreenState
             badge: Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
               decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.05),
+                color: context.adapt(Colors.black).withValues(alpha: 0.05),
                 borderRadius: BorderRadius.circular(6),
               ),
               child: Text(
@@ -724,7 +724,7 @@ class _ProviderApplicationDetailScreenState
                 style: AppTypography.style(
                   AppTextRole.badge,
                   fontSize: 11,
-                  color: Colors.black54,
+                  color: context.adapt(Colors.black54),
                   height: 1.2,
                   letterSpacing: -0.15,
                 ),
@@ -736,10 +736,10 @@ class _ProviderApplicationDetailScreenState
                   width: double.infinity,
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.02),
+                    color: context.adapt(Colors.black).withValues(alpha: 0.02),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: Colors.black.withValues(alpha: 0.06),
+                      color: context.adapt(Colors.black).withValues(alpha: 0.06),
                     ),
                   ),
                   child: Column(
@@ -749,13 +749,13 @@ class _ProviderApplicationDetailScreenState
                         width: 44,
                         height: 44,
                         decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.04),
+                          color: context.adapt(Colors.black).withValues(alpha: 0.04),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         alignment: Alignment.center,
-                        child: const Icon(
+                        child: Icon(
                           Icons.folder_open_rounded,
-                          color: Colors.black45,
+                          color: context.adapt(Colors.black45),
                           size: 24,
                         ),
                       ),
@@ -765,7 +765,7 @@ class _ProviderApplicationDetailScreenState
                         style: AppTypography.style(
                           AppTextRole.cardTitle,
                           fontSize: 13,
-                          color: Colors.black87,
+                          color: context.adapt(Colors.black87),
                           height: 1.2,
                           letterSpacing: -0.15,
                         ),
@@ -777,7 +777,7 @@ class _ProviderApplicationDetailScreenState
                         style: AppTypography.style(
                           AppTextRole.body,
                           fontSize: 11.5,
-                          color: Colors.black54,
+                          color: context.adapt(Colors.black54),
                           height: 1.4,
                           letterSpacing: 0,
                         ),
@@ -791,10 +791,10 @@ class _ProviderApplicationDetailScreenState
                     width: double.infinity,
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: kPrimarySoft.withValues(alpha: 0.3),
+                      color: context.adapt(kPrimarySoft).withValues(alpha: 0.3),
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
-                        color: kPrimary.withValues(alpha: 0.15),
+                        color: context.colors.brand.withValues(alpha: 0.15),
                       ),
                     ),
                     child: Column(
@@ -805,7 +805,7 @@ class _ProviderApplicationDetailScreenState
                           style: AppTypography.style(
                             AppTextRole.sectionTitle,
                             fontSize: 11,
-                            color: kPrimary,
+                            color: context.colors.brand,
                             height: 1.2,
                             letterSpacing: -0.15,
                           ),
@@ -816,7 +816,7 @@ class _ProviderApplicationDetailScreenState
                           style: AppTypography.style(
                             AppTextRole.body,
                             fontSize: 12,
-                            color: Colors.black87,
+                            color: context.adapt(Colors.black87),
                             height: 1.4,
                             letterSpacing: 0,
                           ),
@@ -842,18 +842,18 @@ class _ProviderApplicationDetailScreenState
                     width: double.infinity,
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.02),
+                      color: context.adapt(Colors.black).withValues(alpha: 0.02),
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
-                        color: Colors.black.withValues(alpha: 0.06),
+                        color: context.adapt(Colors.black).withValues(alpha: 0.06),
                       ),
                     ),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.rate_review_outlined,
-                          color: Colors.black45,
+                          color: context.adapt(Colors.black45),
                           size: 18,
                         ),
                         const SizedBox(width: 8),
@@ -866,7 +866,7 @@ class _ProviderApplicationDetailScreenState
                                 style: AppTypography.style(
                                   AppTextRole.cardTitle,
                                   fontSize: 12,
-                                  color: Colors.black87,
+                                  color: context.adapt(Colors.black87),
                                   height: 1.2,
                                   letterSpacing: -0.15,
                                 ),
@@ -877,7 +877,7 @@ class _ProviderApplicationDetailScreenState
                                 style: AppTypography.style(
                                   AppTextRole.body,
                                   fontSize: 11,
-                                  color: Colors.black54,
+                                  color: context.adapt(Colors.black54),
                                   height: 1.4,
                                   letterSpacing: 0,
                                 ),
@@ -895,10 +895,10 @@ class _ProviderApplicationDetailScreenState
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: kPrimarySoft.withValues(alpha: 0.4),
+                      color: context.adapt(kPrimarySoft).withValues(alpha: 0.4),
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
-                        color: kPrimary.withValues(alpha: 0.15),
+                        color: context.colors.brand.withValues(alpha: 0.15),
                       ),
                     ),
                     child: Column(
@@ -910,7 +910,7 @@ class _ProviderApplicationDetailScreenState
                               width: 24,
                               height: 24,
                               decoration: BoxDecoration(
-                                color: kPrimary,
+                                color: context.colors.brand,
                                 shape: BoxShape.circle,
                               ),
                               alignment: Alignment.center,
@@ -919,7 +919,7 @@ class _ProviderApplicationDetailScreenState
                                 style: AppTypography.style(
                                   AppTextRole.label,
                                   fontSize: 10,
-                                  color: Colors.white,
+                                  color: context.adapt(Colors.white),
                                   height: 1.2,
                                   letterSpacing: -0.15,
                                 ),
@@ -931,7 +931,7 @@ class _ProviderApplicationDetailScreenState
                               style: AppTypography.style(
                                 AppTextRole.label,
                                 fontSize: 12,
-                                color: kPrimary,
+                                color: context.colors.brand,
                                 height: 1.2,
                                 letterSpacing: -0.15,
                               ),
@@ -942,7 +942,7 @@ class _ProviderApplicationDetailScreenState
                               style: AppTypography.style(
                                 AppTextRole.caption,
                                 fontSize: 11,
-                                color: Colors.black45,
+                                color: context.adapt(Colors.black45),
                                 height: 1.4,
                                 letterSpacing: 0,
                               ),
@@ -955,7 +955,7 @@ class _ProviderApplicationDetailScreenState
                           style: AppTypography.style(
                             AppTextRole.body,
                             fontSize: 12,
-                            color: Colors.black87,
+                            color: context.adapt(Colors.black87),
                             height: 1.4,
                             letterSpacing: 0,
                           ),
@@ -975,17 +975,17 @@ class _ProviderApplicationDetailScreenState
                       style: AppTypography.style(
                         AppTextRole.sectionTitle,
                         fontSize: 10,
-                        color: Colors.black54,
+                        color: context.adapt(Colors.black54),
                         height: 1.2,
                         letterSpacing: -0.15,
                       ),
                     ),
                     Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.lock_rounded,
                           size: 11,
-                          color: Colors.black45,
+                          color: context.adapt(Colors.black45),
                         ),
                         const SizedBox(width: 3),
                         Text(
@@ -993,7 +993,7 @@ class _ProviderApplicationDetailScreenState
                           style: AppTypography.style(
                             AppTextRole.badge,
                             fontSize: 10,
-                            color: Colors.black45,
+                            color: context.adapt(Colors.black45),
                             height: 1.4,
                             letterSpacing: 0,
                           ),
@@ -1017,22 +1017,22 @@ class _ProviderApplicationDetailScreenState
                     hintStyle: AppTypography.style(
                       AppTextRole.placeholder,
                       fontSize: 12,
-                      color: Colors.black38,
+                      color: context.adapt(Colors.black38),
                       height: 1.4,
                       letterSpacing: 0,
                     ),
                     filled: true,
-                    fillColor: Colors.black.withValues(alpha: 0.02),
+                    fillColor: context.adapt(Colors.black).withValues(alpha: 0.02),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
                       borderSide: BorderSide(
-                        color: Colors.black.withValues(alpha: 0.08),
+                        color: context.adapt(Colors.black).withValues(alpha: 0.08),
                       ),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
                       borderSide: BorderSide(
-                        color: Colors.black.withValues(alpha: 0.08),
+                        color: context.adapt(Colors.black).withValues(alpha: 0.08),
                       ),
                     ),
                     contentPadding: const EdgeInsets.all(12),
@@ -1044,8 +1044,8 @@ class _ProviderApplicationDetailScreenState
                   child: ElevatedButton(
                     onPressed: _isSavingRemark ? null : _addRemark,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: kPrimary,
-                      foregroundColor: Colors.white,
+                      backgroundColor: context.colors.brand,
+                      foregroundColor: context.adapt(Colors.white),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 16,
                         vertical: 8,
@@ -1055,12 +1055,12 @@ class _ProviderApplicationDetailScreenState
                       ),
                     ),
                     child: _isSavingRemark
-                        ? const SizedBox(
+                        ? SizedBox(
                             width: 16,
                             height: 16,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              color: Colors.white,
+                              color: context.adapt(Colors.white),
                             ),
                           )
                         : Text(
@@ -1091,9 +1091,9 @@ class _ProviderApplicationDetailScreenState
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.adapt(Colors.white),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.black.withValues(alpha: 0.05)),
+        border: Border.all(color: context.adapt(Colors.black).withValues(alpha: 0.05)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.03),
@@ -1111,7 +1111,7 @@ class _ProviderApplicationDetailScreenState
               Expanded(
                 child: Row(
                   children: [
-                    Icon(icon, size: 20, color: kPrimary),
+                    Icon(icon, size: 20, color: context.colors.brand),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
@@ -1119,7 +1119,7 @@ class _ProviderApplicationDetailScreenState
                         style: AppTypography.style(
                           AppTextRole.cardTitle,
                           fontSize: 15,
-                          color: Colors.black87,
+                          color: context.adapt(Colors.black87),
                           height: 1.2,
                           letterSpacing: -0.15,
                         ),
@@ -1144,7 +1144,7 @@ class _ProviderApplicationDetailScreenState
       width: double.infinity,
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.02),
+        color: context.adapt(Colors.black).withValues(alpha: 0.02),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Column(
@@ -1155,7 +1155,7 @@ class _ProviderApplicationDetailScreenState
             style: AppTypography.style(
               AppTextRole.label,
               fontSize: 11,
-              color: Colors.black54,
+              color: context.adapt(Colors.black54),
               height: 1.4,
               letterSpacing: 0,
             ),
@@ -1166,7 +1166,7 @@ class _ProviderApplicationDetailScreenState
             style: AppTypography.style(
               AppTextRole.bodyEmphasis,
               fontSize: 13,
-              color: Colors.black87,
+              color: context.adapt(Colors.black87),
               height: 1.2,
               letterSpacing: -0.15,
             ),
@@ -1183,13 +1183,13 @@ class _ProviderApplicationDetailScreenState
           width: 20,
           height: 20,
           decoration: BoxDecoration(
-            color: verified ? kPrimarySoft : Colors.black12,
+            color: verified ? context.adapt(kPrimarySoft) : context.adapt(Colors.black12),
             shape: BoxShape.circle,
           ),
           child: Icon(
             verified ? Icons.check_rounded : Icons.remove_rounded,
             size: 14,
-            color: verified ? kPrimary : Colors.black54,
+            color: verified ? context.colors.brand : context.adapt(Colors.black54),
           ),
         ),
         const SizedBox(width: 8),
@@ -1199,7 +1199,7 @@ class _ProviderApplicationDetailScreenState
             style: AppTypography.style(
               AppTextRole.body,
               fontSize: 12,
-              color: Colors.black87,
+              color: context.adapt(Colors.black87),
               height: 1.4,
               letterSpacing: 0,
             ),

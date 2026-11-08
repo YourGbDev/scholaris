@@ -1,5 +1,6 @@
 // Super-admin Users screen: role + status filters, search, a paged table and
 // the row actions. All data and writes go through the existing providers.
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -211,8 +212,8 @@ class _WsAdminUsersPageState extends ConsumerState<WsAdminUsersPage> {
             key: const ValueKey('users-region-filter'),
             initialValue: _region,
             isExpanded: true,
-            style: WsText.body(WsColors.n900),
-            decoration: wsInputDecoration(),
+            style: WsText.body(context.adapt(WsColors.n900)),
+            decoration: wsInputDecoration(context: context),
             items: [
               const DropdownMenuItem(value: 'all', child: Text('All regions')),
               for (final r in kPhilippineRegions)
@@ -253,7 +254,7 @@ class _WsAdminUsersPageState extends ConsumerState<WsAdminUsersPage> {
       final filtered = _filter(users, verifMap, query, role);
       if (filtered.isEmpty) {
         return Container(
-          decoration: wsPanel(),
+          decoration: wsPanel(context: context),
           child: WsEmpty(
             icon: Icons.group_outlined,
             title: 'No users match these filters',
@@ -282,7 +283,7 @@ class _WsAdminUsersPageState extends ConsumerState<WsAdminUsersPage> {
                   pages == 1
                       ? wsPlural(filtered.length, 'user')
                       : 'Showing ${start + 1}–$end of ${filtered.length}',
-                  style: WsText.tabular(WsText.small()),
+                  style: WsText.tabular(WsText.small(context.adapt(WsColors.n500))),
                 ),
               ),
               if (pages > 1) ...[

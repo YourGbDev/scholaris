@@ -131,12 +131,12 @@ class _StudentDashboardScreenState
     }
 
     return Scaffold(
-      backgroundColor: kStudentCanvas,
+      backgroundColor: context.colors.canvas,
       body: SafeArea(
         bottom: false,
         child: ResponsiveContainer(
           child: RefreshIndicator(
-            color: const Color(0xFF0F4D2E),
+            color: context.colors.brand,
             onRefresh: () async {
               ref.invalidate(dashboardReferenceNowProvider);
               ref.invalidate(dashboardProvider);
@@ -235,12 +235,12 @@ class _StudentDashboardScreenState
               width: 36,
               height: 36,
               decoration: BoxDecoration(
-                color: kPrimary,
+                color: context.colors.brandFill,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.school_rounded,
-                color: Colors.white,
+                color: context.colors.onBrand,
                 size: 20,
               ),
             ),
@@ -254,7 +254,7 @@ class _StudentDashboardScreenState
                     AppTextRole.screenTitle,
                     fontSize: 18,
                     height: 1.25,
-                    color: kTextPrimary,
+                    color: context.colors.textPrimary,
                     letterSpacing: -0.15,
                   ),
                 ),
@@ -299,8 +299,8 @@ class _StudentDashboardScreenState
     if (app.status == ApplicationStatus.approved ||
         app.status == ApplicationStatus.awarded) {
       icon = Icons.celebration_rounded;
-      iconColor = const Color(0xFF0F4D2E);
-      bgColor = const Color(0xFFB3F1C6);
+      iconColor = context.colors.brandSoftInk;
+      bgColor = context.colors.brandSoft;
       title = app.status == ApplicationStatus.awarded
           ? 'Scholarship awarded!'
           : 'Application approved';
@@ -309,14 +309,14 @@ class _StudentDashboardScreenState
           : 'View your approval letter and contact your provider for next steps.';
     } else if (app.status == ApplicationStatus.underReview) {
       icon = Icons.hourglass_top_rounded;
-      iconColor = const Color(0xFF5D4200);
-      bgColor = const Color(0xFFFFDEA3);
+      iconColor = context.colors.goldInk;
+      bgColor = context.colors.goldSurface;
       title = 'Application under review';
       subtitle = 'A provider is currently evaluating your application.';
     } else {
       icon = Icons.mark_email_read_rounded;
-      iconColor = const Color(0xFF001C38);
-      bgColor = const Color(0xFFD2E4FF);
+      iconColor = context.colors.infoInk;
+      bgColor = context.colors.infoSurface;
       title = 'Application submitted';
       subtitle = 'Track your application.';
     }
@@ -332,14 +332,14 @@ class _StudentDashboardScreenState
           borderRadius: BorderRadius.circular(kRadiusCard),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            decoration: kSoftCardDecoration,
+            decoration: context.colors.cardDecoration,
             child: Row(
               children: [
                 Container(
                   padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(
                     color: app.status == ApplicationStatus.underReview
-                        ? const Color(0xFFFEF3D6)
+                        ? context.colors.goldWash
                         : bgColor.withValues(alpha: 0.25),
                     shape: BoxShape.circle,
                   ),
@@ -356,7 +356,7 @@ class _StudentDashboardScreenState
                           AppTextRole.cardTitle,
                           fontSize: 13,
                           height: 1.3,
-                          color: kTextPrimary,
+                          color: context.colors.textPrimary,
                           letterSpacing: -.15,
                         ),
                       ),
@@ -366,7 +366,7 @@ class _StudentDashboardScreenState
                         style: AppTypography.style(
                           AppTextRole.subtitle,
                           fontSize: 13,
-                          color: kTextSecondary,
+                          color: context.colors.textSecondary,
                           height: 1.45,
                           letterSpacing: 0,
                         ),
@@ -375,10 +375,10 @@ class _StudentDashboardScreenState
                   ),
                 ),
                 const SizedBox(width: 6),
-                const Icon(
+                Icon(
                   Icons.arrow_forward_ios_rounded,
                   size: 13,
-                  color: Color(0xFF404942),
+                  color: context.colors.textSecondary,
                 ),
               ],
             ),
@@ -409,7 +409,7 @@ class _StudentDashboardScreenState
             AppTextRole.caption,
             fontSize: 13,
             height: 1.3,
-            color: kTextSupporting,
+            color: context.colors.textSupporting,
             letterSpacing: 0,
           ),
         ),
@@ -429,7 +429,7 @@ class _StudentDashboardScreenState
                   AppTextRole.screenTitle,
                   fontSize: 20,
                   height: 1.2,
-                  color: kPrimary,
+                  color: context.colors.brand,
                   letterSpacing: -.4,
                 ),
               ),
@@ -449,9 +449,9 @@ class _StudentDashboardScreenState
                     AppTextRole.screenTitle,
                     fontSize: 20,
                     height: 1.2,
-                    color: kPrimary,
+                    color: context.colors.brand,
                     letterSpacing: -.4,
-                  ).copyWith(color: kOnSurface),
+                  ).copyWith(color: context.colors.onSurface),
                 ),
                 const SizedBox(height: 8),
                 _buildMatchIntroduction(
@@ -567,7 +567,7 @@ class _StudentDashboardScreenState
           style: AppTypography.style(
             AppTextRole.subtitle,
             fontSize: 13,
-            color: kTextSecondary,
+            color: context.colors.textSecondary,
             height: 1.45,
             letterSpacing: 0,
           ),
@@ -580,7 +580,7 @@ class _StudentDashboardScreenState
           },
           style: TextButton.styleFrom(
             minimumSize: const Size(44, 44),
-            foregroundColor: kPrimary,
+            foregroundColor: context.colors.brand,
             alignment: Alignment.centerLeft,
             padding: EdgeInsets.zero,
           ),
@@ -618,8 +618,8 @@ class _StudentDashboardScreenState
           itemKey: const ValueKey('stat-chip-saved'),
           countKey: const ValueKey('stat-count-saved'),
           icon: Icons.bookmark_rounded,
-          iconBg: kStudentSurfaceSubtle,
-          iconColor: kTextSupporting,
+          iconBg: context.colors.surfaceSubtle,
+          iconColor: context.colors.textSupporting,
           count: summaryReady ? '${info.savedCount}' : '—',
           label: 'Saved',
           onTap: () {
@@ -636,8 +636,8 @@ class _StudentDashboardScreenState
           itemKey: const ValueKey('stat-chip-applied'),
           countKey: const ValueKey('stat-count-applied'),
           icon: Icons.pending_actions_rounded,
-          iconBg: kStudentSurfaceSubtle,
-          iconColor: kTextSupporting,
+          iconBg: context.colors.surfaceSubtle,
+          iconColor: context.colors.textSupporting,
           count: summaryReady ? '${info.appliedCount}' : '—',
           label: 'In progress',
           onTap: () {
@@ -653,9 +653,9 @@ class _StudentDashboardScreenState
           countKey: const ValueKey('stat-count-closing-soon'),
           icon: upToDate ? Icons.check_rounded : Icons.hourglass_top_rounded,
           iconBg: urgentCount > 0
-              ? kDeadlineUrgentSurface
-              : kStudentSurfaceSubtle,
-          iconColor: urgentCount > 0 ? kDeadlineUrgentInk : kTextSupporting,
+              ? context.colors.urgentSurface
+              : context.colors.surfaceSubtle,
+          iconColor: urgentCount > 0 ? context.colors.urgentInk : context.colors.textSupporting,
           count: !summaryReady
               ? '—'
               : urgentCount > 0
@@ -723,7 +723,7 @@ class _StudentDashboardScreenState
                   ref.read(homeTabIndexProvider.notifier).selectTab(1),
               style: TextButton.styleFrom(
                 minimumSize: const Size(44, 44),
-                foregroundColor: kPrimary,
+                foregroundColor: context.colors.brand,
                 padding: const EdgeInsets.symmetric(horizontal: 4),
               ),
               child: Row(
@@ -761,7 +761,7 @@ class _StudentDashboardScreenState
                 order: 3,
                 child: Container(
                   padding: const EdgeInsets.all(24),
-                  decoration: kSoftCardDecoration,
+                  decoration: context.colors.cardDecoration,
                   child: Center(
                     child: Text(
                       'Complete your profile to discover matched scholarships.',
@@ -769,7 +769,7 @@ class _StudentDashboardScreenState
                       style: AppTypography.style(
                         AppTextRole.body,
                         fontSize: 13,
-                        color: kTextSecondary,
+                        color: context.colors.textSecondary,
                         height: 1.4,
                         letterSpacing: 0,
                       ),
@@ -822,7 +822,7 @@ class _StudentDashboardScreenState
           padding: const EdgeInsets.only(bottom: 12),
           child: Container(
             padding: const EdgeInsets.all(16),
-            decoration: kSoftCardDecoration,
+            decoration: context.colors.cardDecoration,
             child: const Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -919,7 +919,7 @@ class _StudentDashboardScreenState
         AppTextRole.sectionTitle,
         fontSize: 17,
         height: 1.25,
-        color: kTextPrimary,
+        color: context.colors.textPrimary,
         letterSpacing: -0.15,
       ),
     );
@@ -960,7 +960,7 @@ class _StudentDashboardScreenState
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: kStudentSurfaceSubtle,
+        color: context.colors.surfaceSubtle,
         borderRadius: BorderRadius.circular(kRadiusCard),
       ),
       child: Row(
@@ -969,15 +969,15 @@ class _StudentDashboardScreenState
           Container(
             width: 34,
             height: 34,
-            decoration: const BoxDecoration(
-              color: Colors.white,
+            decoration: BoxDecoration(
+              color: context.colors.surface,
               shape: BoxShape.circle,
             ),
-            child: const Center(
+            child: Center(
               child: Icon(
                 Icons.lightbulb_outline_rounded,
                 size: 18,
-                color: kTextSecondary,
+                color: context.colors.textSecondary,
               ),
             ),
           ),
@@ -991,7 +991,7 @@ class _StudentDashboardScreenState
                   style: AppTypography.style(
                     AppTextRole.cardTitle,
                     fontSize: 13,
-                    color: kTextPrimary,
+                    color: context.colors.textPrimary,
                     height: 1.4,
                     letterSpacing: 0,
                   ),
@@ -1004,7 +1004,7 @@ class _StudentDashboardScreenState
                   style: AppTypography.style(
                     AppTextRole.caption,
                     fontSize: 12,
-                    color: kTextSecondary,
+                    color: context.colors.textSecondary,
                     height: 1.45,
                     letterSpacing: 0,
                   ),
@@ -1052,7 +1052,7 @@ class _StatCard extends StatelessWidget {
     return PressableScale(
       child: Material(
         key: itemKey,
-        color: Colors.white,
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(kRadiusCard),
         child: InkWell(
           borderRadius: BorderRadius.circular(kRadiusCard),
@@ -1062,7 +1062,7 @@ class _StatCard extends StatelessWidget {
           },
           child: Container(
             padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
-            decoration: kSoftCardDecoration,
+            decoration: context.colors.cardDecoration,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -1087,7 +1087,7 @@ class _StatCard extends StatelessWidget {
                           AppTextRole.metric,
                           fontSize: 16,
                           letterSpacing: -.2,
-                          color: kTextPrimary,
+                          color: context.colors.textPrimary,
                           height: 1.4,
                         ),
                       ),
@@ -1117,7 +1117,7 @@ class _StatCard extends StatelessWidget {
                     AppTextRole.label,
                     fontSize: 13,
                     letterSpacing: -.1,
-                    color: isUrgent ? kDeadlineUrgentInk : kTextSupporting,
+                    color: isUrgent ? context.colors.urgentInk : context.colors.textSupporting,
                     height: 1.4,
                   ),
                 ),

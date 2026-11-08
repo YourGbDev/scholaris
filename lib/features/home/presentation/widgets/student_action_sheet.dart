@@ -90,12 +90,12 @@ class StudentActionSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: Colors.white,
+    color: context.adapt(Colors.white),
     elevation: 8,
     shadowColor: const Color(0x20000000),
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(20),
-      side: kHairlineBorderSide,
+      side: context.colors.hairline,
     ),
     clipBehavior: Clip.antiAlias,
     child: Padding(
@@ -113,7 +113,7 @@ class StudentActionSheet extends StatelessWidget {
                     style: AppTypography.style(
                       AppTextRole.sectionTitle,
                       fontSize: 13,
-                      color: kTextSupporting,
+                      color: context.colors.textSupporting,
                       height: 1.4,
                       letterSpacing: 0,
                     ),
@@ -138,9 +138,9 @@ class StudentActionSheet extends StatelessWidget {
                     Icons.chat_bubble_outline_rounded,
                     'Chat',
                   ),
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.symmetric(horizontal: 16),
-                    child: Divider(height: 1, color: kStudentDivider),
+                    child: Divider(height: 1, color: context.colors.divider),
                   ),
                   _action(
                     context,
@@ -148,9 +148,9 @@ class StudentActionSheet extends StatelessWidget {
                     Icons.qr_code_scanner_rounded,
                     'Scan QR code',
                   ),
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.symmetric(horizontal: 16),
-                    child: Divider(height: 1, color: kStudentDivider),
+                    child: Divider(height: 1, color: context.colors.divider),
                   ),
                   _action(
                     context,
@@ -182,7 +182,7 @@ class StudentActionSheet extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Icon(icon, color: kPrimary, size: 22),
+          Icon(icon, color: context.colors.brand, size: 22),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -193,7 +193,7 @@ class StudentActionSheet extends StatelessWidget {
                   style: AppTypography.style(
                     AppTextRole.button,
                     fontSize: 15,
-                    color: kOnSurface,
+                    color: context.colors.onSurface,
                     height: 1.25,
                     letterSpacing: 0,
                   ),

@@ -184,20 +184,20 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
     ref.listen(profileSetupProvider(userId), _syncHydration);
 
     return Scaffold(
-      backgroundColor: kStudentCanvas,
+      backgroundColor: context.colors.canvas,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.adapt(Colors.white),
         elevation: 0.5,
         centerTitle: true,
         leading: _isEditing
             ? IconButton(
                 tooltip: 'Back to profile',
-                icon: const Icon(Icons.arrow_back_rounded, color: kTextPrimary),
+                icon: Icon(Icons.arrow_back_rounded, color: context.colors.textPrimary),
                 onPressed: _returnToProfile,
               )
             : widget.step != 'personal'
             ? IconButton(
-                icon: const Icon(Icons.arrow_back_rounded, color: kTextPrimary),
+                icon: Icon(Icons.arrow_back_rounded, color: context.colors.textPrimary),
                 onPressed: () {
                   final backRoute = widget.step == 'academic'
                       ? ProfileSetupRoute.personal
@@ -222,7 +222,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                 overflow: TextOverflow.visible,
                 style: AppTypography.style(
                   AppTextRole.screenTitle,
-                  color: kPrimary,
+                  color: context.colors.brand,
                   fontSize: 15,
                   height: 1.2,
                   letterSpacing: -0.15,
@@ -233,9 +233,9 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
         ),
         actions: [
           IconButton(
-            icon: const Icon(
+            icon: Icon(
               Icons.help_outline_rounded,
-              color: kTextSecondary,
+              color: context.colors.textSecondary,
               size: 22,
             ),
             tooltip: 'Help and support',
@@ -254,8 +254,8 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
             padding: const EdgeInsets.only(right: 16),
             child: CircleAvatar(
               radius: 14,
-              backgroundColor: kPrimary,
-              child: const Icon(Icons.person, color: Colors.white, size: 16),
+              backgroundColor: context.colors.brand,
+              child: Icon(Icons.person, color: context.adapt(Colors.white), size: 16),
             ),
           ),
         ],
@@ -284,7 +284,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                       _stepTitle,
                       style: AppTypography.style(
                         AppTextRole.sectionTitle,
-                        color: kTextPrimary,
+                        color: context.colors.textPrimary,
                         fontSize: 20,
                         height: 1.25,
                         letterSpacing: -0.3,
@@ -295,7 +295,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                       _stepSubtitle,
                       style: AppTypography.style(
                         AppTextRole.subtitle,
-                        color: kTextSecondary,
+                        color: context.colors.textSecondary,
                         fontSize: 13,
                         height: 1.45,
                         letterSpacing: 0,
@@ -348,7 +348,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                 _stepTrackerCategory,
                 style: AppTypography.style(
                   AppTextRole.label,
-                  color: kTextSecondary,
+                  color: context.colors.textSecondary,
                   fontSize: 12,
                   letterSpacing: 0.3,
                   height: 1.25,
@@ -372,7 +372,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                   child: Container(
                     height: 5,
                     decoration: BoxDecoration(
-                      color: kPrimary,
+                      color: context.colors.brand,
                       borderRadius: BorderRadius.circular(3),
                     ),
                   ),
@@ -382,7 +382,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                   child: Container(
                     height: 5,
                     decoration: BoxDecoration(
-                      color: _stepIndex >= 2 ? kPrimary : kStudentDivider,
+                      color: _stepIndex >= 2 ? context.colors.brand : context.colors.divider,
                       borderRadius: BorderRadius.circular(3),
                     ),
                   ),
@@ -392,7 +392,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                   child: Container(
                     height: 5,
                     decoration: BoxDecoration(
-                      color: _stepIndex >= 3 ? kPrimary : kStudentDivider,
+                      color: _stepIndex >= 3 ? context.colors.brand : context.colors.divider,
                       borderRadius: BorderRadius.circular(3),
                     ),
                   ),
@@ -405,8 +405,8 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                 child: Container(
                   width: 12,
                   height: 12,
-                  decoration: const BoxDecoration(
-                    color: kTertiaryFixedDim,
+                  decoration: BoxDecoration(
+                    color: context.adapt(kTertiaryFixedDim),
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
@@ -420,8 +420,8 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                     child: Container(
                       width: 5,
                       height: 5,
-                      decoration: const BoxDecoration(
-                        color: kOnTertiaryFixed,
+                      decoration: BoxDecoration(
+                        color: context.adapt(kOnTertiaryFixed),
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -438,16 +438,16 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
       decoration: BoxDecoration(
-        color: kStudentSurfaceSubtle,
+        color: context.colors.surfaceSubtle,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: kStudentDivider),
+        border: Border.all(color: context.colors.divider),
       ),
       child: Text(
         'Step $_stepIndex of 3',
         style: AppTypography.style(
           AppTextRole.badge,
           fontSize: 11,
-          color: kTextPrimary,
+          color: context.colors.textPrimary,
           height: 1.25,
           letterSpacing: 0,
         ),
@@ -462,9 +462,9 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
       return Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: kStudentSurfaceSubtle,
+          color: context.colors.surfaceSubtle,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: kStudentDivider),
+          border: Border.all(color: context.colors.divider),
         ),
         child: Row(
           children: [
@@ -472,13 +472,13 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
               width: 36,
               height: 36,
               decoration: BoxDecoration(
-                color: kStudentSurfaceSubtle,
+                color: context.colors.surfaceSubtle,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: kStudentDivider),
+                border: Border.all(color: context.colors.divider),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.verified_rounded,
-                color: kTextSecondary,
+                color: context.colors.textSecondary,
                 size: 20,
               ),
             ),
@@ -492,7 +492,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                     style: AppTypography.style(
                       AppTextRole.cardTitle,
                       fontSize: 13,
-                      color: kTextPrimary,
+                      color: context.colors.textPrimary,
                       height: 1.25,
                       letterSpacing: 0,
                     ),
@@ -502,7 +502,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                     style: AppTypography.style(
                       AppTextRole.subtitle,
                       fontSize: 11,
-                      color: kTextSecondary,
+                      color: context.colors.textSecondary,
                       height: 1.4,
                       letterSpacing: 0,
                     ),
@@ -519,9 +519,9 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
       return Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: kStudentSurfaceSubtle,
+          color: context.colors.surfaceSubtle,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: kStudentDivider),
+          border: Border.all(color: context.colors.divider),
         ),
         child: Row(
           children: [
@@ -529,13 +529,13 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
               width: 36,
               height: 36,
               decoration: BoxDecoration(
-                color: kStudentSurfaceSubtle,
+                color: context.colors.surfaceSubtle,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: kStudentDivider),
+                border: Border.all(color: context.colors.divider),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.school_rounded,
-                color: kTextSecondary,
+                color: context.colors.textSecondary,
                 size: 20,
               ),
             ),
@@ -549,7 +549,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                     style: AppTypography.style(
                       AppTextRole.cardTitle,
                       fontSize: 13,
-                      color: kTextPrimary,
+                      color: context.colors.textPrimary,
                       height: 1.25,
                       letterSpacing: 0,
                     ),
@@ -559,7 +559,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                     style: AppTypography.style(
                       AppTextRole.subtitle,
                       fontSize: 11,
-                      color: kTextSecondary,
+                      color: context.colors.textSecondary,
                       height: 1.4,
                       letterSpacing: 0,
                     ),
@@ -578,9 +578,9 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: kStudentSurfaceSubtle,
+            color: context.colors.surfaceSubtle,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: kStudentDivider),
+            border: Border.all(color: context.colors.divider),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -589,13 +589,13 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                 width: 38,
                 height: 38,
                 decoration: BoxDecoration(
-                  color: kStudentSurfaceSubtle,
+                  color: context.colors.surfaceSubtle,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: kStudentDivider),
+                  border: Border.all(color: context.colors.divider),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.verified_user_rounded,
-                  color: kTextSecondary,
+                  color: context.colors.textSecondary,
                   size: 20,
                 ),
               ),
@@ -609,7 +609,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                       style: AppTypography.style(
                         AppTextRole.cardTitle,
                         fontSize: 13,
-                        color: kTextPrimary,
+                        color: context.colors.textPrimary,
                         height: 1.25,
                         letterSpacing: 0,
                       ),
@@ -620,7 +620,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                       style: AppTypography.style(
                         AppTextRole.body,
                         fontSize: 11,
-                        color: kTextSecondary,
+                        color: context.colors.textSecondary,
                         height: 1.4,
                         letterSpacing: 0,
                       ),
@@ -781,7 +781,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
 
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: kSoftCardDecoration,
+      decoration: context.colors.cardDecoration,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -797,7 +797,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                       style: AppTypography.style(
                         AppTextRole.sectionTitle,
                         fontSize: 13,
-                        color: kNavyTrust,
+                        color: context.adapt(kNavyTrust),
                         height: 1.25,
                         letterSpacing: 0,
                       ),
@@ -808,7 +808,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                       style: AppTypography.style(
                         AppTextRole.subtitle,
                         fontSize: 11,
-                        color: kTextSecondary,
+                        color: context.colors.textSecondary,
                         height: 1.4,
                         letterSpacing: 0,
                       ),
@@ -845,7 +845,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                   style: AppTypography.style(
                     AppTextRole.button,
                     fontSize: 12,
-                    color: kPrimary,
+                    color: context.colors.brand,
                     height: 1.25,
                     letterSpacing: 0,
                   ),
@@ -885,7 +885,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                               shape: BoxShape.circle,
                               border: Border.all(
                                 color: isSelected
-                                    ? kPrimary
+                                    ? context.colors.brand
                                     : Colors.transparent,
                                 width: 2.5,
                               ),
@@ -943,7 +943,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
           style: AppTypography.style(
             AppTextRole.input,
             fontSize: 13,
-            color: birthDate == null ? Colors.black38 : kTextPrimary,
+            color: birthDate == null ? context.adapt(Colors.black38) : context.colors.textPrimary,
             height: 1.4,
             letterSpacing: 0,
           ),
@@ -963,10 +963,10 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
       children: [
         Row(
           children: [
-            const Icon(
+            Icon(
               Icons.person_outline_rounded,
               size: 16,
-              color: kTextSecondary,
+              color: context.colors.textSecondary,
             ),
             const SizedBox(width: 6),
             Text(
@@ -974,7 +974,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
               style: AppTypography.style(
                 AppTextRole.label,
                 fontSize: 13,
-                color: kTextPrimary,
+                color: context.colors.textPrimary,
                 height: 1.25,
                 letterSpacing: 0,
               ),
@@ -996,13 +996,13 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                     ),
                     decoration: BoxDecoration(
                       color: selectedGender == 'male'
-                          ? kPrimaryLight
-                          : Colors.white,
+                          ? context.colors.brandSoft
+                          : context.adapt(Colors.white),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
                         color: selectedGender == 'male'
-                            ? kPrimary
-                            : kStudentDivider,
+                            ? context.colors.brand
+                            : context.colors.divider,
                         width: selectedGender == 'male' ? 2 : 1,
                       ),
                     ),
@@ -1017,8 +1017,8 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                             AppTextRole.label,
                             fontSize: 13,
                             color: selectedGender == 'male'
-                                ? kPrimary
-                                : kTextPrimary,
+                                ? context.colors.brand
+                                : context.colors.textPrimary,
                             height: 1.25,
                             letterSpacing: 0,
                           ),
@@ -1042,13 +1042,13 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                     ),
                     decoration: BoxDecoration(
                       color: selectedGender == 'female'
-                          ? kPrimaryLight
-                          : Colors.white,
+                          ? context.colors.brandSoft
+                          : context.adapt(Colors.white),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
                         color: selectedGender == 'female'
-                            ? kPrimary
-                            : kStudentDivider,
+                            ? context.colors.brand
+                            : context.colors.divider,
                         width: selectedGender == 'female' ? 2 : 1,
                       ),
                     ),
@@ -1063,8 +1063,8 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                             AppTextRole.label,
                             fontSize: 13,
                             color: selectedGender == 'female'
-                                ? kPrimary
-                                : kTextPrimary,
+                                ? context.colors.brand
+                                : context.colors.textPrimary,
                             height: 1.25,
                             letterSpacing: 0,
                           ),
@@ -1083,7 +1083,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
           style: AppTypography.style(
             AppTextRole.caption,
             fontSize: 11,
-            color: kTextSecondary,
+            color: context.colors.textSecondary,
             height: 1.4,
             letterSpacing: 0,
           ),
@@ -1096,17 +1096,17 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: kStudentSurfaceSubtle,
+        color: context.colors.surfaceSubtle,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: kStudentDivider),
+        border: Border.all(color: context.colors.divider),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(
+          Icon(
             Icons.lock_outline_rounded,
             size: 15,
-            color: kTextSecondary,
+            color: context.colors.textSecondary,
           ),
           const SizedBox(width: 8),
           Flexible(
@@ -1115,7 +1115,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
               style: AppTypography.style(
                 AppTextRole.caption,
                 fontSize: 11,
-                color: kTextSecondary,
+                color: context.colors.textSecondary,
                 height: 1.25,
                 letterSpacing: 0,
               ),
@@ -1144,7 +1144,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
               style: AppTypography.style(
                 AppTextRole.label,
                 fontSize: 13,
-                color: kTextPrimary,
+                color: context.colors.textPrimary,
                 height: 1.25,
                 letterSpacing: 0,
               ),
@@ -1157,10 +1157,10 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Icon(
+            Icon(
               Icons.info_outline_rounded,
               size: 14,
-              color: kTextSecondary,
+              color: context.colors.textSecondary,
             ),
             const SizedBox(width: 6),
             Expanded(
@@ -1169,7 +1169,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                 style: AppTypography.style(
                   AppTextRole.caption,
                   fontSize: 11,
-                  color: kTextSecondary,
+                  color: context.colors.textSecondary,
                   height: 1.4,
                   letterSpacing: 0,
                 ),
@@ -1257,11 +1257,11 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
     required VoidCallback onTap,
   }) {
     return Material(
-      color: isSelected ? kPrimary : Colors.white,
+      color: isSelected ? context.colors.brand : context.adapt(Colors.white),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
         side: BorderSide(
-          color: isSelected ? kPrimary : kStudentDivider,
+          color: isSelected ? context.colors.brand : context.colors.divider,
           width: 1,
         ),
       ),
@@ -1281,7 +1281,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                   height: 7,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: isSelected ? kPrimaryFixedDim : kStudentDivider,
+                    color: isSelected ? context.adapt(kPrimaryFixedDim) : context.colors.divider,
                   ),
                 ),
                 const SizedBox(width: 6),
@@ -1291,7 +1291,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                     style: AppTypography.style(
                       AppTextRole.label,
                       fontSize: 12,
-                      color: isSelected ? Colors.white : kTextPrimary,
+                      color: isSelected ? context.adapt(Colors.white) : context.colors.textPrimary,
                       height: 1.25,
                       letterSpacing: 0,
                     ),
@@ -1310,9 +1310,9 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: kStudentSurfaceSubtle,
+        color: context.colors.surfaceSubtle,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kStudentDivider),
+        border: Border.all(color: context.colors.divider),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1326,7 +1326,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                   style: AppTypography.style(
                     AppTextRole.sectionTitle,
                     fontSize: 13,
-                    color: kTextPrimary,
+                    color: context.colors.textPrimary,
                     height: 1.25,
                     letterSpacing: 0,
                   ),
@@ -1336,16 +1336,16 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: context.adapt(Colors.white),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: kStudentDivider),
+                  border: Border.all(color: context.colors.divider),
                 ),
                 child: Text(
                   'Merit factor',
                   style: AppTypography.style(
                     AppTextRole.badge,
                     fontSize: 10,
-                    color: kTextSecondary,
+                    color: context.colors.textSecondary,
                     height: 1.25,
                     letterSpacing: 0,
                   ),
@@ -1359,9 +1359,9 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
           Container(
             padding: const EdgeInsets.all(3),
             decoration: BoxDecoration(
-              color: kStudentSurfaceSubtle,
+              color: context.colors.surfaceSubtle,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: kStudentDivider),
+              border: Border.all(color: context.colors.divider),
             ),
             child: Row(
               children: [
@@ -1395,7 +1395,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
             style: AppTypography.style(
               AppTextRole.caption,
               fontSize: 11,
-              color: kTextSecondary,
+              color: context.colors.textSecondary,
               height: 1.4,
               letterSpacing: 0,
             ),
@@ -1406,15 +1406,15 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: context.adapt(Colors.white),
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: kStudentDivider),
+              border: Border.all(color: context.colors.divider),
             ),
             child: Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.workspace_premium_rounded,
-                  color: kTextSecondary,
+                  color: context.colors.textSecondary,
                   size: 18,
                 ),
                 const SizedBox(width: 8),
@@ -1424,7 +1424,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                       style: AppTypography.style(
                         AppTextRole.caption,
                         fontSize: 11,
-                        color: kTextPrimary,
+                        color: context.colors.textPrimary,
                         height: 1.4,
                         letterSpacing: 0,
                       ),
@@ -1433,7 +1433,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                           text: 'DOST-SEI & Megaworld Foundation ',
                           style: AppTypography.style(
                             AppTextRole.bodyEmphasis,
-                            color: kTextPrimary,
+                            color: context.colors.textPrimary,
                           ),
                         ),
                         TextSpan(
@@ -1465,7 +1465,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
           child: Container(
             padding: const EdgeInsets.symmetric(vertical: 6),
             decoration: BoxDecoration(
-              color: isSelected ? Colors.white : Colors.transparent,
+              color: isSelected ? context.adapt(Colors.white) : Colors.transparent,
               borderRadius: BorderRadius.circular(8),
               boxShadow: isSelected
                   ? const [
@@ -1483,7 +1483,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
               style: AppTypography.style(
                 AppTextRole.navigation,
                 fontSize: 11,
-                color: isSelected ? kPrimary : kTextSecondary,
+                color: isSelected ? context.colors.brand : context.colors.textSecondary,
                 height: 1.25,
                 letterSpacing: 0,
               ),
@@ -1501,9 +1501,9 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: kStudentSurfaceSubtle,
+        color: context.colors.surfaceSubtle,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: kStudentDivider),
+        border: Border.all(color: context.colors.divider),
       ),
       child: Row(
         children: [
@@ -1514,13 +1514,13 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                   width: 36,
                   height: 36,
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: context.adapt(Colors.white),
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: kStudentDivider),
+                    border: Border.all(color: context.colors.divider),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.payments_outlined,
-                    color: kTextSecondary,
+                    color: context.colors.textSecondary,
                     size: 20,
                   ),
                 ),
@@ -1534,7 +1534,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                         style: AppTypography.style(
                           AppTextRole.cardTitle,
                           fontSize: 10,
-                          color: kTextSecondary,
+                          color: context.colors.textSecondary,
                           letterSpacing: 0.5,
                           height: 1.25,
                         ),
@@ -1546,7 +1546,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                         style: AppTypography.style(
                           AppTextRole.bodyEmphasis,
                           fontSize: 13,
-                          color: kTextPrimary,
+                          color: context.colors.textPrimary,
                           height: 1.25,
                           letterSpacing: 0,
                         ),
@@ -1561,9 +1561,9 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: context.adapt(Colors.white),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: kStudentDivider),
+              border: Border.all(color: context.colors.divider),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -1571,8 +1571,8 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                 Container(
                   width: 5,
                   height: 5,
-                  decoration: const BoxDecoration(
-                    color: kTextSecondary,
+                  decoration: BoxDecoration(
+                    color: context.colors.textSecondary,
                     shape: BoxShape.circle,
                   ),
                 ),
@@ -1582,7 +1582,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                   style: AppTypography.style(
                     AppTextRole.badge,
                     fontSize: 10,
-                    color: kTextSecondary,
+                    color: context.colors.textSecondary,
                     height: 1.25,
                     letterSpacing: 0,
                   ),
@@ -1614,7 +1614,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
           style: AppTypography.style(
             AppTextRole.input,
             fontSize: 15,
-            color: kTextPrimary,
+            color: context.colors.textPrimary,
             height: 1.25,
             letterSpacing: 0,
           ),
@@ -1622,7 +1622,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
             labelText: 'Monthly family income *',
             labelStyle: AppTypography.style(
               AppTextRole.label,
-              color: kTextSecondary,
+              color: context.colors.textSecondary,
               fontSize: 13,
               height: 1.4,
               letterSpacing: 0,
@@ -1630,7 +1630,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
             hintText: '25,000',
             hintStyle: AppTypography.style(
               AppTextRole.placeholder,
-              color: Colors.black38,
+              color: context.adapt(Colors.black38),
               fontSize: 13,
               height: 1.4,
               letterSpacing: 0,
@@ -1640,7 +1640,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
             errorMaxLines: 12,
             helperStyle: AppTypography.style(
               AppTextRole.caption,
-              color: kTextSecondary,
+              color: context.colors.textSecondary,
               fontSize: 11,
               height: 1.4,
               letterSpacing: 0,
@@ -1648,22 +1648,22 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
             prefixText: '₱ ',
             prefixStyle: AppTypography.style(
               AppTextRole.label,
-              color: kPrimary,
+              color: context.colors.brand,
               fontSize: 15,
               height: 1.25,
               letterSpacing: 0,
             ),
-            prefixIcon: const Icon(
+            prefixIcon: Icon(
               Icons.payments_outlined,
               size: 20,
-              color: kTextSecondary,
+              color: context.colors.textSecondary,
             ),
             suffixIcon: _incomeController.text.isNotEmpty
                 ? IconButton(
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.close_rounded,
                       size: 18,
-                      color: kTextSecondary,
+                      color: context.colors.textSecondary,
                     ),
                     onPressed: () {
                       _incomeController.clear();
@@ -1673,23 +1673,23 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                 : null,
             filled: true,
             fillColor: state.incomeUndisclosed
-                ? kStudentSurfaceSubtle
-                : Colors.white,
+                ? context.colors.surfaceSubtle
+                : context.adapt(Colors.white),
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 14,
               vertical: 12,
             ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: kStudentDivider),
+              borderSide: BorderSide(color: context.colors.divider),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: kStudentDivider),
+              borderSide: BorderSide(color: context.colors.divider),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: kPrimary, width: 1.5),
+              borderSide: BorderSide(color: context.colors.brand, width: 1.5),
             ),
           ),
         ),
@@ -1701,7 +1701,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
           style: AppTypography.style(
             AppTextRole.sectionTitle,
             fontSize: 11,
-            color: kTextSecondary,
+            color: context.colors.textSecondary,
             height: 1.25,
             letterSpacing: 0,
           ),
@@ -1741,16 +1741,16 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
           alignment: Alignment.center,
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
-            color: isSelected ? kPrimary : Colors.white,
+            color: isSelected ? context.colors.brand : context.adapt(Colors.white),
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: isSelected ? kPrimary : kStudentDivider),
+            border: Border.all(color: isSelected ? context.colors.brand : context.colors.divider),
           ),
           child: Text(
             label,
             style: AppTypography.style(
               AppTextRole.label,
               fontSize: 11,
-              color: isSelected ? Colors.white : kTextPrimary,
+              color: isSelected ? context.adapt(Colors.white) : context.colors.textPrimary,
               height: 1.25,
               letterSpacing: 0,
             ),
@@ -1765,21 +1765,21 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
     ProfileSetupState state,
   ) {
     return Material(
-      color: Colors.white,
+      color: context.adapt(Colors.white),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: kStudentDivider),
+        side: BorderSide(color: context.colors.divider),
       ),
       child: CheckboxListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         controlAffinity: ListTileControlAffinity.leading,
-        activeColor: kPrimary,
+        activeColor: context.colors.brand,
         title: Text(
           'Prefer not to say',
           style: AppTypography.style(
             AppTextRole.label,
             fontSize: 13,
-            color: kTextPrimary,
+            color: context.colors.textPrimary,
             height: 1.25,
             letterSpacing: 0,
           ),
@@ -1789,7 +1789,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
           style: AppTypography.style(
             AppTextRole.caption,
             fontSize: 11,
-            color: kTextSecondary,
+            color: context.colors.textSecondary,
             height: 1.35,
             letterSpacing: 0,
           ),
@@ -1808,15 +1808,15 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: kStudentSurfaceSubtle,
+        color: context.colors.surfaceSubtle,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: kStudentDivider),
+        border: Border.all(color: context.colors.divider),
       ),
       child: Row(
         children: [
-          const Icon(
+          Icon(
             Icons.my_location_rounded,
-            color: kTextSecondary,
+            color: context.colors.textSecondary,
             size: 18,
           ),
           const SizedBox(width: 8),
@@ -1826,7 +1826,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
               style: AppTypography.style(
                 AppTextRole.cardTitle,
                 fontSize: 12,
-                color: kTextPrimary,
+                color: context.colors.textPrimary,
                 height: 1.25,
                 letterSpacing: 0,
               ),
@@ -1841,9 +1841,9 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: kStudentSurfaceSubtle,
+        color: context.colors.surfaceSubtle,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: kStudentDivider),
+        border: Border.all(color: context.colors.divider),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1852,13 +1852,13 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
             width: 32,
             height: 32,
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: context.adapt(Colors.white),
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: kStudentDivider),
+              border: Border.all(color: context.colors.divider),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.lightbulb_outline_rounded,
-              color: kTextSecondary,
+              color: context.colors.textSecondary,
               size: 18,
             ),
           ),
@@ -1872,7 +1872,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                   style: AppTypography.style(
                     AppTextRole.cardTitle,
                     fontSize: 12,
-                    color: kTextPrimary,
+                    color: context.colors.textPrimary,
                     height: 1.25,
                     letterSpacing: 0,
                   ),
@@ -1883,7 +1883,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                     style: AppTypography.style(
                       AppTextRole.caption,
                       fontSize: 11,
-                      color: kTextPrimary,
+                      color: context.colors.textPrimary,
                       height: 1.35,
                       letterSpacing: 0,
                     ),
@@ -1895,7 +1895,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                         text: '₱10,000–₱25,000/sem',
                         style: AppTypography.style(
                           AppTextRole.bodyEmphasis,
-                          color: kTextPrimary,
+                          color: context.colors.textPrimary,
                         ),
                       ),
                       TextSpan(
@@ -1924,7 +1924,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
           style: AppTypography.style(
             AppTextRole.sectionTitle,
             fontSize: 13,
-            color: kTextPrimary,
+            color: context.colors.textPrimary,
             height: 1.25,
             letterSpacing: 0,
           ),
@@ -1935,7 +1935,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
           style: AppTypography.style(
             AppTextRole.caption,
             fontSize: 11,
-            color: kTextSecondary,
+            color: context.colors.textSecondary,
             height: 1.4,
             letterSpacing: 0,
           ),
@@ -1992,32 +1992,32 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
     required ValueChanged<bool> onChanged,
   }) {
     return Material(
-      color: Colors.white,
+      color: context.adapt(Colors.white),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
         side: BorderSide(
-          color: value ? kPrimary : kStudentDivider,
+          color: value ? context.colors.brand : context.colors.divider,
           width: value ? 1.5 : 1,
         ),
       ),
       child: CheckboxListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-        activeColor: kPrimary,
+        activeColor: context.colors.brand,
         secondary: Container(
           width: 32,
           height: 32,
           decoration: BoxDecoration(
-            color: kStudentSurfaceSubtle,
+            color: context.colors.surfaceSubtle,
             borderRadius: BorderRadius.circular(8),
           ),
-          child: Icon(icon, color: kTextSecondary, size: 18),
+          child: Icon(icon, color: context.colors.textSecondary, size: 18),
         ),
         title: Text(
           title,
           style: AppTypography.style(
             AppTextRole.cardTitle,
             fontSize: 13,
-            color: kTextPrimary,
+            color: context.colors.textPrimary,
             height: 1.25,
             letterSpacing: 0,
           ),
@@ -2027,7 +2027,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
           style: AppTypography.style(
             AppTextRole.subtitle,
             fontSize: 11,
-            color: kTextSecondary,
+            color: context.colors.textSecondary,
             height: 1.4,
             letterSpacing: 0,
           ),
@@ -2044,10 +2044,10 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
+            Icon(
               Icons.info_outline_rounded,
               size: 14,
-              color: kTextSecondary,
+              color: context.colors.textSecondary,
             ),
             const SizedBox(width: 4),
             Flexible(
@@ -2056,7 +2056,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                 style: AppTypography.style(
                   AppTextRole.caption,
                   fontSize: 11,
-                  color: kTextSecondary,
+                  color: context.colors.textSecondary,
                   height: 1.4,
                   letterSpacing: 0,
                 ),
@@ -2069,10 +2069,10 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
+            Icon(
               Icons.lock_outline_rounded,
               size: 13,
-              color: kTextSecondary,
+              color: context.colors.textSecondary,
             ),
             const SizedBox(width: 4),
             Flexible(
@@ -2081,7 +2081,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                 style: AppTypography.style(
                   AppTextRole.caption,
                   fontSize: 11,
-                  color: kTextSecondary,
+                  color: context.colors.textSecondary,
                   height: 1.4,
                   letterSpacing: 0,
                 ),
@@ -2128,7 +2128,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
       style: AppTypography.style(
         AppTextRole.input,
         fontSize: 13,
-        color: kTextPrimary,
+        color: context.colors.textPrimary,
         height: 1.4,
         letterSpacing: 0,
       ),
@@ -2168,7 +2168,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
               hint,
               style: AppTypography.style(
                 AppTextRole.placeholder,
-                color: Colors.black38,
+                color: context.adapt(Colors.black38),
                 fontSize: 13,
                 height: 1.4,
                 letterSpacing: 0,
@@ -2180,7 +2180,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
       style: AppTypography.style(
         AppTextRole.input,
         fontSize: 13,
-        color: kTextPrimary,
+        color: context.colors.textPrimary,
         height: 1.4,
         letterSpacing: 0,
       ),
@@ -2211,7 +2211,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
       labelText: labelText,
       labelStyle: AppTypography.style(
         AppTextRole.label,
-        color: kTextSecondary,
+        color: context.colors.textSecondary,
         fontSize: 13,
         height: 1.4,
         letterSpacing: 0,
@@ -2219,7 +2219,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
       hintText: hintText,
       hintStyle: AppTypography.style(
         AppTextRole.placeholder,
-        color: Colors.black38,
+        color: context.adapt(Colors.black38),
         fontSize: 13,
         height: 1.4,
         letterSpacing: 0,
@@ -2229,7 +2229,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
       errorMaxLines: 12,
       helperStyle: AppTypography.style(
         AppTextRole.caption,
-        color: kTextSecondary,
+        color: context.colors.textSecondary,
         fontSize: 11,
         height: 1.4,
         letterSpacing: 0,
@@ -2237,36 +2237,36 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
       prefixText: prefixText,
       prefixStyle: AppTypography.style(
         AppTextRole.label,
-        color: kTextPrimary,
+        color: context.colors.textPrimary,
         fontSize: 13,
         height: 1.25,
         letterSpacing: 0,
       ),
       prefixIcon: prefixIcon != null
-          ? Icon(prefixIcon, size: 20, color: kTextSecondary)
+          ? Icon(prefixIcon, size: 20, color: context.colors.textSecondary)
           : null,
       filled: true,
-      fillColor: Colors.white,
+      fillColor: context.adapt(Colors.white),
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: kStudentDivider),
+        borderSide: BorderSide(color: context.colors.divider),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: kStudentDivider),
+        borderSide: BorderSide(color: context.colors.divider),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: kPrimary, width: 1.5),
+        borderSide: BorderSide(color: context.colors.brand, width: 1.5),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: kError),
+        borderSide: BorderSide(color: context.colors.error),
       ),
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: kError, width: 1.5),
+        borderSide: BorderSide(color: context.colors.error, width: 1.5),
       ),
     );
   }
@@ -2275,20 +2275,20 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: kErrorSoft,
+        color: context.colors.errorSoft,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: kError.withValues(alpha: 0.3)),
+        border: Border.all(color: context.colors.error.withValues(alpha: 0.3)),
       ),
       child: Row(
         children: [
-          const Icon(Icons.error_outline_rounded, color: kError, size: 20),
+          Icon(Icons.error_outline_rounded, color: context.colors.error, size: 20),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               message,
               style: AppTypography.style(
                 AppTextRole.body,
-                color: kError,
+                color: context.colors.error,
                 fontSize: 13,
                 height: 1.4,
                 letterSpacing: 0,
@@ -2319,9 +2319,9 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                     ? _returnToProfile
                     : () => context.go(backRoute),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: kSecondary,
-                  side: const BorderSide(color: kStudentDivider, width: 1.5),
-                  backgroundColor: Colors.white,
+                  foregroundColor: context.adapt(kSecondary),
+                  side: BorderSide(color: context.colors.divider, width: 1.5),
+                  backgroundColor: context.adapt(Colors.white),
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -2356,8 +2356,8 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                   ? null
                   : () => _handleNextOrSubmit(isLastStep),
               style: ElevatedButton.styleFrom(
-                backgroundColor: kPrimary,
-                foregroundColor: Colors.white,
+                backgroundColor: context.colors.brand,
+                foregroundColor: context.adapt(Colors.white),
                 elevation: 2,
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(
@@ -2365,12 +2365,12 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                 ),
               ),
               child: state.isSubmitting
-                  ? const SizedBox(
+                  ? SizedBox(
                       width: 20,
                       height: 20,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: Colors.white,
+                        color: context.adapt(Colors.white),
                       ),
                     )
                   : Row(
@@ -2387,7 +2387,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                             style: AppTypography.style(
                               AppTextRole.button,
                               fontSize: 15,
-                              color: Colors.white,
+                              color: context.adapt(Colors.white),
                               height: 1.25,
                               letterSpacing: 0,
                             ),
@@ -2422,10 +2422,10 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
       children: [
         Row(
           children: [
-            const Icon(
+            Icon(
               Icons.account_balance_outlined,
               size: 16,
-              color: kPrimary,
+              color: context.colors.brand,
             ),
             const SizedBox(width: 6),
             Expanded(
@@ -2438,7 +2438,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                       style: AppTypography.style(
                         AppTextRole.label,
                         fontSize: 13,
-                        color: kOnSurface,
+                        color: context.colors.onSurface,
                         height: 1.4,
                         letterSpacing: 0,
                       ),
@@ -2450,7 +2450,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                     style: AppTypography.style(
                       AppTextRole.caption,
                       fontSize: 12,
-                      color: Colors.black45,
+                      color: context.adapt(Colors.black45),
                       height: 1.4,
                       letterSpacing: 0,
                     ),
@@ -2462,7 +2462,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
               icon: const Icon(Icons.add, size: 14),
               label: const Text('Add unlisted'),
               style: TextButton.styleFrom(
-                foregroundColor: kPrimary,
+                foregroundColor: context.colors.brand,
                 textStyle: AppTypography.style(
                   AppTextRole.button,
                   fontSize: 11,
@@ -2481,7 +2481,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
           style: AppTypography.style(
             AppTextRole.caption,
             fontSize: 11,
-            color: Colors.black54,
+            color: context.adapt(Colors.black54),
             height: 1.4,
             letterSpacing: 0,
           ),
@@ -2493,9 +2493,9 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: context.adapt(Colors.white),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: kPrimary.withValues(alpha: 0.3)),
+              border: Border.all(color: context.colors.brand.withValues(alpha: 0.3)),
               boxShadow: const [
                 BoxShadow(
                   color: Color(0x06000000),
@@ -2510,10 +2510,10 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                   width: 36,
                   height: 36,
                   decoration: BoxDecoration(
-                    color: kPrimary.withValues(alpha: 0.1),
+                    color: context.colors.brand.withValues(alpha: 0.1),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.school, size: 18, color: kPrimary),
+                  child: Icon(Icons.school, size: 18, color: context.colors.brand),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -2525,7 +2525,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                         style: AppTypography.style(
                           AppTextRole.bodyEmphasis,
                           fontSize: 13,
-                          color: kOnSurface,
+                          color: context.colors.onSurface,
                           height: 1.4,
                           letterSpacing: 0,
                         ),
@@ -2536,7 +2536,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                         style: AppTypography.style(
                           AppTextRole.caption,
                           fontSize: 10,
-                          color: Colors.black54,
+                          color: context.adapt(Colors.black54),
                           height: 1.4,
                           letterSpacing: 0,
                         ),
@@ -2552,7 +2552,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                     style: AppTypography.style(
                       AppTextRole.button,
                       fontSize: 12,
-                      color: kPrimary,
+                      color: context.colors.brand,
                       height: 1.4,
                       letterSpacing: 0,
                     ),
@@ -2566,9 +2566,9 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: context.adapt(Colors.white),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.black12),
+              border: Border.all(color: context.adapt(Colors.black12)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -2588,14 +2588,14 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                     hintStyle: AppTypography.style(
                       AppTextRole.placeholder,
                       fontSize: 12,
-                      color: Colors.black38,
+                      color: context.adapt(Colors.black38),
                       height: 1.4,
                       letterSpacing: 0,
                     ),
-                    prefixIcon: const Icon(
+                    prefixIcon: Icon(
                       Icons.search,
                       size: 18,
-                      color: Colors.black45,
+                      color: context.adapt(Colors.black45),
                     ),
                     suffixIcon: _schoolSearchController.text.isNotEmpty
                         ? IconButton(
@@ -2615,7 +2615,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                                     style: AppTypography.style(
                                       AppTextRole.button,
                                       fontSize: 11,
-                                      color: kPrimary,
+                                      color: context.colors.brand,
                                       height: 1.4,
                                       letterSpacing: 0,
                                     ),
@@ -2623,22 +2623,22 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                                 )
                               : null),
                     filled: true,
-                    fillColor: const Color(0xFFF9FAFB),
+                    fillColor: context.adapt(Color(0xFFF9FAFB)),
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: 12,
                       vertical: 10,
                     ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
-                      borderSide: const BorderSide(color: Colors.black12),
+                      borderSide: BorderSide(color: context.adapt(Colors.black12)),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
-                      borderSide: const BorderSide(color: Colors.black12),
+                      borderSide: BorderSide(color: context.adapt(Colors.black12)),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
-                      borderSide: const BorderSide(color: kPrimary),
+                      borderSide: BorderSide(color: context.colors.brand),
                     ),
                   ),
                 ),
@@ -2661,7 +2661,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                       style: AppTypography.style(
                         AppTextRole.caption,
                         fontSize: 12,
-                        color: Colors.red,
+                        color: context.adapt(Colors.red),
                         height: 1.4,
                         letterSpacing: 0,
                       ),
@@ -2698,7 +2698,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                                       style: AppTypography.style(
                                         AppTextRole.caption,
                                         fontSize: 12,
-                                        color: Colors.black45,
+                                        color: context.adapt(Colors.black45),
                                         height: 1.4,
                                         letterSpacing: 0,
                                       ),
@@ -2725,8 +2725,8 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                                         Icons.account_balance_outlined,
                                         size: 18,
                                         color: isSelected
-                                            ? kPrimary
-                                            : Colors.black45,
+                                            ? context.colors.brand
+                                            : context.adapt(Colors.black45),
                                       ),
                                       title: Text(
                                         school.name,
@@ -2734,8 +2734,8 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                                           AppTextRole.input,
                                           fontSize: 12,
                                           color: isSelected
-                                              ? kPrimary
-                                              : Colors.black87,
+                                              ? context.colors.brand
+                                              : context.adapt(Colors.black87),
                                           height: 1.4,
                                           letterSpacing: 0,
                                         ),
@@ -2746,17 +2746,17 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                                               style: AppTypography.style(
                                                 AppTextRole.caption,
                                                 fontSize: 10,
-                                                color: Colors.black45,
+                                                color: context.adapt(Colors.black45),
                                                 height: 1.4,
                                                 letterSpacing: 0,
                                               ),
                                             )
                                           : null,
                                       trailing: isSelected
-                                          ? const Icon(
+                                          ? Icon(
                                               Icons.check,
                                               size: 16,
-                                              color: kPrimary,
+                                              color: context.colors.brand,
                                             )
                                           : null,
                                       onTap: () => _onSchoolSelected(school),
@@ -2768,16 +2768,16 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                           const Divider(height: 1),
                           ListTile(
                             dense: true,
-                            leading: const Icon(
+                            leading: Icon(
                               Icons.add_circle_outline,
-                              color: kPrimary,
+                              color: context.colors.brand,
                               size: 20,
                             ),
                             title: Text(
                               'Add "${_schoolSearchController.text.trim()}"',
                               style: AppTypography.style(
                                 AppTextRole.button,
-                                color: kPrimary,
+                                color: context.colors.brand,
                                 fontSize: 12,
                                 height: 1.2,
                                 letterSpacing: -0.15,
@@ -2788,7 +2788,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                               style: AppTypography.style(
                                 AppTextRole.caption,
                                 fontSize: 11,
-                                color: Colors.black54,
+                                color: context.adapt(Colors.black54),
                                 height: 1.4,
                                 letterSpacing: 0,
                               ),
@@ -2855,7 +2855,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
             style: AppTypography.style(
               AppTextRole.sectionTitle,
               fontSize: 15,
-              color: kPrimary,
+              color: context.colors.brand,
               height: 1.2,
               letterSpacing: -0.15,
             ),
@@ -2871,7 +2871,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                   style: AppTypography.style(
                     AppTextRole.subtitle,
                     fontSize: 12,
-                    color: Colors.black54,
+                    color: context.adapt(Colors.black54),
                     height: 1.4,
                     letterSpacing: 0,
                   ),
@@ -2922,7 +2922,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                 style: AppTypography.style(
                   AppTextRole.button,
                   fontSize: 13,
-                  color: Colors.black54,
+                  color: context.adapt(Colors.black54),
                   height: 1.4,
                   letterSpacing: 0,
                 ),
@@ -2930,8 +2930,8 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: kPrimary,
-                foregroundColor: Colors.white,
+                backgroundColor: context.colors.brand,
+                foregroundColor: context.adapt(Colors.white),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),
                 ),
@@ -2939,6 +2939,10 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
               onPressed: isSubmitting
                   ? null
                   : () async {
+                      // Snapshot the palette: this body uses colors after awaits.
+                      final palette = context.colors;
+                      Color adaptNow(Color c) =>
+                          palette.isDark ? scholarisDarkVariant(c) : c;
                       if (!formKey.currentState!.validate()) return;
                       setDialogState(() => isSubmitting = true);
                       try {
@@ -2965,7 +2969,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                         if (dialogCtx.mounted) {
                           ScaffoldMessenger.of(dialogCtx).showSnackBar(
                             SnackBar(
-                              backgroundColor: Colors.red.shade700,
+                              backgroundColor: adaptNow(Colors.red.shade700),
                               content: Text('Failed to add institution: $err'),
                             ),
                           );
@@ -2973,12 +2977,12 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                       }
                     },
               child: isSubmitting
-                  ? const SizedBox(
+                  ? SizedBox(
                       width: 16,
                       height: 16,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: Colors.white,
+                        color: context.adapt(Colors.white),
                       ),
                     )
                   : Text(

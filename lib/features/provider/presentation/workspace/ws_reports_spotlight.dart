@@ -1,5 +1,6 @@
 // Finance Reports: scholar spotlight table and dossier dialog.
 
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:flutter/material.dart';
 
 import '../../../applications/models/application.dart';
@@ -155,7 +156,7 @@ class _WsScholarSpotlightState extends State<WsScholarSpotlight> {
           ],
           if (total == 0)
             Container(
-              decoration: wsPanel(),
+              decoration: wsPanel(context: context),
               child: const WsEmpty(
                 icon: Icons.school_outlined,
                 title: 'No active scholars to spotlight yet',
@@ -165,7 +166,7 @@ class _WsScholarSpotlightState extends State<WsScholarSpotlight> {
             )
           else if (shown.isEmpty)
             Container(
-              decoration: wsPanel(),
+              decoration: wsPanel(context: context),
               child: const WsEmpty(
                 icon: Icons.search_off_rounded,
                 title: 'No scholars match your search',
@@ -205,10 +206,10 @@ class _WsScholarSpotlightState extends State<WsScholarSpotlight> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(s.name, style: WsText.rowTitle(), maxLines: 2, overflow: TextOverflow.ellipsis),
+            Text(s.name, style: WsText.rowTitle(context.adapt(WsColors.n900)), maxLines: 2, overflow: TextOverflow.ellipsis),
             Text(
               '${s.course} • ${s.year}',
-              style: WsText.small(),
+              style: WsText.small(context.adapt(WsColors.n500)),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
@@ -226,7 +227,7 @@ class _WsScholarSpotlightState extends State<WsScholarSpotlight> {
         const SizedBox(width: 16),
         Expanded(
           flex: 3,
-          child: Text(s.hei, style: WsText.body(), maxLines: 2, overflow: TextOverflow.ellipsis),
+          child: Text(s.hei, style: WsText.body(context.adapt(WsColors.n700)), maxLines: 2, overflow: TextOverflow.ellipsis),
         ),
         const SizedBox(width: 16),
         Expanded(
@@ -242,10 +243,10 @@ class _WsScholarSpotlightState extends State<WsScholarSpotlight> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Academic distinction honoree', style: WsText.rowTitle()),
+              Text('Academic distinction honoree', style: WsText.rowTitle(context.adapt(WsColors.n900))),
               Text(
                 'Intake cohort • Capstone pending faculty assignment',
-                style: WsText.small(),
+                style: WsText.small(context.adapt(WsColors.n500)),
               ),
             ],
           ),
@@ -267,7 +268,7 @@ class _WsScholarSpotlightState extends State<WsScholarSpotlight> {
           ],
         ),
         const SizedBox(height: 8),
-        Text(s.hei, style: WsText.body()),
+        Text(s.hei, style: WsText.body(context.adapt(WsColors.n700))),
         const SizedBox(height: 8),
         Align(
           alignment: Alignment.centerLeft,
@@ -276,7 +277,7 @@ class _WsScholarSpotlightState extends State<WsScholarSpotlight> {
         const SizedBox(height: 8),
         Text(
           'Academic distinction honoree. Intake cohort • Capstone pending faculty assignment',
-          style: WsText.small(),
+          style: WsText.small(context.adapt(WsColors.n500)),
         ),
       ],
     ),
@@ -291,15 +292,15 @@ class _SpotlightHeader extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
     child: Row(
       children: [
-        Expanded(flex: 4, child: Text('Scholar & program', style: WsText.label())),
+        Expanded(flex: 4, child: Text('Scholar & program', style: WsText.label(context.adapt(WsColors.n500)))),
         const SizedBox(width: 16),
-        Expanded(flex: 3, child: Text('Partner HEI', style: WsText.label())),
+        Expanded(flex: 3, child: Text('Partner HEI', style: WsText.label(context.adapt(WsColors.n500)))),
         const SizedBox(width: 16),
-        Expanded(flex: 3, child: Text('Cumulative GWA', style: WsText.label())),
+        Expanded(flex: 3, child: Text('Cumulative GWA', style: WsText.label(context.adapt(WsColors.n500)))),
         const SizedBox(width: 16),
         Expanded(
           flex: 4,
-          child: Text('Capstones & community impact', style: WsText.label()),
+          child: Text('Capstones & community impact', style: WsText.label(context.adapt(WsColors.n500))),
         ),
         const SizedBox(width: 8),
         const SizedBox(width: 28),
@@ -317,9 +318,9 @@ class _GwaChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (bg, ink, edge) = switch (tone) {
-      WsTone.success => (WsColors.brand50, WsColors.brand700, WsColors.brand200),
-      WsTone.muted => (Colors.white, WsColors.n500, WsColors.n200),
-      _ => (WsColors.n100, WsColors.n700, WsColors.n200),
+      WsTone.success => (context.adapt(WsColors.brand50), context.adapt(WsColors.brand700), context.adapt(WsColors.brand200)),
+      WsTone.muted => (context.adapt(Colors.white), context.adapt(WsColors.n500), context.adapt(WsColors.n200)),
+      _ => (context.adapt(WsColors.n100), context.adapt(WsColors.n700), context.adapt(WsColors.n200)),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),

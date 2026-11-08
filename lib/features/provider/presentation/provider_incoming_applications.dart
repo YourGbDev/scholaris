@@ -48,7 +48,7 @@ class ProviderIncomingApplications extends ConsumerWidget {
                   style: AppTypography.style(
                     AppTextRole.screenTitle,
                     fontSize: 20,
-                    color: kPrimary,
+                    color: context.colors.brand,
                     height: 1.2,
                     letterSpacing: -0.15,
                   ),
@@ -59,7 +59,7 @@ class ProviderIncomingApplications extends ConsumerWidget {
                   style: AppTypography.style(
                     AppTextRole.subtitle,
                     fontSize: 12,
-                    color: Colors.black54,
+                    color: context.adapt(Colors.black54),
                     height: 1.4,
                     letterSpacing: 0,
                   ),
@@ -261,7 +261,7 @@ class _IncomingApplicationRow extends ConsumerWidget {
         '#SCH-2024-${application.id.hashCode.abs().toString().padLeft(4, '0').substring(0, 4)}';
 
     return Material(
-      color: Colors.white,
+      color: context.adapt(Colors.white),
       borderRadius: BorderRadius.circular(kRadiusCard),
       child: InkWell(
         borderRadius: BorderRadius.circular(kRadiusCard),
@@ -270,7 +270,7 @@ class _IncomingApplicationRow extends ConsumerWidget {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(kRadiusCard),
-            border: Border.all(color: Colors.black.withValues(alpha: 0.05)),
+            border: Border.all(color: context.adapt(Colors.black).withValues(alpha: 0.05)),
             boxShadow: const [
               BoxShadow(
                 color: kCardShadow,
@@ -292,7 +292,7 @@ class _IncomingApplicationRow extends ConsumerWidget {
                       vertical: 2,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.04),
+                      color: context.adapt(Colors.black).withValues(alpha: 0.04),
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: Text(
@@ -300,7 +300,7 @@ class _IncomingApplicationRow extends ConsumerWidget {
                       style: AppTypography.style(
                         AppTextRole.caption,
                         fontSize: 10,
-                        color: kNavyTrust,
+                        color: context.adapt(kNavyTrust),
                         height: 1.4,
                         letterSpacing: 0,
                       ),
@@ -313,7 +313,7 @@ class _IncomingApplicationRow extends ConsumerWidget {
                       vertical: 2,
                     ),
                     decoration: BoxDecoration(
-                      color: kStudentSurfaceSubtle,
+                      color: context.colors.surfaceSubtle,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Row(
@@ -322,8 +322,8 @@ class _IncomingApplicationRow extends ConsumerWidget {
                         Container(
                           width: 5,
                           height: 5,
-                          decoration: const BoxDecoration(
-                            color: kPrimary,
+                          decoration: BoxDecoration(
+                            color: context.colors.brand,
                             shape: BoxShape.circle,
                           ),
                         ),
@@ -333,7 +333,7 @@ class _IncomingApplicationRow extends ConsumerWidget {
                           style: AppTypography.style(
                             AppTextRole.badge,
                             fontSize: 10,
-                            color: kPrimary,
+                            color: context.colors.brand,
                             height: 1.2,
                             letterSpacing: -0.15,
                           ),
@@ -355,7 +355,7 @@ class _IncomingApplicationRow extends ConsumerWidget {
                     width: 38,
                     height: 38,
                     decoration: BoxDecoration(
-                      color: kNavyTrust.withValues(alpha: 0.08),
+                      color: context.adapt(kNavyTrust).withValues(alpha: 0.08),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     alignment: Alignment.center,
@@ -366,7 +366,7 @@ class _IncomingApplicationRow extends ConsumerWidget {
                       style: AppTypography.style(
                         AppTextRole.label,
                         fontSize: 16,
-                        color: kNavyTrust,
+                        color: context.adapt(kNavyTrust),
                         height: 1.2,
                         letterSpacing: -0.15,
                       ),
@@ -384,7 +384,7 @@ class _IncomingApplicationRow extends ConsumerWidget {
                           style: AppTypography.style(
                             AppTextRole.cardTitle,
                             fontSize: 15,
-                            color: Colors.black87,
+                            color: context.adapt(Colors.black87),
                             height: 1.2,
                             letterSpacing: -0.15,
                           ),
@@ -397,7 +397,7 @@ class _IncomingApplicationRow extends ConsumerWidget {
                           style: AppTypography.style(
                             AppTextRole.bodyEmphasis,
                             fontSize: 13,
-                            color: Colors.black87,
+                            color: context.adapt(Colors.black87),
                             height: 1.4,
                             letterSpacing: 0,
                           ),
@@ -417,15 +417,15 @@ class _IncomingApplicationRow extends ConsumerWidget {
                     vertical: 5,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.02),
+                    color: context.adapt(Colors.black).withValues(alpha: 0.02),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.school_rounded,
                         size: 13,
-                        color: kPrimary,
+                        color: context.colors.brand,
                       ),
                       const SizedBox(width: 5),
                       Text(
@@ -433,14 +433,14 @@ class _IncomingApplicationRow extends ConsumerWidget {
                         style: AppTypography.style(
                           AppTextRole.caption,
                           fontSize: 11,
-                          color: kPrimary,
+                          color: context.colors.brand,
                           height: 1.2,
                           letterSpacing: -0.15,
                         ),
                       ),
-                      const Text(
+                      Text(
                         ' • Priority STEM Candidate',
-                        style: TextStyle(fontSize: 11, color: Colors.black54),
+                        style: TextStyle(fontSize: 11, color: context.adapt(Colors.black54)),
                       ),
                     ],
                   ),
@@ -462,16 +462,16 @@ class _IncomingApplicationRow extends ConsumerWidget {
                           style: AppTypography.style(
                             AppTextRole.button,
                             fontSize: 12,
-                            color: kPrimary,
+                            color: context.colors.brand,
                             height: 1.2,
                             letterSpacing: -0.15,
                           ),
                         ),
                         const SizedBox(width: 2),
-                        const Icon(
+                        Icon(
                           Icons.chevron_right_rounded,
                           size: 16,
-                          color: kPrimary,
+                          color: context.colors.brand,
                         ),
                       ],
                     ),
@@ -542,8 +542,8 @@ class _IncomingApplicationRow extends ConsumerWidget {
                     width: double.infinity,
                     child: OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: kNavyTrust,
-                        side: const BorderSide(color: kNavyTrust),
+                        foregroundColor: context.adapt(kNavyTrust),
+                        side: BorderSide(color: context.adapt(kNavyTrust)),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8),
                         ),
@@ -567,7 +567,7 @@ class _IncomingApplicationRow extends ConsumerWidget {
                   ListTile(
                     leading: Icon(
                       ApplicationStatusUi.of(status).icon,
-                      color: ApplicationStatusUi.of(status).foreground,
+                      color: ApplicationStatusUi.of(status, context: context).foreground,
                     ),
                     title: Text(ApplicationStatusUi.of(status).label),
                     onTap: () async {
@@ -620,6 +620,8 @@ class _IncomingApplicationRow extends ConsumerWidget {
     BuildContext context,
     ApplicationStatus status,
   ) async {
+    // Snapshot the palette: this body uses colors after awaits.
+    final palette = context.colors;
     final actionLabel = status == ApplicationStatus.approved
         ? 'Approve'
         : 'Reject';
@@ -652,8 +654,8 @@ class _IncomingApplicationRow extends ConsumerWidget {
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: status == ApplicationStatus.approved
-                  ? kPrimary
-                  : kError,
+                  ? palette.brand
+                  : palette.error,
             ),
             onPressed: () => Navigator.of(dialogContext).pop(true),
             child: Text(actionLabel),
@@ -695,7 +697,7 @@ class _ApplicantCredentialsCard extends StatelessWidget {
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: kStudentSurfaceSubtle,
+        color: context.colors.surfaceSubtle,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -711,21 +713,22 @@ class _ApplicantCredentialsCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          _credentialRow(Icons.school_outlined, profile.course),
+          _credentialRow(context, Icons.school_outlined, profile.course),
           if (profile.school != null && profile.school!.isNotEmpty)
-            _credentialRow(Icons.account_balance_outlined, profile.school!),
+            _credentialRow(context, Icons.account_balance_outlined, profile.school!),
           _credentialRow(
+            context,
             Icons.timeline_rounded,
             'Year ${profile.yearLevel} · GPA ${profile.gpa.toStringAsFixed(1)}',
           ),
-          _credentialRow(Icons.location_on_outlined, profile.region),
+          _credentialRow(context, Icons.location_on_outlined, profile.region),
           if (notes != null && notes!.trim().isNotEmpty) ...[
             const SizedBox(height: 10),
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: context.adapt(Colors.white),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Column(
@@ -736,7 +739,7 @@ class _ApplicantCredentialsCard extends StatelessWidget {
                     style: AppTypography.style(
                       AppTextRole.sectionTitle,
                       fontSize: 11,
-                      color: kPrimary,
+                      color: context.colors.brand,
                       height: 1.2,
                       letterSpacing: -0.15,
                     ),
@@ -747,7 +750,7 @@ class _ApplicantCredentialsCard extends StatelessWidget {
                     style: AppTypography.style(
                       AppTextRole.body,
                       fontSize: 13,
-                      color: Colors.black87,
+                      color: context.adapt(Colors.black87),
                       height: 1.4,
                       letterSpacing: 0,
                     ),
@@ -761,12 +764,12 @@ class _ApplicantCredentialsCard extends StatelessWidget {
     );
   }
 
-  Widget _credentialRow(IconData icon, String text) {
+  Widget _credentialRow(BuildContext context, IconData icon, String text) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
       child: Row(
         children: [
-          Icon(icon, size: 16, color: kPrimary),
+          Icon(icon, size: 16, color: context.colors.brand),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
@@ -774,7 +777,7 @@ class _ApplicantCredentialsCard extends StatelessWidget {
               style: AppTypography.style(
                 AppTextRole.body,
                 fontSize: 13,
-                color: Colors.black87,
+                color: context.adapt(Colors.black87),
                 height: 1.4,
                 letterSpacing: 0,
               ),
@@ -851,10 +854,10 @@ class _ProviderStatusFilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final foreground = selected ? Colors.white : kOnSurface;
+    final foreground = selected ? context.adapt(Colors.white) : context.colors.onSurface;
     final background = selected
-        ? const Color(0xFF25282A)
-        : kStudentSurfaceSubtle;
+        ? context.adapt(Color(0xFF25282A))
+        : context.colors.surfaceSubtle;
 
     return Semantics(
       button: true,
@@ -896,20 +899,20 @@ class _MetaChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: kStudentSurfaceSubtle,
+        color: context.colors.surfaceSubtle,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 14, color: kPrimary),
+          Icon(icon, size: 14, color: context.colors.brand),
           const SizedBox(width: 5),
           Text(
             label,
             style: AppTypography.style(
               AppTextRole.badge,
               fontSize: 12,
-              color: kPrimary,
+              color: context.colors.brand,
               height: 1.4,
               letterSpacing: 0,
             ),
@@ -972,20 +975,20 @@ class _ProviderSummaryPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
       decoration: BoxDecoration(
-        color: kStudentSurfaceSubtle,
+        color: context.colors.surfaceSubtle,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 14, color: kPrimary),
+          Icon(icon, size: 14, color: context.colors.brand),
           const SizedBox(width: 5),
           Text(
             label,
             style: AppTypography.style(
               AppTextRole.badge,
               fontSize: 12,
-              color: kPrimary,
+              color: context.colors.brand,
               height: 1.2,
               letterSpacing: -0.15,
             ),

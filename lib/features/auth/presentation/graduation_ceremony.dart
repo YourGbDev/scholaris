@@ -102,7 +102,7 @@ class _GraduationCeremonyState extends State<GraduationCeremony>
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: kBackground,
+      color: context.colors.background,
       child: Stack(
         children: [
           GestureDetector(
@@ -148,8 +148,8 @@ class _GraduationCeremonyState extends State<GraduationCeremony>
                   onPressed: _complete,
                   style: TextButton.styleFrom(
                     minimumSize: const Size(44, 44),
-                    foregroundColor: const Color(0xFF0F4D2E),
-                    backgroundColor: Colors.white.withValues(alpha: 0.85),
+                    foregroundColor: context.adapt(Color(0xFF0F4D2E)),
+                    backgroundColor: context.adapt(Colors.white).withValues(alpha: 0.85),
                     elevation: 1,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(20),
@@ -164,7 +164,7 @@ class _GraduationCeremonyState extends State<GraduationCeremony>
                     style: AppTypography.style(
                       AppTextRole.button,
                       fontSize: 13,
-                      color: const Color(0xFF0F4D2E),
+                      color: context.adapt(Color(0xFF0F4D2E)),
                       height: 1.25,
                       letterSpacing: 0,
                     ),

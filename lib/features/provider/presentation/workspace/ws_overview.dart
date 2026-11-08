@@ -1,6 +1,7 @@
 // Workspace Home: greeting, cycle snapshot, needs-attention list, programs in
 // progress, review queue and team activity. Built from recorded data only.
 
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -68,7 +69,7 @@ class WsOverview extends ConsumerWidget {
         .where((a) => a.status != ApplicationStatus.draft)
         .toList();
     final byId = {for (final s in scholarships) s.id: s};
-    final dotFor = _programDots(scholarships);
+    final dotFor = _programDots(context, scholarships);
     String nameOf(Application a) {
       final n = profiles[a.userId]?.fullName.trim() ?? '';
       return n.isEmpty ? 'Applicant ${a.userId.substring(0, a.userId.length.clamp(0, 6))}' : n;
@@ -203,7 +204,7 @@ class WsOverview extends ConsumerWidget {
             ],
           )
         else ...[
-        Text(wsLongDate(now), style: WsText.small().copyWith(fontSize: 13)),
+        Text(wsLongDate(now), style: WsText.small(context.adapt(WsColors.n500)).copyWith(fontSize: 13)),
         const SizedBox(height: 4),
         WsPageHeader(
           greeting: true,
@@ -287,7 +288,7 @@ class WsOverview extends ConsumerWidget {
                 ),
                 if (active.isEmpty)
                   Container(
-                    decoration: wsPanel(),
+                    decoration: wsPanel(context: context),
                     child: WsEmpty(
                       icon: Icons.folder_outlined,
                       title: 'No active programs',
@@ -325,7 +326,7 @@ class WsOverview extends ConsumerWidget {
                   meta: queue.isEmpty ? null : wsCount(queue.length),
                 ),
                 Container(
-                  decoration: wsPanel(),
+                  decoration: wsPanel(context: context),
                   clipBehavior: Clip.antiAlias,
                   child: queue.isEmpty
                       ? Padding(
@@ -333,14 +334,14 @@ class WsOverview extends ConsumerWidget {
                           child: Text(
                             "You're all caught up.",
                             textAlign: TextAlign.center,
-                            style: WsText.small().copyWith(fontSize: 13),
+                            style: WsText.small(context.adapt(WsColors.n500)).copyWith(fontSize: 13),
                           ),
                         )
                       : Column(
                           children: [
                             for (final (i, a) in queue.take(6).indexed) ...[
                               if (i > 0)
-                                const Divider(height: 1, thickness: 1, color: WsColors.n100),
+                                Divider(height: 1, thickness: 1, color: context.adapt(WsColors.n100)),
                               _QueueRow(
                                 name: nameOf(a),
                                 program: byId[a.scholarshipId]?.title ?? 'Program',
@@ -353,7 +354,7 @@ class WsOverview extends ConsumerWidget {
                               ),
                             ],
                             if (queue.length > 6) ...[
-                              const Divider(height: 1, thickness: 1, color: WsColors.n100),
+                              Divider(height: 1, thickness: 1, color: context.adapt(WsColors.n100)),
                               _ViewAllRow(
                                 label: 'View all ${wsCount(queue.length)} in Applications',
                                 onTap: onApplications,
@@ -402,11 +403,11 @@ class WsOverview extends ConsumerWidget {
   }
 }
 
-Color Function(String) _programDots(List<Scholarship> scholarships) {
+Color Function(String) _programDots(BuildContext context, List<Scholarship> scholarships) {
   final active = scholarships.where((s) => s.isActive).map((s) => s.id).toList();
   return (id) {
     final i = active.indexOf(id);
-    return i < 0 ? WsColors.n300 : WsColors.programDots[i % WsColors.programDots.length];
+    return i < 0 ? context.adapt(WsColors.n300) : context.adapt(WsColors.programDots[i % WsColors.programDots.length]);
   };
 }
 
@@ -448,13 +449,13 @@ class _MascotGreeting extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(date, style: WsText.small().copyWith(fontSize: 13)),
+          Text(date, style: WsText.small(context.adapt(WsColors.n500)).copyWith(fontSize: 13)),
           const SizedBox(height: 4),
-          Semantics(header: true, child: Text(title, style: WsText.greeting())),
+          Semantics(header: true, child: Text(title, style: WsText.greeting(context.adapt(WsColors.n950)))),
           const SizedBox(height: 6),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 560),
-            child: Text(message, style: WsText.subtitle(WsColors.n600)),
+            child: Text(message, style: WsText.subtitle(context.adapt(WsColors.n600))),
           ),
           const SizedBox(height: 16),
           Wrap(spacing: 8, runSpacing: 8, children: actions),
@@ -502,10 +503,10 @@ class _AttentionRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (bg, fg) = switch (item.tone) {
-      WsTone.success => (WsColors.brand50, WsColors.brand700),
-      WsTone.warning => (WsColors.amber50, WsColors.amber700),
-      WsTone.info => (WsColors.sky50, WsColors.sky600),
-      _ => (WsColors.n100, WsColors.n700),
+      WsTone.success => (context.adapt(WsColors.brand50), context.adapt(WsColors.brand700)),
+      WsTone.warning => (context.adapt(WsColors.amber50), context.adapt(WsColors.amber700)),
+      WsTone.info => (context.adapt(WsColors.sky50), context.adapt(WsColors.sky600)),
+      _ => (context.adapt(WsColors.n100), context.adapt(WsColors.n700)),
     };
     final icon = Container(
       width: 32,
@@ -516,9 +517,9 @@ class _AttentionRow extends StatelessWidget {
     final copy = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(item.title, style: WsText.rowTitle().copyWith(fontSize: 14)),
+        Text(item.title, style: WsText.rowTitle(context.adapt(WsColors.n900)).copyWith(fontSize: 14)),
         const SizedBox(height: 2),
-        Text(item.body, style: WsText.small().copyWith(fontSize: 13, height: 1.5)),
+        Text(item.body, style: WsText.small(context.adapt(WsColors.n500)).copyWith(fontSize: 13, height: 1.5)),
       ],
     );
     final button = WsButton(label: item.action, small: true, onPressed: item.onTap);
@@ -562,7 +563,7 @@ class _CaughtUp extends StatelessWidget {
   const _CaughtUp();
   @override
   Widget build(BuildContext context) => Container(
-    decoration: wsPanel(),
+    decoration: wsPanel(context: context),
     child: const WsEmpty(
       icon: Icons.check_rounded,
       title: "You're all caught up",
@@ -588,14 +589,14 @@ class _ProgramRow extends StatelessWidget {
     final s = scholarship;
     int count(bool Function(Application) f) => apps.where(f).length;
     final segments = <(String, int, Color)>[
-      ('Submitted', count(wsAwaitingEndorsement), WsColors.n300),
-      ('In review', count((a) => a.status == ApplicationStatus.underReview), WsColors.amber500),
+      ('Submitted', count(wsAwaitingEndorsement), context.adapt(WsColors.n300)),
+      ('In review', count((a) => a.status == ApplicationStatus.underReview), context.adapt(WsColors.amber500)),
       (
         'Approved',
         count((a) => a.status == ApplicationStatus.approved || a.status == ApplicationStatus.awarded),
-        WsColors.brand500,
+        context.adapt(WsColors.brand500),
       ),
-      ('Not selected', count((a) => a.status == ApplicationStatus.rejected), WsColors.n200),
+      ('Not selected', count((a) => a.status == ApplicationStatus.rejected), context.adapt(WsColors.n200)),
     ];
     final total = segments.fold<int>(0, (sum, e) => sum + e.$2);
     final reviewed = apps.isEmpty
@@ -631,11 +632,11 @@ class _ProgramRow extends StatelessWidget {
                         children: [
                           TextSpan(
                             text: s.title,
-                            style: WsText.rowTitle().copyWith(fontSize: 14),
+                            style: WsText.rowTitle(context.adapt(WsColors.n900)).copyWith(fontSize: 14),
                           ),
                           TextSpan(
                             text: '   ${s.slots != null ? '${wsCount(s.slots!)} × ${s.formattedAmount}' : s.formattedAmount}',
-                            style: WsText.tabular(WsText.small(WsColors.n400)),
+                            style: WsText.tabular(WsText.small(context.adapt(WsColors.n400))),
                           ),
                         ],
                       ),
@@ -647,7 +648,7 @@ class _ProgramRow extends StatelessWidget {
                 open
                     ? 'Accepting until ${wsShortDate(s.deadline)}'
                     : 'Closed ${wsShortDate(s.deadline)}',
-                style: WsText.small(),
+                style: WsText.small(context.adapt(WsColors.n500)),
               );
               final scale = MediaQuery.textScalerOf(context).scale(1);
               if (c.maxWidth / scale < 440) {
@@ -676,7 +677,7 @@ class _ProgramRow extends StatelessWidget {
             child: SizedBox(
               height: 6,
               child: total == 0
-                  ? const ColoredBox(color: WsColors.n100, child: SizedBox.expand())
+                  ? ColoredBox(color: context.adapt(WsColors.n100), child: SizedBox.expand())
                   : Row(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
@@ -697,7 +698,7 @@ class _ProgramRow extends StatelessWidget {
                   runSpacing: 4,
                   children: [
                     if (total == 0)
-                      Text('No applications yet', style: WsText.small())
+                      Text('No applications yet', style: WsText.small(context.adapt(WsColors.n500)))
                     else
                       for (final seg in segments.where((e) => e.$2 > 0))
                         Text.rich(
@@ -710,8 +711,8 @@ class _ProgramRow extends StatelessWidget {
                                   child: WsDot(color: seg.$3),
                                 ),
                               ),
-                              TextSpan(text: '${seg.$1} ', style: WsText.small()),
-                              TextSpan(text: '${seg.$2}', style: WsText.tabular(WsText.small(WsColors.n900))),
+                              TextSpan(text: '${seg.$1} ', style: WsText.small(context.adapt(WsColors.n500))),
+                              TextSpan(text: '${seg.$2}', style: WsText.tabular(WsText.small(context.adapt(WsColors.n900)))),
                             ],
                           ),
                         ),
@@ -719,8 +720,8 @@ class _ProgramRow extends StatelessWidget {
                       Text.rich(
                         TextSpan(
                           children: [
-                            TextSpan(text: 'Reviewed ', style: WsText.small()),
-                            TextSpan(text: '$reviewed%', style: WsText.tabular(WsText.label(WsColors.n900))),
+                            TextSpan(text: 'Reviewed ', style: WsText.small(context.adapt(WsColors.n500))),
+                            TextSpan(text: '$reviewed%', style: WsText.tabular(WsText.label(context.adapt(WsColors.n900)))),
                           ],
                         ),
                       ),
@@ -752,9 +753,9 @@ class _ViewAllRow extends StatelessWidget {
     child: Row(
       children: [
         Expanded(
-          child: Text(label, style: WsText.label(WsColors.n700)),
+          child: Text(label, style: WsText.label(context.adapt(WsColors.n700))),
         ),
-        const Icon(Icons.arrow_forward_rounded, size: 16, color: WsColors.n400),
+        Icon(Icons.arrow_forward_rounded, size: 16, color: context.adapt(WsColors.n400)),
       ],
     ),
   );
@@ -797,13 +798,13 @@ class _QueueRow extends StatelessWidget {
                       name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: WsText.rowTitle(),
+                      style: WsText.rowTitle(context.adapt(WsColors.n900)),
                     ),
                   ),
                   const SizedBox(width: 8),
                   Text(
                     meta,
-                    style: WsText.small(highlight ? WsColors.brand700 : WsColors.n400).copyWith(fontSize: 12),
+                    style: WsText.small(highlight ? context.adapt(WsColors.brand700) : context.adapt(WsColors.n400)).copyWith(fontSize: 12),
                   ),
                 ],
               ),
@@ -817,7 +818,7 @@ class _QueueRow extends StatelessWidget {
                       program,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: WsText.small().copyWith(fontSize: 12),
+                      style: WsText.small(context.adapt(WsColors.n500)).copyWith(fontSize: 12),
                     ),
                   ),
                 ],
@@ -838,7 +839,7 @@ class _TeamActivity extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final logs = ref.watch(organizationActivityLogsProvider).valueOrNull ?? const [];
     if (logs.isEmpty) {
-      return Text('No team activity recorded yet.', style: WsText.small().copyWith(fontSize: 13));
+      return Text('No team activity recorded yet.', style: WsText.small(context.adapt(WsColors.n500)).copyWith(fontSize: 13));
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -860,13 +861,13 @@ class _TeamActivity extends ConsumerWidget {
                           children: [
                             TextSpan(
                               text: wsFirstName(log.actorName),
-                              style: WsText.rowTitle().copyWith(fontSize: 13),
+                              style: WsText.rowTitle(context.adapt(WsColors.n900)).copyWith(fontSize: 13),
                             ),
-                            TextSpan(text: ' ${wsActivityVerb(log)}', style: WsText.small().copyWith(fontSize: 13)),
+                            TextSpan(text: ' ${wsActivityVerb(log)}', style: WsText.small(context.adapt(WsColors.n500)).copyWith(fontSize: 13)),
                           ],
                         ),
                       ),
-                      Text(wsRelative(log.createdAt), style: WsText.small(WsColors.n400).copyWith(fontSize: 12)),
+                      Text(wsRelative(log.createdAt), style: WsText.small(context.adapt(WsColors.n400)).copyWith(fontSize: 12)),
                     ],
                   ),
                 ),

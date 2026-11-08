@@ -2,6 +2,7 @@
 // insert the disbursement, advance the application to awarded, record the
 // status history, and notify the student.
 
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:scholaris/features/admin/presentation/widgets/admin_table_kit.dart';
 import 'package:scholaris/features/provider/presentation/workspace/ws_components.dart';
@@ -146,9 +147,9 @@ class _AwardDialogState extends State<_AwardDialog> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
             decoration: BoxDecoration(
-              color: WsColors.n50,
+              color: context.adapt(WsColors.n50),
               borderRadius: BorderRadius.circular(WsRadius.control),
-              border: Border.all(color: WsColors.n200),
+              border: Border.all(color: context.adapt(WsColors.n200)),
             ),
             child: Column(
               children: [
@@ -173,15 +174,15 @@ class _AwardDialogState extends State<_AwardDialog> {
             ),
           ),
           const SizedBox(height: 16),
-          Text('Payment method', style: WsText.label(WsColors.n700)),
+          Text('Payment method', style: WsText.label(context.adapt(WsColors.n700))),
           const SizedBox(height: 6),
           DropdownButtonFormField<String>(
             initialValue: _method,
             isExpanded: true,
             isDense: true,
-            style: WsText.body(WsColors.n900),
-            dropdownColor: Colors.white,
-            decoration: wsInputDecoration(),
+            style: WsText.body(context.adapt(WsColors.n900)),
+            dropdownColor: context.adapt(Colors.white),
+            decoration: wsInputDecoration(context: context),
             items: [
               for (final m in _methods)
                 DropdownMenuItem(value: m.$1, child: Text(m.$2)),
@@ -193,30 +194,30 @@ class _AwardDialogState extends State<_AwardDialog> {
                   },
           ),
           const SizedBox(height: 14),
-          Text('Reference number (optional)', style: WsText.label(WsColors.n700)),
+          Text('Reference number (optional)', style: WsText.label(context.adapt(WsColors.n700))),
           const SizedBox(height: 6),
           TextField(
             controller: _reference,
             enabled: !_busy,
-            style: WsText.body(WsColors.n900),
-            decoration: wsInputDecoration(hint: 'For example GC-2026-XXXX'),
+            style: WsText.body(context.adapt(WsColors.n900)),
+            decoration: wsInputDecoration(hint: 'For example GC-2026-XXXX', context: context),
           ),
           const SizedBox(height: 14),
-          Text('Notes (optional)', style: WsText.label(WsColors.n700)),
+          Text('Notes (optional)', style: WsText.label(context.adapt(WsColors.n700))),
           const SizedBox(height: 6),
           TextField(
             controller: _notes,
             enabled: !_busy,
             minLines: 2,
             maxLines: 4,
-            style: WsText.body(WsColors.n900),
+            style: WsText.body(context.adapt(WsColors.n900)),
             decoration: wsInputDecoration(
               hint: 'Internal disbursement notes or instructions',
             ),
           ),
           if (_error != null) ...[
             const SizedBox(height: 10),
-            Text(_error!, style: WsText.small(WsColors.red700)),
+            Text(_error!, style: WsText.small(context.adapt(WsColors.red700))),
           ],
         ],
       ),

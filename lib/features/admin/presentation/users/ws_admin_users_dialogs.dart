@@ -1,6 +1,7 @@
 // Dialogs for the super-admin Users screen. Every dialog keeps its own busy
 // state: it stays open while the write runs, shows failures inline, and only
 // closes (with a neutral confirmation) once the write succeeded.
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:scholaris/core/security/captcha_challenge.dart';
@@ -25,37 +26,37 @@ Future<void> _then(
   if (ok == true && context.mounted) showWsToast(context, message);
 }
 
-Widget _error(String? message) => message == null
+Widget _error(BuildContext context, String? message) => message == null
     ? const SizedBox.shrink()
     : Padding(
         padding: const EdgeInsets.only(top: 12),
         child: Semantics(
           liveRegion: true,
-          child: Text(message, style: WsText.body(WsColors.red700)),
+          child: Text(message, style: WsText.body(context.adapt(WsColors.red700))),
         ),
       );
 
-Widget _labelled(String label, Widget child) => Padding(
+Widget _labelled(BuildContext context, String label, Widget child) => Padding(
   padding: const EdgeInsets.only(bottom: 14),
   child: Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text(label, style: WsText.label(WsColors.n700)),
+      Text(label, style: WsText.label(context.adapt(WsColors.n700))),
       const SizedBox(height: 6),
       child,
     ],
   ),
 );
 
-Widget _dropdown({
+Widget _dropdown(BuildContext context, {
   required String value,
   required List<(String, String)> items,
   required ValueChanged<String>? onChanged,
 }) => DropdownButtonFormField<String>(
   initialValue: value,
   isExpanded: true,
-  style: WsText.body(WsColors.n900),
-  decoration: wsInputDecoration(),
+  style: WsText.body(context.adapt(WsColors.n900)),
+  decoration: wsInputDecoration(context: context),
   items: [
     for (final (v, label) in items)
       DropdownMenuItem(
@@ -140,10 +141,10 @@ Future<void> showAdminUserDetails(
               padding: const EdgeInsets.symmetric(vertical: 6),
               child: LayoutBuilder(
                 builder: (context, c) {
-                  final labelText = Text(label, style: WsText.small());
+                  final labelText = Text(label, style: WsText.small(context.adapt(WsColors.n500)));
                   final valueText = SelectableText(
                     value,
-                    style: WsText.tabular(WsText.body(WsColors.n900)),
+                    style: WsText.tabular(WsText.body(context.adapt(WsColors.n900))),
                   );
                   if (c.maxWidth < 380) {
                     return Column(
@@ -235,8 +236,8 @@ class _ActionDialogState extends State<_ActionDialog> {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(widget.message, style: WsText.body(WsColors.n600)),
-          _error(_err),
+          Text(widget.message, style: WsText.body(context.adapt(WsColors.n600))),
+          _error(context, _err),
         ],
       ),
     ),
@@ -413,25 +414,25 @@ class _EditDialogState extends State<_EditDialog> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('User ID: ${widget.user.id}', style: WsText.small()),
+          Text('User ID: ${widget.user.id}', style: WsText.small(context.adapt(WsColors.n500))),
           const SizedBox(height: 16),
-          _labelled(
+          _labelled(context,
             'Role',
-            _dropdown(
+            _dropdown(context,
               value: _role,
               items: _roles,
               onChanged: _busy ? null : (v) => setState(() => _role = v),
             ),
           ),
-          _labelled(
+          _labelled(context,
             'Account status',
-            _dropdown(
+            _dropdown(context,
               value: _status,
               items: _statuses,
               onChanged: _busy ? null : (v) => setState(() => _status = v),
             ),
           ),
-          _error(_err),
+          _error(context, _err),
         ],
       ),
     ),
@@ -538,27 +539,27 @@ class _CreateDialogState extends State<_CreateDialog> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _labelled(
+            _labelled(context,
               'Full name',
               TextFormField(
                 key: const ValueKey('create-user-name'),
                 controller: _name,
                 enabled: !_busy,
-                style: WsText.body(WsColors.n900),
-                decoration: wsInputDecoration(hint: 'e.g. Maria Santos'),
+                style: WsText.body(context.adapt(WsColors.n900)),
+                decoration: wsInputDecoration(hint: 'e.g. Maria Santos', context: context),
                 validator: (v) =>
                     (v == null || v.trim().isEmpty) ? 'Enter a name' : null,
               ),
             ),
-            _labelled(
+            _labelled(context,
               'Email address',
               TextFormField(
                 key: const ValueKey('create-user-email'),
                 controller: _email,
                 enabled: !_busy,
                 keyboardType: TextInputType.emailAddress,
-                style: WsText.body(WsColors.n900),
-                decoration: wsInputDecoration(hint: 'e.g. maria@example.ph'),
+                style: WsText.body(context.adapt(WsColors.n900)),
+                decoration: wsInputDecoration(hint: 'e.g. maria@example.ph', context: context),
                 validator: (v) {
                   if (v == null || v.trim().isEmpty) return 'Enter an email';
                   if (!v.contains('@') || !v.contains('.')) {
@@ -568,49 +569,49 @@ class _CreateDialogState extends State<_CreateDialog> {
                 },
               ),
             ),
-            _labelled(
+            _labelled(context,
               'Role',
-              _dropdown(
+              _dropdown(context,
                 value: _role,
                 items: _roles,
                 onChanged: _busy ? null : (v) => setState(() => _role = v),
               ),
             ),
-            _labelled(
+            _labelled(context,
               'Initial status',
-              _dropdown(
+              _dropdown(context,
                 value: _status,
                 items: _statuses,
                 onChanged: _busy ? null : (v) => setState(() => _status = v),
               ),
             ),
-            _labelled(
+            _labelled(context,
               'Region',
-              _dropdown(
+              _dropdown(context,
                 value: _region,
                 items: [for (final r in kPhilippineRegions) (r, r)],
                 onChanged: _busy ? null : (v) => setState(() => _region = v),
               ),
             ),
-            _labelled(
+            _labelled(context,
               'School / institution (optional)',
               TextFormField(
                 controller: _school,
                 enabled: !_busy,
-                style: WsText.body(WsColors.n900),
-                decoration: wsInputDecoration(hint: 'e.g. UP Diliman'),
+                style: WsText.body(context.adapt(WsColors.n900)),
+                decoration: wsInputDecoration(hint: 'e.g. UP Diliman', context: context),
               ),
             ),
-            _labelled(
+            _labelled(context,
               'Course / focus (optional)',
               TextFormField(
                 controller: _course,
                 enabled: !_busy,
-                style: WsText.body(WsColors.n900),
-                decoration: wsInputDecoration(hint: 'e.g. BS Computer Science'),
+                style: WsText.body(context.adapt(WsColors.n900)),
+                decoration: wsInputDecoration(hint: 'e.g. BS Computer Science', context: context),
               ),
             ),
-            _error(_err),
+            _error(context, _err),
           ],
         ),
       ),

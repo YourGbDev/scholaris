@@ -53,10 +53,10 @@ class RadialMatchingGauge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final effectiveTrackColor =
-        trackColor ?? Colors.white.withValues(alpha: 0.20);
-    final effectiveProgressColor = progressColor ?? kTertiaryFixedDim;
+        trackColor ?? context.adapt(Colors.white).withValues(alpha: 0.20);
+    final effectiveProgressColor = progressColor ?? context.adapt(kTertiaryFixedDim);
     final effectiveSubtextColor =
-        subtextColor ?? Colors.white.withValues(alpha: 0.75);
+        subtextColor ?? context.adapt(Colors.white).withValues(alpha: 0.75);
 
     final ratio = (percentage.clamp(0, 100)) / 100.0;
 
@@ -84,7 +84,7 @@ class RadialMatchingGauge extends StatelessWidget {
                 style: AppTypography.style(
                   AppTextRole.metric,
                   fontSize: size * 0.22,
-                  color: textColor,
+                  color: context.adapt(textColor),
                   height: 1.0,
                   letterSpacing: ((size * 0.22) >= 20
                       ? -.3

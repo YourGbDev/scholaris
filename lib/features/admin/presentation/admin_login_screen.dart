@@ -198,9 +198,9 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
       SnackBar(
         content: Row(
           children: [
-            const Icon(
+            Icon(
               Icons.error_outline_rounded,
-              color: Colors.white,
+              color: context.adapt(Colors.white),
               size: 20,
             ),
             const SizedBox(width: 12),
@@ -210,7 +210,7 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
                 style: AppTypography.style(
                   AppTextRole.body,
                   fontSize: 13,
-                  color: Colors.white,
+                  color: context.adapt(Colors.white),
                   height: 1.4,
                   letterSpacing: 0,
                 ),
@@ -218,7 +218,7 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
             ),
           ],
         ),
-        backgroundColor: const Color(0xFFC62828),
+        backgroundColor: context.adapt(Color(0xFFC62828)),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         margin: const EdgeInsets.all(16),
@@ -230,13 +230,13 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: Colors.white,
+        backgroundColor: context.adapt(Colors.white),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Row(
           children: [
-            const Icon(
+            Icon(
               Icons.gpp_bad_rounded,
-              color: Color(0xFFFF6F59),
+              color: context.adapt(Color(0xFFFF6F59)),
               size: 24,
             ),
             const SizedBox(width: 10),
@@ -245,7 +245,7 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
                 'Access Restricted',
                 style: AppTypography.style(
                   AppTextRole.sectionTitle,
-                  color: kTextPrimary,
+                  color: context.colors.textPrimary,
                   fontSize: 18,
                   height: 1.4,
                   letterSpacing: 0,
@@ -258,7 +258,7 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
           'This account does not have Super Administrator privileges.\n\nOnly authorized institutional governance officers can sign in to the Scholaris Admin Console.',
           style: AppTypography.style(
             AppTextRole.body,
-            color: kTextSecondary,
+            color: context.colors.textSecondary,
             fontSize: 13,
             height: 1.5,
             letterSpacing: 0,
@@ -271,7 +271,7 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
               'Acknowledge',
               style: AppTypography.style(
                 AppTextRole.button,
-                color: kPrimary,
+                color: context.colors.brand,
                 height: 1.4,
                 letterSpacing: 0,
               ),
@@ -296,26 +296,26 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
     hintStyle: AppTypography.style(
       AppTextRole.placeholder,
       fontSize: 13,
-      color: kTextSecondary,
+      color: context.colors.textSecondary,
       height: 1.4,
       letterSpacing: 0,
     ),
-    prefixIcon: Icon(icon, size: 19, color: kTextSecondary),
+    prefixIcon: Icon(icon, size: 19, color: context.colors.textSecondary),
     suffixIcon: suffix,
     filled: true,
-    fillColor: Colors.white,
+    fillColor: context.adapt(Colors.white),
     contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
     border: OutlineInputBorder(
       borderRadius: BorderRadius.circular(kRadiusInput),
-      borderSide: const BorderSide(color: kBorderLight),
+      borderSide: BorderSide(color: context.colors.cardBorder),
     ),
     enabledBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(kRadiusInput),
-      borderSide: const BorderSide(color: kBorderLight),
+      borderSide: BorderSide(color: context.colors.cardBorder),
     ),
     focusedBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(kRadiusInput),
-      borderSide: const BorderSide(color: kPrimary, width: 1.5),
+      borderSide: BorderSide(color: context.colors.brand, width: 1.5),
     ),
     errorMaxLines: 3,
     errorStyle: AppTypography.style(
@@ -332,7 +332,7 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
       fontSize: 11,
       height: 1.4,
       letterSpacing: 0,
-      color: kTextPrimary,
+      color: context.colors.textPrimary,
     ),
   );
 
@@ -341,7 +341,7 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
     final isLocked = _lockoutStatus?.isLocked ?? false;
     final enabled = !_isLoading && !isLocked;
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: context.adapt(Colors.white),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -362,7 +362,7 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
                   ),
                   const SizedBox(height: 28),
                   Container(
-                    decoration: kSoftCardDecoration,
+                    decoration: context.colors.cardDecoration,
                     padding: const EdgeInsets.all(36),
                     child: AutofillGroup(
                       child: Form(
@@ -376,7 +376,7 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
                               style: AppTypography.style(
                                 AppTextRole.screenTitle,
                                 fontSize: 20,
-                                color: kTextPrimary,
+                                color: context.colors.textPrimary,
                                 height: 1.4,
                                 letterSpacing: -0.3,
                               ),
@@ -388,7 +388,7 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
                                 AppTextRole.body,
                                 fontSize: 13,
                                 height: 1.5,
-                                color: kTextSecondary,
+                                color: context.colors.textSecondary,
                                 letterSpacing: 0,
                               ),
                             ),
@@ -397,10 +397,10 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
                               Container(
                                 padding: const EdgeInsets.all(14),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFFFF3F0),
+                                  color: context.adapt(Color(0xFFFFF3F0)),
                                   borderRadius: BorderRadius.circular(12),
                                   border: Border.all(
-                                    color: const Color(0xFFC62828),
+                                    color: context.adapt(Color(0xFFC62828)),
                                   ),
                                 ),
                                 child: Text(
@@ -409,7 +409,7 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
                                   style: AppTypography.style(
                                     AppTextRole.body,
                                     fontSize: 12.5,
-                                    color: const Color(0xFFC62828),
+                                    color: context.adapt(Color(0xFFC62828)),
                                     height: 1.4,
                                     letterSpacing: 0,
                                   ),
@@ -432,7 +432,7 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
                               style: AppTypography.style(
                                 AppTextRole.input,
                                 fontSize: 14,
-                                color: kTextPrimary,
+                                color: context.colors.textPrimary,
                                 height: 1.4,
                                 letterSpacing: 0,
                               ),
@@ -466,7 +466,7 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
                               style: AppTypography.style(
                                 AppTextRole.input,
                                 fontSize: 14,
-                                color: kTextPrimary,
+                                color: context.colors.textPrimary,
                                 height: 1.4,
                                 letterSpacing: 0,
                               ),
@@ -488,7 +488,7 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
                                         ? Icons.visibility_outlined
                                         : Icons.visibility_off_outlined,
                                     size: 19,
-                                    color: kTextSecondary,
+                                    color: context.colors.textSecondary,
                                   ),
                                 ),
                               ),
@@ -504,8 +504,8 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
                               child: FilledButton(
                                 onPressed: enabled ? _submitIfAvailable : null,
                                 style: FilledButton.styleFrom(
-                                  backgroundColor: kPrimary,
-                                  foregroundColor: Colors.white,
+                                  backgroundColor: context.colors.brand,
+                                  foregroundColor: context.adapt(Colors.white),
                                   minimumSize: const Size(0, 48),
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 16,
@@ -516,12 +516,12 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
                                   ),
                                 ),
                                 child: _isLoading
-                                    ? const SizedBox(
+                                    ? SizedBox(
                                         width: 22,
                                         height: 22,
                                         child: CircularProgressIndicator(
                                           strokeWidth: 2.2,
-                                          color: Colors.white,
+                                          color: context.adapt(Colors.white),
                                         ),
                                       )
                                     : Text(
@@ -542,7 +542,7 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
                               style: AppTypography.style(
                                 AppTextRole.caption,
                                 fontSize: 10.5,
-                                color: kTextSecondary,
+                                color: context.colors.textSecondary,
                                 height: 1.4,
                                 letterSpacing: 0,
                               ),

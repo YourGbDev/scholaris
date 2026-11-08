@@ -143,13 +143,13 @@ class _ScholarshipDetailScreenState
     final saved = bookmarkIds.contains(widget.scholarshipId);
 
     return Scaffold(
-      backgroundColor: kStudentCanvas,
+      backgroundColor: context.colors.canvas,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.adapt(Colors.white),
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: kOnSurface),
+          icon: Icon(Icons.arrow_back_rounded, color: context.colors.onSurface),
           onPressed:
               widget.tour?.onExit ??
               () {
@@ -165,12 +165,12 @@ class _ScholarshipDetailScreenState
           height: 28,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: kPrimaryContainer,
+            color: context.colors.brand,
             borderRadius: BorderRadius.circular(8),
           ),
-          child: const Icon(
+          child: Icon(
             Icons.school_rounded,
-            color: Colors.white,
+            color: context.adapt(Colors.white),
             size: 18,
           ),
         ),
@@ -189,10 +189,10 @@ class _ScholarshipDetailScreenState
                       showScholarshipQrDialog(context, s);
                     }
                   },
-            icon: const Icon(
+            icon: Icon(
               Icons.qr_code_rounded,
               size: 22,
-              color: kOnSurface,
+              color: context.colors.onSurface,
             ),
           ),
           IconButton(
@@ -211,7 +211,7 @@ class _ScholarshipDetailScreenState
                       const SnackBar(content: Text('Link copied')),
                     );
                   },
-            icon: const Icon(Icons.share_outlined, size: 22, color: kOnSurface),
+            icon: Icon(Icons.share_outlined, size: 22, color: context.colors.onSurface),
           ),
           IconButton(
             tooltip: saved ? 'Remove from saved' : 'Save this scholarship',
@@ -223,7 +223,7 @@ class _ScholarshipDetailScreenState
             icon: Icon(
               saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
               size: 22,
-              color: saved ? kAccent : kOnSurface,
+              color: saved ? context.adapt(kAccent) : context.colors.onSurface,
             ),
           ),
           IgnorePointer(
@@ -507,7 +507,7 @@ class _HeroCard extends ConsumerWidget {
     final codeTag = _programCodeTag(scholarship);
 
     return Container(
-      decoration: kSoftCardDecoration,
+      decoration: context.colors.cardDecoration,
       padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -519,12 +519,12 @@ class _HeroCard extends ConsumerWidget {
                 width: 32,
                 height: 32,
                 decoration: BoxDecoration(
-                  color: kStudentSurfaceSubtle,
+                  color: context.colors.surfaceSubtle,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.account_balance_rounded,
-                  color: kTextSecondary,
+                  color: context.colors.textSecondary,
                   size: 18,
                 ),
               ),
@@ -542,7 +542,7 @@ class _HeroCard extends ConsumerWidget {
                       style: AppTypography.style(
                         AppTextRole.label,
                         fontSize: 13,
-                        color: kTextSecondary,
+                        color: context.colors.textSecondary,
                         height: 1.25,
                         letterSpacing: 0,
                       ),
@@ -553,7 +553,7 @@ class _HeroCard extends ConsumerWidget {
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: kSurfaceContainer,
+                        color: context.adapt(kSurfaceContainer),
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
@@ -562,7 +562,7 @@ class _HeroCard extends ConsumerWidget {
                           AppTextRole.badge,
                           fontSize: 12,
                           letterSpacing: 0.2,
-                          color: kOnSurfaceVariant,
+                          color: context.adapt(kOnSurfaceVariant),
                           height: 1.25,
                         ),
                       ),
@@ -580,7 +580,7 @@ class _HeroCard extends ConsumerWidget {
             style: AppTypography.style(
               AppTextRole.screenTitle,
               fontSize: 20,
-              color: kOnSurface,
+              color: context.colors.onSurface,
               letterSpacing: -0.3,
               height: 1.25,
             ),
@@ -597,7 +597,7 @@ class _HeroCard extends ConsumerWidget {
                 style: AppTypography.style(
                   AppTextRole.metric,
                   fontSize: 20,
-                  color: kOnSurface,
+                  color: context.colors.onSurface,
                   height: 1.25,
                   letterSpacing: -0.3,
                 ),
@@ -607,7 +607,7 @@ class _HeroCard extends ConsumerWidget {
                 style: AppTypography.style(
                   AppTextRole.subtitle,
                   fontSize: 13,
-                  color: kOnSurface,
+                  color: context.colors.onSurface,
                   height: 1.4,
                   letterSpacing: 0,
                 ),
@@ -617,7 +617,7 @@ class _HeroCard extends ConsumerWidget {
           const SizedBox(height: 8),
 
           // Deadline Urgency Banner
-          _buildDeadlineBanner(ref),
+          _buildDeadlineBanner(context, ref),
           const SizedBox(height: 8),
 
           // Category Pills
@@ -646,20 +646,20 @@ class _HeroCard extends ConsumerWidget {
     );
   }
 
-  Widget _buildDeadlineBanner(WidgetRef ref) {
+  Widget _buildDeadlineBanner(BuildContext context, WidgetRef ref) {
     if (expired) {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          color: const Color(0xFFFFDAD6),
+          color: context.adapt(Color(0xFFFFDAD6)),
           borderRadius: BorderRadius.circular(8),
         ),
         child: Row(
           children: [
-            const Icon(
+            Icon(
               Icons.event_busy_rounded,
               size: 16,
-              color: Color(0xFF93000A),
+              color: context.adapt(Color(0xFF93000A)),
             ),
             const SizedBox(width: 8),
             Text(
@@ -667,7 +667,7 @@ class _HeroCard extends ConsumerWidget {
               style: AppTypography.style(
                 AppTextRole.badge,
                 fontSize: 12,
-                color: const Color(0xFF93000A),
+                color: context.adapt(Color(0xFF93000A)),
                 height: 1.25,
                 letterSpacing: 0,
               ),
@@ -686,15 +686,15 @@ class _HeroCard extends ConsumerWidget {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          color: const Color(0xFFFFDAD6),
+          color: context.adapt(Color(0xFFFFDAD6)),
           borderRadius: BorderRadius.circular(8),
         ),
         child: Row(
           children: [
-            const Icon(
+            Icon(
               Icons.group_off_rounded,
               size: 16,
-              color: Color(0xFF93000A),
+              color: context.adapt(Color(0xFF93000A)),
             ),
             const SizedBox(width: 8),
             Expanded(
@@ -703,7 +703,7 @@ class _HeroCard extends ConsumerWidget {
                 style: AppTypography.style(
                   AppTextRole.badge,
                   fontSize: 12,
-                  color: const Color(0xFF93000A),
+                  color: context.adapt(Color(0xFF93000A)),
                   height: 1.25,
                   letterSpacing: 0,
                 ),
@@ -718,15 +718,15 @@ class _HeroCard extends ConsumerWidget {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          color: const Color(0xFFFFDAD6),
+          color: context.adapt(Color(0xFFFFDAD6)),
           borderRadius: BorderRadius.circular(8),
         ),
         child: Row(
           children: [
-            const Icon(
+            Icon(
               Icons.timer_outlined,
               size: 16,
-              color: Color(0xFF93000A),
+              color: context.adapt(Color(0xFF93000A)),
             ),
             const SizedBox(width: 8),
             Expanded(
@@ -735,7 +735,7 @@ class _HeroCard extends ConsumerWidget {
                 style: AppTypography.style(
                   AppTextRole.badge,
                   fontSize: 12,
-                  color: const Color(0xFF93000A),
+                  color: context.adapt(Color(0xFF93000A)),
                   height: 1.25,
                   letterSpacing: 0,
                 ),
@@ -764,12 +764,12 @@ class _HeroCard extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: kSurfaceContainer,
+        color: context.adapt(kSurfaceContainer),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
         children: [
-          const Icon(Icons.event_rounded, size: 16, color: kSecondary),
+          Icon(Icons.event_rounded, size: 16, color: context.adapt(kSecondary)),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
@@ -777,7 +777,7 @@ class _HeroCard extends ConsumerWidget {
               style: AppTypography.style(
                 AppTextRole.badge,
                 fontSize: 12,
-                color: kSecondary,
+                color: context.adapt(kSecondary),
                 height: 1.25,
                 letterSpacing: 0,
               ),
@@ -814,7 +814,7 @@ class _HeroPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: kScholarshipTagBackground,
+        color: context.colors.tagBackground,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
@@ -822,7 +822,7 @@ class _HeroPill extends StatelessWidget {
         style: AppTypography.style(
           AppTextRole.label,
           fontSize: 11,
-          color: kScholarshipTagForeground,
+          color: context.colors.tagForeground,
           height: 1.25,
           letterSpacing: 0,
         ),
@@ -859,10 +859,10 @@ class _CapacityStatusCard extends ConsumerWidget {
         final tot = total ?? 0;
 
         return Container(
-          decoration: kSoftCardDecoration.copyWith(
+          decoration: context.colors.cardDecoration.copyWith(
             border: isFull
-                ? Border.all(color: const Color(0xFFFFCDD2))
-                : kCardBorderCrisp,
+                ? Border.all(color: context.adapt(Color(0xFFFFCDD2)))
+                : Border.fromBorderSide(context.colors.hairline),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           child: Column(
@@ -875,7 +875,7 @@ class _CapacityStatusCard extends ConsumerWidget {
                         ? Icons.group_off_rounded
                         : Icons.people_outline_rounded,
                     size: 18,
-                    color: isFull ? const Color(0xFFC62828) : kTextSecondary,
+                    color: isFull ? context.adapt(Color(0xFFC62828)) : context.colors.textSecondary,
                   ),
                   const SizedBox(width: 8),
                   Expanded(
@@ -884,7 +884,7 @@ class _CapacityStatusCard extends ConsumerWidget {
                       style: AppTypography.style(
                         AppTextRole.sectionTitle,
                         fontSize: 13,
-                        color: isFull ? const Color(0xFFC62828) : kOnSurface,
+                        color: isFull ? context.adapt(Color(0xFFC62828)) : context.colors.onSurface,
                         height: 1.25,
                         letterSpacing: 0,
                       ),
@@ -897,8 +897,8 @@ class _CapacityStatusCard extends ConsumerWidget {
                     ),
                     decoration: BoxDecoration(
                       color: isFull
-                          ? const Color(0xFFFFEBEE)
-                          : kStudentSurfaceSubtle,
+                          ? context.adapt(Color(0xFFFFEBEE))
+                          : context.colors.surfaceSubtle,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
@@ -911,8 +911,8 @@ class _CapacityStatusCard extends ConsumerWidget {
                         AppTextRole.badge,
                         fontSize: 11,
                         color: isFull
-                            ? const Color(0xFFC62828)
-                            : kTextSecondary,
+                            ? context.adapt(Color(0xFFC62828))
+                            : context.colors.textSecondary,
                         height: 1.4,
                         letterSpacing: 0,
                       ),
@@ -927,7 +927,7 @@ class _CapacityStatusCard extends ConsumerWidget {
                   style: AppTypography.style(
                     AppTextRole.caption,
                     fontSize: 12,
-                    color: kTextSecondary,
+                    color: context.colors.textSecondary,
                     height: 1.4,
                     letterSpacing: 0,
                   ),
@@ -938,7 +938,7 @@ class _CapacityStatusCard extends ConsumerWidget {
                   style: AppTypography.style(
                     AppTextRole.caption,
                     fontSize: 12,
-                    color: kTextSecondary,
+                    color: context.colors.textSecondary,
                     height: 1.4,
                     letterSpacing: 0,
                   ),
@@ -949,9 +949,9 @@ class _CapacityStatusCard extends ConsumerWidget {
                   child: LinearProgressIndicator(
                     value: tot > 0 ? (occupied / tot).clamp(0.0, 1.0) : 0.0,
                     minHeight: 6,
-                    backgroundColor: const Color(0xFFEEEEEE),
+                    backgroundColor: context.adapt(Color(0xFFEEEEEE)),
                     valueColor: AlwaysStoppedAnimation<Color>(
-                      isFull ? const Color(0xFFC62828) : kTextSecondary,
+                      isFull ? context.adapt(Color(0xFFC62828)) : context.colors.textSecondary,
                     ),
                   ),
                 ),
@@ -984,7 +984,7 @@ class _SchoolEligibilityGuidanceCard extends ConsumerWidget {
     final schoolsAsync = ref.watch(schoolsProvider);
 
     return Container(
-      decoration: kSoftCardDecoration,
+      decoration: context.colors.cardDecoration,
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -995,13 +995,13 @@ class _SchoolEligibilityGuidanceCard extends ConsumerWidget {
                 width: 32,
                 height: 32,
                 decoration: BoxDecoration(
-                  color: kStudentSurfaceSubtle,
+                  color: context.colors.surfaceSubtle,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.account_balance_outlined,
                   size: 18,
-                  color: kTextSecondary,
+                  color: context.colors.textSecondary,
                 ),
               ),
               const SizedBox(width: 10),
@@ -1011,7 +1011,7 @@ class _SchoolEligibilityGuidanceCard extends ConsumerWidget {
                   style: AppTypography.style(
                     AppTextRole.sectionTitle,
                     fontSize: 15,
-                    color: kOnSurface,
+                    color: context.colors.onSurface,
                     height: 1.25,
                     letterSpacing: 0,
                   ),
@@ -1043,16 +1043,16 @@ class _SchoolEligibilityGuidanceCard extends ConsumerWidget {
                     vertical: 8,
                   ),
                   decoration: BoxDecoration(
-                    color: kStudentSurfaceSubtle,
+                    color: context.colors.surfaceSubtle,
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: kStudentDivider),
+                    border: Border.all(color: context.colors.divider),
                   ),
                   child: Row(
                     children: [
                       Icon(
                         Icons.check_circle_outline_rounded,
                         size: 16,
-                        color: kTextSecondary,
+                        color: context.colors.textSecondary,
                       ),
                       const SizedBox(width: 8),
                       Expanded(
@@ -1061,7 +1061,7 @@ class _SchoolEligibilityGuidanceCard extends ConsumerWidget {
                           style: AppTypography.style(
                             AppTextRole.caption,
                             fontSize: 12,
-                            color: kOnSurface,
+                            color: context.colors.onSurface,
                             height: 1.4,
                             letterSpacing: 0,
                           ),
@@ -1085,16 +1085,16 @@ class _SchoolEligibilityGuidanceCard extends ConsumerWidget {
                     vertical: 8,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFF8E1),
+                    color: context.adapt(Color(0xFFFFF8E1)),
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: const Color(0xFFFFE082)),
+                    border: Border.all(color: context.adapt(Color(0xFFFFE082))),
                   ),
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.info_outline_rounded,
                         size: 16,
-                        color: Color(0xFFE65100),
+                        color: context.adapt(Color(0xFFE65100)),
                       ),
                       const SizedBox(width: 8),
                       Expanded(
@@ -1103,7 +1103,7 @@ class _SchoolEligibilityGuidanceCard extends ConsumerWidget {
                           style: AppTypography.style(
                             AppTextRole.body,
                             fontSize: 12,
-                            color: const Color(0xFFBF360C),
+                            color: context.adapt(Color(0xFFBF360C)),
                             height: 1.4,
                             letterSpacing: 0,
                           ),
@@ -1133,16 +1133,16 @@ class _SchoolEligibilityGuidanceCard extends ConsumerWidget {
                     vertical: 8,
                   ),
                   decoration: BoxDecoration(
-                    color: kStudentSurfaceSubtle,
+                    color: context.colors.surfaceSubtle,
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: kStudentDivider),
+                    border: Border.all(color: context.colors.divider),
                   ),
                   child: Row(
                     children: [
                       Icon(
                         Icons.verified_outlined,
                         size: 16,
-                        color: kTextSecondary,
+                        color: context.colors.textSecondary,
                       ),
                       const SizedBox(width: 8),
                       Expanded(
@@ -1151,7 +1151,7 @@ class _SchoolEligibilityGuidanceCard extends ConsumerWidget {
                           style: AppTypography.style(
                             AppTextRole.body,
                             fontSize: 12,
-                            color: kOnSurface,
+                            color: context.colors.onSurface,
                             height: 1.4,
                             letterSpacing: 0,
                           ),
@@ -1179,9 +1179,9 @@ class _SchoolEligibilityGuidanceCard extends ConsumerWidget {
                   vertical: 8,
                 ),
                 decoration: BoxDecoration(
-                  color: kStudentSurfaceSubtle,
+                  color: context.colors.surfaceSubtle,
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: kStudentDivider),
+                  border: Border.all(color: context.colors.divider),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1191,7 +1191,7 @@ class _SchoolEligibilityGuidanceCard extends ConsumerWidget {
                         Icon(
                           Icons.warning_amber_rounded,
                           size: 16,
-                          color: kTextSecondary,
+                          color: context.colors.textSecondary,
                         ),
                         const SizedBox(width: 8),
                         Expanded(
@@ -1200,7 +1200,7 @@ class _SchoolEligibilityGuidanceCard extends ConsumerWidget {
                             style: AppTypography.style(
                               AppTextRole.body,
                               fontSize: 12,
-                              color: kOnSurface,
+                              color: context.colors.onSurface,
                               height: 1.4,
                               letterSpacing: 0,
                             ),
@@ -1215,7 +1215,7 @@ class _SchoolEligibilityGuidanceCard extends ConsumerWidget {
                         style: AppTypography.style(
                           AppTextRole.caption,
                           fontSize: 11,
-                          color: kOnSurface,
+                          color: context.colors.onSurface,
                           height: 1.4,
                           letterSpacing: 0,
                         ),
@@ -1232,17 +1232,17 @@ class _SchoolEligibilityGuidanceCard extends ConsumerWidget {
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: const Color(0xFFF9FAFB),
+              color: context.adapt(Color(0xFFF9FAFB)),
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: Colors.black12),
+              border: Border.all(color: context.adapt(Colors.black12)),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(
+                Icon(
                   Icons.info_outline_rounded,
                   size: 15,
-                  color: Colors.black54,
+                  color: context.adapt(Colors.black54),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -1252,7 +1252,7 @@ class _SchoolEligibilityGuidanceCard extends ConsumerWidget {
                       AppTextRole.caption,
                       fontSize: 11,
                       height: 1.4,
-                      color: kTextSecondary,
+                      color: context.colors.textSecondary,
                       letterSpacing: 0,
                     ),
                   ),
@@ -1272,7 +1272,7 @@ class _MatchDetailsCard extends StatelessWidget {
   final List<String> reasons;
   @override
   Widget build(BuildContext context) => Container(
-    decoration: kSoftCardDecoration,
+    decoration: context.colors.cardDecoration,
     padding: const EdgeInsets.all(18),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1282,23 +1282,23 @@ class _MatchDetailsCard extends StatelessWidget {
           style: AppTypography.style(
             AppTextRole.sectionTitle,
             fontSize: 15,
-            color: kOnSurface,
+            color: context.colors.onSurface,
             height: 1.4,
             letterSpacing: 0,
           ),
         ),
         const SizedBox(height: 8),
         for (var index = 0; index < reasons.length; index++) ...[
-          if (index > 0) const Divider(height: 1, color: kStudentDivider),
+          if (index > 0) Divider(height: 1, color: context.colors.divider),
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 12),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(
+                Icon(
                   Icons.check_rounded,
                   size: 18,
-                  color: kTextSecondary,
+                  color: context.colors.textSecondary,
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -1307,7 +1307,7 @@ class _MatchDetailsCard extends StatelessWidget {
                     style: AppTypography.style(
                       AppTextRole.body,
                       fontSize: 13,
-                      color: kOnSurface,
+                      color: context.colors.onSurface,
                       height: 1.4,
                       letterSpacing: 0,
                     ),
@@ -1323,7 +1323,7 @@ class _MatchDetailsCard extends StatelessWidget {
           style: AppTypography.style(
             AppTextRole.caption,
             fontSize: 12,
-            color: kTextSecondary,
+            color: context.colors.textSecondary,
             height: 1.45,
             letterSpacing: 0,
           ),
@@ -1341,7 +1341,7 @@ class _AwardOverviewCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final description = scholarship.description?.trim();
     return Container(
-      decoration: kSoftCardDecoration,
+      decoration: context.colors.cardDecoration,
       padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1351,7 +1351,7 @@ class _AwardOverviewCard extends StatelessWidget {
             style: AppTypography.style(
               AppTextRole.sectionTitle,
               fontSize: 15,
-              color: kOnSurface,
+              color: context.colors.onSurface,
               height: 1.4,
               letterSpacing: 0,
             ),
@@ -1365,7 +1365,7 @@ class _AwardOverviewCard extends StatelessWidget {
               AppTextRole.body,
               fontSize: 13,
               height: 1.5,
-              color: kTextSecondary,
+              color: context.colors.textSecondary,
               letterSpacing: 0,
             ),
           ),
@@ -1388,7 +1388,7 @@ class _EligibilityCard extends ConsumerWidget {
     );
 
     return Container(
-      decoration: kSoftCardDecoration,
+      decoration: context.colors.cardDecoration,
       padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1398,7 +1398,7 @@ class _EligibilityCard extends ConsumerWidget {
             style: AppTypography.style(
               AppTextRole.sectionTitle,
               fontSize: 15,
-              color: kOnSurface,
+              color: context.colors.onSurface,
               height: 1.25,
               letterSpacing: 0,
             ),
@@ -1523,7 +1523,7 @@ class _ApplicationMaterialsCardState
         (hasEssay ? 1 : 0) + (hasTranscript ? 1 : 0) + (hasRec ? 1 : 0);
 
     return Container(
-      decoration: kSoftCardDecoration,
+      decoration: context.colors.cardDecoration,
       padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1537,7 +1537,7 @@ class _ApplicationMaterialsCardState
                   style: AppTypography.style(
                     AppTextRole.sectionTitle,
                     fontSize: 15,
-                    color: kOnSurface,
+                    color: context.colors.onSurface,
                     height: 1.25,
                     letterSpacing: 0,
                   ),
@@ -1551,7 +1551,7 @@ class _ApplicationMaterialsCardState
                     vertical: 3,
                   ),
                   decoration: BoxDecoration(
-                    color: kStudentSurfaceSubtle,
+                    color: context.colors.surfaceSubtle,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
@@ -1559,7 +1559,7 @@ class _ApplicationMaterialsCardState
                     style: AppTypography.style(
                       AppTextRole.badge,
                       fontSize: 12,
-                      color: kTextSecondary,
+                      color: context.colors.textSecondary,
                       height: 1.25,
                       letterSpacing: 0,
                     ),
@@ -1574,8 +1574,8 @@ class _ApplicationMaterialsCardState
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.white,
-              border: Border(bottom: BorderSide(color: kStudentDivider)),
+              color: context.adapt(Colors.white),
+              border: Border(bottom: BorderSide(color: context.colors.divider)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1586,10 +1586,10 @@ class _ApplicationMaterialsCardState
                     Expanded(
                       child: Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.description_outlined,
                             size: 18,
-                            color: kSecondary,
+                            color: context.adapt(kSecondary),
                           ),
                           const SizedBox(width: 8),
                           Expanded(
@@ -1598,7 +1598,7 @@ class _ApplicationMaterialsCardState
                               style: AppTypography.style(
                                 AppTextRole.cardTitle,
                                 fontSize: 13,
-                                color: kOnSurface,
+                                color: context.colors.onSurface,
                                 height: 1.25,
                                 letterSpacing: 0,
                               ),
@@ -1613,7 +1613,7 @@ class _ApplicationMaterialsCardState
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: context.adapt(Colors.white),
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
@@ -1622,8 +1622,8 @@ class _ApplicationMaterialsCardState
                           AppTextRole.badge,
                           fontSize: 12,
                           color: hasEssay
-                              ? const Color(0xFF145131)
-                              : kTextSecondary,
+                              ? context.adapt(Color(0xFF145131))
+                              : context.colors.textSecondary,
                           height: 1.25,
                           letterSpacing: 0,
                         ),
@@ -1639,7 +1639,7 @@ class _ApplicationMaterialsCardState
                     style: AppTypography.style(
                       AppTextRole.caption,
                       fontSize: 11,
-                      color: kOnSurface,
+                      color: context.colors.onSurface,
                       height: 1.35,
                       letterSpacing: 0,
                     ),
@@ -1657,7 +1657,7 @@ class _ApplicationMaterialsCardState
                         style: AppTypography.style(
                           AppTextRole.input,
                           fontSize: 12,
-                          color: kOnSurface,
+                          color: context.colors.onSurface,
                           height: 1.4,
                           letterSpacing: 0,
                         ),
@@ -1666,17 +1666,17 @@ class _ApplicationMaterialsCardState
                           hintStyle: AppTypography.style(
                             AppTextRole.placeholder,
                             fontSize: 12,
-                            color: const Color(0xFF707971),
+                            color: context.adapt(Color(0xFF707971)),
                             height: 1.4,
                             letterSpacing: 0,
                           ),
-                          fillColor: Colors.white,
+                          fillColor: context.adapt(Colors.white),
                           filled: true,
                           contentPadding: const EdgeInsets.all(10),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(8),
-                            borderSide: const BorderSide(
-                              color: Color(0xFFE2E8E5),
+                            borderSide: BorderSide(
+                              color: context.adapt(Color(0xFFE2E8E5)),
                             ),
                           ),
                         ),
@@ -1691,7 +1691,7 @@ class _ApplicationMaterialsCardState
                             style: AppTypography.style(
                               AppTextRole.label,
                               fontSize: 11,
-                              color: wordCount > 750 ? kError : kTextSecondary,
+                              color: wordCount > 750 ? context.colors.error : context.colors.textSecondary,
                               height: 1.25,
                               letterSpacing: 0,
                             ),
@@ -1699,8 +1699,8 @@ class _ApplicationMaterialsCardState
                           PressableScale(
                             child: FilledButton.tonal(
                               style: FilledButton.styleFrom(
-                                backgroundColor: kPrimaryContainer,
-                                foregroundColor: Colors.white,
+                                backgroundColor: context.colors.brand,
+                                foregroundColor: context.adapt(Colors.white),
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 12,
                                   vertical: 4,
@@ -1746,8 +1746,8 @@ class _ApplicationMaterialsCardState
                               AppTextRole.badge,
                               fontSize: 11,
                               color: hasEssay
-                                  ? kTextSecondary
-                                  : const Color(0xFF707971),
+                                  ? context.colors.textSecondary
+                                  : context.adapt(Color(0xFF707971)),
                               height: 1.25,
                               letterSpacing: 0,
                             ),
@@ -1769,16 +1769,16 @@ class _ApplicationMaterialsCardState
                                     style: AppTypography.style(
                                       AppTextRole.button,
                                       fontSize: 12,
-                                      color: kSecondary,
+                                      color: context.adapt(kSecondary),
                                       height: 1.25,
                                       letterSpacing: 0,
                                     ),
                                   ),
                                   const SizedBox(width: 2),
-                                  const Icon(
+                                  Icon(
                                     Icons.edit_note_rounded,
                                     size: 16,
-                                    color: kSecondary,
+                                    color: context.adapt(kSecondary),
                                   ),
                                 ],
                               ),
@@ -1798,15 +1798,15 @@ class _ApplicationMaterialsCardState
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.white,
-              border: Border(bottom: BorderSide(color: kStudentDivider)),
+              color: context.adapt(Colors.white),
+              border: Border(bottom: BorderSide(color: context.colors.divider)),
             ),
             child: Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.school_outlined,
                   size: 18,
-                  color: kTextSecondary,
+                  color: context.colors.textSecondary,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -1818,7 +1818,7 @@ class _ApplicationMaterialsCardState
                         style: AppTypography.style(
                           AppTextRole.cardTitle,
                           fontSize: 13,
-                          color: kOnSurface,
+                          color: context.colors.onSurface,
                           height: 1.25,
                           letterSpacing: 0,
                         ),
@@ -1832,8 +1832,8 @@ class _ApplicationMaterialsCardState
                           AppTextRole.caption,
                           fontSize: 11,
                           color: hasTranscript
-                              ? kTextSecondary
-                              : const Color(0xFF707971),
+                              ? context.colors.textSecondary
+                              : context.adapt(Color(0xFF707971)),
                           height: 1.4,
                           letterSpacing: 0,
                         ),
@@ -1847,7 +1847,7 @@ class _ApplicationMaterialsCardState
                     vertical: 2,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: context.adapt(Colors.white),
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
@@ -1856,8 +1856,8 @@ class _ApplicationMaterialsCardState
                       AppTextRole.badge,
                       fontSize: 12,
                       color: hasTranscript
-                          ? const Color(0xFF145131)
-                          : kTextSecondary,
+                          ? context.adapt(Color(0xFF145131))
+                          : context.colors.textSecondary,
                       height: 1.25,
                       letterSpacing: 0,
                     ),
@@ -1872,8 +1872,8 @@ class _ApplicationMaterialsCardState
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.white,
-              border: Border(bottom: BorderSide(color: kStudentDivider)),
+              color: context.adapt(Colors.white),
+              border: Border(bottom: BorderSide(color: context.colors.divider)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1884,10 +1884,10 @@ class _ApplicationMaterialsCardState
                     Expanded(
                       child: Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.mail_outline_rounded,
                             size: 18,
-                            color: kTextSecondary,
+                            color: context.colors.textSecondary,
                           ),
                           const SizedBox(width: 8),
                           Expanded(
@@ -1896,7 +1896,7 @@ class _ApplicationMaterialsCardState
                               style: AppTypography.style(
                                 AppTextRole.cardTitle,
                                 fontSize: 13,
-                                color: kOnSurface,
+                                color: context.colors.onSurface,
                                 height: 1.25,
                                 letterSpacing: 0,
                               ),
@@ -1911,7 +1911,7 @@ class _ApplicationMaterialsCardState
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: context.adapt(Colors.white),
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
@@ -1920,8 +1920,8 @@ class _ApplicationMaterialsCardState
                           AppTextRole.badge,
                           fontSize: 12,
                           color: hasRec
-                              ? const Color(0xFF145131)
-                              : kTextSecondary,
+                              ? context.adapt(Color(0xFF145131))
+                              : context.colors.textSecondary,
                           height: 1.25,
                           letterSpacing: 0,
                         ),
@@ -1940,10 +1940,10 @@ class _ApplicationMaterialsCardState
                           padding: const EdgeInsets.only(bottom: 4),
                           child: Row(
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.check_circle_outline_rounded,
                                 size: 14,
-                                color: kTextSecondary,
+                                color: context.colors.textSecondary,
                               ),
                               const SizedBox(width: 6),
                               Expanded(
@@ -1952,7 +1952,7 @@ class _ApplicationMaterialsCardState
                                   style: AppTypography.style(
                                     AppTextRole.bodyEmphasis,
                                     fontSize: 11,
-                                    color: kOnSurface,
+                                    color: context.colors.onSurface,
                                     height: 1.4,
                                     letterSpacing: 0,
                                   ),
@@ -1964,10 +1964,10 @@ class _ApplicationMaterialsCardState
                                   minHeight: 44,
                                 ),
                                 padding: EdgeInsets.zero,
-                                icon: const Icon(
+                                icon: Icon(
                                   Icons.close_rounded,
                                   size: 14,
-                                  color: Color(0xFF707971),
+                                  color: context.adapt(Color(0xFF707971)),
                                 ),
                                 onPressed: () {
                                   ref
@@ -2011,7 +2011,7 @@ class _ApplicationMaterialsCardState
                                             horizontal: 8,
                                           ),
                                       filled: true,
-                                      fillColor: Colors.white,
+                                      fillColor: context.adapt(Colors.white),
                                       border: OutlineInputBorder(
                                         borderRadius: BorderRadius.circular(6),
                                       ),
@@ -2023,7 +2023,7 @@ class _ApplicationMaterialsCardState
                               PressableScale(
                                 child: FilledButton(
                                   style: FilledButton.styleFrom(
-                                    backgroundColor: kPrimaryContainer,
+                                    backgroundColor: context.colors.brand,
                                     padding: const EdgeInsets.symmetric(
                                       horizontal: 10,
                                     ),
@@ -2071,10 +2071,10 @@ class _ApplicationMaterialsCardState
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    const Icon(
+                                    Icon(
                                       Icons.add_circle_outline_rounded,
                                       size: 14,
-                                      color: kSecondary,
+                                      color: context.adapt(kSecondary),
                                     ),
                                     const SizedBox(width: 4),
                                     Flexible(
@@ -2083,7 +2083,7 @@ class _ApplicationMaterialsCardState
                                         style: AppTypography.style(
                                           AppTextRole.button,
                                           fontSize: 11.5,
-                                          color: kSecondary,
+                                          color: context.adapt(kSecondary),
                                           height: 1.25,
                                           letterSpacing: 0,
                                         ),
@@ -2118,10 +2118,10 @@ class _ProviderTrustCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: kSoftCardDecoration,
+      decoration: context.colors.cardDecoration,
       child: Row(
         children: [
-          const Icon(Icons.account_balance_outlined, color: kSecondary),
+          Icon(Icons.account_balance_outlined, color: context.adapt(kSecondary)),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -2132,7 +2132,7 @@ class _ProviderTrustCard extends StatelessWidget {
                   style: AppTypography.style(
                     AppTextRole.cardTitle,
                     fontSize: 15,
-                    color: kSecondary,
+                    color: context.adapt(kSecondary),
                     height: 1.25,
                     letterSpacing: 0,
                   ),
@@ -2143,7 +2143,7 @@ class _ProviderTrustCard extends StatelessWidget {
                   style: AppTypography.style(
                     AppTextRole.body,
                     fontSize: 12,
-                    color: kOnSurfaceVariant,
+                    color: context.adapt(kOnSurfaceVariant),
                     height: 1.4,
                     letterSpacing: 0,
                   ),
@@ -2192,6 +2192,10 @@ class _ApplySectionState extends ConsumerState<_ApplySection> {
   }
 
   Future<void> _onSaveDraft() async {
+    // Snapshot the palette: this body uses colors after awaits.
+    final palette = context.colors;
+    Color adaptNow(Color c) =>
+        palette.isDark ? scholarisDarkVariant(c) : c;
     try {
       await ref
           .read(applicationsProvider.notifier)
@@ -2201,9 +2205,9 @@ class _ApplySectionState extends ConsumerState<_ApplySection> {
           SnackBar(
             content: Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.bookmark_added_rounded,
-                  color: Colors.white,
+                  color: adaptNow(Colors.white),
                   size: 20,
                 ),
                 const SizedBox(width: 10),
@@ -2213,7 +2217,7 @@ class _ApplySectionState extends ConsumerState<_ApplySection> {
                     style: AppTypography.style(
                       AppTextRole.body,
                       fontSize: 13,
-                      color: Colors.white,
+                      color: adaptNow(Colors.white),
                       height: 1.25,
                       letterSpacing: 0,
                     ),
@@ -2221,7 +2225,7 @@ class _ApplySectionState extends ConsumerState<_ApplySection> {
                 ),
               ],
             ),
-            backgroundColor: const Color(0xFF1B3A5C),
+            backgroundColor: adaptNow(Color(0xFF1B3A5C)),
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
@@ -2235,9 +2239,9 @@ class _ApplySectionState extends ConsumerState<_ApplySection> {
           SnackBar(
             content: Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.error_outline_rounded,
-                  color: Colors.white,
+                  color: adaptNow(Colors.white),
                   size: 20,
                 ),
                 const SizedBox(width: 10),
@@ -2247,7 +2251,7 @@ class _ApplySectionState extends ConsumerState<_ApplySection> {
                     style: AppTypography.style(
                       AppTextRole.body,
                       fontSize: 13,
-                      color: Colors.white,
+                      color: adaptNow(Colors.white),
                       height: 1.25,
                       letterSpacing: 0,
                     ),
@@ -2255,7 +2259,7 @@ class _ApplySectionState extends ConsumerState<_ApplySection> {
                 ),
               ],
             ),
-            backgroundColor: const Color(0xFFBA1A1A),
+            backgroundColor: adaptNow(Color(0xFFBA1A1A)),
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
@@ -2277,6 +2281,10 @@ class _ApplySectionState extends ConsumerState<_ApplySection> {
   }
 
   Future<void> _runApply() async {
+    // Snapshot the palette: this body uses colors after awaits.
+    final palette = context.colors;
+    Color adaptNow(Color c) =>
+        palette.isDark ? scholarisDarkVariant(c) : c;
     final userId = ref.read(currentUserIdProvider);
     if (userId != null) {
       final avatarState = ref.read(avatarProvider(userId));
@@ -2289,11 +2297,11 @@ class _ApplySectionState extends ConsumerState<_ApplySection> {
         if (!photoUploaded) {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
+              SnackBar(
                 content: Text(
                   'A profile photo is required to submit your application.',
                 ),
-                backgroundColor: Color(0xFFBA1A1A),
+                backgroundColor: adaptNow(Color(0xFFBA1A1A)),
               ),
             );
           }
@@ -2303,21 +2311,21 @@ class _ApplySectionState extends ConsumerState<_ApplySection> {
         final updatedAvatarState = ref.read(avatarProvider(userId));
         if (updatedAvatarState.isRealPhoto) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
+            SnackBar(
               content: Text(
                 'Profile photo added. Proceeding with application...',
               ),
-              backgroundColor: Color(0xFF145131),
+              backgroundColor: adaptNow(Color(0xFF145131)),
               duration: Duration(seconds: 2),
             ),
           );
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
+            SnackBar(
               content: Text(
                 'Deliberation notice: Committee will require an official identity photo before final award.',
               ),
-              backgroundColor: Color(0xFF5D4200),
+              backgroundColor: adaptNow(Color(0xFF5D4200)),
               duration: Duration(seconds: 3),
             ),
           );
@@ -2336,6 +2344,10 @@ class _ApplySectionState extends ConsumerState<_ApplySection> {
   }
 
   Future<void> _submit() async {
+    // Snapshot the palette: this body uses colors after awaits.
+    final palette = context.colors;
+    Color adaptNow(Color c) =>
+        palette.isDark ? scholarisDarkVariant(c) : c;
     setState(() => _isApplying = true);
     try {
       await ref
@@ -2347,9 +2359,9 @@ class _ApplySectionState extends ConsumerState<_ApplySection> {
         SnackBar(
           content: Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.check_circle_rounded,
-                color: Colors.white,
+                color: adaptNow(Colors.white),
                 size: 20,
               ),
               const SizedBox(width: 10),
@@ -2359,7 +2371,7 @@ class _ApplySectionState extends ConsumerState<_ApplySection> {
                   style: AppTypography.style(
                     AppTextRole.body,
                     fontSize: 13,
-                    color: Colors.white,
+                    color: adaptNow(Colors.white),
                     height: 1.25,
                     letterSpacing: 0,
                   ),
@@ -2367,7 +2379,7 @@ class _ApplySectionState extends ConsumerState<_ApplySection> {
               ),
             ],
           ),
-          backgroundColor: const Color(0xFF0F4D2E),
+          backgroundColor: adaptNow(Color(0xFF0F4D2E)),
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
@@ -2381,9 +2393,9 @@ class _ApplySectionState extends ConsumerState<_ApplySection> {
         SnackBar(
           content: Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.lock_outline_rounded,
-                color: Colors.white,
+                color: adaptNow(Colors.white),
                 size: 20,
               ),
               const SizedBox(width: 10),
@@ -2393,7 +2405,7 @@ class _ApplySectionState extends ConsumerState<_ApplySection> {
                   style: AppTypography.style(
                     AppTextRole.body,
                     fontSize: 13,
-                    color: Colors.white,
+                    color: adaptNow(Colors.white),
                     height: 1.25,
                     letterSpacing: 0,
                   ),
@@ -2401,7 +2413,7 @@ class _ApplySectionState extends ConsumerState<_ApplySection> {
               ),
             ],
           ),
-          backgroundColor: const Color(0xFF2E312F),
+          backgroundColor: adaptNow(Color(0xFF2E312F)),
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
@@ -2414,9 +2426,9 @@ class _ApplySectionState extends ConsumerState<_ApplySection> {
         SnackBar(
           content: Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.info_outline_rounded,
-                color: Colors.white,
+                color: adaptNow(Colors.white),
                 size: 20,
               ),
               const SizedBox(width: 10),
@@ -2426,7 +2438,7 @@ class _ApplySectionState extends ConsumerState<_ApplySection> {
                   style: AppTypography.style(
                     AppTextRole.body,
                     fontSize: 13,
-                    color: Colors.white,
+                    color: adaptNow(Colors.white),
                     height: 1.25,
                     letterSpacing: 0,
                   ),
@@ -2434,7 +2446,7 @@ class _ApplySectionState extends ConsumerState<_ApplySection> {
               ),
             ],
           ),
-          backgroundColor: const Color(0xFF404942),
+          backgroundColor: adaptNow(Color(0xFF404942)),
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
@@ -2447,9 +2459,9 @@ class _ApplySectionState extends ConsumerState<_ApplySection> {
         SnackBar(
           content: Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.error_outline_rounded,
-                color: Colors.white,
+                color: adaptNow(Colors.white),
                 size: 20,
               ),
               const SizedBox(width: 10),
@@ -2459,7 +2471,7 @@ class _ApplySectionState extends ConsumerState<_ApplySection> {
                   style: AppTypography.style(
                     AppTextRole.body,
                     fontSize: 13,
-                    color: Colors.white,
+                    color: adaptNow(Colors.white),
                     height: 1.25,
                     letterSpacing: 0,
                   ),
@@ -2467,7 +2479,7 @@ class _ApplySectionState extends ConsumerState<_ApplySection> {
               ),
             ],
           ),
-          backgroundColor: const Color(0xFFBA1A1A),
+          backgroundColor: adaptNow(Color(0xFFBA1A1A)),
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
@@ -2688,8 +2700,8 @@ class _ApplySectionState extends ConsumerState<_ApplySection> {
       child: PressableScale(
         child: FilledButton.tonal(
           style: FilledButton.styleFrom(
-            backgroundColor: kSurfaceContainer,
-            foregroundColor: kOnSurface,
+            backgroundColor: context.adapt(kSurfaceContainer),
+            foregroundColor: context.colors.onSurface,
             elevation: 0,
             minimumSize: const Size(0, 48),
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -2704,7 +2716,7 @@ class _ApplySectionState extends ConsumerState<_ApplySection> {
             style: AppTypography.style(
               AppTextRole.button,
               fontSize: 13,
-              color: kOnSurface,
+              color: context.colors.onSurface,
               height: 1.25,
               letterSpacing: 0,
             ),
@@ -2722,8 +2734,8 @@ class _ApplySectionState extends ConsumerState<_ApplySection> {
           child: ElevatedButton(
             key: widget.tour?.applyKey ?? const ValueKey('apply-now'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: kPrimaryContainer,
-              foregroundColor: Colors.white,
+              backgroundColor: context.colors.brand,
+              foregroundColor: context.adapt(Colors.white),
               elevation: 2,
               minimumSize: const Size(0, 48),
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -2737,12 +2749,12 @@ class _ApplySectionState extends ConsumerState<_ApplySection> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 if (_isApplying) ...[
-                  const SizedBox(
+                  SizedBox(
                     width: 16,
                     height: 16,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      color: Colors.white,
+                      color: context.adapt(Colors.white),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -2753,7 +2765,7 @@ class _ApplySectionState extends ConsumerState<_ApplySection> {
                       style: AppTypography.style(
                         AppTextRole.button,
                         fontSize: 13,
-                        color: Colors.white,
+                        color: context.adapt(Colors.white),
                         height: 1.25,
                         letterSpacing: 0,
                       ),
@@ -2767,17 +2779,17 @@ class _ApplySectionState extends ConsumerState<_ApplySection> {
                       style: AppTypography.style(
                         AppTextRole.button,
                         fontSize: 13,
-                        color: Colors.white,
+                        color: context.adapt(Colors.white),
                         height: 1.25,
                         letterSpacing: 0,
                       ),
                     ),
                   ),
                   const SizedBox(width: 4),
-                  const Icon(
+                  Icon(
                     Icons.arrow_forward_rounded,
                     size: 16,
-                    color: Colors.white,
+                    color: context.adapt(Colors.white),
                   ),
                 ],
               ],
@@ -2818,7 +2830,7 @@ class _DraftBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: kSoftCardDecoration,
+      decoration: context.colors.cardDecoration,
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2832,16 +2844,16 @@ class _DraftBanner extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: kStudentSurfaceSubtle,
+                  color: context.colors.surfaceSubtle,
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.edit_note_rounded,
                       size: 14,
-                      color: kTextSecondary,
+                      color: context.colors.textSecondary,
                     ),
                     const SizedBox(width: 4),
                     Flexible(
@@ -2850,7 +2862,7 @@ class _DraftBanner extends StatelessWidget {
                         style: AppTypography.style(
                           AppTextRole.label,
                           fontSize: 11,
-                          color: kTextSecondary,
+                          color: context.colors.textSecondary,
                           letterSpacing: 0,
                           height: 1.25,
                         ),
@@ -2864,7 +2876,7 @@ class _DraftBanner extends StatelessWidget {
                 style: AppTypography.style(
                   AppTextRole.badge,
                   fontSize: 11,
-                  color: const Color(0xFF92400E),
+                  color: context.adapt(Color(0xFF92400E)),
                   height: 1.4,
                   letterSpacing: 0,
                 ),
@@ -2877,7 +2889,7 @@ class _DraftBanner extends StatelessWidget {
             style: AppTypography.style(
               AppTextRole.cardTitle,
               fontSize: 15,
-              color: const Color(0xFF161C27),
+              color: context.adapt(Color(0xFF161C27)),
               height: 1.25,
               letterSpacing: 0,
             ),
@@ -2888,7 +2900,7 @@ class _DraftBanner extends StatelessWidget {
             style: AppTypography.style(
               AppTextRole.caption,
               fontSize: 12,
-              color: const Color(0xFF404942),
+              color: context.adapt(Color(0xFF404942)),
               height: 1.4,
               letterSpacing: 0,
             ),
@@ -2899,8 +2911,8 @@ class _DraftBanner extends StatelessWidget {
             child: ElevatedButton.icon(
               key: const ValueKey('continue-application'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: kPrimaryContainer,
-                foregroundColor: Colors.white,
+                backgroundColor: context.colors.brand,
+                foregroundColor: context.adapt(Colors.white),
                 minimumSize: const Size(0, 48),
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 shape: RoundedRectangleBorder(
@@ -2961,7 +2973,7 @@ class _AppliedBanner extends ConsumerWidget {
       label: 'Application $savedStatus',
       child: Container(
         padding: const EdgeInsets.all(18),
-        decoration: kSoftCardDecoration,
+        decoration: context.colors.cardDecoration,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -2970,7 +2982,7 @@ class _AppliedBanner extends ConsumerWidget {
               style: AppTypography.style(
                 AppTextRole.sectionTitle,
                 fontSize: 15,
-                color: kOnSurface,
+                color: context.colors.onSurface,
                 height: 1.4,
                 letterSpacing: 0,
               ),
@@ -2981,7 +2993,7 @@ class _AppliedBanner extends ConsumerWidget {
               style: AppTypography.style(
                 AppTextRole.cardTitle,
                 fontSize: 13,
-                color: kOnSurface,
+                color: context.colors.onSurface,
                 height: 1.4,
                 letterSpacing: 0,
               ),
@@ -2992,20 +3004,20 @@ class _AppliedBanner extends ConsumerWidget {
               style: AppTypography.style(
                 AppTextRole.caption,
                 fontSize: 13,
-                color: kTextSecondary,
+                color: context.colors.textSecondary,
                 height: 1.45,
                 letterSpacing: 0,
               ),
             ),
             const SizedBox(height: 16),
-            const Divider(height: 1, color: kStudentDivider),
+            Divider(height: 1, color: context.colors.divider),
             const SizedBox(height: 12),
             Text(
               'Reference number',
               style: AppTypography.style(
                 AppTextRole.label,
                 fontSize: 12,
-                color: kTextSecondary,
+                color: context.colors.textSecondary,
                 height: 1.4,
                 letterSpacing: 0,
               ),
@@ -3018,7 +3030,7 @@ class _AppliedBanner extends ConsumerWidget {
                     style: AppTypography.style(
                       AppTextRole.body,
                       fontSize: 13,
-                      color: kOnSurface,
+                      color: context.colors.onSurface,
                       height: 1.4,
                       letterSpacing: 0,
                     ),
@@ -3026,10 +3038,10 @@ class _AppliedBanner extends ConsumerWidget {
                 ),
                 IconButton(
                   tooltip: 'Copy tracking ID',
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.content_copy_rounded,
                     size: 18,
-                    color: kTextSecondary,
+                    color: context.colors.textSecondary,
                   ),
                   onPressed: application == null
                       ? null
@@ -3045,37 +3057,37 @@ class _AppliedBanner extends ConsumerWidget {
                 ),
               ],
             ),
-            const Divider(height: 1, color: kStudentDivider),
+            Divider(height: 1, color: context.colors.divider),
             const SizedBox(height: 12),
             Text(
               'Attachments',
               style: AppTypography.style(
                 AppTextRole.label,
                 fontSize: 13,
-                color: kOnSurface,
+                color: context.colors.onSurface,
                 height: 1.4,
                 letterSpacing: 0,
               ),
             ),
             const SizedBox(height: 6),
             if (documents?.isLoading == true)
-              _attachment('Loading attachments'),
+              _attachment(context, 'Loading attachments'),
             if (documents?.hasError == true)
-              _attachment('Could not load attachments'),
+              _attachment(context, 'Could not load attachments'),
             for (final doc in documents?.valueOrNull ?? [])
-              _attachment(doc.fileName),
+              _attachment(context, doc.fileName),
             if (documents?.hasValue == true && documents!.valueOrNull!.isEmpty)
-              _attachment('No documents attached'),
-            if (documents == null) _attachment('Attachments unavailable'),
+              _attachment(context, 'No documents attached'),
+            if (documents == null) _attachment(context, 'Attachments unavailable'),
             const SizedBox(height: 12),
-            const Divider(height: 1, color: kStudentDivider),
+            Divider(height: 1, color: context.colors.divider),
             const SizedBox(height: 12),
             Text(
               statusLine,
               style: AppTypography.style(
                 AppTextRole.caption,
                 fontSize: 12,
-                color: kTextSecondary,
+                color: context.colors.textSecondary,
                 height: 1.4,
                 letterSpacing: 0,
               ),
@@ -3085,8 +3097,8 @@ class _AppliedBanner extends ConsumerWidget {
               width: double.infinity,
               child: FilledButton.icon(
                 style: FilledButton.styleFrom(
-                  backgroundColor: kPrimaryContainer,
-                  foregroundColor: Colors.white,
+                  backgroundColor: context.colors.brand,
+                  foregroundColor: context.adapt(Colors.white),
                   minimumSize: const Size(0, 48),
                 ),
                 onPressed: () => context.go('/applications'),
@@ -3107,7 +3119,7 @@ class _AppliedBanner extends ConsumerWidget {
             Center(
               child: TextButton(
                 style: TextButton.styleFrom(
-                  foregroundColor: kTextSecondary,
+                  foregroundColor: context.colors.textSecondary,
                   minimumSize: const Size(44, 44),
                 ),
                 onPressed: application == null
@@ -3131,14 +3143,14 @@ class _AppliedBanner extends ConsumerWidget {
     );
   }
 
-  Widget _attachment(String label) => Padding(
+  Widget _attachment(BuildContext context, String label) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 4),
     child: Text(
       label,
       style: AppTypography.style(
         AppTextRole.button,
         fontSize: 12,
-        color: kTextSecondary,
+        color: context.colors.textSecondary,
         height: 1.4,
         letterSpacing: 0,
       ),
@@ -3168,13 +3180,13 @@ class _ReadinessNotice extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(12),
-      decoration: kSoftCardDecoration,
+      decoration: context.colors.cardDecoration,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(icon, size: 22, color: kTextSecondary),
+              Icon(icon, size: 22, color: context.colors.textSecondary),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
@@ -3182,7 +3194,7 @@ class _ReadinessNotice extends StatelessWidget {
                   style: AppTypography.style(
                     AppTextRole.cardTitle,
                     fontSize: 15,
-                    color: kOnSurface,
+                    color: context.colors.onSurface,
                     height: 1.25,
                     letterSpacing: 0,
                   ),
@@ -3196,7 +3208,7 @@ class _ReadinessNotice extends StatelessWidget {
             style: AppTypography.style(
               AppTextRole.body,
               fontSize: 13,
-              color: const Color(0xFF404942),
+              color: context.adapt(Color(0xFF404942)),
               height: 1.4,
               letterSpacing: 0,
             ),
@@ -3214,7 +3226,7 @@ class _ReadinessNotice extends StatelessWidget {
             if (actionLabel == 'Try again')
               TextButton(
                 style: TextButton.styleFrom(
-                  foregroundColor: kTextSecondary,
+                  foregroundColor: context.colors.textSecondary,
                   minimumSize: const Size(44, 44),
                 ),
                 onPressed: onAction,
@@ -3247,10 +3259,10 @@ class _ReadinessReason extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.adapt(Colors.white),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: const Color(0xFF5F6368).withValues(alpha: 0.25),
+          color: context.adapt(Color(0xFF5F6368)).withValues(alpha: 0.25),
         ),
       ),
       child: ConstrainedBox(
@@ -3258,10 +3270,10 @@ class _ReadinessReason extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
+            Icon(
               Icons.remove_circle_outline,
               size: 14,
-              color: Color(0xFF5F6368),
+              color: context.adapt(Color(0xFF5F6368)),
             ),
             const SizedBox(width: 5),
             Flexible(
@@ -3270,7 +3282,7 @@ class _ReadinessReason extends StatelessWidget {
                 style: AppTypography.style(
                   AppTextRole.label,
                   fontSize: 11.5,
-                  color: const Color(0xFF5F6368),
+                  color: context.adapt(Color(0xFF5F6368)),
                   height: 1.4,
                   letterSpacing: 0,
                 ),
@@ -3294,13 +3306,13 @@ class _EligibilityChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: kScholarshipTagBackground,
+        color: context.colors.tagBackground,
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 16, color: kScholarshipTagForeground),
+          Icon(icon, size: 16, color: context.colors.tagForeground),
           const SizedBox(width: 6),
           Flexible(
             child: Text(
@@ -3308,7 +3320,7 @@ class _EligibilityChip extends StatelessWidget {
               style: AppTypography.style(
                 AppTextRole.label,
                 fontSize: 13,
-                color: kScholarshipTagForeground,
+                color: context.colors.tagForeground,
                 height: 1.4,
                 letterSpacing: 0,
               ),

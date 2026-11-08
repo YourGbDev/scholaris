@@ -86,7 +86,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: Colors.white,
+    backgroundColor: context.adapt(Colors.white),
     body: SafeArea(
       child: ResponsiveContainer(
         maxWidth: 460,
@@ -102,7 +102,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       onPressed: _finish,
                       style: TextButton.styleFrom(
                         minimumSize: const Size(44, 44),
-                        foregroundColor: kTextSupporting,
+                        foregroundColor: context.colors.textSupporting,
                       ),
                       child: Text(
                         'Skip',
@@ -137,8 +137,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                                     height: 4,
                                     decoration: BoxDecoration(
                                       color: i < _page
-                                          ? kPrimary
-                                          : kSurfaceContainer,
+                                          ? context.colors.brand
+                                          : context.adapt(kSurfaceContainer),
                                       borderRadius: BorderRadius.circular(4),
                                     ),
                                   ),
@@ -156,7 +156,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                         style: AppTypography.style(
                           AppTextRole.caption,
                           fontSize: 12,
-                          color: kTextSupporting,
+                          color: context.colors.textSupporting,
                           height: 1.4,
                           letterSpacing: 0,
                         ),
@@ -195,7 +195,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       onPressed: () => _moveTo(_page - 1),
                       style: TextButton.styleFrom(
                         minimumSize: const Size(64, 48),
-                        foregroundColor: kTextPrimary,
+                        foregroundColor: context.colors.textPrimary,
                       ),
                       child: Text(
                         'Back',
@@ -218,8 +218,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                             horizontal: 20,
                             vertical: 14,
                           ),
-                          backgroundColor: kPrimary,
-                          foregroundColor: Colors.white,
+                          backgroundColor: context.colors.brand,
+                          foregroundColor: context.adapt(Colors.white),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
@@ -230,7 +230,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                           style: AppTypography.style(
                             AppTextRole.button,
                             fontSize: 13,
-                            color: Colors.white,
+                            color: context.adapt(Colors.white),
                             height: 1.4,
                             letterSpacing: 0,
                           ),
@@ -283,7 +283,7 @@ class _FeaturePage extends StatelessWidget {
                   AppTextRole.screenTitle,
                   fontSize: 24,
                   height: 1.25,
-                  color: kTextPrimary,
+                  color: context.colors.textPrimary,
                   letterSpacing: -0.3,
                 ),
               ),
@@ -294,7 +294,7 @@ class _FeaturePage extends StatelessWidget {
                 style: AppTypography.style(
                   AppTextRole.subtitle,
                   fontSize: 14,
-                  color: kTextSecondary,
+                  color: context.colors.textSecondary,
                   height: 1.5,
                   letterSpacing: 0,
                 ),
@@ -307,16 +307,16 @@ class _FeaturePage extends StatelessWidget {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: kStudentSurfaceSubtle,
+                    color: context.colors.surfaceSubtle,
                     borderRadius: BorderRadius.circular(999),
-                    border: Border.all(color: kBorderLight, width: .75),
+                    border: Border.all(color: context.colors.cardBorder, width: .75),
                   ),
                   child: Text(
                     'Coming soon',
                     style: AppTypography.style(
                       AppTextRole.badge,
                       fontSize: 12,
-                      color: kTextSupporting,
+                      color: context.colors.textSupporting,
                       height: 1.4,
                       letterSpacing: 0,
                     ),
@@ -329,7 +329,7 @@ class _FeaturePage extends StatelessWidget {
                   style: AppTypography.style(
                     AppTextRole.body,
                     fontSize: 13,
-                    color: kTextSupporting,
+                    color: context.colors.textSupporting,
                     height: 1.45,
                     letterSpacing: 0,
                   ),

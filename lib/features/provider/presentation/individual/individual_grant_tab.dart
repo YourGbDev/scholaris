@@ -1,3 +1,4 @@
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 // lib/features/provider/presentation/individual/individual_grant_tab.dart
 //
 // "Your programs" for individual sponsors: a searchable list of the
@@ -195,7 +196,7 @@ class _IndividualGrantTabState extends ConsumerState<IndividualGrantTab> {
         ],
         if (scholarships.isEmpty)
           Container(
-            decoration: wsPanel(),
+            decoration: wsPanel(context: context),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
               child: Column(
@@ -210,7 +211,7 @@ class _IndividualGrantTabState extends ConsumerState<IndividualGrantTab> {
                   const SizedBox(height: 12),
                   Text(
                     'You have no programs yet',
-                    style: WsText.rowTitle(),
+                    style: WsText.rowTitle(context.adapt(WsColors.n900)),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 4),
@@ -218,7 +219,7 @@ class _IndividualGrantTabState extends ConsumerState<IndividualGrantTab> {
                     constraints: const BoxConstraints(maxWidth: 360),
                     child: Text(
                       'Create your first scholarship to start supporting a student.',
-                      style: WsText.small(),
+                      style: WsText.small(context.adapt(WsColors.n500)),
                       textAlign: TextAlign.center,
                     ),
                   ),
@@ -235,7 +236,7 @@ class _IndividualGrantTabState extends ConsumerState<IndividualGrantTab> {
           )
         else if (shown.isEmpty)
           Container(
-            decoration: wsPanel(),
+            decoration: wsPanel(context: context),
             child: WsEmpty(
               icon: Icons.search_rounded,
               title: q.isNotEmpty
@@ -268,7 +269,7 @@ class _IndividualGrantTabState extends ConsumerState<IndividualGrantTab> {
         const SizedBox(height: 24),
         Text(
           'Award amounts are what you list for students. Nothing here sends or holds money.',
-          style: WsText.small(WsColors.n400),
+          style: WsText.small(context.adapt(WsColors.n400)),
         ),
       ],
     );
@@ -328,7 +329,7 @@ class _IndividualGrantTabState extends ConsumerState<IndividualGrantTab> {
               children: [
                 Semantics(
                   header: true,
-                  child: Text(s.title, style: WsText.pageTitle()),
+                  child: Text(s.title, style: WsText.pageTitle(context.adapt(WsColors.n950))),
                 ),
                 const SizedBox(height: 8),
                 Wrap(
@@ -337,7 +338,7 @@ class _IndividualGrantTabState extends ConsumerState<IndividualGrantTab> {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     WsBadge(status.$1, tone: status.$2),
-                    Text(_deadlineText(s), style: WsText.small()),
+                    Text(_deadlineText(s), style: WsText.small(context.adapt(WsColors.n500))),
                   ],
                 ),
               ],
@@ -392,9 +393,9 @@ class _IndividualGrantTabState extends ConsumerState<IndividualGrantTab> {
         const SizedBox(height: 40),
         const WsSectionHeader(title: 'About this program'),
         Container(
-          decoration: wsPanel(),
+          decoration: wsPanel(context: context),
           padding: const EdgeInsets.all(20),
-          child: Text(description, style: WsText.body()),
+          child: Text(description, style: WsText.body(context.adapt(WsColors.n700))),
         ),
         const SizedBox(height: 40),
         const WsSectionHeader(title: 'Award and requirements'),
@@ -442,7 +443,7 @@ class _IndividualGrantTabState extends ConsumerState<IndividualGrantTab> {
         const SizedBox(height: 24),
         Text(
           'Award amounts are what you list for students. Nothing here sends or holds money.',
-          style: WsText.small(WsColors.n400),
+          style: WsText.small(context.adapt(WsColors.n400)),
         ),
       ],
     );
@@ -523,12 +524,12 @@ class _ProgramRow extends StatelessWidget {
 
     final Widget places;
     if (appsLoading) {
-      places = Text('Checking places…', style: WsText.small());
+      places = Text('Checking places…', style: WsText.small(context.adapt(WsColors.n500)));
     } else if (appsError) {
       places = Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Flexible(child: Text('Places unavailable', style: WsText.small())),
+          Flexible(child: Text('Places unavailable', style: WsText.small(context.adapt(WsColors.n500)))),
           const SizedBox(width: 8),
           WsLink(label: 'Retry', onTap: onRetry),
         ],
@@ -536,7 +537,7 @@ class _ProgramRow extends StatelessWidget {
     } else if (total == null) {
       places = Text(
         '$approved approved · Places not set',
-        style: WsText.tabular(WsText.small()),
+        style: WsText.tabular(WsText.small(context.adapt(WsColors.n500))),
       );
     } else {
       final ratio = total > 0 ? (approved / total).clamp(0.0, 1.0) : 0.0;
@@ -550,11 +551,11 @@ class _ProgramRow extends StatelessWidget {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    const ColoredBox(color: WsColors.n100),
+                    ColoredBox(color: context.adapt(WsColors.n100)),
                     FractionallySizedBox(
                       alignment: Alignment.centerLeft,
                       widthFactor: ratio,
-                      child: const ColoredBox(color: WsColors.brand500),
+                      child: ColoredBox(color: context.adapt(WsColors.brand500)),
                     ),
                   ],
                 ),
@@ -565,7 +566,7 @@ class _ProgramRow extends StatelessWidget {
           Flexible(
             child: Text(
               '$approved of ${wsPlural(total, 'place')} filled',
-              style: WsText.tabular(WsText.small()),
+              style: WsText.tabular(WsText.small(context.adapt(WsColors.n500))),
             ),
           ),
         ],
@@ -590,11 +591,11 @@ class _ProgramRow extends StatelessWidget {
                           children: [
                             TextSpan(
                               text: s.title,
-                              style: WsText.rowTitle().copyWith(fontSize: 14),
+                              style: WsText.rowTitle(context.adapt(WsColors.n900)).copyWith(fontSize: 14),
                             ),
                             TextSpan(
                               text: '   $amount',
-                              style: WsText.tabular(WsText.small(WsColors.n400)),
+                              style: WsText.tabular(WsText.small(context.adapt(WsColors.n400))),
                             ),
                           ],
                         ),
@@ -603,7 +604,7 @@ class _ProgramRow extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 16),
-                    Text(_deadlineText(s), style: WsText.small()),
+                    Text(_deadlineText(s), style: WsText.small(context.adapt(WsColors.n500))),
                     const SizedBox(width: 12),
                     WsBadge(status.$1, tone: status.$2),
                     const SizedBox(width: 4),
@@ -621,7 +622,7 @@ class _ProgramRow extends StatelessWidget {
                             s.title,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: WsText.rowTitle().copyWith(fontSize: 14),
+                            style: WsText.rowTitle(context.adapt(WsColors.n900)).copyWith(fontSize: 14),
                           ),
                         ),
                         tools,
@@ -636,9 +637,9 @@ class _ProgramRow extends StatelessWidget {
                         WsBadge(status.$1, tone: status.$2),
                         Text(
                           amount,
-                          style: WsText.tabular(WsText.small(WsColors.n400)),
+                          style: WsText.tabular(WsText.small(context.adapt(WsColors.n400))),
                         ),
-                        Text(_deadlineText(s), style: WsText.small()),
+                        Text(_deadlineText(s), style: WsText.small(context.adapt(WsColors.n500))),
                       ],
                     ),
                   ],
@@ -675,9 +676,9 @@ class _Definitions extends StatelessWidget {
                   ? Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(label, style: WsText.small()),
+                        Text(label, style: WsText.small(context.adapt(WsColors.n500))),
                         const SizedBox(height: 2),
-                        Text(value, style: WsText.body(WsColors.n900)),
+                        Text(value, style: WsText.body(context.adapt(WsColors.n900))),
                       ],
                     )
                   : Row(
@@ -685,10 +686,10 @@ class _Definitions extends StatelessWidget {
                       children: [
                         SizedBox(
                           width: 220,
-                          child: Text(label, style: WsText.small()),
+                          child: Text(label, style: WsText.small(context.adapt(WsColors.n500))),
                         ),
                         Expanded(
-                          child: Text(value, style: WsText.body(WsColors.n900)),
+                          child: Text(value, style: WsText.body(context.adapt(WsColors.n900))),
                         ),
                       ],
                     ),

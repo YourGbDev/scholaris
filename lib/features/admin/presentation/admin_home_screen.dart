@@ -147,14 +147,14 @@ class _AdminHomeScreenState extends ConsumerState<AdminHomeScreen> {
 
     return Theme(
       data: workspaceTheme(Theme.of(context)).copyWith(
-        cardTheme: const CardThemeData(
-          color: Colors.white,
+        cardTheme: CardThemeData(
+          color: context.adapt(Colors.white),
           surfaceTintColor: Colors.transparent,
           elevation: 0,
           shadowColor: Color(0x06000000),
           shape: RoundedRectangleBorder(
             borderRadius: kAdminCardRadius,
-            side: kHairlineBorderSide,
+            side: context.colors.hairline,
           ),
         ),
       ),

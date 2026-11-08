@@ -5,6 +5,7 @@
 // cap icon, paired with the Scholaris wordmark in Poppins Bold.
 // Used consistently across every screen.
 
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:scholaris/shared/theme/app_typography.dart';
 import 'package:flutter/material.dart';
 
@@ -58,7 +59,7 @@ class ScholarisLogo extends StatelessWidget {
           width: effectiveBadgeSize,
           height: effectiveBadgeSize,
           decoration: BoxDecoration(
-            color: kPrimary,
+            color: context.colors.brand,
             borderRadius: BorderRadius.circular(effectiveRadius),
             boxShadow: const [
               BoxShadow(
@@ -72,7 +73,7 @@ class ScholarisLogo extends StatelessWidget {
           child: Icon(
             Icons.school_rounded,
             size: effectiveIconSize,
-            color: Colors.white,
+            color: context.adapt(Colors.white),
           ),
         ),
         if (showWordmark) ...[
@@ -85,7 +86,7 @@ class ScholarisLogo extends StatelessWidget {
               style: AppTypography.style(
                 AppTextRole.label,
                 fontSize: effectiveFontSize,
-                color: textColor ?? kPrimary,
+                color: textColor ?? context.colors.brand,
                 height: 1.1,
                 letterSpacing: ((effectiveFontSize) >= 24 ? -.4 : -.15),
               ),

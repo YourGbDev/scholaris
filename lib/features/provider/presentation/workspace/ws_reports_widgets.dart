@@ -1,6 +1,7 @@
 // Shared building blocks for the Reports screens: bordered panel, direct-labelled
 // bar rows (single hue, no legend), key/value footer rows and a compact select.
 
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:flutter/material.dart';
 
 import 'ws_components.dart';
@@ -15,7 +16,7 @@ class WsReportPanel extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     width: double.infinity,
     padding: const EdgeInsets.all(20),
-    decoration: wsPanel(),
+    decoration: wsPanel(context: context),
     child: child,
   );
 }
@@ -46,7 +47,7 @@ class WsReportSection extends StatelessWidget {
             Expanded(
               child: Semantics(
                 header: true,
-                child: Text(title, style: WsText.section()),
+                child: Text(title, style: WsText.section(context.adapt(WsColors.n950))),
               ),
             ),
             if (meta != null) ...[
@@ -56,7 +57,7 @@ class WsReportSection extends StatelessWidget {
                 child: Text(
                   meta!,
                   textAlign: TextAlign.right,
-                  style: WsText.tabular(WsText.small(WsColors.n400)),
+                  style: WsText.tabular(WsText.small(context.adapt(WsColors.n400))),
                 ),
               ),
             ],
@@ -66,7 +67,7 @@ class WsReportSection extends StatelessWidget {
       if (note != null)
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
-          child: Text(note!, style: WsText.small()),
+          child: Text(note!, style: WsText.small(context.adapt(WsColors.n500))),
         ),
       child,
     ],
@@ -112,7 +113,7 @@ class WsBarRow extends StatelessWidget {
                 label,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: WsText.rowTitle(),
+                style: WsText.rowTitle(context.adapt(WsColors.n900)),
               ),
             ),
             const SizedBox(width: 12),
@@ -121,14 +122,14 @@ class WsBarRow extends StatelessWidget {
               child: Text(
                 value,
                 textAlign: TextAlign.right,
-                style: WsText.tabular(WsText.label(WsColors.n700)),
+                style: WsText.tabular(WsText.label(context.adapt(WsColors.n700))),
               ),
             ),
           ],
         ),
         if (sublabel != null) ...[
           const SizedBox(height: 2),
-          Text(sublabel!, style: WsText.tabular(WsText.small())),
+          Text(sublabel!, style: WsText.tabular(WsText.small(context.adapt(WsColors.n500)))),
         ],
         const SizedBox(height: 8),
         ClipRRect(
@@ -137,11 +138,11 @@ class WsBarRow extends StatelessWidget {
             height: 6,
             child: Stack(
               children: [
-                const Positioned.fill(child: ColoredBox(color: WsColors.n100)),
+                Positioned.fill(child: ColoredBox(color: context.adapt(WsColors.n100))),
                 FractionallySizedBox(
                   alignment: Alignment.centerLeft,
                   widthFactor: fraction.isNaN ? 0 : fraction.clamp(0.0, 1.0),
-                  child: SizedBox.expand(child: ColoredBox(color: color)),
+                  child: SizedBox.expand(child: ColoredBox(color: context.adapt(color))),
                 ),
               ],
             ),
@@ -149,7 +150,7 @@ class WsBarRow extends StatelessWidget {
         ),
         if (detail != null) ...[
           const SizedBox(height: 6),
-          Text(detail!, style: WsText.small(WsColors.n400)),
+          Text(detail!, style: WsText.small(context.adapt(WsColors.n400))),
         ],
       ],
     ),
@@ -186,14 +187,14 @@ class WsKeyValue extends StatelessWidget {
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(child: Text(label, style: WsText.small())),
+        Expanded(child: Text(label, style: WsText.small(context.adapt(WsColors.n500)))),
         const SizedBox(width: 12),
         Flexible(
           child: Text(
             value,
             textAlign: TextAlign.right,
             style: WsText.tabular(
-              WsText.label(available ? WsColors.n900 : WsColors.n400),
+              WsText.label(available ? context.adapt(WsColors.n900) : context.adapt(WsColors.n400)),
             ),
           ),
         ),
@@ -211,7 +212,7 @@ class WsPanelFooter extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(top: 16),
     child: DecoratedBox(
-      decoration: const BoxDecoration(border: Border(top: kWsHairline)),
+      decoration: BoxDecoration(border: Border(top: BorderSide(color: context.adapt(WsColors.n200)))),
       child: Padding(
         padding: const EdgeInsets.only(top: 12),
         child: Column(
@@ -255,9 +256,9 @@ class WsSelect<T> extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.adapt(Colors.white),
           borderRadius: BorderRadius.circular(WsRadius.control),
-          border: Border.all(color: WsColors.n200),
+          border: Border.all(color: context.adapt(WsColors.n200)),
           boxShadow: kWsControlShadow,
         ),
         child: DropdownButtonHideUnderline(
@@ -265,14 +266,14 @@ class WsSelect<T> extends StatelessWidget {
             value: value,
             isDense: true,
             isExpanded: true,
-            dropdownColor: Colors.white,
+            dropdownColor: context.adapt(Colors.white),
             borderRadius: BorderRadius.circular(WsRadius.control),
-            icon: const Icon(
+            icon: Icon(
               Icons.expand_more_rounded,
               size: 16,
-              color: WsColors.n400,
+              color: context.adapt(WsColors.n400),
             ),
-            style: WsText.body(WsColors.n900),
+            style: WsText.body(context.adapt(WsColors.n900)),
             focusColor: Colors.transparent,
             items: [
               for (final o in options)
@@ -281,7 +282,7 @@ class WsSelect<T> extends StatelessWidget {
                   child: Text(
                     o.$2,
                     overflow: TextOverflow.ellipsis,
-                    style: WsText.body(WsColors.n900),
+                    style: WsText.body(context.adapt(WsColors.n900)),
                   ),
                 ),
             ],
@@ -294,14 +295,14 @@ class WsSelect<T> extends StatelessWidget {
                         '$label  ',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: WsText.body(WsColors.n500),
+                        style: WsText.body(context.adapt(WsColors.n500)),
                       ),
                     ),
                     Flexible(
                       child: Text(
                         o.$2,
                         overflow: TextOverflow.ellipsis,
-                        style: WsText.body(WsColors.n900),
+                        style: WsText.body(context.adapt(WsColors.n900)),
                       ),
                     ),
                   ],

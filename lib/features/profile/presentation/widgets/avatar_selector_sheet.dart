@@ -23,7 +23,7 @@ class AvatarSelectorSheet extends ConsumerWidget {
     return showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: context.adapt(Colors.white),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -48,7 +48,7 @@ class AvatarSelectorSheet extends ConsumerWidget {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Colors.black12,
+                  color: context.adapt(Colors.black12),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -65,7 +65,7 @@ class AvatarSelectorSheet extends ConsumerWidget {
                         style: AppTypography.style(
                           AppTextRole.sectionTitle,
                           fontSize: 17,
-                          color: kNavyTrust,
+                          color: context.adapt(kNavyTrust),
                           height: 1.2,
                           letterSpacing: -0.15,
                         ),
@@ -75,7 +75,7 @@ class AvatarSelectorSheet extends ConsumerWidget {
                         style: AppTypography.style(
                           AppTextRole.subtitle,
                           fontSize: 12,
-                          color: const Color(0xFF707971),
+                          color: context.adapt(Color(0xFF707971)),
                           height: 1.4,
                           letterSpacing: 0,
                         ),
@@ -99,16 +99,16 @@ class AvatarSelectorSheet extends ConsumerWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
-                color: const Color(0xFFFFF8E1),
+                color: context.adapt(Color(0xFFFFF8E1)),
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: const Color(0xFFFFE082)),
+                border: Border.all(color: context.adapt(Color(0xFFFFE082))),
               ),
               child: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.info_outline_rounded,
                     size: 16,
-                    color: Color(0xFF8D6E63),
+                    color: context.adapt(Color(0xFF8D6E63)),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
@@ -117,7 +117,7 @@ class AvatarSelectorSheet extends ConsumerWidget {
                       style: AppTypography.style(
                         AppTextRole.caption,
                         fontSize: 11,
-                        color: const Color(0xFF5D4037),
+                        color: context.adapt(Color(0xFF5D4037)),
                         height: 1.4,
                         letterSpacing: 0,
                       ),
@@ -146,7 +146,7 @@ class AvatarSelectorSheet extends ConsumerWidget {
                     style: AppTypography.style(
                       AppTextRole.label,
                       fontSize: 13,
-                      color: kNavyTrust,
+                      color: context.adapt(kNavyTrust),
                       height: 1.2,
                       letterSpacing: -0.15,
                     ),
@@ -159,8 +159,8 @@ class AvatarSelectorSheet extends ConsumerWidget {
                       AppTextRole.subtitle,
                       fontSize: 11,
                       color: avatarState.isRealPhoto
-                          ? kPrimary
-                          : const Color(0xFFBA1A1A),
+                          ? context.colors.brand
+                          : context.adapt(Color(0xFFBA1A1A)),
                       height: 1.4,
                       letterSpacing: 0,
                     ),
@@ -175,7 +175,7 @@ class AvatarSelectorSheet extends ConsumerWidget {
               style: AppTypography.style(
                 AppTextRole.sectionTitle,
                 fontSize: 13,
-                color: kNavyTrust,
+                color: context.adapt(kNavyTrust),
                 height: 1.2,
                 letterSpacing: -0.15,
               ),
@@ -211,11 +211,11 @@ class AvatarSelectorSheet extends ConsumerWidget {
                           padding: const EdgeInsets.symmetric(vertical: 6),
                           decoration: BoxDecoration(
                             color: isSelected
-                                ? kPrimary.withValues(alpha: 0.08)
+                                ? context.colors.brand.withValues(alpha: 0.08)
                                 : Colors.transparent,
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
-                              color: isSelected ? kPrimary : Colors.transparent,
+                              color: isSelected ? context.colors.brand : Colors.transparent,
                               width: 2,
                             ),
                           ),
@@ -237,8 +237,8 @@ class AvatarSelectorSheet extends ConsumerWidget {
                                   AppTextRole.label,
                                   fontSize: 10,
                                   color: isSelected
-                                      ? kPrimary
-                                      : const Color(0xFF404942),
+                                      ? context.colors.brand
+                                      : context.adapt(Color(0xFF404942)),
                                   height: 1.4,
                                   letterSpacing: 0,
                                 ),
@@ -259,7 +259,7 @@ class AvatarSelectorSheet extends ConsumerWidget {
               style: AppTypography.style(
                 AppTextRole.sectionTitle,
                 fontSize: 13,
-                color: kNavyTrust,
+                color: context.adapt(kNavyTrust),
                 height: 1.2,
                 letterSpacing: -0.15,
               ),
@@ -270,7 +270,7 @@ class AvatarSelectorSheet extends ConsumerWidget {
               style: AppTypography.style(
                 AppTextRole.subtitle,
                 fontSize: 11,
-                color: const Color(0xFF707971),
+                color: context.adapt(Color(0xFF707971)),
                 height: 1.4,
                 letterSpacing: 0,
               ),
@@ -285,38 +285,42 @@ class AvatarSelectorSheet extends ConsumerWidget {
                       key: const ValueKey('avatar-camera-btn'),
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 12),
-                        side: const BorderSide(color: kPrimary),
+                        side: BorderSide(color: context.colors.brand),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10),
                         ),
                       ),
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.camera_alt_rounded,
                         size: 18,
-                        color: kPrimary,
+                        color: context.colors.brand,
                       ),
                       label: Text(
                         'Take Photo',
                         style: AppTypography.style(
                           AppTextRole.button,
                           fontSize: 12,
-                          color: kPrimary,
+                          color: context.colors.brand,
                           height: 1.2,
                           letterSpacing: -0.15,
                         ),
                       ),
                       onPressed: () async {
+                        // Snapshot the palette: this body uses colors after awaits.
+                        final palette = context.colors;
+                        Color adaptNow(Color c) =>
+                            palette.isDark ? scholarisDarkVariant(c) : c;
                         HapticFeedback.lightImpact();
                         await notifier.uploadRealPhoto(
                           path: 'camera_photo_$userId.jpg',
                         );
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
+                            SnackBar(
                               content: Text(
                                 'Verified real photo set successfully!',
                               ),
-                              backgroundColor: Color(0xFF145131),
+                              backgroundColor: adaptNow(Color(0xFF145131)),
                             ),
                           );
                           Navigator.of(context).pop();
@@ -331,8 +335,8 @@ class AvatarSelectorSheet extends ConsumerWidget {
                     child: ElevatedButton.icon(
                       key: const ValueKey('avatar-gallery-btn'),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: kPrimary,
-                        foregroundColor: Colors.white,
+                        backgroundColor: context.colors.brand,
+                        foregroundColor: context.adapt(Colors.white),
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10),
@@ -349,17 +353,21 @@ class AvatarSelectorSheet extends ConsumerWidget {
                         ),
                       ),
                       onPressed: () async {
+                        // Snapshot the palette: this body uses colors after awaits.
+                        final palette = context.colors;
+                        Color adaptNow(Color c) =>
+                            palette.isDark ? scholarisDarkVariant(c) : c;
                         HapticFeedback.lightImpact();
                         await notifier.uploadRealPhoto(
                           path: 'gallery_photo_$userId.jpg',
                         );
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
+                            SnackBar(
                               content: Text(
                                 'Verified real photo uploaded successfully!',
                               ),
-                              backgroundColor: Color(0xFF145131),
+                              backgroundColor: adaptNow(Color(0xFF145131)),
                             ),
                           );
                           Navigator.of(context).pop();

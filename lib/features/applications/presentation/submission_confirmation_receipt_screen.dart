@@ -88,13 +88,13 @@ class _SubmissionConfirmationReceiptScreenState
         : null;
 
     return Scaffold(
-      backgroundColor: kStudentCanvas,
+      backgroundColor: context.colors.canvas,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.adapt(Colors.white),
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: kOnSurface),
+          icon: Icon(Icons.arrow_back_rounded, color: context.colors.onSurface),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Row(
@@ -103,13 +103,13 @@ class _SubmissionConfirmationReceiptScreenState
               width: 30,
               height: 30,
               decoration: BoxDecoration(
-                color: kPrimaryContainer,
+                color: context.colors.brand,
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.school_rounded,
                 size: 18,
-                color: Colors.white,
+                color: context.adapt(Colors.white),
               ),
             ),
             const SizedBox(width: 8),
@@ -123,7 +123,7 @@ class _SubmissionConfirmationReceiptScreenState
                     style: AppTypography.style(
                       AppTextRole.label,
                       fontSize: 15,
-                      color: kPrimaryDark,
+                      color: context.adapt(kPrimaryDark),
                       height: 1.25,
                       letterSpacing: 0,
                     ),
@@ -133,7 +133,7 @@ class _SubmissionConfirmationReceiptScreenState
                     style: AppTypography.style(
                       AppTextRole.label,
                       fontSize: 12,
-                      color: kOnSurfaceVariant,
+                      color: context.adapt(kOnSurfaceVariant),
                       letterSpacing: 0,
                       height: 1.25,
                     ),
@@ -179,8 +179,8 @@ class _SubmissionConfirmationReceiptScreenState
   Widget _buildCelebratoryHeroBanner() {
     return Container(
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF0F4D2E), Color(0xFF00351C)],
+        gradient: LinearGradient(
+          colors: [context.adapt(Color(0xFF0F4D2E)), context.adapt(Color(0xFF00351C))],
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
         ),
@@ -202,17 +202,17 @@ class _SubmissionConfirmationReceiptScreenState
             height: 64,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: Colors.white.withValues(alpha: 0.15),
+              color: context.adapt(Colors.white).withValues(alpha: 0.15),
               border: Border.all(
-                color: const Color(0xFFB3F1C6).withValues(alpha: 0.35),
+                color: context.adapt(Color(0xFFB3F1C6)).withValues(alpha: 0.35),
                 width: 2,
               ),
             ),
-            child: const Center(
+            child: Center(
               child: Icon(
                 Icons.verified_rounded,
                 size: 34,
-                color: Color(0xFFB3F1C6),
+                color: context.adapt(Color(0xFFB3F1C6)),
               ),
             ),
           ),
@@ -222,7 +222,7 @@ class _SubmissionConfirmationReceiptScreenState
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
             decoration: BoxDecoration(
-              color: const Color(0xFFB3F1C6).withValues(alpha: 0.2),
+              color: context.adapt(Color(0xFFB3F1C6)).withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(20),
             ),
             child: Row(
@@ -231,8 +231,8 @@ class _SubmissionConfirmationReceiptScreenState
                 Container(
                   width: 6,
                   height: 6,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFB3F1C6),
+                  decoration: BoxDecoration(
+                    color: context.adapt(Color(0xFFB3F1C6)),
                     shape: BoxShape.circle,
                   ),
                 ),
@@ -242,7 +242,7 @@ class _SubmissionConfirmationReceiptScreenState
                   style: AppTypography.style(
                     AppTextRole.badge,
                     fontSize: 12,
-                    color: const Color(0xFFB3F1C6),
+                    color: context.adapt(Color(0xFFB3F1C6)),
                     letterSpacing: 0,
                     height: 1.25,
                   ),
@@ -261,7 +261,7 @@ class _SubmissionConfirmationReceiptScreenState
             style: AppTypography.style(
               AppTextRole.screenTitle,
               fontSize: 20,
-              color: Colors.white,
+              color: context.adapt(Colors.white),
               letterSpacing: -0.2,
               height: 1.25,
             ),
@@ -275,7 +275,7 @@ class _SubmissionConfirmationReceiptScreenState
             style: AppTypography.style(
               AppTextRole.subtitle,
               fontSize: 13,
-              color: const Color(0xFF82BD95),
+              color: context.adapt(Color(0xFF82BD95)),
               height: 1.4,
               letterSpacing: 0,
             ),
@@ -286,16 +286,16 @@ class _SubmissionConfirmationReceiptScreenState
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.1),
+              color: context.adapt(Colors.white).withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(20),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(
+                Icon(
                   Icons.schedule_rounded,
                   size: 14,
-                  color: Color(0xFFE6EDE8),
+                  color: context.adapt(Color(0xFFE6EDE8)),
                 ),
                 const SizedBox(width: 6),
                 Text(
@@ -303,7 +303,7 @@ class _SubmissionConfirmationReceiptScreenState
                   style: AppTypography.style(
                     AppTextRole.caption,
                     fontSize: 12,
-                    color: Colors.white,
+                    color: context.adapt(Colors.white),
                     height: 1.25,
                     letterSpacing: 0,
                   ),
@@ -313,7 +313,7 @@ class _SubmissionConfirmationReceiptScreenState
                   style: AppTypography.style(
                     AppTextRole.badge,
                     fontSize: 12,
-                    color: const Color(0xFFE6EDE8),
+                    color: context.adapt(Color(0xFFE6EDE8)),
                     height: 1.25,
                     letterSpacing: 0,
                   ),
@@ -327,7 +327,7 @@ class _SubmissionConfirmationReceiptScreenState
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.08),
+              color: context.adapt(Colors.white).withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(6),
             ),
             child: Text(
@@ -335,7 +335,7 @@ class _SubmissionConfirmationReceiptScreenState
               style: AppTypography.style(
                 AppTextRole.caption,
                 fontSize: 12,
-                color: const Color(0xFFB3F1C6),
+                color: context.adapt(Color(0xFFB3F1C6)),
                 height: 1.4,
                 letterSpacing: 0,
               ),
@@ -352,7 +352,7 @@ class _SubmissionConfirmationReceiptScreenState
     required String? userSchool,
   }) {
     return Container(
-      decoration: kSoftCardDecoration,
+      decoration: context.colors.cardDecoration,
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -367,13 +367,13 @@ class _SubmissionConfirmationReceiptScreenState
                     width: 34,
                     height: 34,
                     decoration: BoxDecoration(
-                      color: kSurfaceContainer,
+                      color: context.adapt(kSurfaceContainer),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.receipt_long_rounded,
                       size: 20,
-                      color: kPrimaryContainer,
+                      color: context.colors.brand,
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -385,7 +385,7 @@ class _SubmissionConfirmationReceiptScreenState
                         style: AppTypography.style(
                           AppTextRole.label,
                           fontSize: 12,
-                          color: kOnSurfaceVariant,
+                          color: context.adapt(kOnSurfaceVariant),
                           letterSpacing: 0.5,
                           height: 1.25,
                         ),
@@ -395,7 +395,7 @@ class _SubmissionConfirmationReceiptScreenState
                         style: AppTypography.style(
                           AppTextRole.cardTitle,
                           fontSize: 15,
-                          color: kOnSurface,
+                          color: context.colors.onSurface,
                           height: 1.25,
                           letterSpacing: 0,
                         ),
@@ -407,7 +407,7 @@ class _SubmissionConfirmationReceiptScreenState
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: kPrimaryFixed,
+                  color: context.adapt(kPrimaryFixed),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
@@ -415,7 +415,7 @@ class _SubmissionConfirmationReceiptScreenState
                   style: AppTypography.style(
                     AppTextRole.badge,
                     fontSize: 12,
-                    color: kOnPrimaryFixedVariant,
+                    color: context.adapt(kOnPrimaryFixedVariant),
                     height: 1.25,
                     letterSpacing: 0,
                   ),
@@ -429,7 +429,7 @@ class _SubmissionConfirmationReceiptScreenState
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: BoxDecoration(
-              color: kSurfaceContainerLow,
+              color: context.adapt(kSurfaceContainerLow),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Row(
@@ -443,7 +443,7 @@ class _SubmissionConfirmationReceiptScreenState
                         style: AppTypography.style(
                           AppTextRole.label,
                           fontSize: 12,
-                          color: kOnSurfaceVariant,
+                          color: context.adapt(kOnSurfaceVariant),
                           height: 1.4,
                           letterSpacing: 0,
                         ),
@@ -460,8 +460,8 @@ class _SubmissionConfirmationReceiptScreenState
                           color:
                               (widget.receiptId != null &&
                                   widget.receiptId!.trim().isNotEmpty)
-                              ? kOnSurface
-                              : kOnSurfaceVariant,
+                              ? context.colors.onSurface
+                              : context.adapt(kOnSurfaceVariant),
                           height: 1.4,
                           letterSpacing: 0,
                         ),
@@ -479,7 +479,7 @@ class _SubmissionConfirmationReceiptScreenState
                             ? Icons.done_rounded
                             : Icons.content_copy_rounded,
                         size: 18,
-                        color: _copied ? kPrimaryContainer : kSecondary,
+                        color: _copied ? context.colors.brand : context.adapt(kSecondary),
                       ),
                       onPressed: _copyReceiptId,
                     ),
@@ -501,7 +501,7 @@ class _SubmissionConfirmationReceiptScreenState
             value:
                 '${_grantValue(widget.scholarship)} / year + monthly stipend',
             subvalue: '(4-year renewable)',
-            valueColor: kPrimaryContainer,
+            valueColor: context.colors.brand,
             valueRole: AppTextRole.metric,
           ),
           const Divider(height: 14),
@@ -525,7 +525,7 @@ class _SubmissionConfirmationReceiptScreenState
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: kSurfaceContainerLow,
+              color: context.adapt(kSurfaceContainerLow),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Column(
@@ -539,15 +539,15 @@ class _SubmissionConfirmationReceiptScreenState
                       style: AppTypography.style(
                         AppTextRole.label,
                         fontSize: 12,
-                        color: kOnSurfaceVariant,
+                        color: context.adapt(kOnSurfaceVariant),
                         letterSpacing: 0,
                         height: 1.25,
                       ),
                     ),
-                    const Icon(
+                    Icon(
                       Icons.check_circle_rounded,
                       size: 16,
-                      color: kPrimaryContainer,
+                      color: context.colors.brand,
                     ),
                   ],
                 ),
@@ -588,10 +588,10 @@ class _SubmissionConfirmationReceiptScreenState
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.lock_rounded,
                       size: 14,
-                      color: kPrimaryContainer,
+                      color: context.colors.brand,
                     ),
                     const SizedBox(width: 4),
                     Flexible(
@@ -600,7 +600,7 @@ class _SubmissionConfirmationReceiptScreenState
                         style: AppTypography.style(
                           AppTextRole.caption,
                           fontSize: 12,
-                          color: kOnSurfaceVariant,
+                          color: context.adapt(kOnSurfaceVariant),
                           height: 1.4,
                           letterSpacing: 0,
                         ),
@@ -615,7 +615,7 @@ class _SubmissionConfirmationReceiptScreenState
                 style: AppTypography.style(
                   AppTextRole.badge,
                   fontSize: 12,
-                  color: kPrimaryContainer,
+                  color: context.colors.brand,
                   height: 1.25,
                   letterSpacing: 0,
                 ),
@@ -643,7 +643,7 @@ class _SubmissionConfirmationReceiptScreenState
           style: AppTypography.style(
             AppTextRole.label,
             fontSize: 12,
-            color: kOnSurfaceVariant,
+            color: context.adapt(kOnSurfaceVariant),
             height: 1.4,
             letterSpacing: 0,
           ),
@@ -659,7 +659,7 @@ class _SubmissionConfirmationReceiptScreenState
                 style: AppTypography.style(
                   valueRole,
                   fontSize: 13,
-                  color: valueColor ?? kOnSurface,
+                  color: valueColor ?? context.colors.onSurface,
                   height: 1.25,
                   letterSpacing: 0,
                 ),
@@ -671,7 +671,7 @@ class _SubmissionConfirmationReceiptScreenState
                   style: AppTypography.style(
                     AppTextRole.caption,
                     fontSize: 12,
-                    color: kOnSurfaceVariant,
+                    color: context.adapt(kOnSurfaceVariant),
                     height: 1.4,
                     letterSpacing: 0,
                   ),
@@ -690,8 +690,8 @@ class _SubmissionConfirmationReceiptScreenState
         Container(
           width: 5,
           height: 5,
-          decoration: const BoxDecoration(
-            color: kPrimaryContainer,
+          decoration: BoxDecoration(
+            color: context.colors.brand,
             shape: BoxShape.circle,
           ),
         ),
@@ -702,7 +702,7 @@ class _SubmissionConfirmationReceiptScreenState
             style: AppTypography.style(
               AppTextRole.label,
               fontSize: 12,
-              color: kOnSurface,
+              color: context.colors.onSurface,
               height: 1.4,
               letterSpacing: 0,
             ),
@@ -715,7 +715,7 @@ class _SubmissionConfirmationReceiptScreenState
   // --- SECTION 3: Review Timeline Milestones --------------------------------
   Widget _buildEvaluationRoadmapCard() {
     return Container(
-      decoration: kSoftCardDecoration,
+      decoration: context.colors.cardDecoration,
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -725,10 +725,10 @@ class _SubmissionConfirmationReceiptScreenState
             children: [
               Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.account_tree_rounded,
                     size: 20,
-                    color: kPrimaryContainer,
+                    color: context.colors.brand,
                   ),
                   const SizedBox(width: 8),
                   Text(
@@ -736,7 +736,7 @@ class _SubmissionConfirmationReceiptScreenState
                     style: AppTypography.style(
                       AppTextRole.cardTitle,
                       fontSize: 15,
-                      color: kOnSurface,
+                      color: context.colors.onSurface,
                       height: 1.25,
                       letterSpacing: 0,
                     ),
@@ -746,7 +746,7 @@ class _SubmissionConfirmationReceiptScreenState
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
-                  color: kSurfaceContainer,
+                  color: context.adapt(kSurfaceContainer),
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: Text(
@@ -754,7 +754,7 @@ class _SubmissionConfirmationReceiptScreenState
                   style: AppTypography.style(
                     AppTextRole.badge,
                     fontSize: 12,
-                    color: kOnSurfaceVariant,
+                    color: context.adapt(kOnSurfaceVariant),
                     height: 1.25,
                     letterSpacing: 0,
                   ),
@@ -767,41 +767,41 @@ class _SubmissionConfirmationReceiptScreenState
           // 4 Milestones
           _roadmapStep(
             icon: Icons.check_rounded,
-            iconBg: kPrimaryContainer,
-            iconColor: Colors.white,
+            iconBg: context.colors.brand,
+            iconColor: context.adapt(Colors.white),
             title: 'Packet received and authenticated',
             tag: 'Today',
-            tagBg: kPrimaryFixed,
-            tagColor: kOnPrimaryFixedVariant,
+            tagBg: context.adapt(kPrimaryFixed),
+            tagColor: context.adapt(kOnPrimaryFixedVariant),
             caption: 'Oct 10, 2025 • Timestamp certified via UP Registrar link',
             isFirst: true,
           ),
           _roadmapStep(
             icon: Icons.sync_rounded,
-            iconBg: kSecondary,
-            iconColor: Colors.white,
+            iconBg: context.adapt(kSecondary),
+            iconColor: context.adapt(Colors.white),
             title: 'Compliance and priority S&T audit',
             tag: 'Active',
-            tagBg: kSecondaryFixed,
-            tagColor: kOnSecondaryFixedVariant,
+            tagBg: context.adapt(kSecondaryFixed),
+            tagColor: context.adapt(kOnSecondaryFixedVariant),
             caption: 'Oct 11 - Oct 14 • Automated STEM priority course & citizenship check',
           ),
           _roadmapStep(
             icon: Icons.circle_outlined,
-            iconBg: kSurfaceContainerHighest,
-            iconColor: kOutline,
+            iconBg: context.adapt(kSurfaceContainerHighest),
+            iconColor: context.adapt(kOutline),
             title: 'DOST technical committee review',
             caption: 'Oct 16 - Nov 05 • Deliberation and scoring of essays',
             opacity: 0.7,
           ),
           _roadmapStep(
             icon: Icons.circle_outlined,
-            iconBg: kSurfaceContainerHighest,
-            iconColor: kOutline,
+            iconBg: context.adapt(kSurfaceContainerHighest),
+            iconColor: context.adapt(kOutline),
             title: 'Final award allocation and notice of award (NOA)',
             tag: 'Target',
-            tagBg: kSurfaceContainer,
-            tagColor: kOnSurfaceVariant,
+            tagBg: context.adapt(kSurfaceContainer),
+            tagColor: context.adapt(kOnSurfaceVariant),
             caption: 'Nov 15, 2025 • Formal NOA delivered via Scholaris portal & LandBank disbursement schedule',
             isLast: true,
             opacity: 0.7,
@@ -812,7 +812,7 @@ class _SubmissionConfirmationReceiptScreenState
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: kSurfaceContainerLow,
+              color: context.adapt(kSurfaceContainerLow),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Row(
@@ -821,13 +821,13 @@ class _SubmissionConfirmationReceiptScreenState
                   width: 32,
                   height: 32,
                   decoration: BoxDecoration(
-                    color: kPrimaryFixed.withValues(alpha: 0.5),
+                    color: context.adapt(kPrimaryFixed).withValues(alpha: 0.5),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.notifications_active_outlined,
                     size: 18,
-                    color: kPrimaryContainer,
+                    color: context.colors.brand,
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -840,7 +840,7 @@ class _SubmissionConfirmationReceiptScreenState
                         style: AppTypography.style(
                           AppTextRole.cardTitle,
                           fontSize: 12,
-                          color: kOnSurfaceVariant,
+                          color: context.adapt(kOnSurfaceVariant),
                           height: 1.25,
                           letterSpacing: 0,
                         ),
@@ -850,7 +850,7 @@ class _SubmissionConfirmationReceiptScreenState
                         style: AppTypography.style(
                           AppTextRole.caption,
                           fontSize: 12,
-                          color: kOnSurface,
+                          color: context.colors.onSurface,
                           height: 1.4,
                           letterSpacing: 0,
                         ),
@@ -898,7 +898,7 @@ class _SubmissionConfirmationReceiptScreenState
                 ),
                 if (!isLast)
                   Expanded(
-                    child: Container(width: 2, color: kSurfaceContainerHighest),
+                    child: Container(width: 2, color: context.adapt(kSurfaceContainerHighest)),
                   ),
               ],
             ),
@@ -917,7 +917,7 @@ class _SubmissionConfirmationReceiptScreenState
                             style: AppTypography.style(
                               AppTextRole.cardTitle,
                               fontSize: 13,
-                              color: kOnSurface,
+                              color: context.colors.onSurface,
                               height: 1.25,
                               letterSpacing: 0,
                             ),
@@ -930,7 +930,7 @@ class _SubmissionConfirmationReceiptScreenState
                               vertical: 1,
                             ),
                             decoration: BoxDecoration(
-                              color: tagBg ?? kSurfaceContainer,
+                              color: tagBg ?? context.adapt(kSurfaceContainer),
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: Text(
@@ -938,7 +938,7 @@ class _SubmissionConfirmationReceiptScreenState
                               style: AppTypography.style(
                                 AppTextRole.badge,
                                 fontSize: 12,
-                                color: tagColor ?? kOnSurfaceVariant,
+                                color: tagColor ?? context.adapt(kOnSurfaceVariant),
                                 height: 1.25,
                                 letterSpacing: 0,
                               ),
@@ -952,7 +952,7 @@ class _SubmissionConfirmationReceiptScreenState
                       style: AppTypography.style(
                         AppTextRole.caption,
                         fontSize: 12,
-                        color: kOnSurfaceVariant,
+                        color: context.adapt(kOnSurfaceVariant),
                         height: 1.35,
                         letterSpacing: 0,
                       ),
@@ -976,8 +976,8 @@ class _SubmissionConfirmationReceiptScreenState
           child: PressableScale(
             child: ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
-                backgroundColor: kPrimaryContainer,
-                foregroundColor: Colors.white,
+                backgroundColor: context.colors.brand,
+                foregroundColor: context.adapt(Colors.white),
                 minimumSize: const Size(44, 48),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
@@ -1004,8 +1004,8 @@ class _SubmissionConfirmationReceiptScreenState
           child: PressableScale(
             child: FilledButton.tonal(
               style: FilledButton.styleFrom(
-                backgroundColor: kSurfaceContainer,
-                foregroundColor: kSecondary,
+                backgroundColor: context.adapt(kSurfaceContainer),
+                foregroundColor: context.adapt(kSecondary),
                 minimumSize: const Size(44, 48),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),

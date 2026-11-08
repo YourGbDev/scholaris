@@ -1,3 +1,4 @@
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -302,8 +303,8 @@ class _InactivityGuardState extends ConsumerState<InactivityGuard>
       child: Stack(
         children: [
           if (concealContent)
-            const ColoredBox(
-              color: Colors.white,
+            ColoredBox(
+              color: context.adapt(Colors.white),
               child: SizedBox.expand(),
             )
           else
@@ -315,7 +316,7 @@ class _InactivityGuardState extends ConsumerState<InactivityGuard>
               ),
             ),
           if (_loading || _storageFailed) ...[
-            const ModalBarrier(dismissible: false, color: Colors.black54),
+            ModalBarrier(dismissible: false, color: context.adapt(Colors.black54)),
             Center(
               child: _loading
                   ? const CircularProgressIndicator()
@@ -334,7 +335,7 @@ class _InactivityGuardState extends ConsumerState<InactivityGuard>
             ),
           ],
           if (_warning || _expired) ...[
-            const ModalBarrier(dismissible: false, color: Colors.black54),
+            ModalBarrier(dismissible: false, color: context.adapt(Colors.black54)),
             Center(
               child: AlertDialog(
                 title: Text(

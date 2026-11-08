@@ -18,13 +18,13 @@ Future<SaveDraftExitAction?> showSaveDraftExitDialog(BuildContext context) {
     context: context,
     builder: (dialogContext) => AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      backgroundColor: Colors.white,
+      backgroundColor: context.adapt(Colors.white),
       title: Text(
         'Save your progress?',
         style: AppTypography.style(
           AppTextRole.sectionTitle,
           fontSize: 17,
-          color: kNavyTrust,
+          color: context.adapt(kNavyTrust),
           height: 1.4,
           letterSpacing: 0,
         ),
@@ -34,7 +34,7 @@ Future<SaveDraftExitAction?> showSaveDraftExitDialog(BuildContext context) {
         style: AppTypography.style(
           AppTextRole.body,
           fontSize: 13,
-          color: const Color(0xFF404942),
+          color: context.adapt(Color(0xFF404942)),
           height: 1.4,
           letterSpacing: 0,
         ),
@@ -49,7 +49,7 @@ Future<SaveDraftExitAction?> showSaveDraftExitDialog(BuildContext context) {
             style: AppTypography.style(
               AppTextRole.button,
               fontSize: 13,
-              color: const Color(0xFF707971),
+              color: context.adapt(Color(0xFF707971)),
               height: 1.4,
               letterSpacing: 0,
             ),
@@ -64,7 +64,7 @@ Future<SaveDraftExitAction?> showSaveDraftExitDialog(BuildContext context) {
             style: AppTypography.style(
               AppTextRole.button,
               fontSize: 13,
-              color: kError,
+              color: context.colors.error,
               height: 1.4,
               letterSpacing: 0,
             ),
@@ -73,8 +73,8 @@ Future<SaveDraftExitAction?> showSaveDraftExitDialog(BuildContext context) {
         ElevatedButton(
           key: const ValueKey('exit-dialog-save-draft'),
           style: ElevatedButton.styleFrom(
-            backgroundColor: kPrimary,
-            foregroundColor: Colors.white,
+            backgroundColor: context.colors.brand,
+            foregroundColor: context.adapt(Colors.white),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(8),
             ),

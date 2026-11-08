@@ -43,7 +43,7 @@ class StudentGuideGreeting extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                const ColoredBox(color: Color(0xB3000000)),
+                ColoredBox(color: context.adapt(Color(0xB3000000))),
                 Positioned(
                   left: -24,
                   bottom: 0,
@@ -77,7 +77,7 @@ class StudentGuideGreeting extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Material(
-                        color: Colors.white,
+                        color: context.adapt(Colors.white),
                         elevation: 6,
                         shadowColor: const Color(0x26000000),
                         borderRadius: BorderRadius.circular(22),
@@ -107,7 +107,7 @@ class StudentGuideGreeting extends StatelessWidget {
                                       AppTextRole.screenTitle,
                                       fontSize: 20,
                                       height: 1.25,
-                                      color: kTextPrimary,
+                                      color: context.colors.textPrimary,
                                       letterSpacing: -0.3,
                                     ),
                                   ),
@@ -119,7 +119,7 @@ class StudentGuideGreeting extends StatelessWidget {
                                     AppTextRole.body,
                                     fontSize: 14,
                                     height: 1.4,
-                                    color: kTextSupporting,
+                                    color: context.colors.textSupporting,
                                     letterSpacing: 0,
                                   ),
                                 ),
@@ -163,7 +163,7 @@ class StudentGuideGreeting extends StatelessWidget {
                         padding: const EdgeInsets.only(left: 58),
                         child: CustomPaint(
                           size: const Size(22, 16),
-                          painter: _SpeechTail(),
+                          painter: _SpeechTail(context.adapt(Colors.white)),
                         ),
                       ),
                       if (!explicitContinue)
@@ -178,7 +178,7 @@ class StudentGuideGreeting extends StatelessWidget {
                                 AppTextRole.bodyEmphasis,
                                 fontSize: 14,
                                 height: 1.3,
-                                color: Colors.white,
+                                color: context.adapt(Colors.white),
                                 letterSpacing: 0,
                               ),
                             ),
@@ -199,8 +199,8 @@ class StudentGuideGreeting extends StatelessWidget {
                         child: TextButton(
                           onPressed: onSkip,
                           style: TextButton.styleFrom(
-                            backgroundColor: Colors.white,
-                            foregroundColor: kPrimary,
+                            backgroundColor: context.adapt(Colors.white),
+                            foregroundColor: context.colors.brand,
                           ),
                           child: Text(
                             'Skip guide',
@@ -224,6 +224,10 @@ class StudentGuideGreeting extends StatelessWidget {
 }
 
 class _SpeechTail extends CustomPainter {
+  _SpeechTail(this.color);
+
+  final Color color;
+
   @override
   void paint(Canvas canvas, Size size) => canvas.drawPath(
     Path()
@@ -231,8 +235,8 @@ class _SpeechTail extends CustomPainter {
       ..lineTo(size.width, 0)
       ..lineTo(4, size.height)
       ..close(),
-    Paint()..color = Colors.white,
+    Paint()..color = color,
   );
   @override
-  bool shouldRepaint(_SpeechTail oldDelegate) => false;
+  bool shouldRepaint(_SpeechTail oldDelegate) => oldDelegate.color != color;
 }

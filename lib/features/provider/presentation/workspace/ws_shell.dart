@@ -2,6 +2,7 @@
 // active programs, settings + account footer) and the content area.
 // Shared by the organization and individual provider workspaces.
 
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:scholaris/shared/theme/app_typography.dart';
 import 'package:scholaris/shared/widgets/scholaris_logo.dart';
@@ -95,8 +96,8 @@ class WsSidebar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: WsColors.sidebar,
-        border: onClose == null ? const Border(right: kWsHairline) : null,
+        color: context.adapt(WsColors.sidebar),
+        border: onClose == null ? Border(right: BorderSide(color: context.adapt(WsColors.n200))) : null,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -127,7 +128,7 @@ class WsSidebar extends StatelessWidget {
                             fontSize: 15,
                             height: 1.2,
                             letterSpacing: -0.3,
-                            color: WsColors.n950,
+                            color: context.adapt(WsColors.n950),
                           ),
                         ),
                       ),
@@ -165,7 +166,7 @@ class WsSidebar extends StatelessWidget {
                   if (sections[s].title != null)
                     Padding(
                       padding: EdgeInsets.fromLTRB(10, s == 0 ? 8 : 22, 10, 6),
-                      child: Text(sections[s].title!, style: WsText.eyebrow()),
+                      child: Text(sections[s].title!, style: WsText.eyebrow(context.adapt(WsColors.n400))),
                     ),
                   for (final item in sections[s].items)
                     Padding(
@@ -180,7 +181,7 @@ class WsSidebar extends StatelessWidget {
                 if (programs.isNotEmpty) ...[
                   Padding(
                     padding: const EdgeInsets.fromLTRB(10, 22, 10, 6),
-                    child: Text('Active programs', style: WsText.eyebrow()),
+                    child: Text('Active programs', style: WsText.eyebrow(context.adapt(WsColors.n400))),
                   ),
                   // A handful of shortcuts, not a second program index: long
                   // lists push Settings off-screen and truncate into
@@ -198,7 +199,7 @@ class WsSidebar extends StatelessWidget {
                         trailing: Text(
                           wsDisplayValue(p.trailing),
                           style: WsText.tabular(
-                            WsText.small(WsColors.n400).copyWith(fontSize: 12),
+                            WsText.small(context.adapt(WsColors.n400)).copyWith(fontSize: 12),
                           ),
                         ),
                       ),
@@ -208,10 +209,10 @@ class WsSidebar extends StatelessWidget {
                     _SidebarButton(
                       label: 'View all ${wsCount(programs.length)}',
                       muted: true,
-                      leading: const Icon(
+                      leading: Icon(
                         Icons.more_horiz_rounded,
                         size: 14,
-                        color: WsColors.n400,
+                        color: context.adapt(WsColors.n400),
                       ),
                       onTap: onAllPrograms!,
                     ),
@@ -221,7 +222,7 @@ class WsSidebar extends StatelessWidget {
           ),
           Container(
             padding: const EdgeInsets.all(12),
-            decoration: const BoxDecoration(border: Border(top: kWsHairline)),
+            decoration: BoxDecoration(border: Border(top: BorderSide(color: context.adapt(WsColors.n200)))),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -256,9 +257,9 @@ class _WorkspaceCard extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: context.adapt(Colors.white),
       borderRadius: BorderRadius.circular(WsRadius.control + 2),
-      border: Border.all(color: WsColors.n200),
+      border: Border.all(color: context.adapt(WsColors.n200)),
       boxShadow: kWsControlShadow,
     ),
     child: Row(
@@ -268,7 +269,7 @@ class _WorkspaceCard extends StatelessWidget {
           height: 28,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: WsColors.n900,
+            color: context.adapt(WsColors.n900),
             borderRadius: BorderRadius.circular(6),
           ),
           child: Text(
@@ -277,7 +278,7 @@ class _WorkspaceCard extends StatelessWidget {
               AppTextRole.cardTitle,
               fontSize: 11,
               height: 1,
-              color: Colors.white,
+              color: context.adapt(Colors.white),
             ),
           ),
         ),
@@ -290,13 +291,13 @@ class _WorkspaceCard extends StatelessWidget {
                 name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: WsText.rowTitle().copyWith(fontSize: 13),
+                style: WsText.rowTitle(context.adapt(WsColors.n900)).copyWith(fontSize: 13),
               ),
               Text(
                 caption,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: WsText.small().copyWith(fontSize: 11.5),
+                style: WsText.small(context.adapt(WsColors.n500)).copyWith(fontSize: 11.5),
               ),
             ],
           ),
@@ -323,7 +324,7 @@ class _NavButton extends StatelessWidget {
       trailing = Container(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
         decoration: BoxDecoration(
-          color: WsColors.brand600,
+          color: context.adapt(WsColors.brand600),
           borderRadius: BorderRadius.circular(WsRadius.pill),
         ),
         child: Text(
@@ -333,7 +334,7 @@ class _NavButton extends StatelessWidget {
               AppTextRole.badge,
               fontSize: 11,
               height: 1.3,
-              color: Colors.white,
+              color: context.adapt(Colors.white),
             ),
           ),
         ),
@@ -342,13 +343,13 @@ class _NavButton extends StatelessWidget {
       trailing = Text(
         wsCount(item.count!),
         style: WsText.tabular(
-          WsText.small(WsColors.n400).copyWith(fontSize: 12),
+          WsText.small(context.adapt(WsColors.n400)).copyWith(fontSize: 12),
         ),
       );
     } else if (item.tag != null) {
       trailing = Text(
         item.tag!,
-        style: WsText.small(WsColors.n400).copyWith(fontSize: 11),
+        style: WsText.small(context.adapt(WsColors.n400)).copyWith(fontSize: 11),
       );
     }
     return _SidebarButton(
@@ -393,10 +394,10 @@ class _SidebarButtonState extends State<_SidebarButton> {
   Widget build(BuildContext context) {
     final selected = widget.selected;
     final fg = selected
-        ? WsColors.n950
+        ? context.adapt(WsColors.n950)
         : (_hover
-              ? WsColors.n900
-              : (widget.muted ? WsColors.n500 : WsColors.n600));
+              ? context.adapt(WsColors.n900)
+              : (widget.muted ? context.adapt(WsColors.n500) : context.adapt(WsColors.n600)));
     return Semantics(
       button: true,
       selected: selected,
@@ -419,8 +420,8 @@ class _SidebarButtonState extends State<_SidebarButton> {
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
               color: selected
-                  ? Colors.white
-                  : (_hover ? WsColors.n100 : Colors.transparent),
+                  ? context.adapt(Colors.white)
+                  : (_hover ? context.adapt(WsColors.n100) : Colors.transparent),
               borderRadius: BorderRadius.circular(WsRadius.control),
               boxShadow: selected ? kWsSelectedShadow : null,
             ),
@@ -484,13 +485,13 @@ class _AccountRow extends StatelessWidget {
                 name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: WsText.rowTitle().copyWith(fontSize: 13),
+                style: WsText.rowTitle(context.adapt(WsColors.n900)).copyWith(fontSize: 13),
               ),
               Text(
                 caption,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: WsText.small().copyWith(fontSize: 11.5),
+                style: WsText.small(context.adapt(WsColors.n500)).copyWith(fontSize: 11.5),
               ),
             ],
           ),
@@ -535,7 +536,7 @@ class WsShellScaffold extends StatelessWidget {
     );
     if (desktop) {
       return Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: context.adapt(Colors.white),
         body: Row(
           children: [
             SizedBox(width: 248, child: sidebarBuilder(null)),
@@ -545,13 +546,13 @@ class WsShellScaffold extends StatelessWidget {
       );
     }
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: context.adapt(Colors.white),
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.adapt(Colors.white),
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
-        shape: const Border(bottom: kWsHairline),
+        shape: Border(bottom: BorderSide(color: context.adapt(WsColors.n200))),
         leading: Builder(
           builder: (ctx) => WsIconButton(
             icon: Icons.menu_rounded,
@@ -567,7 +568,7 @@ class WsShellScaffold extends StatelessWidget {
             AppTextRole.screenTitle,
             fontSize: 16,
             height: 1.2,
-            color: WsColors.n950,
+            color: context.adapt(WsColors.n950),
           ),
         ),
         actions: [
@@ -583,7 +584,7 @@ class WsShellScaffold extends StatelessWidget {
       ),
       drawer: Drawer(
         width: 280,
-        backgroundColor: WsColors.sidebar,
+        backgroundColor: context.adapt(WsColors.sidebar),
         shape: const RoundedRectangleBorder(),
         child: SafeArea(
           child: Builder(

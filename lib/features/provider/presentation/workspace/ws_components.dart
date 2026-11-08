@@ -4,6 +4,7 @@
 // dialogs. Motion follows emil-design-eng: color-only hover feedback on rows
 // and buttons, no entrance choreography on screens used many times a day.
 
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:scholaris/shared/theme/app_typography.dart';
@@ -157,28 +158,28 @@ class _WsButtonState extends State<WsButton> {
     final v = widget.variant;
     final (Color bg, Color bgHover, Color fg, BoxBorder? border) = switch (v) {
       WsButtonVariant.primary => (
-        WsColors.brand600,
-        WsColors.brand700,
-        Colors.white,
+        context.adapt(WsColors.brand600),
+        context.adapt(WsColors.brand700),
+        context.adapt(Colors.white),
         null,
       ),
       WsButtonVariant.secondary => (
-        Colors.white,
-        WsColors.n50,
-        WsColors.n800,
-        Border.fromBorderSide(kWsHairline),
+        context.adapt(Colors.white),
+        context.adapt(WsColors.n50),
+        context.adapt(WsColors.n800),
+        Border.fromBorderSide(BorderSide(color: context.adapt(WsColors.n200))),
       ),
       WsButtonVariant.ghost => (
         Colors.transparent,
-        WsColors.n100,
-        WsColors.n600,
+        context.adapt(WsColors.n100),
+        context.adapt(WsColors.n600),
         null,
       ),
       WsButtonVariant.danger => (
-        Colors.white,
-        WsColors.red50,
-        WsColors.red700,
-        Border.all(color: WsColors.red200),
+        context.adapt(Colors.white),
+        context.adapt(WsColors.red50),
+        context.adapt(WsColors.red700),
+        Border.all(color: context.adapt(WsColors.red200)),
       ),
     };
     final height = widget.small ? 28.0 : 32.0;
@@ -299,13 +300,13 @@ class WsIconButton extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(6),
         onTap: onPressed,
-        hoverColor: WsColors.n100,
+        hoverColor: context.adapt(WsColors.n100),
         splashColor: Colors.transparent,
-        highlightColor: WsColors.n100,
+        highlightColor: context.adapt(WsColors.n100),
         child: SizedBox(
           width: size,
           height: size,
-          child: Icon(icon, size: 16, color: WsColors.n500),
+          child: Icon(icon, size: 16, color: context.adapt(WsColors.n500)),
         ),
       ),
     ),
@@ -334,7 +335,10 @@ class WsAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final hash = name.codeUnits.fold<int>(0, (a, c) => a + c);
-    final (bg, fg) = WsColors.avatarTints[hash % WsColors.avatarTints.length];
+    final (bgLight, fgLight) =
+        WsColors.avatarTints[hash % WsColors.avatarTints.length];
+    final bg = context.adapt(bgLight);
+    final fg = context.adapt(fgLight);
     return ExcludeSemantics(
       child: Container(
         width: size,
@@ -388,26 +392,26 @@ class WsBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final (Color bg, Color border, Color fg, Color dotColor) = switch (tone) {
       WsTone.success => (
-        WsColors.brand50,
-        WsColors.brand200,
-        WsColors.brand700,
-        WsColors.brand500,
+        context.adapt(WsColors.brand50),
+        context.adapt(WsColors.brand200),
+        context.adapt(WsColors.brand700),
+        context.adapt(WsColors.brand500),
       ),
       WsTone.warning => (
-        Colors.white,
-        WsColors.n200,
-        WsColors.n700,
-        WsColors.amber500,
+        context.adapt(Colors.white),
+        context.adapt(WsColors.n200),
+        context.adapt(WsColors.n700),
+        context.adapt(WsColors.amber500),
       ),
-      WsTone.info => (Colors.white, WsColors.n200, WsColors.n700, WsColors.sky500),
+      WsTone.info => (context.adapt(Colors.white), context.adapt(WsColors.n200), context.adapt(WsColors.n700), context.adapt(WsColors.sky500)),
       WsTone.danger => (
-        WsColors.red50,
-        WsColors.red200,
-        WsColors.red700,
-        WsColors.red600,
+        context.adapt(WsColors.red50),
+        context.adapt(WsColors.red200),
+        context.adapt(WsColors.red700),
+        context.adapt(WsColors.red600),
       ),
-      WsTone.muted => (Colors.white, WsColors.n200, WsColors.n400, WsColors.n300),
-      WsTone.neutral => (Colors.white, WsColors.n200, WsColors.n700, WsColors.n400),
+      WsTone.muted => (context.adapt(Colors.white), context.adapt(WsColors.n200), context.adapt(WsColors.n400), context.adapt(WsColors.n300)),
+      WsTone.neutral => (context.adapt(Colors.white), context.adapt(WsColors.n200), context.adapt(WsColors.n700), context.adapt(WsColors.n400)),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -447,11 +451,11 @@ class WsKbd extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 4),
     alignment: Alignment.center,
     decoration: BoxDecoration(
-      color: WsColors.n50,
+      color: context.adapt(WsColors.n50),
       borderRadius: BorderRadius.circular(4),
-      border: Border.all(color: WsColors.n200),
+      border: Border.all(color: context.adapt(WsColors.n200)),
     ),
-    child: Text(label, style: WsText.small().copyWith(fontSize: 10, height: 1)),
+    child: Text(label, style: WsText.small(context.adapt(WsColors.n500)).copyWith(fontSize: 10, height: 1)),
   );
 }
 
@@ -483,16 +487,16 @@ class WsPageHeader extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (eyebrow != null) ...[
-          Text(eyebrow!, style: WsText.small()),
+          Text(eyebrow!, style: WsText.small(context.adapt(WsColors.n500))),
           const SizedBox(height: 4),
         ],
         Semantics(
           header: true,
-          child: Text(title, style: greeting ? WsText.greeting() : WsText.pageTitle()),
+          child: Text(title, style: greeting ? WsText.greeting(context.adapt(WsColors.n950)) : WsText.pageTitle(context.adapt(WsColors.n950))),
         ),
         if (subtitle != null) ...[
           const SizedBox(height: 4),
-          Text(subtitle!, style: WsText.subtitle()),
+          Text(subtitle!, style: WsText.subtitle(context.adapt(WsColors.n500))),
         ],
       ],
     );
@@ -536,7 +540,7 @@ class WsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final gutter = wsPageGutter(context);
     return ColoredBox(
-      color: Colors.white,
+      color: context.adapt(Colors.white),
       child: SingleChildScrollView(
         controller: controller,
         padding: EdgeInsets.fromLTRB(gutter, WsSpace.pageTop, gutter, 56),
@@ -587,7 +591,7 @@ class WsSectionHeader extends StatelessWidget {
                 header: true,
                 child: Text(
                   title,
-                  style: WsText.section(),
+                  style: WsText.section(context.adapt(WsColors.n950)),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -602,7 +606,7 @@ class WsSectionHeader extends StatelessWidget {
                   textAlign: TextAlign.end,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: WsText.tabular(WsText.small(WsColors.n400)),
+                  style: WsText.tabular(WsText.small(context.adapt(WsColors.n400))),
                 ),
               ),
             ],
@@ -645,7 +649,7 @@ class _WsLinkState extends State<WsLink> {
         child: AnimatedDefaultTextStyle(
           duration: WsMotion.hover,
           style: WsText.label(
-            _hover ? WsColors.n900 : (widget.color ?? WsColors.n500),
+            _hover ? context.adapt(WsColors.n900) : (widget.color ?? context.adapt(WsColors.n500)),
           ),
           child: Text(widget.label),
         ),
@@ -715,9 +719,9 @@ class WsMetricStrip extends StatelessWidget {
             return w;
           }
 
-          final wordStyle = WsText.small().copyWith(fontSize: 13);
+          final wordStyle = WsText.small(context.adapt(WsColors.n500)).copyWith(fontSize: 13);
           for (final m in metrics) {
-            if (widthOf(wsDisplayValue(m.value), WsText.metric()) > cellText) {
+            if (widthOf(wsDisplayValue(m.value), WsText.metric(context.adapt(WsColors.n950))) > cellText) {
               return false;
             }
             for (final text in [m.label, ?m.caption]) {
@@ -740,13 +744,13 @@ class WsMetricStrip extends StatelessWidget {
           rows.add(metrics.sublist(i, (i + columns).clamp(0, metrics.length)));
         }
         return Container(
-          decoration: wsPanel(),
+          decoration: wsPanel(context: context),
           child: Column(
             children: [
               for (var r = 0; r < rows.length; r++)
                 DecoratedBox(
                   decoration: BoxDecoration(
-                    border: r == 0 ? null : const Border(top: kWsHairline),
+                    border: r == 0 ? null : Border(top: BorderSide(color: context.adapt(WsColors.n200))),
                   ),
                   child: IntrinsicHeight(
                     child: Row(
@@ -759,7 +763,7 @@ class WsMetricStrip extends StatelessWidget {
                                     decoration: BoxDecoration(
                                       border: i == 0
                                           ? null
-                                          : const Border(left: kWsHairline),
+                                          : Border(left: BorderSide(color: context.adapt(WsColors.n200))),
                                     ),
                                     child: _MetricCell(metric: rows[r][i]),
                                   )
@@ -784,10 +788,10 @@ class _MetricCell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final captionColor = switch (metric.captionTone) {
-      WsTone.success => WsColors.brand700,
-      WsTone.warning => WsColors.amber700,
-      WsTone.danger => WsColors.red700,
-      _ => WsColors.n500,
+      WsTone.success => context.adapt(WsColors.brand700),
+      WsTone.warning => context.adapt(WsColors.amber700),
+      WsTone.danger => context.adapt(WsColors.red700),
+      _ => context.adapt(WsColors.n500),
     };
     return Semantics(
       container: true,
@@ -801,13 +805,13 @@ class _MetricCell extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(metric.label, style: WsText.small(WsColors.n500).copyWith(fontSize: 13)),
+            Text(metric.label, style: WsText.small(context.adapt(WsColors.n500)).copyWith(fontSize: 13)),
             const SizedBox(height: 6),
             Text(
               wsDisplayValue(metric.value),
               style: metric.available
-                  ? WsText.metric()
-                  : WsText.metric(WsColors.n400),
+                  ? WsText.metric(context.adapt(WsColors.n950))
+                  : WsText.metric(context.adapt(WsColors.n400)),
             ),
             if (metric.progress != null) ...[
               const SizedBox(height: 10),
@@ -816,8 +820,8 @@ class _MetricCell extends StatelessWidget {
                 child: LinearProgressIndicator(
                   value: metric.progress!.clamp(0, 1),
                   minHeight: 4,
-                  backgroundColor: WsColors.n100,
-                  color: WsColors.brand500,
+                  backgroundColor: context.adapt(WsColors.n100),
+                  color: context.adapt(WsColors.brand500),
                 ),
               ),
             ],
@@ -848,21 +852,21 @@ class WsList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    decoration: wsPanel(),
+    decoration: wsPanel(context: context),
     clipBehavior: Clip.antiAlias,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (header != null)
           DecoratedBox(
-            decoration: const BoxDecoration(
-              color: WsColors.n50,
-              border: Border(bottom: kWsHairline),
+            decoration: BoxDecoration(
+              color: context.adapt(WsColors.n50),
+              border: Border(bottom: BorderSide(color: context.adapt(WsColors.n200))),
             ),
             child: header,
           ),
         for (var i = 0; i < children.length; i++) ...[
-          if (i > 0) const Divider(height: 1, thickness: 1, color: WsColors.n100),
+          if (i > 0) Divider(height: 1, thickness: 1, color: context.adapt(WsColors.n100)),
           children[i],
         ],
       ],
@@ -891,15 +895,15 @@ class WsRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final body = Padding(padding: padding, child: child);
     return Material(
-      color: selected ? WsColors.n50 : Colors.white,
+      color: selected ? context.adapt(WsColors.n50) : context.adapt(Colors.white),
       child: onTap == null
           ? body
           : InkWell(
               onTap: onTap,
-              hoverColor: WsColors.n50,
+              hoverColor: context.adapt(WsColors.n50),
               splashColor: Colors.transparent,
-              highlightColor: WsColors.n100,
-              focusColor: WsColors.n100,
+              highlightColor: context.adapt(WsColors.n100),
+              focusColor: context.adapt(WsColors.n100),
               mouseCursor: SystemMouseCursors.click,
               child: Semantics(button: true, label: semanticLabel, child: body),
             ),
@@ -932,21 +936,21 @@ class WsEmpty extends StatelessWidget {
           width: 36,
           height: 36,
           decoration: BoxDecoration(
-            color: WsColors.n50,
+            color: context.adapt(WsColors.n50),
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: WsColors.n200),
+            border: Border.all(color: context.adapt(WsColors.n200)),
           ),
-          child: Icon(icon, size: 18, color: WsColors.n400),
+          child: Icon(icon, size: 18, color: context.adapt(WsColors.n400)),
         ),
         const SizedBox(height: 12),
-        Text(title, style: WsText.rowTitle(), textAlign: TextAlign.center),
+        Text(title, style: WsText.rowTitle(context.adapt(WsColors.n900)), textAlign: TextAlign.center),
         if (message != null) ...[
           const SizedBox(height: 4),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 360),
             child: Text(
               message!,
-              style: WsText.small(),
+              style: WsText.small(context.adapt(WsColors.n500)),
               textAlign: TextAlign.center,
             ),
           ),
@@ -970,15 +974,15 @@ class WsLoadingRows extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
           child: Row(
             children: [
-              const WsDot(color: WsColors.n100, size: 28),
+              WsDot(color: context.adapt(WsColors.n100), size: 28),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Container(width: 160, height: 10, color: WsColors.n100),
+                    Container(width: 160, height: 10, color: context.adapt(WsColors.n100)),
                     const SizedBox(height: 8),
-                    Container(width: 100, height: 8, color: WsColors.n100),
+                    Container(width: 100, height: 8, color: context.adapt(WsColors.n100)),
                   ],
                 ),
               ),
@@ -997,7 +1001,7 @@ class WsError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    decoration: wsPanel(),
+    decoration: wsPanel(context: context),
     child: WsEmpty(
       icon: Icons.error_outline_rounded,
       title: 'Something went wrong',
@@ -1037,7 +1041,7 @@ class WsSegmented<T> extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(3),
     decoration: BoxDecoration(
-      color: WsColors.n100,
+      color: context.adapt(WsColors.n100),
       borderRadius: BorderRadius.circular(10),
     ),
     child: Wrap(
@@ -1098,7 +1102,7 @@ class _SegmentButtonState extends State<_SegmentButton> {
             constraints: const BoxConstraints(minHeight: 28),
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
-              color: selected ? Colors.white : Colors.transparent,
+              color: selected ? context.adapt(Colors.white) : Colors.transparent,
               borderRadius: BorderRadius.circular(7),
               boxShadow: selected ? kWsSelectedShadow : null,
             ),
@@ -1112,7 +1116,7 @@ class _SegmentButtonState extends State<_SegmentButton> {
                     AppTextRole.label,
                     fontSize: 13,
                     height: 1.2,
-                    color: selected || _hover ? WsColors.n900 : WsColors.n500,
+                    color: selected || _hover ? context.adapt(WsColors.n900) : context.adapt(WsColors.n500),
                   ),
                 ),
                 ),
@@ -1121,7 +1125,7 @@ class _SegmentButtonState extends State<_SegmentButton> {
                   Text(
                     wsCount(widget.count!),
                     style: WsText.tabular(
-                      WsText.small(selected ? WsColors.n500 : WsColors.n400)
+                      WsText.small(selected ? context.adapt(WsColors.n500) : context.adapt(WsColors.n400))
                           .copyWith(fontSize: 12),
                     ),
                   ),
@@ -1159,36 +1163,39 @@ class WsSearchField extends StatelessWidget {
       controller: controller,
       focusNode: focusNode,
       onChanged: onChanged,
-      style: WsText.body(WsColors.n900),
-      cursorColor: WsColors.n900,
-      decoration: wsInputDecoration(hint: hint).copyWith(
-        prefixIcon: const Icon(Icons.search_rounded, size: 16, color: WsColors.n400),
+      style: WsText.body(context.adapt(WsColors.n900)),
+      cursorColor: context.adapt(WsColors.n900),
+      decoration: wsInputDecoration(hint: hint, context: context).copyWith(
+        prefixIcon: Icon(Icons.search_rounded, size: 16, color: context.adapt(WsColors.n400)),
         prefixIconConstraints: const BoxConstraints(minWidth: 34, minHeight: 32),
       ),
     ),
   );
 }
 
-InputDecoration wsInputDecoration({String? hint}) => InputDecoration(
+InputDecoration wsInputDecoration({String? hint, BuildContext? context}) {
+  Color a(Color c) => context == null ? c : context.adapt(c);
+  return InputDecoration(
   isDense: true,
   hintText: hint,
-  hintStyle: WsText.body(WsColors.n400),
+  hintStyle: WsText.body(a(WsColors.n400)),
   filled: true,
-  fillColor: Colors.white,
+  fillColor: a(Colors.white),
   contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
   border: OutlineInputBorder(
     borderRadius: BorderRadius.circular(WsRadius.control),
-    borderSide: const BorderSide(color: WsColors.n200),
+    borderSide: BorderSide(color: a(WsColors.n200)),
   ),
   enabledBorder: OutlineInputBorder(
     borderRadius: BorderRadius.circular(WsRadius.control),
-    borderSide: const BorderSide(color: WsColors.n200),
+    borderSide: BorderSide(color: a(WsColors.n200)),
   ),
   focusedBorder: OutlineInputBorder(
     borderRadius: BorderRadius.circular(WsRadius.control),
-    borderSide: const BorderSide(color: WsColors.n400),
+    borderSide: BorderSide(color: a(WsColors.n400)),
   ),
-);
+  );
+}
 
 // ---------------------------------------------------------------------------
 // Dialogs
@@ -1224,7 +1231,7 @@ Future<bool> showWsConfirm(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (message != null) Text(message, style: WsText.body(WsColors.n600)),
+          if (message != null) Text(message, style: WsText.body(context.adapt(WsColors.n600))),
           ?body,
         ],
       ),
@@ -1254,12 +1261,12 @@ class WsDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget dialog = Dialog(
-      backgroundColor: Colors.white,
+      backgroundColor: context.adapt(Colors.white),
       surfaceTintColor: Colors.transparent,
       insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 48),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(WsRadius.dialog),
-        side: kWsHairline,
+        side: BorderSide(color: context.adapt(WsColors.n200)),
       ),
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: width),
@@ -1283,12 +1290,12 @@ class WsDialog extends StatelessWidget {
                             fontSize: 17,
                             height: 1.3,
                             letterSpacing: -0.25,
-                            color: WsColors.n950,
+                            color: context.adapt(WsColors.n950),
                           ),
                         ),
                         if (subtitle != null) ...[
                           const SizedBox(height: 4),
-                          Text(subtitle!, style: WsText.small()),
+                          Text(subtitle!, style: WsText.small(context.adapt(WsColors.n500))),
                         ],
                       ],
                     ),
@@ -1310,8 +1317,8 @@ class WsDialog extends StatelessWidget {
             if (footer.isNotEmpty)
               Container(
                 padding: const EdgeInsets.fromLTRB(24, 14, 24, 16),
-                decoration: const BoxDecoration(
-                  border: Border(top: BorderSide(color: WsColors.n100)),
+                decoration: BoxDecoration(
+                  border: Border(top: BorderSide(color: context.adapt(WsColors.n100))),
                 ),
                 child: Wrap(
                   alignment: WrapAlignment.end,
@@ -1347,7 +1354,7 @@ void showWsToast(BuildContext context, String message, {bool error = false}) {
         behavior: SnackBarBehavior.floating,
         width: 420,
         elevation: 0,
-        backgroundColor: error ? WsColors.red700 : WsColors.n900,
+        backgroundColor: error ? context.adapt(WsColors.red700) : context.adapt(WsColors.n900),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         content: Text(
           message,
@@ -1355,7 +1362,7 @@ void showWsToast(BuildContext context, String message, {bool error = false}) {
             AppTextRole.body,
             fontSize: 13,
             height: 1.4,
-            color: Colors.white,
+            color: context.adapt(Colors.white),
           ),
         ),
       ),

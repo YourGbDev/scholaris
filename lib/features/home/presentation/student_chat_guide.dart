@@ -108,9 +108,9 @@ class _StudentChatGuideState extends State<StudentChatGuide> {
                     ? IconButton(
                         tooltip: 'Previous guide step',
                         onPressed: () => _move(_step - 1),
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.arrow_back_rounded,
-                          color: kPrimary,
+                          color: context.colors.brand,
                         ),
                       )
                     : null,
@@ -121,7 +121,7 @@ class _StudentChatGuideState extends State<StudentChatGuide> {
                   style: AppTypography.style(
                     AppTextRole.caption,
                     fontSize: 13,
-                    color: kTextSupporting,
+                    color: context.colors.textSupporting,
                     height: 1.4,
                     letterSpacing: 0,
                   ),
@@ -134,7 +134,7 @@ class _StudentChatGuideState extends State<StudentChatGuide> {
                   style: AppTypography.style(
                     AppTextRole.button,
                     fontSize: 13,
-                    color: kPrimary,
+                    color: context.colors.brand,
                     height: 1.4,
                     letterSpacing: 0,
                   ),
@@ -153,7 +153,7 @@ class _StudentChatGuideState extends State<StudentChatGuide> {
                   height: 3,
                   margin: EdgeInsets.only(right: index == 2 ? 0 : 8),
                   decoration: BoxDecoration(
-                    color: index <= _step ? kPrimary : kStudentDivider,
+                    color: index <= _step ? context.colors.brand : context.colors.divider,
                     borderRadius: BorderRadius.circular(3),
                   ),
                 ),
@@ -191,7 +191,7 @@ class _StudentChatGuideState extends State<StudentChatGuide> {
                       AppTextRole.screenTitle,
                       fontSize: 24,
                       height: 1.2,
-                      color: kOnSurface,
+                      color: context.colors.onSurface,
                       letterSpacing: 0,
                     ),
                   ),
@@ -202,7 +202,7 @@ class _StudentChatGuideState extends State<StudentChatGuide> {
                       AppTextRole.body,
                       fontSize: 14,
                       height: 1.5,
-                      color: kTextSecondary,
+                      color: context.colors.textSecondary,
                       letterSpacing: 0,
                     ),
                   ),
@@ -237,7 +237,7 @@ class _StudentChatGuideState extends State<StudentChatGuide> {
                       style: AppTypography.style(
                         AppTextRole.caption,
                         fontSize: 13,
-                        color: kTextSupporting,
+                        color: context.colors.textSupporting,
                         height: 1.4,
                         letterSpacing: 0,
                       ),
@@ -253,7 +253,7 @@ class _StudentChatGuideState extends State<StudentChatGuide> {
             width: double.infinity,
             child: FilledButton(
               style: FilledButton.styleFrom(
-                backgroundColor: kPrimary,
+                backgroundColor: context.colors.brand,
                 minimumSize: const Size(44, 48),
                 padding: const EdgeInsets.symmetric(
                   horizontal: 20,
@@ -266,7 +266,7 @@ class _StudentChatGuideState extends State<StudentChatGuide> {
                 style: AppTypography.style(
                   AppTextRole.button,
                   fontSize: 13,
-                  color: Colors.white,
+                  color: context.adapt(Colors.white),
                   height: 1.4,
                   letterSpacing: 0,
                 ),
@@ -283,7 +283,7 @@ class _StudentChatGuideState extends State<StudentChatGuide> {
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 22, color: kPrimary),
+        Icon(icon, size: 22, color: context.colors.brand),
         const SizedBox(width: 12),
         Expanded(
           child: Column(
@@ -294,7 +294,7 @@ class _StudentChatGuideState extends State<StudentChatGuide> {
                 style: AppTypography.style(
                   AppTextRole.bodyEmphasis,
                   fontSize: 14,
-                  color: kOnSurface,
+                  color: context.colors.onSurface,
                   height: 1.4,
                   letterSpacing: 0,
                 ),
@@ -306,7 +306,7 @@ class _StudentChatGuideState extends State<StudentChatGuide> {
                   AppTextRole.body,
                   fontSize: 13,
                   height: 1.45,
-                  color: kTextSecondary,
+                  color: context.colors.textSecondary,
                   letterSpacing: 0,
                 ),
               ),

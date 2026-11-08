@@ -1,6 +1,7 @@
 // Right-side detail panel for one application (read-only, plus the award and
 // disbursement action for approved applications).
 
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -73,12 +74,12 @@ class ApplicationPanel extends ConsumerWidget {
         child: Align(
           alignment: Alignment.centerRight,
           child: Material(
-            color: Colors.white,
+            color: context.adapt(Colors.white),
             child: Container(
               width: panelWidth,
               height: double.infinity,
-              decoration: const BoxDecoration(
-                border: Border(left: kWsHairline),
+              decoration: BoxDecoration(
+                border: Border(left: BorderSide(color: context.adapt(WsColors.n200))),
               ),
               child: SafeArea(
                 child: Column(
@@ -94,7 +95,7 @@ class ApplicationPanel extends ConsumerWidget {
                               children: [
                                 Text(
                                   item.applicantName ?? 'Name not set',
-                                  style: WsText.section().copyWith(fontSize: 17),
+                                  style: WsText.section(context.adapt(WsColors.n950)).copyWith(fontSize: 17),
                                 ),
                                 const SizedBox(height: 4),
                                 StatusBadge(status: item.status),
@@ -109,7 +110,7 @@ class ApplicationPanel extends ConsumerWidget {
                         ],
                       ),
                     ),
-                    const Divider(height: 1, color: WsColors.n100),
+                    Divider(height: 1, color: context.adapt(WsColors.n100)),
                     Expanded(
                       child: SingleChildScrollView(
                         padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
@@ -159,15 +160,15 @@ class ApplicationPanel extends ConsumerWidget {
                               width: double.infinity,
                               padding: const EdgeInsets.all(12),
                               decoration: BoxDecoration(
-                                color: WsColors.n50,
+                                color: context.adapt(WsColors.n50),
                                 borderRadius:
                                     BorderRadius.circular(WsRadius.control),
-                                border: Border.all(color: WsColors.n200),
+                                border: Border.all(color: context.adapt(WsColors.n200)),
                               ),
                               child: Text(
                                 hasNotes ? item.notes! : 'No notes',
                                 style: WsText.body(
-                                  hasNotes ? WsColors.n900 : WsColors.n400,
+                                  hasNotes ? context.adapt(WsColors.n900) : context.adapt(WsColors.n400),
                                 ),
                               ),
                             ),
@@ -177,8 +178,8 @@ class ApplicationPanel extends ConsumerWidget {
                     ),
                     Container(
                       padding: const EdgeInsets.fromLTRB(24, 14, 24, 16),
-                      decoration: const BoxDecoration(
-                        border: Border(top: BorderSide(color: WsColors.n100)),
+                      decoration: BoxDecoration(
+                        border: Border(top: BorderSide(color: context.adapt(WsColors.n100))),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -216,7 +217,7 @@ class _AwardAction extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final disb = ref.watch(applicationDisbursementProvider(item.id));
     return disb.when(
-      loading: () => const Padding(
+      loading: () => Padding(
         padding: EdgeInsets.symmetric(vertical: 8),
         child: Center(
           child: SizedBox(
@@ -224,7 +225,7 @@ class _AwardAction extends ConsumerWidget {
             height: 18,
             child: CircularProgressIndicator(
               strokeWidth: 2,
-              color: WsColors.n500,
+              color: context.adapt(WsColors.n500),
             ),
           ),
         ),
@@ -232,16 +233,16 @@ class _AwardAction extends ConsumerWidget {
       error: (err, _) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
-          color: WsColors.red50,
+          color: context.adapt(WsColors.red50),
           borderRadius: BorderRadius.circular(WsRadius.control),
-          border: Border.all(color: WsColors.red200),
+          border: Border.all(color: context.adapt(WsColors.red200)),
         ),
         child: Row(
           children: [
             Expanded(
               child: Text(
                 'Unable to verify disbursement record. Please try again.',
-                style: WsText.small(WsColors.red700),
+                style: WsText.small(context.adapt(WsColors.red700)),
               ),
             ),
             const SizedBox(width: 8),

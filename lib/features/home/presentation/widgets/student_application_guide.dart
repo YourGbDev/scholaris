@@ -657,7 +657,7 @@ class _StudentApplicationGuideState extends State<StudentApplicationGuide>
     }
     if (_review && scholarship != null) {
       return Material(
-        color: kStudentCanvas,
+        color: context.colors.canvas,
         child: SafeArea(
           child: SubmitApplicationReviewDialog(
             key: const ValueKey('tour-real-review'),
@@ -925,11 +925,11 @@ class _StudentApplicationGuideState extends State<StudentApplicationGuide>
                             tooltip: 'Skip guide',
                             onPressed: _exit,
                             style: IconButton.styleFrom(
-                              backgroundColor: Colors.white,
+                              backgroundColor: context.adapt(Colors.white),
                             ),
-                            icon: const Icon(
+                            icon: Icon(
                               Icons.close_rounded,
-                              color: kPrimary,
+                              color: context.colors.brand,
                             ),
                           ),
                         ],
@@ -953,8 +953,8 @@ class _StudentApplicationGuideState extends State<StudentApplicationGuide>
   Widget _backButton() => IconButton(
     tooltip: 'Back',
     onPressed: _back,
-    style: IconButton.styleFrom(backgroundColor: Colors.white),
-    icon: const Icon(Icons.arrow_back_rounded, color: kPrimary),
+    style: IconButton.styleFrom(backgroundColor: context.adapt(Colors.white)),
+    icon: Icon(Icons.arrow_back_rounded, color: context.colors.brand),
   );
   Widget _bubble(double height, Rect? target, bool above, bool below) =>
       Listener(
@@ -974,7 +974,7 @@ class _StudentApplicationGuideState extends State<StudentApplicationGuide>
               if (below) _pointer(target!, false),
               Material(
                 key: const ValueKey('guide-note'),
-                color: Colors.white,
+                color: context.adapt(Colors.white),
                 elevation: 8,
                 shadowColor: const Color(0x30000000),
                 borderRadius: BorderRadius.circular(22),
@@ -996,7 +996,7 @@ class _StudentApplicationGuideState extends State<StudentApplicationGuide>
                               AppTextRole.screenTitle,
                               fontSize: 20,
                               height: 1.25,
-                              color: kTextPrimary,
+                              color: context.colors.textPrimary,
                               letterSpacing: -0.3,
                             ),
                           ),
@@ -1012,7 +1012,7 @@ class _StudentApplicationGuideState extends State<StudentApplicationGuide>
                             AppTextRole.body,
                             fontSize: 14,
                             height: 1.4,
-                            color: kTextSupporting,
+                            color: context.colors.textSupporting,
                             letterSpacing: 0,
                           ),
                         ),
@@ -1081,7 +1081,7 @@ class _StudentApplicationGuideState extends State<StudentApplicationGuide>
                         AppTextRole.bodyEmphasis,
                         fontSize: 14,
                         height: 1.3,
-                        color: Colors.white,
+                        color: context.adapt(Colors.white),
                         letterSpacing: 0,
                       ),
                     ),
@@ -1101,7 +1101,7 @@ class _StudentApplicationGuideState extends State<StudentApplicationGuide>
     ),
     child: CustomPaint(
       size: const Size(22, 12),
-      painter: _PointerPainter(down),
+      painter: _PointerPainter(down, context.adapt(Colors.white)),
     ),
   );
 }
@@ -1126,7 +1126,7 @@ class _SpotlightPainter extends CustomPainter {
       );
     }
     path.fillType = PathFillType.evenOdd;
-    canvas.drawPath(path, Paint()..color = const Color(0x66000000));
+    canvas.drawPath(path, Paint()..color = Color(0x66000000));
     final pulseTarget =
         action != null &&
             !action!.isEmpty &&
@@ -1148,7 +1148,7 @@ class _SpotlightPainter extends CustomPainter {
           ),
         ),
         Paint()
-          ..color = const Color(0xFFE8E8E8)
+          ..color = Color(0xFFE8E8E8)
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2,
       );
@@ -1163,8 +1163,9 @@ class _SpotlightPainter extends CustomPainter {
 }
 
 class _PointerPainter extends CustomPainter {
-  const _PointerPainter(this.down);
+  const _PointerPainter(this.down, this.color);
   final bool down;
+  final Color color;
   @override
   void paint(Canvas canvas, Size size) {
     final path = down
@@ -1178,9 +1179,9 @@ class _PointerPainter extends CustomPainter {
             ..lineTo(size.width / 2, 0)
             ..lineTo(size.width, size.height)
             ..close());
-    canvas.drawPath(path, Paint()..color = Colors.white);
+    canvas.drawPath(path, Paint()..color = color);
   }
 
   @override
-  bool shouldRepaint(_PointerPainter oldDelegate) => oldDelegate.down != down;
+  bool shouldRepaint(_PointerPainter oldDelegate) => oldDelegate.down != down || oldDelegate.color != color;
 }

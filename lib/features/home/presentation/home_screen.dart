@@ -68,6 +68,10 @@ final homeTabIndexProvider = NotifierProvider<HomeTabIndexNotifier, int>(
 const double kStudentNavBaseFontSize = 10.5;
 const Color kStudentNavSelectedGreen = Color(0xFF1F6338);
 
+/// Selected dock tab ink; the lighter brand green on dark surfaces.
+Color studentNavSelectedGreen(BuildContext context) =>
+    context.colors.isDark ? context.colors.brand : kStudentNavSelectedGreen;
+
 /// Size of the standalone Quick Action '+' button in accessible layout.
 const double kStudentPlusButtonSize = 52.0;
 
@@ -136,7 +140,7 @@ class DirectionalGlassRimPainter extends CustomPainter {
     final paint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth
-      ..shader = const LinearGradient(
+      ..shader = LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
         colors: [
@@ -555,7 +559,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final contentClearance = computeStudentContentClearance(context);
 
     return Scaffold(
-      backgroundColor: kStudentCanvas,
+      backgroundColor: context.colors.canvas,
       extendBody: true,
       body: Stack(
         children: [
@@ -970,12 +974,12 @@ class StudentBottomNav extends StatelessWidget {
           child: isHighContrast || isAccessible
               ? DecoratedBox(
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: context.colors.surface,
                     borderRadius: BorderRadius.circular(pillBorderRadius),
                     border: Border.all(
                       color: isHighContrast
-                          ? kOnSurface
-                          : const Color(0x30747775),
+                          ? context.colors.onSurface
+                          : context.adapt(Color(0x30747775)),
                       width: isHighContrast ? 1.5 : .7,
                     ),
                   ),
@@ -1151,7 +1155,7 @@ class _StudentNavCompactControlState extends State<_StudentNavCompactControl> {
             decoration: _isFocused
                 ? BoxDecoration(
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: kPrimary, width: 2.0),
+                    border: Border.all(color: context.colors.brand, width: 2.0),
                   )
                 : const BoxDecoration(),
             child: ExcludeSemantics(
@@ -1162,7 +1166,7 @@ class _StudentNavCompactControlState extends State<_StudentNavCompactControl> {
                   child: Icon(
                     widget.selectedIcon,
                     size: 20.5,
-                    color: kStudentNavSelectedGreen,
+                    color: studentNavSelectedGreen(context),
                   ),
                 ),
               ),
@@ -1233,7 +1237,7 @@ class _StudentNavItemState extends State<_StudentNavItem>
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<Color?>(
     tween: ColorTween(
-      end: widget.selected ? kStudentNavSelectedGreen : kTextSupporting,
+      end: widget.selected ? studentNavSelectedGreen(context) : context.colors.textSupporting,
     ),
     duration: isReducedMotion(context)
         ? Duration.zero
@@ -1296,7 +1300,7 @@ class _StudentNavItemState extends State<_StudentNavItem>
             decoration: _isFocused
                 ? BoxDecoration(
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: kPrimary, width: 2.0),
+                    border: Border.all(color: context.colors.brand, width: 2.0),
                   )
                 : const BoxDecoration(),
             child: ExcludeSemantics(
@@ -1311,7 +1315,7 @@ class _StudentNavItemState extends State<_StudentNavItem>
                     ),
                     decoration: BoxDecoration(
                       color: widget.selected && widget.isAccessible
-                          ? const Color(0x1C555555)
+                          ? context.adapt(Color(0x1C555555))
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(16),
                     ),
@@ -1341,7 +1345,7 @@ class _StudentNavItemState extends State<_StudentNavItem>
                                   ? widget.selectedIcon
                                   : widget.icon,
                               size: widget.isAccessible ? 18.0 : 20.5,
-                              color: widget.selected ? ink : kTextSupporting,
+                              color: widget.selected ? ink : context.colors.textSupporting,
                             ),
                           ),
                           SizedBox(height: widget.isAccessible ? 1.0 : 3.5),
@@ -1419,7 +1423,7 @@ class _StudentQuickActionButtonState extends State<_StudentQuickActionButton> {
             ? Duration.zero
             : const Duration(milliseconds: 150),
         curve: Curves.easeOut,
-        child: const Icon(Icons.add_rounded, color: kOnSurface, size: 21),
+        child: Icon(Icons.add_rounded, color: context.colors.onSurface, size: 21),
       ),
     );
 
@@ -1427,9 +1431,9 @@ class _StudentQuickActionButtonState extends State<_StudentQuickActionButton> {
         ? Container(
             key: const ValueKey('student-nav-quick-action'),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: context.colors.surface,
               shape: BoxShape.circle,
-              border: Border.all(color: kOnSurface, width: 1.5),
+              border: Border.all(color: context.colors.onSurface, width: 1.5),
               boxShadow: const [
                 BoxShadow(
                   color: Color(0x14000000),
@@ -1479,7 +1483,7 @@ class _StudentQuickActionButtonState extends State<_StudentQuickActionButton> {
             decoration: _isFocused
                 ? BoxDecoration(
                     shape: BoxShape.circle,
-                    border: Border.all(color: kPrimary, width: 2.5),
+                    border: Border.all(color: context.colors.brand, width: 2.5),
                   )
                 : const BoxDecoration(),
             child: ExcludeSemantics(

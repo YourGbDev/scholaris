@@ -1,6 +1,7 @@
 // Funding table: one row per recipient with program, amount, schedule, status
 // and actions. Collapses to stacked rows on narrow widths.
 
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:flutter/material.dart';
 
 import '../../../applications/models/application.dart';
@@ -89,7 +90,7 @@ class _HeaderRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget h(String t, int flex, {TextAlign align = TextAlign.left}) =>
-        Expanded(flex: flex, child: Text(t, textAlign: align, style: WsText.label()));
+        Expanded(flex: flex, child: Text(t, textAlign: align, style: WsText.label(context.adapt(WsColors.n500))));
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
       child: Row(
@@ -128,13 +129,13 @@ class _Recipient extends StatelessWidget {
               record.name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: WsText.rowTitle(),
+              style: WsText.rowTitle(context.adapt(WsColors.n900)),
             ),
             Text(
               '${record.appCode} • ${record.school} (${record.course})',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: WsText.small(),
+              style: WsText.small(context.adapt(WsColors.n500)),
             ),
           ],
         ),
@@ -166,8 +167,8 @@ class _Schedule extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text('Tranche 1 · released Aug 28', style: WsText.small(WsColors.n700)),
-      Text('Tranche 2 · releasing Nov 15', style: WsText.small()),
+      Text('Tranche 1 · released Aug 28', style: WsText.small(context.adapt(WsColors.n700))),
+      Text('Tranche 2 · releasing Nov 15', style: WsText.small(context.adapt(WsColors.n500))),
     ],
   );
 }
@@ -230,7 +231,7 @@ class _WideRow extends StatelessWidget {
             record.programTitle,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: WsText.body(),
+            style: WsText.body(context.adapt(WsColors.n700)),
           ),
         ),
         const SizedBox(width: 16),
@@ -241,9 +242,9 @@ class _WideRow extends StatelessWidget {
             children: [
               Text(
                 wsPeso(amount),
-                style: WsText.tabular(WsText.rowTitle()),
+                style: WsText.tabular(WsText.rowTitle(context.adapt(WsColors.n900))),
               ),
-              Text('per tranche', style: WsText.small()),
+              Text('per tranche', style: WsText.small(context.adapt(WsColors.n500))),
             ],
           ),
         ),
@@ -298,12 +299,12 @@ class _StackedRow extends StatelessWidget {
             _Status(record),
             Text(
               '${wsPeso(amount)} per tranche',
-              style: WsText.tabular(WsText.rowTitle()),
+              style: WsText.tabular(WsText.rowTitle(context.adapt(WsColors.n900))),
             ),
           ],
         ),
         const SizedBox(height: 8),
-        Text(record.programTitle, style: WsText.body()),
+        Text(record.programTitle, style: WsText.body(context.adapt(WsColors.n700))),
         const SizedBox(height: 4),
         const _Schedule(),
         const SizedBox(height: 12),

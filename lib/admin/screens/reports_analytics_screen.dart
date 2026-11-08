@@ -4,6 +4,7 @@
 // Strictly real data: 100% wired to live Supabase queries across core tables.
 // Zero fabricated metrics, zero fake compliance stamps, zero fake report sections.
 
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:scholaris/features/admin/presentation/admin_home_screen.dart';
@@ -234,7 +235,7 @@ class _ReportsAnalyticsScreenState
           meta: '${_n(profileTotal)} registered',
           child: WsReportPanel(
             child: roles.isEmpty
-                ? Text('No profiles recorded yet.', style: WsText.small())
+                ? Text('No profiles recorded yet.', style: WsText.small(context.adapt(WsColors.n500)))
                 : WsBarList(
                     rows: [
                       for (final r in roles)
@@ -269,7 +270,7 @@ class _ReportsAnalyticsScreenState
                   options: const [(false, 'Counts'), (true, 'Share of total')],
                   onChanged: (v) => setState(() => _share = v),
                 ),
-                Text('Live data, all time', style: WsText.small()),
+                Text('Live data, all time', style: WsText.small(context.adapt(WsColors.n500))),
               ],
             ),
             const SizedBox(height: 24),
@@ -300,7 +301,7 @@ class _ReportsAnalyticsScreenState
             const SizedBox(height: 8),
             Text(
               'Declared value is the sum of program amounts, not funding held or money sent.',
-              style: WsText.small(),
+              style: WsText.small(context.adapt(WsColors.n500)),
             ),
             const SizedBox(height: 40),
             // Change over time: two charts on one shared week axis, each on
@@ -371,7 +372,7 @@ class _ReportsAnalyticsScreenState
             ),
             if (data.recentAuditLogs.isEmpty)
               Container(
-                decoration: wsPanel(),
+                decoration: wsPanel(context: context),
                 child: const WsEmpty(
                   icon: Icons.history_rounded,
                   title: 'No activity recorded yet',
@@ -421,14 +422,14 @@ class _RecentRow extends StatelessWidget {
                 entry.action.replaceAll('_', ' '),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: WsText.rowTitle(),
+                style: WsText.rowTitle(context.adapt(WsColors.n900)),
               ),
               const SizedBox(height: 2),
               Text(
                 '${entry.actorEmail ?? 'System'} · ${entry.targetType}',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: WsText.small(),
+                style: WsText.small(context.adapt(WsColors.n500)),
               ),
             ],
           ),
@@ -436,7 +437,7 @@ class _RecentRow extends StatelessWidget {
         const SizedBox(width: 12),
         Text(
           wsRelative(entry.createdAt),
-          style: WsText.tabular(WsText.small(WsColors.n400)),
+          style: WsText.tabular(WsText.small(context.adapt(WsColors.n400))),
         ),
       ],
     ),

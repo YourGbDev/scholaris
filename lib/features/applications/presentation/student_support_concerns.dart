@@ -28,7 +28,7 @@ class _StudentSupportConcernsState
     final concerns = ref.watch(supportConcernsProvider(widget.applicationId));
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: kSoftCardDecoration,
+      decoration: context.colors.cardDecoration,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -37,7 +37,7 @@ class _StudentSupportConcernsState
             style: AppTypography.style(
               AppTextRole.sectionTitle,
               fontSize: 15,
-              color: kOnSurface,
+              color: context.colors.onSurface,
               height: 1.25,
               letterSpacing: 0,
             ),
@@ -48,7 +48,7 @@ class _StudentSupportConcernsState
             style: AppTypography.style(
               AppTextRole.body,
               fontSize: 13,
-              color: kOnSurfaceVariant,
+              color: context.adapt(kOnSurfaceVariant),
               height: 1.4,
               letterSpacing: 0,
             ),
@@ -58,7 +58,7 @@ class _StudentSupportConcernsState
             onPressed: _report,
             style: TextButton.styleFrom(
               minimumSize: const Size(44, 44),
-              foregroundColor: kPrimary,
+              foregroundColor: context.colors.brand,
             ),
             icon: const Icon(Icons.flag_outlined),
             label: Text(
@@ -79,7 +79,7 @@ class _StudentSupportConcernsState
                 style: AppTypography.style(
                   AppTextRole.caption,
                   fontSize: 12,
-                  color: kOnSurfaceVariant,
+                  color: context.adapt(kOnSurfaceVariant),
                   height: 1.4,
                   letterSpacing: 0,
                 ),
@@ -97,7 +97,7 @@ class _StudentSupportConcernsState
                     style: AppTypography.style(
                       AppTextRole.caption,
                       fontSize: 12,
-                      color: kOnSurfaceVariant,
+                      color: context.adapt(kOnSurfaceVariant),
                       height: 1.4,
                       letterSpacing: 0,
                     ),
@@ -108,7 +108,7 @@ class _StudentSupportConcernsState
                     ),
                     style: TextButton.styleFrom(
                       minimumSize: const Size(44, 44),
-                      foregroundColor: kPrimary,
+                      foregroundColor: context.colors.brand,
                     ),
                     child: Text(
                       'Try again',
@@ -143,7 +143,7 @@ class _StudentSupportConcernsState
                               style: AppTypography.style(
                                 AppTextRole.bodyEmphasis,
                                 fontSize: 13,
-                                color: kOnSurface,
+                                color: context.colors.onSurface,
                                 height: 1.4,
                                 letterSpacing: 0,
                               ),
@@ -158,7 +158,7 @@ class _StudentSupportConcernsState
                             style: AppTypography.style(
                               AppTextRole.body,
                               fontSize: 13,
-                              color: kOnSurfaceVariant,
+                              color: context.adapt(kOnSurfaceVariant),
                               height: 1.4,
                               letterSpacing: 0,
                             ),
@@ -185,24 +185,24 @@ class _ConcernStatusPill extends StatelessWidget {
     final (String label, Color fg, Color bg) = switch (status) {
       'under_review' || 'in_review' => (
         'In review',
-        const Color(0xFF6B4A00),
-        const Color(0xFFFFF1CC),
+        context.adapt(Color(0xFF6B4A00)),
+        context.adapt(Color(0xFFFFF1CC)),
       ),
       'resolved' => (
         'Resolved',
-        const Color(0xFF145131),
-        const Color(0xFFDCF3E5),
+        context.adapt(Color(0xFF145131)),
+        context.adapt(Color(0xFFDCF3E5)),
       ),
-      'open' => ('Open', kOnSurfaceVariant, kStudentSurfaceSubtle),
-      'dismissed' => ('Dismissed', kOnSurfaceVariant, kStudentSurfaceSubtle),
-      _ => ('Update pending', kOnSurfaceVariant, kStudentSurfaceSubtle),
+      'open' => ('Open', context.adapt(kOnSurfaceVariant), context.colors.surfaceSubtle),
+      'dismissed' => ('Dismissed', context.adapt(kOnSurfaceVariant), context.colors.surfaceSubtle),
+      _ => ('Update pending', context.adapt(kOnSurfaceVariant), context.colors.surfaceSubtle),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: kStudentDivider),
+        border: Border.all(color: context.colors.divider),
       ),
       child: Text(
         label,

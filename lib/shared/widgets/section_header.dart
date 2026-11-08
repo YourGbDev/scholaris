@@ -49,7 +49,7 @@ class SectionHeader extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
             decoration: BoxDecoration(
-              color: kAccent,
+              color: context.adapt(kAccent),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Text(
@@ -57,7 +57,7 @@ class SectionHeader extends StatelessWidget {
               style: AppTypography.style(
                 AppTextRole.badge,
                 fontSize: 13,
-                color: kMatchGoldText,
+                color: context.adapt(kMatchGoldText),
                 height: 1.25,
                 letterSpacing: 0,
               ),

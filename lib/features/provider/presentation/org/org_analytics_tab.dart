@@ -7,6 +7,7 @@
 // DATA INTEGRITY: bound to live Supabase records. Honest empty states for small
 // cohorts; unavailable figures render muted, never as fabricated numbers.
 
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -80,7 +81,7 @@ class OrgAnalyticsTab extends ConsumerWidget {
               : (cohort.avgGwa <= 1.50 ? 'Magna tier' : 'Cum laude tier'));
 
     return RefreshIndicator(
-      color: WsColors.brand600,
+      color: context.adapt(WsColors.brand600),
       onRefresh: () async => ref.invalidate(incomingApplicationsProvider),
       child: WsPage(
         children: [

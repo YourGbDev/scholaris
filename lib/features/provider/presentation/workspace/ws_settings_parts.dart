@@ -1,6 +1,7 @@
 // Settings building blocks: labeled fields, grouped panels, and the
 // verification, notification, account and danger-zone sections.
 
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -17,7 +18,7 @@ class SettingsGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    decoration: wsPanel(),
+    decoration: wsPanel(context: context),
     padding: EdgeInsets.all(padding),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -52,13 +53,13 @@ class SettingsField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final locked = !enabled || readOnly;
-    final base = wsInputDecoration(hint: hint);
+    final base = wsInputDecoration(hint: hint, context: context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
-            Expanded(child: Text(label, style: WsText.label(WsColors.n700))),
+            Expanded(child: Text(label, style: WsText.label(context.adapt(WsColors.n700)))),
             ?trailing,
           ],
         ),
@@ -70,10 +71,10 @@ class SettingsField extends StatelessWidget {
           maxLines: maxLines,
           minLines: maxLines,
           onChanged: onChanged,
-          cursorColor: WsColors.n900,
-          style: WsText.body(locked ? WsColors.n600 : WsColors.n900),
+          cursorColor: context.adapt(WsColors.n900),
+          style: WsText.body(locked ? context.adapt(WsColors.n600) : context.adapt(WsColors.n900)),
           decoration: base.copyWith(
-            fillColor: locked ? WsColors.n50 : Colors.white,
+            fillColor: locked ? context.adapt(WsColors.n50) : context.adapt(Colors.white),
             disabledBorder: base.enabledBorder,
           ),
         ),
@@ -126,9 +127,9 @@ class SettingsInfoRow extends StatelessWidget {
     final text = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: WsText.rowTitle()),
+        Text(title, style: WsText.rowTitle(context.adapt(WsColors.n900))),
         const SizedBox(height: 2),
-        Text(body, style: WsText.small()),
+        Text(body, style: WsText.small(context.adapt(WsColors.n500))),
       ],
     );
     return Padding(
@@ -190,7 +191,7 @@ class SettingsVerification extends StatelessWidget {
             'Sum of listed program award amounts. This is not a fund balance or payment history.',
         trailing: Text(
           wsPeso(programTotal),
-          style: WsText.tabular(WsText.rowTitle()),
+          style: WsText.tabular(WsText.rowTitle(context.adapt(WsColors.n900))),
         ),
       ),
     ],
@@ -222,10 +223,10 @@ class SettingsNotifications extends StatelessWidget {
       trailing: Switch(
         value: value,
         onChanged: null,
-        activeTrackColor: WsColors.brand600,
-        activeThumbColor: Colors.white,
-        inactiveTrackColor: WsColors.n200,
-        inactiveThumbColor: Colors.white,
+        activeTrackColor: context.adapt(WsColors.brand600),
+        activeThumbColor: context.adapt(Colors.white),
+        inactiveTrackColor: context.adapt(WsColors.n200),
+        inactiveThumbColor: context.adapt(Colors.white),
       ),
     );
     return WsList(
@@ -311,9 +312,9 @@ class SettingsDangerZone extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: context.adapt(Colors.white),
       borderRadius: BorderRadius.circular(WsRadius.panel),
-      border: Border.all(color: WsColors.red200),
+      border: Border.all(color: context.adapt(WsColors.red200)),
     ),
     clipBehavior: Clip.antiAlias,
     child: Column(
@@ -329,7 +330,7 @@ class SettingsDangerZone extends StatelessWidget {
             onPressed: onSignOut,
           ),
         ),
-        const Divider(height: 1, color: WsColors.n100),
+        Divider(height: 1, color: context.adapt(WsColors.n100)),
         const SettingsInfoRow(
           title: 'Archive organization account',
           body:

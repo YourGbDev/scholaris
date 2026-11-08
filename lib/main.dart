@@ -12,6 +12,7 @@ import 'core/security/login_lockout_service.dart';
 import 'core/security/inactivity_guard.dart';
 import 'shared/theme/app_motion.dart';
 import 'shared/theme/app_theme.dart';
+import 'shared/theme/appearance_provider.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -69,6 +70,8 @@ class ScholarisApp extends ConsumerWidget {
       title: 'Scholaris',
       debugShowCheckedModeBanner: false,
       theme: scholarisTheme(),
+      darkTheme: scholarisDarkTheme(),
+      themeMode: ref.watch(effectiveThemeModeProvider),
       scrollBehavior: const ScholarisSmoothScrollBehavior(),
       builder: (context, child) => InactivityGuard(child: child!),
       routerConfig: router,

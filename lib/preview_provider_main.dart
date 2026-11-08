@@ -283,7 +283,7 @@ class _ProviderPreviewAppState extends State<ProviderPreviewApp> {
         return const OrgProviderShell(initialTab: 4);
       case 'org_review_drawer':
         return Scaffold(
-          backgroundColor: const Color(0xFF161C27).withValues(alpha: 0.5),
+          backgroundColor: context.adapt(Color(0xFF161C27)).withValues(alpha: 0.5),
           body: Align(
             alignment: Alignment.centerRight,
             child: SizedBox(

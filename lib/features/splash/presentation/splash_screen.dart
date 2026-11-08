@@ -220,11 +220,11 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
 
     return Scaffold(
       // White base so the warm background can fade in over it at startup.
-      backgroundColor: Colors.white,
+      backgroundColor: context.adapt(Colors.white),
       body: FadeTransition(
         opacity: _background,
         child: Container(
-          color: kBackground,
+          color: context.colors.background,
           alignment: Alignment.center,
           child: FadeTransition(
             // Exit fade: the foreground content fades out over the steady
@@ -247,7 +247,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                     scale: _capScale,
                     child: FadeTransition(
                       opacity: _capFade,
-                      child: Icon(Icons.school, size: capSize, color: kPrimary),
+                      child: Icon(Icons.school, size: capSize, color: context.colors.brand),
                     ),
                   ),
                 ),
@@ -262,7 +262,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                       style: AppTypography.style(
                         AppTextRole.display,
                         fontSize: titleSize,
-                        color: kPrimary,
+                        color: context.colors.brand,
                         height: 1.2,
                         letterSpacing: ((titleSize) >= 24 ? -.4 : -.15),
                       ),
@@ -278,7 +278,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                     style: AppTypography.style(
                       AppTextRole.subtitle,
                       fontSize: 15,
-                      color: Colors.black54,
+                      color: context.adapt(Colors.black54),
                       height: 1.4,
                       letterSpacing: 0,
                     ),

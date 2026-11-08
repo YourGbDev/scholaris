@@ -197,12 +197,12 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
           msg,
           style: AppTypography.style(
             AppTextRole.body,
-            color: Colors.white,
+            color: context.adapt(Colors.white),
             height: 1.4,
             letterSpacing: 0,
           ),
         ),
-        backgroundColor: const Color(0xFFBA1A1A),
+        backgroundColor: context.adapt(Color(0xFFBA1A1A)),
         behavior: SnackBarBehavior.floating,
         margin: const EdgeInsets.all(16),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -505,7 +505,7 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
     final isIndividual = _providerType == 'individual';
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: context.adapt(Colors.white),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
@@ -528,7 +528,7 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
 
                   // Card container
                   Container(
-                    decoration: kSoftCardDecoration,
+                    decoration: context.colors.cardDecoration,
                     padding: EdgeInsets.all(
                       MediaQuery.sizeOf(context).width < 400 ? 18 : 28,
                     ),
@@ -543,18 +543,18 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
                             ),
                             margin: const EdgeInsets.only(bottom: 16),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFFFDAD6),
+                              color: context.adapt(Color(0xFFFFDAD6)),
                               borderRadius: BorderRadius.circular(10),
                               border: Border.all(
-                                color: const Color(0xFFBA1A1A)
+                                color: context.adapt(Color(0xFFBA1A1A))
                                     .withValues(alpha: 0.3),
                               ),
                             ),
                             child: Row(
                               children: [
-                                const Icon(
+                                Icon(
                                   Icons.error_outline_rounded,
-                                  color: Color(0xFFBA1A1A),
+                                  color: context.adapt(Color(0xFFBA1A1A)),
                                   size: 18,
                                 ),
                                 const SizedBox(width: 8),
@@ -564,7 +564,7 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
                                     style: AppTypography.style(
                                       AppTextRole.body,
                                       fontSize: 12.5,
-                                      color: const Color(0xFF410002),
+                                      color: context.adapt(Color(0xFF410002)),
                                       height: 1.4,
                                       letterSpacing: 0,
                                     ),
@@ -625,7 +625,7 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
                     vertical: 2.5,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFB3F1C6).withValues(alpha: 0.35),
+                    color: context.adapt(Color(0xFFB3F1C6)).withValues(alpha: 0.35),
                     borderRadius: BorderRadius.circular(100),
                   ),
                   child: FittedBox(
@@ -637,7 +637,7 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
                       style: AppTypography.style(
                         AppTextRole.label,
                         fontSize: 9,
-                        color: const Color(0xFF00351C),
+                        color: context.adapt(Color(0xFF00351C)),
                         letterSpacing: 0.4,
                         height: 1.4,
                       ),
@@ -662,7 +662,7 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
             ),
           ),
           style: TextButton.styleFrom(
-            foregroundColor: const Color(0xFF0F4D2E),
+            foregroundColor: context.adapt(Color(0xFF0F4D2E)),
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             minimumSize: const Size(0, 36),
           ),
@@ -676,9 +676,9 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: const Color(0xFFE8ECE8),
+        color: context.adapt(Color(0xFFE8ECE8)),
         borderRadius: BorderRadius.circular(14),
-        border: kCardBorderCrisp,
+        border: Border.fromBorderSide(context.colors.hairline),
       ),
       child: Row(
         children: [
@@ -695,7 +695,7 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
                 duration: const Duration(milliseconds: 180),
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 decoration: BoxDecoration(
-                  color: isOrg ? const Color(0xFF0F4D2E) : Colors.transparent,
+                  color: isOrg ? context.adapt(Color(0xFF0F4D2E)) : Colors.transparent,
                   borderRadius: BorderRadius.circular(10),
                   boxShadow: isOrg
                       ? [
@@ -714,7 +714,7 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
                     Icon(
                       Icons.apartment_rounded,
                       size: 15,
-                      color: isOrg ? Colors.white : const Color(0xFF404942),
+                      color: isOrg ? context.adapt(Colors.white) : context.adapt(Color(0xFF404942)),
                     ),
                     const SizedBox(width: 6),
                     Flexible(
@@ -727,8 +727,8 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
                             AppTextRole.navigation,
                             fontSize: 12,
                             color: isOrg
-                                ? Colors.white
-                                : const Color(0xFF404942),
+                                ? context.adapt(Colors.white)
+                                : context.adapt(Color(0xFF404942)),
                             height: 1.4,
                             letterSpacing: 0,
                           ),
@@ -753,7 +753,7 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
                 duration: const Duration(milliseconds: 180),
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 decoration: BoxDecoration(
-                  color: !isOrg ? const Color(0xFF0F4D2E) : Colors.transparent,
+                  color: !isOrg ? context.adapt(Color(0xFF0F4D2E)) : Colors.transparent,
                   borderRadius: BorderRadius.circular(10),
                   boxShadow: !isOrg
                       ? [
@@ -772,7 +772,7 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
                     Icon(
                       Icons.person_rounded,
                       size: 15,
-                      color: !isOrg ? Colors.white : const Color(0xFF404942),
+                      color: !isOrg ? context.adapt(Colors.white) : context.adapt(Color(0xFF404942)),
                     ),
                     const SizedBox(width: 6),
                     Flexible(
@@ -785,8 +785,8 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
                             AppTextRole.navigation,
                             fontSize: 12,
                             color: !isOrg
-                                ? Colors.white
-                                : const Color(0xFF404942),
+                                ? context.adapt(Colors.white)
+                                : context.adapt(Color(0xFF404942)),
                             height: 1.4,
                             letterSpacing: 0,
                           ),
@@ -918,7 +918,7 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
                       ? Icons.visibility_rounded
                       : Icons.visibility_off_rounded,
                   size: 18,
-                  color: const Color(0xFF707971),
+                  color: context.adapt(Color(0xFF707971)),
                 ),
                 onPressed: () =>
                     setState(() => _obscurePassword = !_obscurePassword),
@@ -956,7 +956,7 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
                       ? Icons.visibility_rounded
                       : Icons.visibility_off_rounded,
                   size: 18,
-                  color: const Color(0xFF707971),
+                  color: context.adapt(Color(0xFF707971)),
                 ),
                 onPressed: () =>
                     setState(() => _obscureConfirm = !_obscureConfirm),
@@ -975,8 +975,8 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
                 }
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF0F4D2E),
-                foregroundColor: Colors.white,
+                backgroundColor: context.adapt(Color(0xFF0F4D2E)),
+                foregroundColor: context.adapt(Colors.white),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -1198,7 +1198,7 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
                 height: 24,
                 child: Checkbox(
                   value: _indivConsent,
-                  activeColor: const Color(0xFF0F4D2E),
+                  activeColor: context.adapt(Color(0xFF0F4D2E)),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(4),
                   ),
@@ -1212,7 +1212,7 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
                   style: AppTypography.style(
                     AppTextRole.body,
                     fontSize: 11.5,
-                    color: const Color(0xFF404942),
+                    color: context.adapt(Color(0xFF404942)),
                     height: 1.4,
                     letterSpacing: 0,
                   ),
@@ -1230,8 +1230,8 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
                     ? null
                     : () => setState(() => _indivCurrentStep = 1),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFF404942),
-                  side: const BorderSide(color: Color(0xFFC0C9C0)),
+                  foregroundColor: context.adapt(Color(0xFF404942)),
+                  side: BorderSide(color: context.adapt(Color(0xFFC0C9C0))),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
@@ -1253,20 +1253,20 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
                           }
                         },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF0F4D2E),
-                    foregroundColor: Colors.white,
+                    backgroundColor: context.adapt(Color(0xFF0F4D2E)),
+                    foregroundColor: context.adapt(Colors.white),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
                     padding: const EdgeInsets.symmetric(vertical: 14),
                   ),
                   child: _isSubmitting
-                      ? const SizedBox(
+                      ? SizedBox(
                           width: 20,
                           height: 20,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: Colors.white,
+                            color: context.adapt(Colors.white),
                           ),
                         )
                       : Text(
@@ -1293,14 +1293,14 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
         Container(
           width: 64,
           height: 64,
-          decoration: const BoxDecoration(
-            color: Color(0xFFB3F1C6),
+          decoration: BoxDecoration(
+            color: context.adapt(Color(0xFFB3F1C6)),
             shape: BoxShape.circle,
           ),
-          child: const Icon(
+          child: Icon(
             Icons.check_circle_rounded,
             size: 38,
-            color: Color(0xFF0F4D2E),
+            color: context.adapt(Color(0xFF0F4D2E)),
           ),
         ),
         const SizedBox(height: 16),
@@ -1310,7 +1310,7 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
           style: AppTypography.style(
             AppTextRole.screenTitle,
             fontSize: 20,
-            color: const Color(0xFF1A1B1F),
+            color: context.adapt(Color(0xFF1A1B1F)),
             height: 1.4,
             letterSpacing: 0,
           ),
@@ -1319,16 +1319,16 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
           decoration: BoxDecoration(
-            color: const Color(0xFFFFFBEB),
+            color: context.adapt(Color(0xFFFFFBEB)),
             borderRadius: BorderRadius.circular(100),
-            border: Border.all(color: const Color(0xFFFDE68A)),
+            border: Border.all(color: context.adapt(Color(0xFFFDE68A))),
           ),
           child: Text(
             'Verification status: Pending',
             style: AppTypography.style(
               AppTextRole.badge,
               fontSize: 12,
-              color: const Color(0xFF92400E),
+              color: context.adapt(Color(0xFF92400E)),
               height: 1.4,
               letterSpacing: 0,
             ),
@@ -1341,7 +1341,7 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
           style: AppTypography.style(
             AppTextRole.body,
             fontSize: 13,
-            color: const Color(0xFF404942),
+            color: context.adapt(Color(0xFF404942)),
             height: 1.5,
             letterSpacing: 0,
           ),
@@ -1355,8 +1355,8 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
               context.go('/provider-home');
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF0F4D2E),
-              foregroundColor: Colors.white,
+              backgroundColor: context.adapt(Color(0xFF0F4D2E)),
+              foregroundColor: context.adapt(Colors.white),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -1504,8 +1504,8 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
                 }
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF0F4D2E),
-                foregroundColor: Colors.white,
+                backgroundColor: context.adapt(Color(0xFF0F4D2E)),
+                foregroundColor: context.adapt(Colors.white),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -1661,7 +1661,7 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
                       ? Icons.visibility_rounded
                       : Icons.visibility_off_rounded,
                   size: 18,
-                  color: const Color(0xFF707971),
+                  color: context.adapt(Color(0xFF707971)),
                 ),
                 onPressed: () =>
                     setState(() => _obscurePassword = !_obscurePassword),
@@ -1699,7 +1699,7 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
                       ? Icons.visibility_rounded
                       : Icons.visibility_off_rounded,
                   size: 18,
-                  color: const Color(0xFF707971),
+                  color: context.adapt(Color(0xFF707971)),
                 ),
                 onPressed: () =>
                     setState(() => _obscureConfirm = !_obscureConfirm),
@@ -1714,8 +1714,8 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
               OutlinedButton(
                 onPressed: () => setState(() => _orgCurrentStep = 1),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFF404942),
-                  side: const BorderSide(color: Color(0xFFC0C9C0)),
+                  foregroundColor: context.adapt(Color(0xFF404942)),
+                  side: BorderSide(color: context.adapt(Color(0xFFC0C9C0))),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
@@ -1735,8 +1735,8 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
                     }
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF0F4D2E),
-                    foregroundColor: Colors.white,
+                    backgroundColor: context.adapt(Color(0xFF0F4D2E)),
+                    foregroundColor: context.adapt(Colors.white),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -1844,8 +1844,8 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
             OutlinedButton(
               onPressed: () => setState(() => _orgCurrentStep = 2),
               style: OutlinedButton.styleFrom(
-                foregroundColor: const Color(0xFF404942),
-                side: const BorderSide(color: Color(0xFFC0C9C0)),
+                foregroundColor: context.adapt(Color(0xFF404942)),
+                side: BorderSide(color: context.adapt(Color(0xFFC0C9C0))),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
                 ),
@@ -1869,8 +1869,8 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
                   setState(() => _orgCurrentStep = 4);
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF0F4D2E),
-                  foregroundColor: Colors.white,
+                  backgroundColor: context.adapt(Color(0xFF0F4D2E)),
+                  foregroundColor: context.adapt(Colors.white),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -1967,7 +1967,7 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
               height: 24,
               child: Checkbox(
                 value: _orgConsent,
-                activeColor: const Color(0xFF0F4D2E),
+                activeColor: context.adapt(Color(0xFF0F4D2E)),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(4),
                 ),
@@ -1981,7 +1981,7 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
                 style: AppTypography.style(
                   AppTextRole.body,
                   fontSize: 11.5,
-                  color: const Color(0xFF404942),
+                  color: context.adapt(Color(0xFF404942)),
                   height: 1.4,
                   letterSpacing: 0,
                 ),
@@ -1999,8 +1999,8 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
                   ? null
                   : () => setState(() => _orgCurrentStep = 3),
               style: OutlinedButton.styleFrom(
-                foregroundColor: const Color(0xFF404942),
-                side: const BorderSide(color: Color(0xFFC0C9C0)),
+                foregroundColor: context.adapt(Color(0xFF404942)),
+                side: BorderSide(color: context.adapt(Color(0xFFC0C9C0))),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
                 ),
@@ -2016,20 +2016,20 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
               child: ElevatedButton(
                 onPressed: _isSubmitting ? null : _submitOrganization,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF0F4D2E),
-                  foregroundColor: Colors.white,
+                  backgroundColor: context.adapt(Color(0xFF0F4D2E)),
+                  foregroundColor: context.adapt(Colors.white),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
                   padding: const EdgeInsets.symmetric(vertical: 14),
                 ),
                 child: _isSubmitting
-                    ? const SizedBox(
+                    ? SizedBox(
                         width: 20,
                         height: 20,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: Colors.white,
+                          color: context.adapt(Colors.white),
                         ),
                       )
                     : Text(
@@ -2055,14 +2055,14 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
         Container(
           width: 64,
           height: 64,
-          decoration: const BoxDecoration(
-            color: Color(0xFFB3F1C6),
+          decoration: BoxDecoration(
+            color: context.adapt(Color(0xFFB3F1C6)),
             shape: BoxShape.circle,
           ),
-          child: const Icon(
+          child: Icon(
             Icons.domain_verification_rounded,
             size: 38,
-            color: Color(0xFF0F4D2E),
+            color: context.adapt(Color(0xFF0F4D2E)),
           ),
         ),
         const SizedBox(height: 16),
@@ -2072,7 +2072,7 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
           style: AppTypography.style(
             AppTextRole.screenTitle,
             fontSize: 20,
-            color: const Color(0xFF1A1B1F),
+            color: context.adapt(Color(0xFF1A1B1F)),
             height: 1.4,
             letterSpacing: 0,
           ),
@@ -2081,16 +2081,16 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
           decoration: BoxDecoration(
-            color: const Color(0xFFFFFBEB),
+            color: context.adapt(Color(0xFFFFFBEB)),
             borderRadius: BorderRadius.circular(100),
-            border: Border.all(color: const Color(0xFFFDE68A)),
+            border: Border.all(color: context.adapt(Color(0xFFFDE68A))),
           ),
           child: Text(
             'Status: Pending review',
             style: AppTypography.style(
               AppTextRole.badge,
               fontSize: 12,
-              color: const Color(0xFF92400E),
+              color: context.adapt(Color(0xFF92400E)),
               height: 1.4,
               letterSpacing: 0,
             ),
@@ -2103,7 +2103,7 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
           style: AppTypography.style(
             AppTextRole.body,
             fontSize: 13,
-            color: const Color(0xFF404942),
+            color: context.adapt(Color(0xFF404942)),
             height: 1.5,
             letterSpacing: 0,
           ),
@@ -2117,8 +2117,8 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
               context.go('/provider-home');
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF0F4D2E),
-              foregroundColor: Colors.white,
+              backgroundColor: context.adapt(Color(0xFF0F4D2E)),
+              foregroundColor: context.adapt(Colors.white),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -2166,7 +2166,7 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
               style: AppTypography.style(
                 AppTextRole.label,
                 fontSize: 11,
-                color: const Color(0xFF0F4D2E),
+                color: context.adapt(Color(0xFF0F4D2E)),
                 letterSpacing: 0.8,
                 height: 1.4,
               ),
@@ -2176,7 +2176,7 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
               style: AppTypography.style(
                 AppTextRole.caption,
                 fontSize: 10.5,
-                color: const Color(0xFF707971),
+                color: context.adapt(Color(0xFF707971)),
                 height: 1.4,
                 letterSpacing: 0,
               ),
@@ -2189,8 +2189,8 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
           child: LinearProgressIndicator(
             value: currentStep / totalSteps,
             minHeight: 5,
-            backgroundColor: const Color(0xFFE8ECE8),
-            valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF0F4D2E)),
+            backgroundColor: context.adapt(Color(0xFFE8ECE8)),
+            valueColor: AlwaysStoppedAnimation<Color>(context.adapt(Color(0xFF0F4D2E))),
           ),
         ),
         const SizedBox(height: 14),
@@ -2199,7 +2199,7 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
           style: AppTypography.style(
             AppTextRole.screenTitle,
             fontSize: 20,
-            color: const Color(0xFF1A1B1F),
+            color: context.adapt(Color(0xFF1A1B1F)),
             letterSpacing: -0.4,
             height: 1.4,
           ),
@@ -2210,7 +2210,7 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
           style: AppTypography.style(
             AppTextRole.subtitle,
             fontSize: 12.5,
-            color: const Color(0xFF404942),
+            color: context.adapt(Color(0xFF404942)),
             height: 1.4,
             letterSpacing: 0,
           ),
@@ -2229,7 +2229,7 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
             style: AppTypography.style(
               AppTextRole.label,
               fontSize: 12,
-              color: const Color(0xFF1A1B1F),
+              color: context.adapt(Color(0xFF1A1B1F)),
               height: 1.4,
               letterSpacing: 0,
             ),
@@ -2241,7 +2241,7 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
             style: AppTypography.style(
               AppTextRole.label,
               fontSize: 12,
-              color: const Color(0xFFBA1A1A),
+              color: context.adapt(Color(0xFFBA1A1A)),
               height: 1.4,
               letterSpacing: 0,
             ),
@@ -2260,28 +2260,28 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
       hintStyle: AppTypography.style(
         AppTextRole.placeholder,
         fontSize: 13,
-        color: const Color(0xFF707971).withValues(alpha: 0.6),
+        color: context.adapt(Color(0xFF707971)).withValues(alpha: 0.6),
         height: 1.4,
         letterSpacing: 0,
       ),
       prefixIcon: prefixIcon != null
-          ? Icon(prefixIcon, size: 18, color: const Color(0xFF707971))
+          ? Icon(prefixIcon, size: 18, color: context.adapt(Color(0xFF707971)))
           : null,
       suffixIcon: suffixIcon,
       filled: true,
-      fillColor: const Color(0xFFF2F4F2),
+      fillColor: context.adapt(Color(0xFFF2F4F2)),
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
-        borderSide: kHairlineBorderSide,
+        borderSide: context.colors.hairline,
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
-        borderSide: kHairlineBorderSide,
+        borderSide: context.colors.hairline,
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: Color(0xFF0F4D2E), width: 1.5),
+        borderSide: BorderSide(color: context.adapt(Color(0xFF0F4D2E)), width: 1.5),
       ),
     );
   }
@@ -2298,13 +2298,13 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: isUploaded
-              ? const Color(0xFFB3F1C6).withValues(alpha: 0.2)
-              : const Color(0xFFF2F4F2),
+              ? context.adapt(Color(0xFFB3F1C6)).withValues(alpha: 0.2)
+              : context.adapt(Color(0xFFF2F4F2)),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: isUploaded
-                ? const Color(0xFF0F4D2E)
-                : const Color(0xFFC0C9C0),
+                ? context.adapt(Color(0xFF0F4D2E))
+                : context.adapt(Color(0xFFC0C9C0)),
             style: BorderStyle.solid,
           ),
         ),
@@ -2316,8 +2316,8 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
                   : Icons.cloud_upload_outlined,
               size: 22,
               color: isUploaded
-                  ? const Color(0xFF0F4D2E)
-                  : const Color(0xFF707971),
+                  ? context.adapt(Color(0xFF0F4D2E))
+                  : context.adapt(Color(0xFF707971)),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -2329,8 +2329,8 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
                   AppTextRole.label,
                   fontSize: 12.5,
                   color: isUploaded
-                      ? const Color(0xFF0F4D2E)
-                      : const Color(0xFF404942),
+                      ? context.adapt(Color(0xFF0F4D2E))
+                      : context.adapt(Color(0xFF404942)),
                   height: 1.4,
                   letterSpacing: 0,
                 ),
@@ -2341,7 +2341,7 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
               style: AppTypography.style(
                 AppTextRole.button,
                 fontSize: 11.5,
-                color: const Color(0xFF0F4D2E),
+                color: context.adapt(Color(0xFF0F4D2E)),
                 height: 1.4,
                 letterSpacing: 0,
               ),
@@ -2366,9 +2366,9 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
                 decoration: BoxDecoration(
                   color: active
                       ? (passwordStrength >= 3
-                            ? const Color(0xFF0F4D2E)
-                            : const Color(0xFFF99A00))
-                      : const Color(0xFFE8ECE8),
+                            ? context.adapt(Color(0xFF0F4D2E))
+                            : context.adapt(Color(0xFFF99A00)))
+                      : context.adapt(Color(0xFFE8ECE8)),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -2387,7 +2387,7 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
               style: AppTypography.style(
                 AppTextRole.label,
                 fontSize: 11,
-                color: const Color(0xFF707971),
+                color: context.adapt(Color(0xFF707971)),
                 height: 1.4,
                 letterSpacing: 0,
               ),
@@ -2398,10 +2398,10 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
                 AppTextRole.badge,
                 fontSize: 11,
                 color: passwordStrength >= 3
-                    ? const Color(0xFF0F4D2E)
+                    ? context.adapt(Color(0xFF0F4D2E))
                     : (passwordStrength >= 2
-                          ? const Color(0xFFF99A00)
-                          : const Color(0xFFBA1A1A)),
+                          ? context.adapt(Color(0xFFF99A00))
+                          : context.adapt(Color(0xFFBA1A1A))),
                 height: 1.4,
                 letterSpacing: 0,
               ),
@@ -2412,7 +2412,7 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           decoration: BoxDecoration(
-            color: const Color(0xFFF2F4F2),
+            color: context.adapt(Color(0xFFF2F4F2)),
             borderRadius: BorderRadius.circular(8),
           ),
           child: Column(
@@ -2450,7 +2450,7 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
           Icon(
             met ? Icons.check_circle_rounded : Icons.radio_button_unchecked,
             size: 13,
-            color: met ? const Color(0xFF0F4D2E) : const Color(0xFF707971),
+            color: met ? context.adapt(Color(0xFF0F4D2E)) : context.adapt(Color(0xFF707971)),
           ),
           const SizedBox(width: 6),
           Expanded(
@@ -2459,7 +2459,7 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
               style: AppTypography.style(
                 AppTextRole.bodyEmphasis,
                 fontSize: 11,
-                color: met ? const Color(0xFF1A1B1F) : const Color(0xFF707971),
+                color: met ? context.adapt(Color(0xFF1A1B1F)) : context.adapt(Color(0xFF707971)),
                 height: 1.4,
                 letterSpacing: 0,
               ),
@@ -2478,7 +2478,7 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFFF2F4F2),
+        color: context.adapt(Color(0xFFF2F4F2)),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -2492,7 +2492,7 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
                 style: AppTypography.style(
                   AppTextRole.sectionTitle,
                   fontSize: 13,
-                  color: const Color(0xFF1A1B1F),
+                  color: context.adapt(Color(0xFF1A1B1F)),
                   height: 1.4,
                   letterSpacing: 0,
                 ),
@@ -2504,7 +2504,7 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
                   style: AppTypography.style(
                     AppTextRole.button,
                     fontSize: 12,
-                    color: const Color(0xFF0F4D2E),
+                    color: context.adapt(Color(0xFF0F4D2E)),
                     height: 1.4,
                     letterSpacing: 0,
                   ),
@@ -2524,7 +2524,7 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
                     style: AppTypography.style(
                       AppTextRole.label,
                       fontSize: 11.5,
-                      color: const Color(0xFF707971),
+                      color: context.adapt(Color(0xFF707971)),
                       height: 1.4,
                       letterSpacing: 0,
                     ),
@@ -2537,7 +2537,7 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
                       style: AppTypography.style(
                         AppTextRole.bodyEmphasis,
                         fontSize: 12,
-                        color: const Color(0xFF1A1B1F),
+                        color: context.adapt(Color(0xFF1A1B1F)),
                         height: 1.4,
                         letterSpacing: 0,
                       ),
@@ -2562,7 +2562,7 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-      decoration: kSoftCardDecoration,
+      decoration: context.colors.cardDecoration,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -2570,12 +2570,12 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
             width: 64,
             height: 64,
             decoration: BoxDecoration(
-              color: const Color(0xFFB3F1C6).withValues(alpha: 0.35),
+              color: context.adapt(Color(0xFFB3F1C6)).withValues(alpha: 0.35),
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.mark_email_read_rounded,
-              color: Color(0xFF0F4D2E),
+              color: context.adapt(Color(0xFF0F4D2E)),
               size: 32,
             ),
           ),
@@ -2586,7 +2586,7 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
             style: AppTypography.style(
               AppTextRole.screenTitle,
               fontSize: 20,
-              color: const Color(0xFF1A1B1F),
+              color: context.adapt(Color(0xFF1A1B1F)),
               letterSpacing: -0.5,
               height: 1.4,
             ),
@@ -2598,7 +2598,7 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
             style: AppTypography.style(
               AppTextRole.body,
               fontSize: 14,
-              color: const Color(0xFF707971),
+              color: context.adapt(Color(0xFF707971)),
               height: 1.5,
               letterSpacing: 0,
             ),
@@ -2612,8 +2612,8 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
                 context.go('/provider/login?type=$_providerType');
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF0F4D2E),
-                foregroundColor: Colors.white,
+                backgroundColor: context.adapt(Color(0xFF0F4D2E)),
+                foregroundColor: context.adapt(Colors.white),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -2640,10 +2640,10 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
+            Icon(
               Icons.shield_outlined,
               size: 13,
-              color: Color(0xFF0F4D2E),
+              color: context.adapt(Color(0xFF0F4D2E)),
             ),
             const SizedBox(width: 5),
             Flexible(
@@ -2653,7 +2653,7 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
                 style: AppTypography.style(
                   AppTextRole.caption,
                   fontSize: 10,
-                  color: const Color(0xFF707971),
+                  color: context.adapt(Color(0xFF707971)),
                   height: 1.4,
                   letterSpacing: 0,
                 ),
@@ -2667,7 +2667,7 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
           style: AppTypography.style(
             AppTextRole.caption,
             fontSize: 10,
-            color: const Color(0xFF707971),
+            color: context.adapt(Color(0xFF707971)),
             height: 1.4,
             letterSpacing: 0,
           ),

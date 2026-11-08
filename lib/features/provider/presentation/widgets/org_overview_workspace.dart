@@ -1,3 +1,4 @@
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:scholaris/shared/theme/app_typography.dart';
 import 'package:flutter/material.dart';
 
@@ -44,6 +45,7 @@ class OrgOverviewWorkspace extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _sectionHeading(
+            context,
             'Scholarship programs',
             TextButton(
               onPressed: onScholarships,
@@ -65,7 +67,7 @@ class OrgOverviewWorkspace extends StatelessWidget {
                             AppTextRole.cardTitle,
                             fontSize: 17,
                             height: 1.2,
-                            color: kOrgTextPrimary,
+                            color: context.adapt(kOrgTextPrimary),
                             letterSpacing: -0.15,
                           ),
                         ),
@@ -75,7 +77,7 @@ class OrgOverviewWorkspace extends StatelessWidget {
                           style: AppTypography.style(
                             AppTextRole.body,
                             fontSize: 14,
-                            color: kOrgTextSecondary,
+                            color: context.adapt(kOrgTextSecondary),
                             height: 1.4,
                             letterSpacing: 0,
                           ),
@@ -98,7 +100,7 @@ class OrgOverviewWorkspace extends StatelessWidget {
                                   AppTextRole.cardTitle,
                                   fontSize: 16,
                                   height: 1.2,
-                                  color: kOrgTextPrimary,
+                                  color: context.adapt(kOrgTextPrimary),
                                   letterSpacing: -0.15,
                                 ),
                               ),
@@ -114,8 +116,8 @@ class OrgOverviewWorkspace extends StatelessWidget {
                                     ),
                                     decoration: BoxDecoration(
                                       color: s.isActive
-                                          ? kOrgBadgeApprovedBg
-                                          : const Color(0xFFF2F3F1),
+                                          ? context.adapt(kOrgBadgeApprovedBg)
+                                          : context.adapt(Color(0xFFF2F3F1)),
                                       borderRadius: BorderRadius.circular(8),
                                     ),
                                     child: Text(
@@ -123,8 +125,8 @@ class OrgOverviewWorkspace extends StatelessWidget {
                                       style: AppTypography.style(
                                         AppTextRole.badge,
                                         color: s.isActive
-                                            ? kOrgPrimary
-                                            : kOrgTextSecondary,
+                                            ? context.adapt(kOrgPrimary)
+                                            : context.adapt(kOrgTextSecondary),
                                         fontSize: 12,
                                         height: 1.3,
                                         letterSpacing: 0,
@@ -136,7 +138,7 @@ class OrgOverviewWorkspace extends StatelessWidget {
                                     style: AppTypography.style(
                                       AppTextRole.metric,
                                       fontSize: 13,
-                                      color: kOrgTextSecondary,
+                                      color: context.adapt(kOrgTextSecondary),
                                       height: 1.4,
                                       letterSpacing: 0,
                                     ),
@@ -157,7 +159,7 @@ class OrgOverviewWorkspace extends StatelessWidget {
       final secondary = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _sectionHeading('Upcoming deadlines'),
+          _sectionHeading(context, 'Upcoming deadlines'),
           const SizedBox(height: 24),
           if (deadlines.isEmpty)
             Text(
@@ -165,7 +167,7 @@ class OrgOverviewWorkspace extends StatelessWidget {
               style: AppTypography.style(
                 AppTextRole.caption,
                 fontSize: 14,
-                color: kOrgTextSecondary,
+                color: context.adapt(kOrgTextSecondary),
                 height: 1.4,
                 letterSpacing: 0,
               ),
@@ -180,22 +182,22 @@ class OrgOverviewWorkspace extends StatelessWidget {
                     width: 48,
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF6F6F6),
+                      color: context.adapt(Color(0xFFF6F6F6)),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Column(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.calendar_today_outlined,
                           size: 12,
-                          color: kOrgPrimary,
+                          color: context.adapt(kOrgPrimary),
                         ),
                         Text(
                           '${s.deadline.day}',
                           style: AppTypography.style(
                             AppTextRole.caption,
                             fontSize: 17,
-                            color: kOrgPrimary,
+                            color: context.adapt(kOrgPrimary),
                             height: 1.2,
                             letterSpacing: -0.15,
                           ),
@@ -214,7 +216,7 @@ class OrgOverviewWorkspace extends StatelessWidget {
                             AppTextRole.label,
                             fontSize: 13,
                             height: 1.3,
-                            color: kOrgTextSecondary,
+                            color: context.adapt(kOrgTextSecondary),
                             letterSpacing: 0,
                           ),
                         ),
@@ -225,7 +227,7 @@ class OrgOverviewWorkspace extends StatelessWidget {
                           style: AppTypography.style(
                             AppTextRole.caption,
                             fontSize: 12,
-                            color: kOrgTextSecondary,
+                            color: context.adapt(kOrgTextSecondary),
                             height: 1.4,
                             letterSpacing: 0,
                           ),
@@ -245,13 +247,14 @@ class OrgOverviewWorkspace extends StatelessWidget {
               AppTextRole.screenTitle,
               fontSize: 17,
               height: 1.2,
-              color: kOrgTextPrimary,
+              color: context.adapt(kOrgTextPrimary),
               letterSpacing: -0.15,
             ),
           ),
           const SizedBox(height: 12),
           if (onTeam != null)
             _workspaceAction(
+              context,
               Icons.group_outlined,
               'Manage reviewers',
               'Team roles and review assignments',
@@ -259,6 +262,7 @@ class OrgOverviewWorkspace extends StatelessWidget {
             ),
           if (onActivity != null)
             _workspaceAction(
+              context,
               Icons.history_rounded,
               'View activity',
               'Recorded organization actions',
@@ -291,7 +295,7 @@ class OrgOverviewWorkspace extends StatelessWidget {
                               AppTextRole.screenTitle,
                               fontSize: compact ? 20 : 24,
                               height: 1.2,
-                              color: kOrgTextPrimary,
+                              color: context.adapt(kOrgTextPrimary),
                               letterSpacing: ((compact ? 20 : 24) >= 20
                                   ? -.3
                                   : -.15),
@@ -305,7 +309,7 @@ class OrgOverviewWorkspace extends StatelessWidget {
                             style: AppTypography.style(
                               AppTextRole.subtitle,
                               fontSize: 15,
-                              color: kOrgTextSecondary,
+                              color: context.adapt(kOrgTextSecondary),
                               height: 1.4,
                               letterSpacing: 0,
                             ),
@@ -334,7 +338,7 @@ class OrgOverviewWorkspace extends StatelessWidget {
                         style: AppTypography.style(
                           AppTextRole.cardTitle,
                           fontSize: 17,
-                          color: kOrgPrimary,
+                          color: context.adapt(kOrgPrimary),
                           height: 1.2,
                           letterSpacing: -0.15,
                         ),
@@ -347,7 +351,7 @@ class OrgOverviewWorkspace extends StatelessWidget {
                         style: AppTypography.style(
                           AppTextRole.body,
                           fontSize: 14,
-                          color: kOrgTextSecondary,
+                          color: context.adapt(kOrgTextSecondary),
                           height: 1.4,
                           letterSpacing: 0,
                         ),
@@ -356,8 +360,8 @@ class OrgOverviewWorkspace extends StatelessWidget {
                       FilledButton.icon(
                         onPressed: onApplications,
                         style: FilledButton.styleFrom(
-                          backgroundColor: kOrgPrimary,
-                          foregroundColor: Colors.white,
+                          backgroundColor: context.adapt(kOrgPrimary),
+                          foregroundColor: context.adapt(Colors.white),
                           minimumSize: const Size(0, 44),
                         ),
                         icon: const Icon(Icons.arrow_forward_rounded, size: 18),
@@ -377,9 +381,10 @@ class OrgOverviewWorkspace extends StatelessWidget {
                     runSpacing: 16,
                     children: [
                       for (final metric in [
-                        _metric('Applications received', applicationCount),
-                        _metric('Decisions recorded', decidedCount),
+                        _metric(context, 'Applications received', applicationCount),
+                        _metric(context, 'Decisions recorded', decidedCount),
                         _metric(
+                          context,
                           'Active programs',
                           scholarships.where((s) => s.isActive).length,
                         ),
@@ -415,7 +420,7 @@ class OrgOverviewWorkspace extends StatelessWidget {
     },
   );
 
-  Widget _metric(String label, int count) => Column(
+  Widget _metric(BuildContext context, String label, int count) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Text(
@@ -423,7 +428,7 @@ class OrgOverviewWorkspace extends StatelessWidget {
         style: AppTypography.style(
           AppTextRole.label,
           fontSize: 13,
-          color: kOrgTextSecondary,
+          color: context.adapt(kOrgTextSecondary),
           height: 1.4,
           letterSpacing: 0,
         ),
@@ -436,13 +441,13 @@ class OrgOverviewWorkspace extends StatelessWidget {
           AppTextRole.metric,
           fontSize: 28,
           height: 1.2,
-          color: kOrgTextPrimary,
+          color: context.adapt(kOrgTextPrimary),
           letterSpacing: -0.3,
         ),
       ),
     ],
   );
-  Widget _sectionHeading(String title, [Widget? action]) => Wrap(
+  Widget _sectionHeading(BuildContext context, String title, [Widget? action]) => Wrap(
     crossAxisAlignment: WrapCrossAlignment.center,
     spacing: 16,
     runSpacing: 4,
@@ -453,7 +458,7 @@ class OrgOverviewWorkspace extends StatelessWidget {
           AppTextRole.sectionTitle,
           fontSize: 17,
           height: 1.2,
-          color: kOrgTextPrimary,
+          color: context.adapt(kOrgTextPrimary),
           letterSpacing: -0.15,
         ),
       ),
@@ -461,6 +466,7 @@ class OrgOverviewWorkspace extends StatelessWidget {
     ],
   );
   Widget _workspaceAction(
+    BuildContext context,
     IconData icon,
     String title,
     String description,
@@ -469,14 +475,14 @@ class OrgOverviewWorkspace extends StatelessWidget {
     padding: const EdgeInsets.only(bottom: 8),
     child: ListTile(
       contentPadding: EdgeInsets.zero,
-      leading: Icon(icon, color: kOrgTextSecondary, size: 20),
+      leading: Icon(icon, color: context.adapt(kOrgTextSecondary), size: 20),
       title: Text(
         title,
         style: AppTypography.style(
           AppTextRole.button,
           fontSize: 13,
           height: 1.3,
-          color: kOrgTextSecondary,
+          color: context.adapt(kOrgTextSecondary),
           letterSpacing: 0,
         ),
       ),
@@ -485,7 +491,7 @@ class OrgOverviewWorkspace extends StatelessWidget {
         style: AppTypography.style(
           AppTextRole.body,
           fontSize: 12,
-          color: kOrgTextSecondary,
+          color: context.adapt(kOrgTextSecondary),
           height: 1.4,
           letterSpacing: 0,
         ),

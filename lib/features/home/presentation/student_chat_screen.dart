@@ -44,13 +44,13 @@ class _StudentChatScreenState extends ConsumerState<StudentChatScreen> {
     final name = profile?.fullName.trim() ?? '';
     final first = name.isEmpty ? 'there' : name.split(RegExp(r'\s+')).first;
     return Scaffold(
-      backgroundColor: kStudentCanvas,
+      backgroundColor: context.colors.canvas,
       appBar: AppBar(
-        backgroundColor: kStudentCanvas,
+        backgroundColor: context.colors.canvas,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
           tooltip: 'Back',
-          icon: const Icon(Icons.arrow_back_rounded, color: kPrimary),
+          icon: Icon(Icons.arrow_back_rounded, color: context.colors.brand),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
@@ -58,7 +58,7 @@ class _StudentChatScreenState extends ConsumerState<StudentChatScreen> {
           style: AppTypography.style(
             AppTextRole.screenTitle,
             fontSize: 20,
-            color: kOnSurface,
+            color: context.colors.onSurface,
             height: 1.4,
             letterSpacing: 0,
           ),
@@ -67,7 +67,7 @@ class _StudentChatScreenState extends ConsumerState<StudentChatScreen> {
           if (!guide && user != null)
             IconButton(
               tooltip: 'Chat help',
-              icon: const Icon(Icons.help_outline_rounded, color: kPrimary),
+              icon: Icon(Icons.help_outline_rounded, color: context.colors.brand),
               onPressed: () {
                 FocusScope.of(context).unfocus();
                 setState(() => _replayUser = user);
@@ -131,7 +131,7 @@ class _StudentChatScreenState extends ConsumerState<StudentChatScreen> {
                                               style: AppTypography.style(
                                                 AppTextRole.cardTitle,
                                                 fontSize: 17,
-                                                color: kOnSurface,
+                                                color: context.colors.onSurface,
                                                 height: 1.4,
                                                 letterSpacing: 0,
                                               ),
@@ -146,7 +146,7 @@ class _StudentChatScreenState extends ConsumerState<StudentChatScreen> {
                                           AppTextRole.screenTitle,
                                           fontSize: 20,
                                           height: 1.2,
-                                          color: kOnSurface,
+                                          color: context.colors.onSurface,
                                           letterSpacing: 0,
                                         ),
                                       ),
@@ -157,7 +157,7 @@ class _StudentChatScreenState extends ConsumerState<StudentChatScreen> {
                                           AppTextRole.body,
                                           fontSize: 14,
                                           height: 1.5,
-                                          color: kTextSecondary,
+                                          color: context.colors.textSecondary,
                                           letterSpacing: 0,
                                         ),
                                       ),
@@ -215,10 +215,10 @@ class _StudentChatScreenState extends ConsumerState<StudentChatScreen> {
                                     const SizedBox(height: 12),
                                     DecoratedBox(
                                       decoration: BoxDecoration(
-                                        color: Colors.white,
+                                        color: context.adapt(Colors.white),
                                         borderRadius: BorderRadius.circular(24),
                                         border: Border.all(
-                                          color: kStudentDivider,
+                                          color: context.colors.divider,
                                         ),
                                       ),
                                       child: Padding(
@@ -241,10 +241,10 @@ class _StudentChatScreenState extends ConsumerState<StudentChatScreen> {
                                                   AppTextRole.input,
                                                   fontSize: 14,
                                                   height: 1.4,
-                                                  color: kOnSurface,
+                                                  color: context.colors.onSurface,
                                                   letterSpacing: 0,
                                                 ),
-                                                cursorColor: kPrimary,
+                                                cursorColor: context.colors.brand,
                                                 textCapitalization:
                                                     TextCapitalization
                                                         .sentences,
@@ -255,7 +255,7 @@ class _StudentChatScreenState extends ConsumerState<StudentChatScreen> {
                                                         AppTextRole.placeholder,
                                                         fontSize: 14,
                                                         height: 1.4,
-                                                        color: kTextSupporting,
+                                                        color: context.colors.textSupporting,
                                                         letterSpacing: 0,
                                                       ),
                                                   border: InputBorder.none,
@@ -271,10 +271,10 @@ class _StudentChatScreenState extends ConsumerState<StudentChatScreen> {
                                                 ),
                                               ),
                                             ),
-                                            const IconButton(
+                                            IconButton(
                                               tooltip: 'Send unavailable',
                                               onPressed: null,
-                                              disabledColor: kOutline,
+                                              disabledColor: context.adapt(kOutline),
                                               icon: Icon(
                                                 Icons.arrow_upward_rounded,
                                               ),
@@ -291,7 +291,7 @@ class _StudentChatScreenState extends ConsumerState<StudentChatScreen> {
                                         AppTextRole.caption,
                                         fontSize: 12,
                                         height: 1.4,
-                                        color: kTextSupporting,
+                                        color: context.colors.textSupporting,
                                         letterSpacing: 0,
                                       ),
                                     ),
@@ -313,20 +313,20 @@ class _StudentChatScreenState extends ConsumerState<StudentChatScreen> {
   Widget _tool(IconData icon, String label, VoidCallback onPressed) =>
       OutlinedButton.icon(
         onPressed: onPressed,
-        icon: Icon(icon, size: 18, color: kPrimary),
+        icon: Icon(icon, size: 18, color: context.colors.brand),
         label: Text(
           label,
           style: AppTypography.style(
             AppTextRole.button,
             fontSize: 13,
-            color: kOnSurface,
+            color: context.colors.onSurface,
             height: 1.4,
             letterSpacing: 0,
           ),
         ),
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(44, 44),
-          side: const BorderSide(color: kStudentDivider),
+          side: BorderSide(color: context.colors.divider),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         ),
       );

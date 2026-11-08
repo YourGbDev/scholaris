@@ -1,3 +1,4 @@
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -96,12 +97,12 @@ class _IndicatorState extends State<StudentSelectionIndicator>
               child: DecoratedBox(
                 key: const ValueKey('student-nav-moving-indicator'),
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
+                  gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [Color(0xFFF0F2F1), Color(0xFFE4E8E5)],
+                    colors: [context.adapt(Color(0xFFF0F2F1)), context.adapt(Color(0xFFE4E8E5))],
                   ),
-                  border: Border.all(color: const Color(0x18747775), width: .5),
+                  border: Border.all(color: context.adapt(Color(0x18747775)), width: .5),
                   borderRadius: BorderRadius.circular(999),
                 ),
               ),

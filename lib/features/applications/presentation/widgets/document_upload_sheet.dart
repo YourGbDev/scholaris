@@ -3,6 +3,7 @@
 // Document upload bottom sheet modal allowing students to attach verified files
 // (transcripts, indigency certificates, etc.) to an existing scholarship application.
 
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:scholaris/shared/theme/app_typography.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -23,7 +24,7 @@ Future<void> showDocumentUploadSheet(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    backgroundColor: Colors.white,
+    backgroundColor: context.adapt(Colors.white),
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
@@ -179,8 +180,8 @@ class _DocumentUploadSheetState extends ConsumerState<DocumentUploadSheet> {
     final scholarshipsAsync = ref.watch(scholarshipsProvider);
 
     return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: context.adapt(Colors.white),
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       padding: EdgeInsets.only(
@@ -202,12 +203,12 @@ class _DocumentUploadSheetState extends ConsumerState<DocumentUploadSheet> {
                   width: 38,
                   height: 38,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0058BC).withValues(alpha: 0.1),
+                    color: context.adapt(Color(0xFF0058BC)).withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.upload_file_rounded,
-                    color: Color(0xFF0058BC),
+                    color: context.adapt(Color(0xFF0058BC)),
                     size: 22,
                   ),
                 ),
@@ -221,7 +222,7 @@ class _DocumentUploadSheetState extends ConsumerState<DocumentUploadSheet> {
                         style: AppTypography.style(
                           AppTextRole.sectionTitle,
                           fontSize: 17,
-                          color: const Color(0xFF161C27),
+                          color: context.adapt(Color(0xFF161C27)),
                           height: 1.25,
                           letterSpacing: -0.15,
                         ),
@@ -231,7 +232,7 @@ class _DocumentUploadSheetState extends ConsumerState<DocumentUploadSheet> {
                         style: AppTypography.style(
                           AppTextRole.subtitle,
                           fontSize: 12,
-                          color: const Color(0xFF707971),
+                          color: context.adapt(Color(0xFF707971)),
                           height: 1.4,
                           letterSpacing: 0,
                         ),
@@ -250,7 +251,7 @@ class _DocumentUploadSheetState extends ConsumerState<DocumentUploadSheet> {
                 AppTextRole.sectionTitle,
                 fontSize: 11,
                 letterSpacing: 0.8,
-                color: const Color(0xFF707971),
+                color: context.adapt(Color(0xFF707971)),
                 height: 1.25,
               ),
             ),
@@ -259,14 +260,14 @@ class _DocumentUploadSheetState extends ConsumerState<DocumentUploadSheet> {
               loading: () => const LinearProgressIndicator(),
               error: (e, _) => Text(
                 'Could not load applications: $e',
-                style: const TextStyle(color: Colors.red, fontSize: 12),
+                style: TextStyle(color: context.adapt(Colors.red), fontSize: 12),
               ),
               data: (apps) {
                 if (apps.isEmpty) {
                   return Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF4F3F8),
+                      color: context.adapt(Color(0xFFF4F3F8)),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
@@ -274,7 +275,7 @@ class _DocumentUploadSheetState extends ConsumerState<DocumentUploadSheet> {
                       style: AppTypography.style(
                         AppTextRole.body,
                         fontSize: 12.5,
-                        color: const Color(0xFF404942),
+                        color: context.adapt(Color(0xFF404942)),
                         height: 1.4,
                         letterSpacing: 0,
                       ),
@@ -291,9 +292,9 @@ class _DocumentUploadSheetState extends ConsumerState<DocumentUploadSheet> {
                 return Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF9F9FF),
+                    color: context.adapt(Color(0xFFF9F9FF)),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFE2E8F3)),
+                    border: Border.all(color: context.adapt(Color(0xFFE2E8F3))),
                   ),
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<String>(
@@ -317,7 +318,7 @@ class _DocumentUploadSheetState extends ConsumerState<DocumentUploadSheet> {
                             style: AppTypography.style(
                               AppTextRole.input,
                               fontSize: 13.5,
-                              color: const Color(0xFF161C27),
+                              color: context.adapt(Color(0xFF161C27)),
                               height: 1.25,
                               letterSpacing: 0,
                             ),
@@ -344,7 +345,7 @@ class _DocumentUploadSheetState extends ConsumerState<DocumentUploadSheet> {
                 AppTextRole.sectionTitle,
                 fontSize: 11,
                 letterSpacing: 0.8,
-                color: const Color(0xFF707971),
+                color: context.adapt(Color(0xFF707971)),
                 height: 1.25,
               ),
             ),
@@ -363,29 +364,29 @@ class _DocumentUploadSheetState extends ConsumerState<DocumentUploadSheet> {
                           dt.icon,
                           size: 14,
                           color: isSelected
-                              ? Colors.white
-                              : const Color(0xFF404942),
+                              ? context.adapt(Colors.white)
+                              : context.adapt(Color(0xFF404942)),
                         ),
                         const SizedBox(width: 5),
                         Text(dt.label),
                       ],
                     ),
                     selected: isSelected,
-                    selectedColor: const Color(0xFF0F4D2E),
-                    backgroundColor: const Color(0xFFF4F3F8),
+                    selectedColor: context.adapt(Color(0xFF0F4D2E)),
+                    backgroundColor: context.adapt(Color(0xFFF4F3F8)),
                     labelStyle: AppTypography.style(
                       AppTextRole.label,
                       fontSize: 12,
                       color: isSelected
-                          ? Colors.white
-                          : const Color(0xFF404942),
+                          ? context.adapt(Colors.white)
+                          : context.adapt(Color(0xFF404942)),
                       height: 1.25,
                       letterSpacing: 0,
                     ),
                     side: BorderSide(
                       color: isSelected
-                          ? const Color(0xFF0F4D2E)
-                          : const Color(0xFFE2E8F3),
+                          ? context.adapt(Color(0xFF0F4D2E))
+                          : context.adapt(Color(0xFFE2E8F3)),
                     ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(20),
@@ -407,7 +408,7 @@ class _DocumentUploadSheetState extends ConsumerState<DocumentUploadSheet> {
                 AppTextRole.sectionTitle,
                 fontSize: 11,
                 letterSpacing: 0.8,
-                color: const Color(0xFF707971),
+                color: context.adapt(Color(0xFF707971)),
                 height: 1.25,
               ),
             ),
@@ -419,12 +420,12 @@ class _DocumentUploadSheetState extends ConsumerState<DocumentUploadSheet> {
                 child: Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF9F9FF),
+                    color: context.adapt(Color(0xFFF9F9FF)),
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
                       color: _pickedFile != null
-                          ? const Color(0xFF0F4D2E)
-                          : const Color(0xFFE2E8F3),
+                          ? context.adapt(Color(0xFF0F4D2E))
+                          : context.adapt(Color(0xFFE2E8F3)),
                       width: _pickedFile != null ? 1.5 : 1.0,
                     ),
                   ),
@@ -435,8 +436,8 @@ class _DocumentUploadSheetState extends ConsumerState<DocumentUploadSheet> {
                         height: 44,
                         decoration: BoxDecoration(
                           color: _pickedFile != null
-                              ? const Color(0xFFDCF3E5)
-                              : const Color(0xFFEEEDF3),
+                              ? context.adapt(Color(0xFFDCF3E5))
+                              : context.adapt(Color(0xFFEEEDF3)),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Icon(
@@ -444,8 +445,8 @@ class _DocumentUploadSheetState extends ConsumerState<DocumentUploadSheet> {
                               ? Icons.description_rounded
                               : Icons.folder_open_rounded,
                           color: _pickedFile != null
-                              ? const Color(0xFF0F4D2E)
-                              : const Color(0xFF707971),
+                              ? context.adapt(Color(0xFF0F4D2E))
+                              : context.adapt(Color(0xFF707971)),
                           size: 24,
                         ),
                       ),
@@ -462,7 +463,7 @@ class _DocumentUploadSheetState extends ConsumerState<DocumentUploadSheet> {
                               style: AppTypography.style(
                                 AppTextRole.bodyEmphasis,
                                 fontSize: 13.5,
-                                color: const Color(0xFF161C27),
+                                color: context.adapt(Color(0xFF161C27)),
                                 height: 1.25,
                                 letterSpacing: 0,
                               ),
@@ -475,7 +476,7 @@ class _DocumentUploadSheetState extends ConsumerState<DocumentUploadSheet> {
                               style: AppTypography.style(
                                 AppTextRole.caption,
                                 fontSize: 11.5,
-                                color: const Color(0xFF707971),
+                                color: context.adapt(Color(0xFF707971)),
                                 height: 1.4,
                                 letterSpacing: 0,
                               ),
@@ -489,8 +490,8 @@ class _DocumentUploadSheetState extends ConsumerState<DocumentUploadSheet> {
                             : Icons.arrow_forward_ios_rounded,
                         size: 16,
                         color: _pickedFile != null
-                            ? const Color(0xFF0F4D2E)
-                            : const Color(0xFF707971),
+                            ? context.adapt(Color(0xFF0F4D2E))
+                            : context.adapt(Color(0xFF707971)),
                       ),
                     ],
                   ),
@@ -505,7 +506,7 @@ class _DocumentUploadSheetState extends ConsumerState<DocumentUploadSheet> {
                 style: AppTypography.style(
                   AppTextRole.caption,
                   fontSize: 12,
-                  color: const Color(0xFFBA1A1A),
+                  color: context.adapt(Color(0xFFBA1A1A)),
                   height: 1.4,
                   letterSpacing: 0,
                 ),
@@ -517,8 +518,8 @@ class _DocumentUploadSheetState extends ConsumerState<DocumentUploadSheet> {
             PressableScale(
               child: ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF0F4D2E),
-                  foregroundColor: Colors.white,
+                  backgroundColor: context.adapt(Color(0xFF0F4D2E)),
+                  foregroundColor: context.adapt(Colors.white),
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
@@ -527,12 +528,12 @@ class _DocumentUploadSheetState extends ConsumerState<DocumentUploadSheet> {
                 ),
                 onPressed: _isUploading ? null : _submitUpload,
                 icon: _isUploading
-                    ? const SizedBox(
+                    ? SizedBox(
                         width: 18,
                         height: 18,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: Colors.white,
+                          color: context.adapt(Colors.white),
                         ),
                       )
                     : const Icon(Icons.cloud_upload_outlined, size: 20),

@@ -9,6 +9,7 @@ import 'package:scholaris/features/provider/presentation/workspace/ws_components
 import 'package:scholaris/features/provider/presentation/workspace/ws_format.dart';
 import 'package:scholaris/features/provider/presentation/workspace/ws_tokens.dart';
 import 'package:scholaris/features/provider/providers/provider_verification_provider.dart';
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 
 class AdminProvidersTab extends ConsumerStatefulWidget {
   const AdminProvidersTab({super.key, this.initialSelectedUserId});
@@ -132,7 +133,7 @@ class _AdminProvidersTabState extends ConsumerState<AdminProvidersTab> {
             });
             if (filtered.isEmpty) {
               return Container(
-                decoration: wsPanel(),
+                decoration: wsPanel(context: context),
                 child: const WsEmpty(
                   title: 'No submissions match these filters',
                   message: 'Try another status, provider type or search.',
@@ -178,7 +179,7 @@ class _AdminProvidersTabState extends ConsumerState<AdminProvidersTab> {
           );
         }
         return ColoredBox(
-          color: Colors.white,
+          color: context.adapt(Colors.white),
           child: Padding(
             padding: EdgeInsets.fromLTRB(gutter, WsSpace.pageTop, gutter, 24),
             child: Column(
@@ -203,7 +204,7 @@ class _AdminProvidersTabState extends ConsumerState<AdminProvidersTab> {
                         width: 460,
                         child: _selected == null
                             ? Container(
-                                decoration: wsPanel(),
+                                decoration: wsPanel(context: context),
                                 child: const Center(
                                   child: WsEmpty(
                                     icon: Icons.fact_check_outlined,
@@ -282,13 +283,13 @@ class _ProviderRow extends StatelessWidget {
             children: [
               Text(
                 v.displayName,
-                style: WsText.rowTitle(),
+                style: WsText.rowTitle(context.adapt(WsColors.n900)),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
               Text(
                 v.email ?? v.repEmail ?? 'Contact not provided',
-                style: WsText.small(),
+                style: WsText.small(context.adapt(WsColors.n500)),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -297,10 +298,10 @@ class _ProviderRow extends StatelessWidget {
         ),
       ],
     );
-    final type = Text(org ? 'Organization' : 'Individual', style: WsText.body());
+    final type = Text(org ? 'Organization' : 'Individual', style: WsText.body(context.adapt(WsColors.n700)));
     final submitted = Text(
       'Submitted ${_date(v.submittedAt)}',
-      style: WsText.tabular(WsText.small()),
+      style: WsText.tabular(WsText.small(context.adapt(WsColors.n500))),
     );
     final badge = WsBadge(_statusLabel(v.status), tone: _statusTone(v.status));
     return WsRow(
@@ -552,12 +553,12 @@ class _ProviderReviewPaneState extends ConsumerState<_ProviderReviewPane> {
                   children: [
                     Semantics(
                       header: true,
-                      child: Text(v.displayName, style: WsText.section()),
+                      child: Text(v.displayName, style: WsText.section(context.adapt(WsColors.n950))),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       '${org ? 'Organization' : 'Individual'} review · Submitted ${_date(v.submittedAt)}',
-                      style: WsText.small(),
+                      style: WsText.small(context.adapt(WsColors.n500)),
                     ),
                     const SizedBox(height: 8),
                     WsBadge(_statusLabel(v.status), tone: _statusTone(v.status)),
@@ -583,7 +584,7 @@ class _ProviderReviewPaneState extends ConsumerState<_ProviderReviewPane> {
           const WsSectionHeader(title: 'Submitted information'),
           Text(
             'These are provider declarations and uploads. Their presence does not establish authenticity or available funding.',
-            style: WsText.small(),
+            style: WsText.small(context.adapt(WsColors.n500)),
           ),
           const SizedBox(height: 12),
           WsList(
@@ -597,13 +598,13 @@ class _ProviderReviewPaneState extends ConsumerState<_ProviderReviewPane> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(label, style: WsText.small()),
+                      Text(label, style: WsText.small(context.adapt(WsColors.n500))),
                       const SizedBox(height: 2),
                       SelectableText(
                         value?.trim().isNotEmpty == true
                             ? value!
                             : 'Not provided',
-                        style: WsText.body(WsColors.n900),
+                        style: WsText.body(context.adapt(WsColors.n900)),
                       ),
                     ],
                   ),
@@ -614,7 +615,7 @@ class _ProviderReviewPaneState extends ConsumerState<_ProviderReviewPane> {
           const WsSectionHeader(title: 'Submitted documents'),
           Text(
             'Available files open through a temporary private link. Review their contents before deciding.',
-            style: WsText.small(),
+            style: WsText.small(context.adapt(WsColors.n500)),
           ),
           const SizedBox(height: 12),
           WsList(
@@ -631,9 +632,9 @@ class _ProviderReviewPaneState extends ConsumerState<_ProviderReviewPane> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(label, style: WsText.rowTitle()),
+                            Text(label, style: WsText.rowTitle(context.adapt(WsColors.n900))),
                             if (path == null || path.isEmpty)
-                              Text('Not provided', style: WsText.small()),
+                              Text('Not provided', style: WsText.small(context.adapt(WsColors.n500))),
                           ],
                         ),
                       ),
@@ -662,20 +663,20 @@ class _ProviderReviewPaneState extends ConsumerState<_ProviderReviewPane> {
             minLines: 3,
             maxLines: 6,
             maxLength: 1000,
-            style: WsText.body(WsColors.n900),
-            decoration: wsInputDecoration(hint: 'Review note (required)'),
+            style: WsText.body(context.adapt(WsColors.n900)),
+            decoration: wsInputDecoration(hint: 'Review note (required)', context: context),
           ),
           const SizedBox(height: 4),
           Text(
             'Required for every decision, 10–1000 characters. Explain the evidence reviewed; the note is sent to the provider.',
-            style: WsText.small(),
+            style: WsText.small(context.adapt(WsColors.n500)),
           ),
           if (_error != null)
             Padding(
               padding: const EdgeInsets.only(top: 12),
               child: Semantics(
                 liveRegion: true,
-                child: Text(_error!, style: WsText.body(WsColors.red700)),
+                child: Text(_error!, style: WsText.body(context.adapt(WsColors.red700))),
               ),
             ),
           if (actor == null || actor.isEmpty)
@@ -683,7 +684,7 @@ class _ProviderReviewPaneState extends ConsumerState<_ProviderReviewPane> {
               padding: const EdgeInsets.only(top: 12),
               child: Text(
                 'Sign in again before making a decision.',
-                style: WsText.body(WsColors.red700),
+                style: WsText.body(context.adapt(WsColors.red700)),
               ),
             ),
           if (!v.isPending)
@@ -691,7 +692,7 @@ class _ProviderReviewPaneState extends ConsumerState<_ProviderReviewPane> {
               padding: const EdgeInsets.only(top: 12),
               child: Text(
                 'This submission has already been reviewed. Decisions are available only for pending submissions.',
-                style: WsText.small(),
+                style: WsText.small(context.adapt(WsColors.n500)),
               ),
             ),
           const SizedBox(height: 16),
@@ -728,12 +729,12 @@ class _ProviderReviewPaneState extends ConsumerState<_ProviderReviewPane> {
         child: widget.embedded
             ? Container(
                 key: const ValueKey('provider-review-pane'),
-                decoration: wsPanel(),
+                decoration: wsPanel(context: context),
                 clipBehavior: Clip.antiAlias,
                 child: content,
               )
             : Dialog.fullscreen(
-                backgroundColor: Colors.white,
+                backgroundColor: context.adapt(Colors.white),
                 child: SafeArea(child: content),
               ),
       ),

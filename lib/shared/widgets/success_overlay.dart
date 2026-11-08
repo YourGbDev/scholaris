@@ -4,6 +4,7 @@
 // Pure Flutter vector checkmark with concentric halo styling and auto-dismiss.
 // Completely removes Lottie animations per Stitch V2 guidelines.
 
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:scholaris/shared/theme/app_typography.dart';
 
 import 'dart:async';
@@ -126,7 +127,7 @@ class _SuccessPageState extends State<_SuccessPage>
       margin: const EdgeInsets.symmetric(horizontal: 24),
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.adapt(Colors.white),
         borderRadius: BorderRadius.circular(20),
         boxShadow: const [
           BoxShadow(
@@ -147,7 +148,7 @@ class _SuccessPageState extends State<_SuccessPage>
             style: AppTypography.style(
               AppTextRole.sectionTitle,
               fontSize: 17,
-              color: const Color(0xFF161C27),
+              color: context.adapt(Color(0xFF161C27)),
               height: 1.25,
               letterSpacing: -0.15,
             ),
@@ -160,7 +161,7 @@ class _SuccessPageState extends State<_SuccessPage>
               style: AppTypography.style(
                 AppTextRole.subtitle,
                 fontSize: 12.5,
-                color: const Color(0xFF404942),
+                color: context.adapt(Color(0xFF404942)),
                 height: 1.35,
                 letterSpacing: 0,
               ),
@@ -173,7 +174,7 @@ class _SuccessPageState extends State<_SuccessPage>
     return PopScope(
       canPop: false,
       child: Scaffold(
-        backgroundColor: Colors.black26,
+        backgroundColor: context.adapt(Colors.black26),
         body: Center(
           child: widget.reduceMotion
               ? cardWidget

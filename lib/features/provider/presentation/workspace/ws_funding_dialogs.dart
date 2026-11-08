@@ -1,6 +1,7 @@
 // Funding dialogs: authorize award and release, ledger detail, compliance
 // policy. All share WsDialog; the authorize write sequence is unchanged.
 
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -25,13 +26,13 @@ class _DetailRow extends StatelessWidget {
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(width: 140, child: Text(label, style: WsText.small())),
+        SizedBox(width: 140, child: Text(label, style: WsText.small(context.adapt(WsColors.n500)))),
         const SizedBox(width: 12),
         Expanded(
           child: Text(
             value,
             textAlign: TextAlign.right,
-            style: WsText.tabular(WsText.body(WsColors.n900)),
+            style: WsText.tabular(WsText.body(context.adapt(WsColors.n900))),
           ),
         ),
       ],
@@ -48,7 +49,7 @@ class _DetailList extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     children: [
       for (var i = 0; i < rows.length; i++) ...[
-        if (i > 0) const Divider(height: 1, color: WsColors.n100),
+        if (i > 0) Divider(height: 1, color: context.adapt(WsColors.n100)),
         _DetailRow(rows[i].$1, rows[i].$2),
       ],
     ],
@@ -70,18 +71,18 @@ void showFundingPolicyDialog(BuildContext context) {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text('1. Direct matriculation settlement', style: WsText.rowTitle()),
+          Text('1. Direct matriculation settlement', style: WsText.rowTitle(context.adapt(WsColors.n900))),
           const SizedBox(height: 4),
           Text(
             'Tuition disbursements (Tranche 1) are remitted directly to accredited Philippine higher education institutions via institutional bank transfer against official registrar billing assessment forms.',
-            style: WsText.body(WsColors.n600),
+            style: WsText.body(context.adapt(WsColors.n600)),
           ),
           const SizedBox(height: 16),
-          Text('2. Living allowance & device stipends', style: WsText.rowTitle()),
+          Text('2. Living allowance & device stipends', style: WsText.rowTitle(context.adapt(WsColors.n900))),
           const SizedBox(height: 4),
           Text(
             'Subsequent student tranches are disbursed directly to confirmed scholar bank accounts upon certified midterm enrollment verification and minimum passing grade maintenance (GWA ≥ 2.0).',
-            style: WsText.body(WsColors.n600),
+            style: WsText.body(context.adapt(WsColors.n600)),
           ),
         ],
       ),
@@ -287,19 +288,19 @@ class _AuthorizeDialogState extends ConsumerState<_AuthorizeDialog> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: WsColors.n50,
+              color: context.adapt(WsColors.n50),
               borderRadius: BorderRadius.circular(WsRadius.control),
-              border: Border.all(color: WsColors.n200),
+              border: Border.all(color: context.adapt(WsColors.n200)),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(Icons.info_outline_rounded, size: 16, color: WsColors.n500),
+                Icon(Icons.info_outline_rounded, size: 16, color: context.adapt(WsColors.n500)),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     'Confirming this transaction will mark the grant as officially Awarded, release Tranche 1 to the scholar, and notify the student immediately.',
-                    style: WsText.small(WsColors.n600),
+                    style: WsText.small(context.adapt(WsColors.n600)),
                   ),
                 ),
               ],

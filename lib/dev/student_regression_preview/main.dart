@@ -26,6 +26,7 @@ import 'package:scholaris/features/scholarships/repositories/scholarship_reposit
 import 'package:scholaris/features/scholarships/screens/saved_screen.dart';
 import 'package:scholaris/main.dart' show ScholarisSmoothScrollBehavior;
 import 'package:scholaris/shared/theme/app_theme.dart';
+import 'package:scholaris/shared/theme/appearance_provider.dart';
 
 import '../provider_preview/fake_application_data_source.dart';
 import '../provider_preview/fake_profile_data_source.dart';
@@ -133,6 +134,8 @@ Future<void> main() async {
             ScholarshipRepository(dataSource: FakeScholarshipDataSource(rows)),
       ),
       studentNotificationsProvider.overrideWith((ref) async => []),
+      if (params['appearance'] != null)
+        darkModeAvailableProvider.overrideWithValue(true),
       if (state == 'loading') ...[
         scholarshipsProvider.overrideWith(
           (ref) => Completer<List<Scholarship>>().future,
@@ -180,13 +183,29 @@ Future<void> main() async {
       ),
     ],
   );
+  // `?appearance=light|dark|system` previews the dark-mode rollout (and shows
+  // the Settings control) without the production build flag.
+  final appearance = params['appearance'];
+  if (appearance != null) {
+    scope
+        .read(appearanceModeProvider.notifier)
+        .select(
+          ThemeMode.values.firstWhere(
+            (m) => m.name == appearance,
+            orElse: () => ThemeMode.system,
+          ),
+        );
+  }
   runApp(
     UncontrolledProviderScope(
       container: scope,
-      child: MaterialApp.router(
+      child: Consumer(
+        builder: (context, ref, _) => MaterialApp.router(
         title: 'Scholaris • local fictional student preview',
         debugShowCheckedModeBanner: false,
         theme: scholarisTheme(),
+        darkTheme: scholarisDarkTheme(),
+        themeMode: ref.watch(effectiveThemeModeProvider),
         scrollBehavior: const ScholarisSmoothScrollBehavior(),
         routerConfig: router,
         builder: (context, child) {
@@ -212,6 +231,7 @@ Future<void> main() async {
             ),
           );
         },
+        ),
       ),
     ),
   );

@@ -34,7 +34,7 @@ Future<void> showDiscoveryFilterSheet(BuildContext context) {
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    backgroundColor: Colors.white,
+    backgroundColor: context.adapt(Colors.white),
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
@@ -57,7 +57,7 @@ class _DiscoveryFilterSheetState extends ConsumerState<DiscoveryFilterSheet> {
     final notifier = ref.read(discoveryFilterProvider.notifier);
 
     return Material(
-      color: Colors.white,
+      color: context.adapt(Colors.white),
       borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       child: SizedBox(
         height: MediaQuery.of(context).size.height * 0.85,
@@ -72,7 +72,7 @@ class _DiscoveryFilterSheetState extends ConsumerState<DiscoveryFilterSheet> {
                     style: AppTypography.style(
                       AppTextRole.sectionTitle,
                       fontSize: 17,
-                      color: const Color(0xFF161C27),
+                      color: context.adapt(Color(0xFF161C27)),
                       height: 1.25,
                       letterSpacing: -0.15,
                     ),
@@ -85,7 +85,7 @@ class _DiscoveryFilterSheetState extends ConsumerState<DiscoveryFilterSheet> {
                         notifier.reset();
                       },
                       style: TextButton.styleFrom(
-                        foregroundColor: const Color(0xFF0F4D2E),
+                        foregroundColor: context.adapt(Color(0xFF0F4D2E)),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 12,
                           vertical: 6,
@@ -96,7 +96,7 @@ class _DiscoveryFilterSheetState extends ConsumerState<DiscoveryFilterSheet> {
                         style: AppTypography.style(
                           AppTextRole.button,
                           fontSize: 13,
-                          color: const Color(0xFF0F4D2E),
+                          color: context.adapt(Color(0xFF0F4D2E)),
                           height: 1.25,
                           letterSpacing: 0,
                         ),
@@ -110,17 +110,17 @@ class _DiscoveryFilterSheetState extends ConsumerState<DiscoveryFilterSheet> {
                       minHeight: 44,
                     ),
                     padding: const EdgeInsets.all(10),
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.close_rounded,
                       size: 20,
-                      color: Color(0xFF404942),
+                      color: context.adapt(Color(0xFF404942)),
                     ),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                 ],
               ),
             ),
-            const Divider(height: 1, color: Color(0xFFE2E8E5)),
+            Divider(height: 1, color: context.adapt(Color(0xFFE2E8E5))),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
@@ -133,20 +133,20 @@ class _DiscoveryFilterSheetState extends ConsumerState<DiscoveryFilterSheet> {
                         states,
                       ) {
                         if (states.contains(WidgetState.selected)) {
-                          return const Color(0xFF0F4D2E);
+                          return context.adapt(Color(0xFF0F4D2E));
                         }
-                        return Colors.white;
+                        return context.adapt(Colors.white);
                       }),
                       foregroundColor: WidgetStateProperty.resolveWith((
                         states,
                       ) {
                         if (states.contains(WidgetState.selected)) {
-                          return Colors.white;
+                          return context.adapt(Colors.white);
                         }
-                        return const Color(0xFF161C27);
+                        return context.adapt(Color(0xFF161C27));
                       }),
-                      side: const WidgetStatePropertyAll(
-                        BorderSide(color: Color(0xFFE2E8E5)),
+                      side: WidgetStatePropertyAll(
+                        BorderSide(color: context.adapt(Color(0xFFE2E8E5))),
                       ),
                     ),
                     segments: [
@@ -198,19 +198,19 @@ class _DiscoveryFilterSheetState extends ConsumerState<DiscoveryFilterSheet> {
                               AppTextRole.label,
                               fontSize: 12.5,
                               color: selected
-                                  ? Colors.white
-                                  : const Color(0xFF161C27),
+                                  ? context.adapt(Colors.white)
+                                  : context.adapt(Color(0xFF161C27)),
                               height: 1.25,
                               letterSpacing: 0,
                             ),
                           ),
                           selected: selected,
-                          selectedColor: const Color(0xFF0F4D2E),
-                          backgroundColor: kStudentSurfaceSubtle,
+                          selectedColor: context.adapt(Color(0xFF0F4D2E)),
+                          backgroundColor: context.colors.surfaceSubtle,
                           side: BorderSide(
                             color: selected
-                                ? const Color(0xFF0F4D2E)
-                                : kStudentDivider,
+                                ? context.adapt(Color(0xFF0F4D2E))
+                                : context.colors.divider,
                           ),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(20),
@@ -234,7 +234,7 @@ class _DiscoveryFilterSheetState extends ConsumerState<DiscoveryFilterSheet> {
                       style: AppTypography.style(
                         AppTextRole.label,
                         fontSize: 13,
-                        color: const Color(0xFF161C27),
+                        color: context.adapt(Color(0xFF161C27)),
                         height: 1.25,
                         letterSpacing: 0,
                       ),
@@ -244,14 +244,14 @@ class _DiscoveryFilterSheetState extends ConsumerState<DiscoveryFilterSheet> {
                       style: AppTypography.style(
                         AppTextRole.caption,
                         fontSize: 12,
-                        color: const Color(0xFF404942),
+                        color: context.adapt(Color(0xFF404942)),
                         height: 1.4,
                         letterSpacing: 0,
                       ),
                     ),
                     value: state.closingSoonOnly,
-                    activeThumbColor: const Color(0xFF0F4D2E),
-                    activeTrackColor: const Color(0xFFB3F1C6),
+                    activeThumbColor: context.adapt(Color(0xFF0F4D2E)),
+                    activeTrackColor: context.adapt(Color(0xFFB3F1C6)),
                     onChanged: (value) {
                       HapticFeedback.selectionClick();
                       notifier.setClosingSoonOnly(value);
@@ -273,19 +273,19 @@ class _DiscoveryFilterSheetState extends ConsumerState<DiscoveryFilterSheet> {
                               AppTextRole.label,
                               fontSize: 12,
                               color: isSelected
-                                  ? Colors.white
-                                  : const Color(0xFF161C27),
+                                  ? context.adapt(Colors.white)
+                                  : context.adapt(Color(0xFF161C27)),
                               height: 1.25,
                               letterSpacing: 0,
                             ),
                           ),
                           selected: isSelected,
-                          selectedColor: const Color(0xFF0F4D2E),
-                          backgroundColor: kStudentSurfaceSubtle,
+                          selectedColor: context.adapt(Color(0xFF0F4D2E)),
+                          backgroundColor: context.colors.surfaceSubtle,
                           side: BorderSide(
                             color: isSelected
-                                ? const Color(0xFF0F4D2E)
-                                : kStudentDivider,
+                                ? context.adapt(Color(0xFF0F4D2E))
+                                : context.colors.divider,
                           ),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(20),
@@ -322,7 +322,7 @@ class _DiscoveryFilterSheetState extends ConsumerState<DiscoveryFilterSheet> {
                       backgroundColor: const Color(
                         0xFF0F4D2E,
                       ), // primary-container
-                      foregroundColor: Colors.white,
+                      foregroundColor: context.adapt(Colors.white),
                       elevation: 0,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -333,7 +333,7 @@ class _DiscoveryFilterSheetState extends ConsumerState<DiscoveryFilterSheet> {
                       style: AppTypography.style(
                         AppTextRole.button,
                         fontSize: 14.5,
-                        color: Colors.white,
+                        color: context.adapt(Colors.white),
                         height: 1.25,
                         letterSpacing: 0,
                       ),
@@ -355,7 +355,7 @@ class _DiscoveryFilterSheetState extends ConsumerState<DiscoveryFilterSheet> {
         height: 13,
         margin: const EdgeInsets.only(right: 7),
         decoration: BoxDecoration(
-          color: const Color(0xFF0F4D2E),
+          color: context.adapt(Color(0xFF0F4D2E)),
           borderRadius: BorderRadius.circular(2),
         ),
       ),
@@ -364,7 +364,7 @@ class _DiscoveryFilterSheetState extends ConsumerState<DiscoveryFilterSheet> {
         style: AppTypography.style(
           AppTextRole.sectionTitle,
           fontSize: 13,
-          color: const Color(0xFF161C27),
+          color: context.adapt(Color(0xFF161C27)),
           height: 1.25,
           letterSpacing: 0,
         ),

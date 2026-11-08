@@ -1,3 +1,4 @@
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -22,9 +23,9 @@ class _SupportPaymentCorrectionState
     extends ConsumerState<SupportPaymentCorrection> {
   bool _busy = false;
 
-  static const _errorBorder = OutlineInputBorder(
+  OutlineInputBorder _errorBorder(BuildContext context) => OutlineInputBorder(
     borderRadius: BorderRadius.all(Radius.circular(WsRadius.control)),
-    borderSide: BorderSide(color: WsColors.red600),
+    borderSide: BorderSide(color: context.adapt(WsColors.red600)),
   );
 
   Future<void> _correct({bool request = false}) async {
@@ -58,24 +59,24 @@ class _SupportPaymentCorrectionState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Reason for correction', style: WsText.label(WsColors.n700)),
+              Text('Reason for correction', style: WsText.label(context.adapt(WsColors.n700))),
               const SizedBox(height: 6),
               TextFormField(
                 onChanged: (v) => reason = v,
                 minLines: 2,
                 maxLines: 4,
                 maxLength: 500,
-                style: WsText.body(WsColors.n900),
-                decoration: wsInputDecoration().copyWith(
+                style: WsText.body(context.adapt(WsColors.n900)),
+                decoration: wsInputDecoration(context: context).copyWith(
                   helperText: request
                       ? 'Shared with platform admins. Do not include credentials.'
                       : 'Visible to the student. Do not include private credentials.',
                   helperMaxLines: 2,
-                  helperStyle: WsText.small(),
+                  helperStyle: WsText.small(context.adapt(WsColors.n500)),
                   errorMaxLines: 2,
-                  errorStyle: WsText.small(WsColors.red700),
-                  errorBorder: _errorBorder,
-                  focusedErrorBorder: _errorBorder,
+                  errorStyle: WsText.small(context.adapt(WsColors.red700)),
+                  errorBorder: _errorBorder(context),
+                  focusedErrorBorder: _errorBorder(context),
                 ),
                 validator: (v) => (v?.trim().length ?? 0) < (request ? 10 : 5)
                     ? (request
@@ -132,7 +133,7 @@ class _SupportPaymentCorrectionState
         padding: const EdgeInsets.only(top: 6),
         child: Text(
           'Entered in error: ${widget.payment['void_reason']}\nKept in history; excluded from sent totals.',
-          style: WsText.small(WsColors.red700),
+          style: WsText.small(context.adapt(WsColors.red700)),
         ),
       );
     }
@@ -143,7 +144,7 @@ class _SupportPaymentCorrectionState
           const SizedBox(height: 6),
           Text(
             'Student-confirmed record. Corrections require platform review.',
-            style: WsText.small(),
+            style: WsText.small(context.adapt(WsColors.n500)),
           ),
           const SizedBox(height: 8),
           WsButton(

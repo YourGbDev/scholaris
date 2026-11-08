@@ -4,6 +4,7 @@
 // Apple Design DNA pass: 256px light sidebar (#F5F5F7), active green fill (#0F4D2E)
 // with pure white text, profile footer block, clean top bar, and real Scholaris branding.
 
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:scholaris/shared/theme/app_typography.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -117,13 +118,13 @@ class _OrgProviderShellState extends ConsumerState<OrgProviderShell> {
   Widget _buildWorkspace(BuildContext context) {
     final membership = ref.watch(organizationMembershipProvider);
     if (membership.isLoading) {
-      return const Scaffold(
-        backgroundColor: Colors.white,
+      return Scaffold(
+        backgroundColor: context.adapt(Colors.white),
         body: Center(
           child: SizedBox(
             width: 20,
             height: 20,
-            child: CircularProgressIndicator(strokeWidth: 2, color: WsColors.n400),
+            child: CircularProgressIndicator(strokeWidth: 2, color: context.adapt(WsColors.n400)),
           ),
         ),
       );
@@ -131,7 +132,7 @@ class _OrgProviderShellState extends ConsumerState<OrgProviderShell> {
     final identity = ref.watch(providerSubRoleProvider);
     if (identity.role == ProviderSubRole.unavailable) {
       return Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: context.adapt(Colors.white),
         body: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 420),
@@ -295,7 +296,7 @@ class _OrgProviderShellState extends ConsumerState<OrgProviderShell> {
               WsProgramLink(
                 id: s.id,
                 label: s.title,
-                color: WsColors.programDots[i % WsColors.programDots.length],
+                color: context.adapt(WsColors.programDots[i % WsColors.programDots.length]),
                 trailing: '${apps.where((a) => a.scholarshipId == s.id).length}',
               ),
           ];
@@ -624,7 +625,7 @@ class _OrgCommandPaletteDialogState
             width: 580,
             constraints: const BoxConstraints(maxHeight: 520),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: context.adapt(Colors.white),
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: kOrgHairline),
               boxShadow: const [
@@ -649,10 +650,10 @@ class _OrgCommandPaletteDialogState
                   ),
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.search_rounded,
                         size: 20,
-                        color: kOrgPrimary,
+                        color: context.adapt(kOrgPrimary),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -674,7 +675,7 @@ class _OrgCommandPaletteDialogState
                             AppTextRole.input,
                             fontSize: 14,
                             height: 1.4,
-                            color: kOrgTextPrimary,
+                            color: context.adapt(kOrgTextPrimary),
                             letterSpacing: 0,
                           ),
                           decoration: InputDecoration(
@@ -683,7 +684,7 @@ class _OrgCommandPaletteDialogState
                             hintStyle: AppTypography.style(
                               AppTextRole.placeholder,
                               fontSize: 14,
-                              color: kOrgTextMuted,
+                              color: context.adapt(kOrgTextMuted),
                               height: 1.4,
                               letterSpacing: 0,
                             ),
@@ -695,10 +696,10 @@ class _OrgCommandPaletteDialogState
                       ),
                       if (_query.isNotEmpty)
                         IconButton(
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.clear_rounded,
                             size: 16,
-                            color: kOrgTextSecondary,
+                            color: context.adapt(kOrgTextSecondary),
                           ),
                           onPressed: () {
                             _searchController.clear();
@@ -714,7 +715,7 @@ class _OrgCommandPaletteDialogState
                           vertical: 3,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF6F6F6),
+                          color: context.adapt(Color(0xFFF6F6F6)),
                           borderRadius: BorderRadius.circular(6),
                           border: Border.all(color: kOrgHairline),
                         ),
@@ -723,7 +724,7 @@ class _OrgCommandPaletteDialogState
                           style: AppTypography.style(
                             AppTextRole.caption,
                             fontSize: 10,
-                            color: kOrgTextSecondary,
+                            color: context.adapt(kOrgTextSecondary),
                             height: 1.3,
                             letterSpacing: 0,
                           ),
@@ -787,10 +788,10 @@ class _OrgCommandPaletteDialogState
                             child: Center(
                               child: Column(
                                 children: [
-                                  const Icon(
+                                  Icon(
                                     Icons.search_off_rounded,
                                     size: 36,
-                                    color: kOrgTextSecondary,
+                                    color: context.adapt(kOrgTextSecondary),
                                   ),
                                   const SizedBox(height: 8),
                                   Text(
@@ -798,7 +799,7 @@ class _OrgCommandPaletteDialogState
                                     style: AppTypography.style(
                                       AppTextRole.cardTitle,
                                       fontSize: 14,
-                                      color: kOrgTextPrimary,
+                                      color: context.adapt(kOrgTextPrimary),
                                       height: 1.2,
                                       letterSpacing: -0.15,
                                     ),
@@ -809,7 +810,7 @@ class _OrgCommandPaletteDialogState
                                     style: AppTypography.style(
                                       AppTextRole.body,
                                       fontSize: 12,
-                                      color: kOrgTextSecondary,
+                                      color: context.adapt(kOrgTextSecondary),
                                       height: 1.4,
                                       letterSpacing: 0,
                                     ),
@@ -831,8 +832,8 @@ class _OrgCommandPaletteDialogState
                     horizontal: 16,
                     vertical: 10,
                   ),
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFF8F8F8),
+                  decoration: BoxDecoration(
+                    color: context.adapt(Color(0xFFF8F8F8)),
                     borderRadius: BorderRadius.vertical(
                       bottom: Radius.circular(16),
                     ),
@@ -849,7 +850,7 @@ class _OrgCommandPaletteDialogState
                           vertical: 1.5,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFE8E8E8),
+                          color: context.adapt(Color(0xFFE8E8E8)),
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
@@ -857,7 +858,7 @@ class _OrgCommandPaletteDialogState
                           style: AppTypography.style(
                             AppTextRole.caption,
                             fontSize: 10,
-                            color: kOrgTextPrimary,
+                            color: context.adapt(kOrgTextPrimary),
                             height: 1.3,
                             letterSpacing: 0,
                           ),
@@ -869,7 +870,7 @@ class _OrgCommandPaletteDialogState
                         style: AppTypography.style(
                           AppTextRole.caption,
                           fontSize: 11,
-                          color: kOrgTextSecondary,
+                          color: context.adapt(kOrgTextSecondary),
                           height: 1.3,
                           letterSpacing: 0,
                         ),
@@ -881,7 +882,7 @@ class _OrgCommandPaletteDialogState
                           vertical: 1.5,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFE8E8E8),
+                          color: context.adapt(Color(0xFFE8E8E8)),
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
@@ -889,7 +890,7 @@ class _OrgCommandPaletteDialogState
                           style: AppTypography.style(
                             AppTextRole.caption,
                             fontSize: 10,
-                            color: kOrgTextPrimary,
+                            color: context.adapt(kOrgTextPrimary),
                             height: 1.3,
                             letterSpacing: 0,
                           ),
@@ -901,7 +902,7 @@ class _OrgCommandPaletteDialogState
                         style: AppTypography.style(
                           AppTextRole.caption,
                           fontSize: 11,
-                          color: kOrgTextSecondary,
+                          color: context.adapt(kOrgTextSecondary),
                           height: 1.3,
                           letterSpacing: 0,
                         ),
@@ -913,7 +914,7 @@ class _OrgCommandPaletteDialogState
                           vertical: 1.5,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFE8E8E8),
+                          color: context.adapt(Color(0xFFE8E8E8)),
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
@@ -921,7 +922,7 @@ class _OrgCommandPaletteDialogState
                           style: AppTypography.style(
                             AppTextRole.caption,
                             fontSize: 10,
-                            color: kOrgTextSecondary,
+                            color: context.adapt(kOrgTextSecondary),
                             height: 1.3,
                             letterSpacing: 0,
                           ),
@@ -933,7 +934,7 @@ class _OrgCommandPaletteDialogState
                         style: AppTypography.style(
                           AppTextRole.caption,
                           fontSize: 11,
-                          color: kOrgTextSecondary,
+                          color: context.adapt(kOrgTextSecondary),
                           height: 1.3,
                           letterSpacing: 0,
                         ),
@@ -957,7 +958,7 @@ class _OrgCommandPaletteDialogState
         style: AppTypography.style(
           AppTextRole.cardTitle,
           fontSize: 10.5,
-          color: kOrgTextMuted,
+          color: context.adapt(kOrgTextMuted),
           letterSpacing: 0.6,
           height: 1.3,
         ),
@@ -980,7 +981,7 @@ class _OrgCommandPaletteDialogState
         margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
         decoration: BoxDecoration(
           color: isSelected
-              ? kOrgPrimary.withValues(alpha: 0.08)
+              ? context.adapt(kOrgPrimary).withValues(alpha: 0.08)
               : Colors.transparent,
           borderRadius: BorderRadius.circular(8),
         ),
@@ -997,14 +998,14 @@ class _OrgCommandPaletteDialogState
                   height: 32,
                   decoration: BoxDecoration(
                     color: isSelected
-                        ? kOrgPrimary.withValues(alpha: 0.15)
-                        : const Color(0xFFF6F6F6),
+                        ? context.adapt(kOrgPrimary).withValues(alpha: 0.15)
+                        : context.adapt(Color(0xFFF6F6F6)),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Icon(
                     icon,
                     size: 16,
-                    color: isSelected ? kOrgPrimary : kOrgTextSecondary,
+                    color: isSelected ? context.adapt(kOrgPrimary) : context.adapt(kOrgTextSecondary),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -1017,7 +1018,7 @@ class _OrgCommandPaletteDialogState
                         style: AppTypography.style(
                           AppTextRole.navigation,
                           fontSize: 13,
-                          color: isSelected ? kOrgPrimary : kOrgTextPrimary,
+                          color: isSelected ? context.adapt(kOrgPrimary) : context.adapt(kOrgTextPrimary),
                           height: 1.2,
                           letterSpacing: -0.15,
                         ),
@@ -1029,7 +1030,7 @@ class _OrgCommandPaletteDialogState
                         style: AppTypography.style(
                           AppTextRole.caption,
                           fontSize: 11.5,
-                          color: kOrgTextSecondary,
+                          color: context.adapt(kOrgTextSecondary),
                           height: 1.4,
                           letterSpacing: 0,
                         ),
@@ -1049,7 +1050,7 @@ class _OrgCommandPaletteDialogState
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFE8E8E8),
+                        color: context.adapt(Color(0xFFE8E8E8)),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
@@ -1057,7 +1058,7 @@ class _OrgCommandPaletteDialogState
                         style: AppTypography.style(
                           AppTextRole.badge,
                           fontSize: 10,
-                          color: kOrgTextSecondary,
+                          color: context.adapt(kOrgTextSecondary),
                           height: 1.3,
                           letterSpacing: 0,
                         ),
@@ -1071,7 +1072,7 @@ class _OrgCommandPaletteDialogState
                 Icon(
                   Icons.arrow_forward_ios_rounded,
                   size: 12,
-                  color: isSelected ? kOrgPrimary : const Color(0xFFC0C9C0),
+                  color: isSelected ? context.adapt(kOrgPrimary) : context.adapt(Color(0xFFC0C9C0)),
                 ),
               ],
             ),

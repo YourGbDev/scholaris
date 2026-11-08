@@ -1,5 +1,6 @@
 // Sortable applications table (wide) and stacked rows (narrow).
 
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:scholaris/features/admin/presentation/widgets/admin_table_kit.dart';
 import 'package:scholaris/features/provider/presentation/workspace/ws_components.dart';
@@ -122,7 +123,7 @@ class ApplicationsTable extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: WsText.tabular(
                       WsText.body(
-                        row.record.appliedAt == null ? WsColors.n400 : WsColors.n700,
+                        row.record.appliedAt == null ? context.adapt(WsColors.n400) : context.adapt(WsColors.n700),
                       ),
                     ),
                   ),
@@ -131,10 +132,10 @@ class ApplicationsTable extends StatelessWidget {
                   flex: 2,
                   child: StatusBadge(status: row.record.status),
                 ),
-                const Icon(
+                Icon(
                   Icons.chevron_right_rounded,
                   size: 16,
-                  color: WsColors.n300,
+                  color: context.adapt(WsColors.n300),
                 ),
               ],
             ),
@@ -163,7 +164,7 @@ class _Applicant extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: WsText.rowTitle(
-            r.applicantName == null ? WsColors.n400 : WsColors.n900,
+            r.applicantName == null ? context.adapt(WsColors.n400) : context.adapt(WsColors.n900),
           ),
         ),
         if (sub.isNotEmpty)
@@ -171,7 +172,7 @@ class _Applicant extends StatelessWidget {
             sub,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: WsText.small(),
+            style: WsText.small(context.adapt(WsColors.n500)),
           ),
       ],
     );
@@ -192,7 +193,7 @@ class _Muted extends StatelessWidget {
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       style: WsText.body(
-        missing ? WsColors.n400 : (strong ? WsColors.n900 : WsColors.n700),
+        missing ? context.adapt(WsColors.n400) : (strong ? context.adapt(WsColors.n900) : context.adapt(WsColors.n700)),
       ),
     ),
   );
@@ -228,7 +229,7 @@ class ApplicationsStackedList extends StatelessWidget {
                     const SizedBox(height: 6),
                     Text(
                       '${row.programLabel} · ${row.providerName}',
-                      style: WsText.small(WsColors.n600),
+                      style: WsText.small(context.adapt(WsColors.n600)),
                     ),
                     const SizedBox(height: 8),
                     Wrap(
@@ -239,7 +240,7 @@ class ApplicationsStackedList extends StatelessWidget {
                         StatusBadge(status: row.record.status),
                         Text(
                           _submitted(row.record),
-                          style: WsText.tabular(WsText.small()),
+                          style: WsText.tabular(WsText.small(context.adapt(WsColors.n500))),
                         ),
                       ],
                     ),

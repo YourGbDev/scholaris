@@ -3,6 +3,7 @@
 // The primary Scholaris action button. Presents a loading spinner while
 // [onPressed] is in flight, matching the auth/setup screens' existing look.
 
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:scholaris/shared/theme/app_typography.dart';
 import 'package:flutter/material.dart';
 
@@ -25,19 +26,19 @@ class PrimaryButton extends StatelessWidget {
     return ElevatedButton(
       onPressed: loading ? null : onPressed,
       child: loading
-          ? const SizedBox(
+          ? SizedBox(
               height: 20,
               width: 20,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
-                color: Colors.white,
+                color: context.adapt(Colors.white),
               ),
             )
           : Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (icon != null) ...[
-                  Icon(icon, size: 20, color: Colors.white),
+                  Icon(icon, size: 20, color: context.adapt(Colors.white)),
                   const SizedBox(width: 8),
                 ],
                 Text(

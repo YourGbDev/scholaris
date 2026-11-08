@@ -3,6 +3,7 @@
 // Persistent Verification Status Banner for Provider Consoles.
 // Appears at the top of the provider shells without blocking access.
 
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:scholaris/shared/theme/app_typography.dart';
 
 import 'dart:typed_data';
@@ -89,20 +90,20 @@ class ProviderVerificationBanner extends ConsumerWidget {
     final isPending = status == 'pending';
 
     final Color bgColor = isRejected
-        ? const Color(0xFFFEF2F2)
-        : const Color(0xFFFFFBEB);
+        ? context.adapt(Color(0xFFFEF2F2))
+        : context.adapt(Color(0xFFFFFBEB));
     final Color borderColor = isRejected
-        ? const Color(0xFFFECACA)
-        : const Color(0xFFFDE68A);
+        ? context.adapt(Color(0xFFFECACA))
+        : context.adapt(Color(0xFFFDE68A));
     final Color iconColor = isRejected
-        ? const Color(0xFFDC2626)
-        : const Color(0xFFD97706);
+        ? context.adapt(Color(0xFFDC2626))
+        : context.adapt(Color(0xFFD97706));
     final Color titleColor = isRejected
-        ? const Color(0xFF991B1B)
-        : const Color(0xFF92400E);
+        ? context.adapt(Color(0xFF991B1B))
+        : context.adapt(Color(0xFF92400E));
     final Color bodyColor = isRejected
-        ? const Color(0xFFB91C1C)
-        : const Color(0xFFB45309);
+        ? context.adapt(Color(0xFFB91C1C))
+        : context.adapt(Color(0xFFB45309));
 
     final icon = isRejected
         ? Icons.error_outline_rounded
@@ -165,8 +166,8 @@ class ProviderVerificationBanner extends ConsumerWidget {
                       icon: const Icon(Icons.upload_file_rounded, size: 14),
                       label: const Text('Update Documents & Resubmit'),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFF991B1B),
-                        side: const BorderSide(color: Color(0xFFFECACA)),
+                        foregroundColor: context.adapt(Color(0xFF991B1B)),
+                        side: BorderSide(color: context.adapt(Color(0xFFFECACA))),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 12,
                           vertical: 12,
@@ -188,7 +189,7 @@ class ProviderVerificationBanner extends ConsumerWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
-                color: const Color(0xFF92400E).withValues(alpha: 0.12),
+                color: context.adapt(Color(0xFF92400E)).withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(100),
               ),
               child: Text(
@@ -196,7 +197,7 @@ class ProviderVerificationBanner extends ConsumerWidget {
                 style: AppTypography.style(
                   AppTextRole.badge,
                   fontSize: 10,
-                  color: const Color(0xFF92400E),
+                  color: context.adapt(Color(0xFF92400E)),
                   letterSpacing: 0.5,
                   height: 1.4,
                 ),
@@ -480,19 +481,19 @@ class _ProviderResubmitDialogState
                   const SizedBox(height: 2),
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.check_circle_rounded,
                         size: 14,
-                        color: Color(0xFF0F4D2E),
+                        color: context.adapt(Color(0xFF0F4D2E)),
                       ),
                       const SizedBox(width: 4),
                       Flexible(
                         child: Text(
                           selectedName,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
-                            color: Color(0xFF0F4D2E),
+                            color: context.adapt(Color(0xFF0F4D2E)),
                           ),
                         ),
                       ),
@@ -540,9 +541,9 @@ class _ProviderResubmitDialogState
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFEF3F2),
+                      color: context.adapt(Color(0xFFFEF3F2)),
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: const Color(0xFFFECDCA)),
+                      border: Border.all(color: context.adapt(Color(0xFFFECDCA))),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -552,15 +553,15 @@ class _ProviderResubmitDialogState
                           style: AppTypography.style(
                             AppTextRole.label,
                             fontSize: 12,
-                            color: Color(0xFF912018),
+                            color: context.adapt(Color(0xFF912018)),
                           ),
                         ),
                         const SizedBox(height: 4),
                         Text(
                           note,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
-                            color: Color(0xFFB42318),
+                            color: context.adapt(Color(0xFFB42318)),
                           ),
                         ),
                       ],
@@ -568,9 +569,9 @@ class _ProviderResubmitDialogState
                   ),
                   const SizedBox(height: 16),
                 ],
-                const Text(
+                Text(
                   'Please correct your information below. Once submitted, your accreditation application will return to pending review.',
-                  style: TextStyle(fontSize: 13, color: Color(0xFF475467)),
+                  style: TextStyle(fontSize: 13, color: context.adapt(Color(0xFF475467))),
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
@@ -614,13 +615,13 @@ class _ProviderResubmitDialogState
                   style: AppTypography.style(
                     AppTextRole.sectionTitle,
                     fontSize: 13,
-                    color: Color(0xFF344054),
+                    color: context.adapt(Color(0xFF344054)),
                   ),
                 ),
                 const SizedBox(height: 4),
-                const Text(
+                Text(
                   'Select replacement files to update your accreditation dossier. Existing files will be preserved if not replaced.',
-                  style: TextStyle(fontSize: 12, color: Color(0xFF667085)),
+                  style: TextStyle(fontSize: 12, color: context.adapt(Color(0xFF667085))),
                 ),
                 const SizedBox(height: 12),
                 if (isOrg) ...[
@@ -701,8 +702,8 @@ class _ProviderResubmitDialogState
                   const SizedBox(height: 12),
                   Text(
                     _error!,
-                    style: const TextStyle(
-                      color: Color(0xFFB42318),
+                    style: TextStyle(
+                      color: context.adapt(Color(0xFFB42318)),
                       fontSize: 12,
                     ),
                   ),
@@ -720,12 +721,12 @@ class _ProviderResubmitDialogState
         FilledButton.icon(
           onPressed: _submitting ? null : _submit,
           icon: _submitting
-              ? const SizedBox(
+              ? SizedBox(
                   width: 16,
                   height: 16,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: Colors.white,
+                    color: context.adapt(Colors.white),
                   ),
                 )
               : const Icon(Icons.send_rounded, size: 16),

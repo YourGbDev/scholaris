@@ -18,7 +18,7 @@ class ProviderReviewScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: context.adapt(Colors.white),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -32,7 +32,7 @@ class ProviderReviewScreen extends StatelessWidget {
                   Icon(
                     Icons.hourglass_empty_rounded,
                     size: 80,
-                    color: kPrimary,
+                    color: context.colors.brand,
                   ),
                   const SizedBox(height: 32),
                   Text(
@@ -41,7 +41,7 @@ class ProviderReviewScreen extends StatelessWidget {
                     style: AppTypography.style(
                       AppTextRole.screenTitle,
                       fontSize: 20,
-                      color: kPrimary,
+                      color: context.colors.brand,
                       height: 1.2,
                       letterSpacing: -0.15,
                     ),
@@ -55,7 +55,7 @@ class ProviderReviewScreen extends StatelessWidget {
                     style: AppTypography.style(
                       AppTextRole.body,
                       fontSize: 15,
-                      color: Colors.black54,
+                      color: context.adapt(Colors.black54),
                       height: 1.5,
                       letterSpacing: 0,
                     ),
@@ -66,8 +66,8 @@ class ProviderReviewScreen extends StatelessWidget {
                     child: ElevatedButton(
                       onPressed: () => context.go('/provider/login'),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: kPrimary,
-                        foregroundColor: Colors.white,
+                        backgroundColor: context.colors.brand,
+                        foregroundColor: context.adapt(Colors.white),
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),

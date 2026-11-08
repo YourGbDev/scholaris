@@ -278,23 +278,23 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
     final titleText = widget.isEditing ? 'Edit Scholarship' : 'New Scholarship';
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: context.adapt(Colors.white),
       appBar: AppBar(
         title: Text(
           titleText,
           style: AppTypography.style(
             AppTextRole.screenTitle,
             fontSize: 18,
-            color: kPrimary,
+            color: context.colors.brand,
             height: 1.2,
             letterSpacing: -0.15,
           ),
         ),
-        backgroundColor: Colors.white,
+        backgroundColor: context.adapt(Colors.white),
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: kPrimary),
+          icon: Icon(Icons.arrow_back_rounded, color: context.colors.brand),
           tooltip: 'Back',
           onPressed: () => Navigator.of(context).pop(),
         ),
@@ -426,7 +426,7 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
                 style: AppTypography.style(
                   AppTextRole.sectionTitle,
                   fontSize: 13,
-                  color: kPrimary,
+                  color: context.colors.brand,
                   height: 1.2,
                   letterSpacing: -0.15,
                 ),
@@ -447,12 +447,12 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
                   return FilterChip(
                     label: Text(label),
                     selected: isSelected,
-                    selectedColor: kWorkspaceSelected,
-                    checkmarkColor: Colors.white,
+                    selectedColor: context.adapt(kWorkspaceSelected),
+                    checkmarkColor: context.adapt(Colors.white),
                     labelStyle: AppTypography.style(
                       AppTextRole.label,
                       fontSize: 12,
-                      color: isSelected ? Colors.white : kWorkspaceInk,
+                      color: isSelected ? context.adapt(Colors.white) : context.adapt(kWorkspaceInk),
                       height: 1.4,
                       letterSpacing: 0,
                     ),
@@ -478,7 +478,7 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
                 style: AppTypography.style(
                   AppTextRole.sectionTitle,
                   fontSize: 13,
-                  color: kPrimary,
+                  color: context.colors.brand,
                   height: 1.2,
                   letterSpacing: -0.15,
                 ),
@@ -491,12 +491,12 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
                   ChoiceChip(
                     label: const Text('Open to all schools'),
                     selected: !_restrictSchools,
-                    selectedColor: kWorkspaceSelected,
-                    checkmarkColor: Colors.white,
+                    selectedColor: context.adapt(kWorkspaceSelected),
+                    checkmarkColor: context.adapt(Colors.white),
                     labelStyle: AppTypography.style(
                       AppTextRole.label,
                       fontSize: 12,
-                      color: !_restrictSchools ? Colors.white : kWorkspaceInk,
+                      color: !_restrictSchools ? context.adapt(Colors.white) : context.adapt(kWorkspaceInk),
                       height: 1.4,
                       letterSpacing: 0,
                     ),
@@ -507,12 +507,12 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
                   ChoiceChip(
                     label: const Text('Restricted to selected schools'),
                     selected: _restrictSchools,
-                    selectedColor: kWorkspaceSelected,
-                    checkmarkColor: Colors.white,
+                    selectedColor: context.adapt(kWorkspaceSelected),
+                    checkmarkColor: context.adapt(Colors.white),
                     labelStyle: AppTypography.style(
                       AppTextRole.label,
                       fontSize: 12,
-                      color: _restrictSchools ? Colors.white : kWorkspaceInk,
+                      color: _restrictSchools ? context.adapt(Colors.white) : context.adapt(kWorkspaceInk),
                       height: 1.4,
                       letterSpacing: 0,
                     ),
@@ -530,10 +530,10 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
               const SizedBox(height: 20),
               // Priority & Inclusivity Toggles
               Material(
-                color: Colors.white,
+                color: context.adapt(Colors.white),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
-                  side: const BorderSide(color: Colors.black12),
+                  side: BorderSide(color: context.adapt(Colors.black12)),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: Column(
@@ -553,13 +553,13 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
                         style: AppTypography.style(
                           AppTextRole.caption,
                           fontSize: 12,
-                          color: Colors.black54,
+                          color: context.adapt(Colors.black54),
                           height: 1.4,
                           letterSpacing: 0,
                         ),
                       ),
                       value: _forIndigenous,
-                      activeThumbColor: kPrimary,
+                      activeThumbColor: context.colors.brand,
                       onChanged: (val) => setState(() => _forIndigenous = val),
                     ),
                     const Divider(height: 1),
@@ -578,13 +578,13 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
                         style: AppTypography.style(
                           AppTextRole.caption,
                           fontSize: 12,
-                          color: Colors.black54,
+                          color: context.adapt(Colors.black54),
                           height: 1.4,
                           letterSpacing: 0,
                         ),
                       ),
                       value: _forPwd,
-                      activeThumbColor: kPrimary,
+                      activeThumbColor: context.colors.brand,
                       onChanged: (val) => setState(() => _forPwd = val),
                     ),
                     const Divider(height: 1),
@@ -605,13 +605,13 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
                         style: AppTypography.style(
                           AppTextRole.caption,
                           fontSize: 12,
-                          color: Colors.black54,
+                          color: context.adapt(Colors.black54),
                           height: 1.4,
                           letterSpacing: 0,
                         ),
                       ),
                       value: _isActive,
-                      activeThumbColor: kPrimary,
+                      activeThumbColor: context.colors.brand,
                       onChanged: (val) => setState(() => _isActive = val),
                     ),
                   ],
@@ -636,7 +636,7 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
                     style: AppTypography.style(
                       AppTextRole.button,
                       fontSize: 14,
-                      color: Colors.black54,
+                      color: context.adapt(Colors.black54),
                       height: 1.4,
                       letterSpacing: 0,
                     ),
@@ -662,7 +662,7 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
           style: AppTypography.style(
             AppTextRole.sectionTitle,
             fontSize: 16,
-            color: kPrimary,
+            color: context.colors.brand,
             height: 1.2,
             letterSpacing: -0.15,
           ),
@@ -673,7 +673,7 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
           style: AppTypography.style(
             AppTextRole.subtitle,
             fontSize: 12,
-            color: Colors.black54,
+            color: context.adapt(Colors.black54),
             height: 1.4,
             letterSpacing: 0,
           ),
@@ -702,7 +702,7 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
       style: AppTypography.style(
         AppTextRole.input,
         fontSize: 14,
-        color: Colors.black87,
+        color: context.adapt(Colors.black87),
         height: 1.4,
         letterSpacing: 0,
       ),
@@ -711,7 +711,7 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
         labelStyle: AppTypography.style(
           AppTextRole.label,
           fontSize: 13,
-          color: Colors.black54,
+          color: context.adapt(Colors.black54),
           height: 1.4,
           letterSpacing: 0,
         ),
@@ -719,7 +719,7 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
         hintStyle: AppTypography.style(
           AppTextRole.placeholder,
           fontSize: 13,
-          color: Colors.black38,
+          color: context.adapt(Colors.black38),
           height: 1.4,
           letterSpacing: 0,
         ),
@@ -727,27 +727,27 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
         helperStyle: AppTypography.style(
           AppTextRole.caption,
           fontSize: 11,
-          color: Colors.black45,
+          color: context.adapt(Colors.black45),
           height: 1.4,
           letterSpacing: 0,
         ),
         filled: true,
-        fillColor: Colors.white,
+        fillColor: context.adapt(Colors.white),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
           vertical: 14,
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: Colors.black12),
+          borderSide: BorderSide(color: context.adapt(Colors.black12)),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: Colors.black12),
+          borderSide: BorderSide(color: context.adapt(Colors.black12)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: kPrimary, width: 1.5),
+          borderSide: BorderSide(color: context.colors.brand, width: 1.5),
         ),
       ),
     );
@@ -760,13 +760,13 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.adapt(Colors.white),
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: Colors.black12),
+          border: Border.all(color: context.adapt(Colors.black12)),
         ),
         child: Row(
           children: [
-            const Icon(Icons.calendar_today_rounded, size: 20, color: kPrimary),
+            Icon(Icons.calendar_today_rounded, size: 20, color: context.colors.brand),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -777,7 +777,7 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
                     style: AppTypography.style(
                       AppTextRole.label,
                       fontSize: 11,
-                      color: Colors.black54,
+                      color: context.adapt(Colors.black54),
                       height: 1.4,
                       letterSpacing: 0,
                     ),
@@ -791,8 +791,8 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
                       AppTextRole.input,
                       fontSize: 14,
                       color: _deadline != null
-                          ? Colors.black87
-                          : Colors.black38,
+                          ? context.adapt(Colors.black87)
+                          : context.adapt(Colors.black38),
                       height: 1.4,
                       letterSpacing: 0,
                     ),
@@ -801,7 +801,7 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
               ),
             ),
             const SizedBox(width: 8),
-            const Icon(Icons.arrow_drop_down, color: Colors.black45),
+            Icon(Icons.arrow_drop_down, color: context.adapt(Colors.black45)),
           ],
         ),
       ),
@@ -815,16 +815,16 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.adapt(Colors.white),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.black12),
+        border: Border.all(color: context.adapt(Colors.black12)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.school_outlined, size: 18, color: kPrimary),
+              Icon(Icons.school_outlined, size: 18, color: context.colors.brand),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -832,7 +832,7 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
                   style: AppTypography.style(
                     AppTextRole.label,
                     fontSize: 13,
-                    color: Colors.black87,
+                    color: context.adapt(Colors.black87),
                     height: 1.2,
                     letterSpacing: -0.15,
                   ),
@@ -842,7 +842,7 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
                 icon: const Icon(Icons.add, size: 16),
                 label: const Text('Add Unlisted'),
                 style: TextButton.styleFrom(
-                  foregroundColor: kPrimary,
+                  foregroundColor: context.colors.brand,
                   textStyle: AppTypography.style(
                     AppTextRole.button,
                     fontSize: 12,
@@ -861,7 +861,7 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
             style: AppTypography.style(
               AppTextRole.caption,
               fontSize: 12,
-              color: Colors.black54,
+              color: context.adapt(Colors.black54),
               height: 1.4,
               letterSpacing: 0,
             ),
@@ -881,29 +881,29 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
                   children: _selectedSchoolIds.map((id) {
                     final name = schoolMap[id] ?? 'Selected Institution';
                     return Chip(
-                      avatar: const Icon(
+                      avatar: Icon(
                         Icons.school,
                         size: 14,
-                        color: kPrimary,
+                        color: context.colors.brand,
                       ),
                       label: Text(
                         name,
                         style: AppTypography.style(
                           AppTextRole.badge,
                           fontSize: 12,
-                          color: kPrimary,
+                          color: context.colors.brand,
                           height: 1.4,
                           letterSpacing: 0,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      backgroundColor: kWorkspaceSubtle,
+                      backgroundColor: context.adapt(kWorkspaceSubtle),
                       side: const BorderSide(color: kWorkspaceBorder),
-                      deleteIcon: const Icon(
+                      deleteIcon: Icon(
                         Icons.close,
                         size: 14,
-                        color: kPrimary,
+                        color: context.colors.brand,
                       ),
                       onDeleted: () {
                         setState(() {
@@ -953,14 +953,14 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
               hintStyle: AppTypography.style(
                 AppTextRole.placeholder,
                 fontSize: 12,
-                color: Colors.black38,
+                color: context.adapt(Colors.black38),
                 height: 1.4,
                 letterSpacing: 0,
               ),
-              prefixIcon: const Icon(
+              prefixIcon: Icon(
                 Icons.search,
                 size: 18,
-                color: Colors.black45,
+                color: context.adapt(Colors.black45),
               ),
               suffixIcon: _schoolFilterController.text.isNotEmpty
                   ? IconButton(
@@ -972,22 +972,22 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
                     )
                   : null,
               filled: true,
-              fillColor: const Color(0xFFF9FAFB),
+              fillColor: context.adapt(Color(0xFFF9FAFB)),
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 12,
                 vertical: 10,
               ),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
-                borderSide: const BorderSide(color: Colors.black12),
+                borderSide: BorderSide(color: context.adapt(Colors.black12)),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
-                borderSide: const BorderSide(color: Colors.black12),
+                borderSide: BorderSide(color: context.adapt(Colors.black12)),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
-                borderSide: const BorderSide(color: kPrimary),
+                borderSide: BorderSide(color: context.colors.brand),
               ),
             ),
           ),
@@ -1012,7 +1012,7 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
                 style: AppTypography.style(
                   AppTextRole.body,
                   fontSize: 12,
-                  color: Colors.red,
+                  color: context.adapt(Colors.red),
                   height: 1.4,
                   letterSpacing: 0,
                 ),
@@ -1044,7 +1044,7 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
                                 style: AppTypography.style(
                                   AppTextRole.body,
                                   fontSize: 12,
-                                  color: Colors.black45,
+                                  color: context.adapt(Colors.black45),
                                   height: 1.4,
                                   letterSpacing: 0,
                                 ),
@@ -1063,26 +1063,26 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
                               );
 
                               return Material(
-                                color: Colors.white,
+                                color: context.adapt(Colors.white),
                                 child: CheckboxListTile(
                                   dense: true,
                                   controlAffinity:
                                       ListTileControlAffinity.trailing,
-                                  activeColor: kPrimary,
+                                  activeColor: context.colors.brand,
                                   value: isSelected,
                                   secondary: Icon(
                                     Icons.account_balance_outlined,
                                     size: 18,
                                     color: isSelected
-                                        ? kPrimary
-                                        : Colors.black45,
+                                        ? context.colors.brand
+                                        : context.adapt(Colors.black45),
                                   ),
                                   title: Text(
                                     school.name,
                                     style: AppTypography.style(
                                       AppTextRole.label,
                                       fontSize: 12,
-                                      color: kWorkspaceInk,
+                                      color: context.adapt(kWorkspaceInk),
                                       height: 1.4,
                                       letterSpacing: 0,
                                     ),
@@ -1093,7 +1093,7 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
                                           style: AppTypography.style(
                                             AppTextRole.caption,
                                             fontSize: 10,
-                                            color: Colors.black45,
+                                            color: context.adapt(Colors.black45),
                                             height: 1.4,
                                             letterSpacing: 0,
                                           ),
@@ -1117,16 +1117,16 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
                     const Divider(height: 1),
                     ListTile(
                       dense: true,
-                      leading: const Icon(
+                      leading: Icon(
                         Icons.add_circle_outline,
-                        color: kPrimary,
+                        color: context.colors.brand,
                         size: 20,
                       ),
                       title: Text(
                         'Add "${_schoolFilterController.text.trim()}"',
                         style: AppTypography.style(
                           AppTextRole.button,
-                          color: kPrimary,
+                          color: context.colors.brand,
                           fontSize: 12,
                           height: 1.2,
                           letterSpacing: -0.15,
@@ -1137,7 +1137,7 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
                         style: AppTypography.style(
                           AppTextRole.caption,
                           fontSize: 11,
-                          color: Colors.black54,
+                          color: context.adapt(Colors.black54),
                           height: 1.4,
                           letterSpacing: 0,
                         ),
@@ -1177,7 +1177,7 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
             style: AppTypography.style(
               AppTextRole.cardTitle,
               fontSize: 16,
-              color: kPrimary,
+              color: context.colors.brand,
               height: 1.2,
               letterSpacing: -0.15,
             ),
@@ -1193,7 +1193,7 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
                   style: AppTypography.style(
                     AppTextRole.body,
                     fontSize: 12,
-                    color: Colors.black54,
+                    color: context.adapt(Colors.black54),
                     height: 1.4,
                     letterSpacing: 0,
                   ),
@@ -1244,7 +1244,7 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
                 style: AppTypography.style(
                   AppTextRole.button,
                   fontSize: 13,
-                  color: Colors.black54,
+                  color: context.adapt(Colors.black54),
                   height: 1.4,
                   letterSpacing: 0,
                 ),
@@ -1252,8 +1252,8 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: kPrimary,
-                foregroundColor: Colors.white,
+                backgroundColor: context.colors.brand,
+                foregroundColor: context.adapt(Colors.white),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),
                 ),
@@ -1261,6 +1261,10 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
               onPressed: isSubmitting
                   ? null
                   : () async {
+                      // Snapshot the palette: this body uses colors after awaits.
+                      final palette = context.colors;
+                      Color adaptNow(Color c) =>
+                          palette.isDark ? scholarisDarkVariant(c) : c;
                       if (!formKey.currentState!.validate()) return;
                       setDialogState(() => isSubmitting = true);
                       try {
@@ -1291,7 +1295,7 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
                         if (dialogCtx.mounted) {
                           ScaffoldMessenger.of(dialogCtx).showSnackBar(
                             SnackBar(
-                              backgroundColor: Colors.red.shade700,
+                              backgroundColor: adaptNow(Colors.red.shade700),
                               content: Text('Could not add this institution. Check your connection and try again.'),
                             ),
                           );
@@ -1299,12 +1303,12 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
                       }
                     },
               child: isSubmitting
-                  ? const SizedBox(
+                  ? SizedBox(
                       width: 16,
                       height: 16,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: Colors.white,
+                        color: context.adapt(Colors.white),
                       ),
                     )
                   : Text(

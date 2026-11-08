@@ -1,8 +1,10 @@
 // Local presentation review only. Every record/action below is fictional.
 import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
 import '../../../shared/theme/app_theme.dart';
 
 import '../../../admin/screens/applications/application_record.dart';
@@ -144,8 +146,18 @@ Widget buildAdminPreview({bool errorPreview = false}) {
         const students = [
           ('Sofia Cruz', 'University of Santo Tomas', 'BS Nursing', 1.30),
           ('Miguel Santos', 'Bicol University', 'BS Civil Engineering', 1.75),
-          ('Andrea Lim', 'Mindanao State University – Iligan Institute of Technology', 'BS Chemistry', 1.50),
-          ('Paolo Garcia', 'Polytechnic University of the Philippines', 'BS Accountancy', 2.10),
+          (
+            'Andrea Lim',
+            'Mindanao State University – Iligan Institute of Technology',
+            'BS Chemistry',
+            1.50,
+          ),
+          (
+            'Paolo Garcia',
+            'Polytechnic University of the Philippines',
+            'BS Accountancy',
+            2.10,
+          ),
         ];
         return [
           for (final (i, a) in applications.indexed)
@@ -155,16 +167,21 @@ Widget buildAdminPreview({bool errorPreview = false}) {
                 'user_id': a.userId,
                 'scholarship_id': a.scholarshipId,
                 'status': a.status.name,
-                'applied_at': now.subtract(Duration(days: i + 1)).toIso8601String(),
-                'updated_at': now.subtract(Duration(hours: i * 5)).toIso8601String(),
+                'applied_at': now
+                    .subtract(Duration(days: i + 1))
+                    .toIso8601String(),
+                'updated_at': now
+                    .subtract(Duration(hours: i * 5))
+                    .toIso8601String(),
                 'scholarships': {
-                  for (final p in programs.where((p) => p.id == a.scholarshipId))
-                    ...{
-                      'title': p.title,
-                      'amount': p.amount,
-                      'provider': p.provider,
-                      'created_by': p.createdBy,
-                    },
+                  for (final p in programs.where(
+                    (p) => p.id == a.scholarshipId,
+                  )) ...{
+                    'title': p.title,
+                    'amount': p.amount,
+                    'provider': p.provider,
+                    'created_by': p.createdBy,
+                  },
                 },
               },
               profile: {
@@ -197,6 +214,12 @@ Widget buildAdminPreview({bool errorPreview = false}) {
       navigatorKey: previewNavigator,
       debugShowCheckedModeBanner: false,
       theme: scholarisTheme(),
+      darkTheme: scholarisDarkTheme(),
+      themeMode:
+          debugPreviewThemeMode ??
+          (Uri.base.queryParameters['appearance'] == 'dark'
+              ? ThemeMode.dark
+              : ThemeMode.light),
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(context).copyWith(
           textScaler: scale == null ? null : TextScaler.linear(scale),
@@ -243,7 +266,10 @@ Widget buildAdminPreview({bool errorPreview = false}) {
                         builder: (context, ref, _) => TextButton(
                           onPressed: () {
                             showDialog<bool>(
-                              context: previewNavigator.currentState!.overlay!.context,
+                              context: previewNavigator
+                                  .currentState!
+                                  .overlay!
+                                  .context,
                               builder: (ctx) => const StudentSafetyReportDialog(
                                 scholarshipId: 'individual-program',
                                 scholarshipTitle: 'Bright Futures Scholarship',
@@ -352,13 +378,13 @@ class PreviewProviderReviews extends ProviderVerificationRepository {
 
 class PreviewSafetyReportRepository extends SafetyReportRepository {
   PreviewSafetyReportRepository({this.errors = false})
-      : super(
-          client: SupabaseClient(
-            'https://preview.invalid',
-            'fictional-key',
-            authOptions: const AuthClientOptions(autoRefreshToken: false),
-          ),
-        );
+    : super(
+        client: SupabaseClient(
+          'https://preview.invalid',
+          'fictional-key',
+          authOptions: const AuthClientOptions(autoRefreshToken: false),
+        ),
+      );
   final bool errors;
   final List<SafetyReport> reports = [
     SafetyReport(
@@ -368,7 +394,8 @@ class PreviewSafetyReportRepository extends SafetyReportRepository {
       reporterId: 'preview-admin',
       category: 'fraud',
       relationship: 'experienced',
-      description: 'Fictional safety report for testing in-memory preview dialog.',
+      description:
+          'Fictional safety report for testing in-memory preview dialog.',
       status: 'open',
       createdAt: DateTime.now().subtract(const Duration(hours: 3)),
       scholarshipTitle: 'Bright Futures Scholarship',
@@ -417,21 +444,25 @@ class PreviewSafetyReportRepository extends SafetyReportRepository {
     if (errors) throw StateError('Fictional attachment failure');
     final ext = fileName.split('.').last.toLowerCase();
     if (!['jpg', 'jpeg', 'png', 'pdf', 'webp'].contains(ext)) {
-      throw const FormatException('Only JPG, PNG, WEBP, and PDF files are supported for evidence.');
+      throw const FormatException(
+        'Only JPG, PNG, WEBP, and PDF files are supported for evidence.',
+      );
     }
     final evidId = 'preview-evid-${DateTime.now().millisecondsSinceEpoch}';
     final i = reports.indexWhere((r) => r.id == reportId);
     if (i >= 0) {
-      final updatedEvidence = List<SafetyReportEvidence>.from(reports[i].evidence)
-        ..add(SafetyReportEvidence(
-          id: evidId,
-          reportId: reportId,
-          filePath: '${userId ?? "preview-admin"}/$reportId/$fileName',
-          fileName: fileName,
-          fileSizeBytes: bytes.length,
-          mimeType: ext == 'pdf' ? 'application/pdf' : 'image/$ext',
-          uploadedAt: DateTime.now(),
-        ));
+      final updatedEvidence =
+          List<SafetyReportEvidence>.from(reports[i].evidence)..add(
+            SafetyReportEvidence(
+              id: evidId,
+              reportId: reportId,
+              filePath: '${userId ?? "preview-admin"}/$reportId/$fileName',
+              fileName: fileName,
+              fileSizeBytes: bytes.length,
+              mimeType: ext == 'pdf' ? 'application/pdf' : 'image/$ext',
+              uploadedAt: DateTime.now(),
+            ),
+          );
       reports[i] = reports[i].copyWith(evidence: updatedEvidence);
     }
     return evidId;
@@ -449,3 +480,6 @@ class PreviewSafetyReportRepository extends SafetyReportRepository {
     return List.of(reports);
   }
 }
+
+/// Test hook: forces the preview theme mode (the URL decides otherwise).
+ThemeMode? debugPreviewThemeMode;

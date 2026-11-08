@@ -13,6 +13,7 @@ import 'package:scholaris/features/provider/presentation/workspace/ws_format.dar
 import 'package:scholaris/features/provider/presentation/workspace/ws_reports_widgets.dart';
 import 'package:scholaris/features/provider/presentation/workspace/ws_tokens.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 
 // =============================================================================
 // 1. Domain Model: AuditLogEntry
@@ -319,7 +320,7 @@ class _AuditTrailScreenState extends ConsumerState<AuditTrailScreen> {
             const SizedBox(height: 24),
             if (filtered.isEmpty)
               Container(
-                decoration: wsPanel(),
+                decoration: wsPanel(context: context),
                 child: WsEmpty(
                   icon: Icons.search_off_rounded,
                   title: 'No audit events found',
@@ -338,7 +339,7 @@ class _AuditTrailScreenState extends ConsumerState<AuditTrailScreen> {
                       shown.length == filtered.length
                           ? wsPlural(filtered.length, 'event')
                           : 'Showing ${shown.length} of ${filtered.length} events',
-                      style: WsText.tabular(WsText.small()),
+                      style: WsText.tabular(WsText.small(context.adapt(WsColors.n500))),
                     ),
                   ),
                   if (shown.length < filtered.length)
@@ -469,6 +470,10 @@ class _AuditTrailScreenState extends ConsumerState<AuditTrailScreen> {
     DateTime? from,
     DateTime? to,
   ) async {
+    // Snapshot the palette: this body uses colors after awaits.
+    final palette = context.colors;
+    Color adaptNow(Color c) =>
+        palette.isDark ? scholarisDarkVariant(c) : c;
     final picked = await showDateRangePicker(
       context: context,
       firstDate: DateTime(2025),
@@ -478,9 +483,9 @@ class _AuditTrailScreenState extends ConsumerState<AuditTrailScreen> {
           : null,
       builder: (context, child) => Theme(
         data: Theme.of(context).copyWith(
-          colorScheme: const ColorScheme.light(
-            primary: WsColors.brand600,
-            onPrimary: Colors.white,
+          colorScheme: ColorScheme.light(
+            primary: adaptNow(WsColors.brand600),
+            onPrimary: adaptNow(Colors.white),
           ),
         ),
         child: child!,
@@ -564,7 +569,7 @@ class _AuditTrailScreenState extends ConsumerState<AuditTrailScreen> {
                     width: MediaQuery.textScalerOf(context).scale(72),
                     child: Text(
                       _clock(e.createdAt),
-                      style: WsText.tabular(WsText.small(WsColors.n400)),
+                      style: WsText.tabular(WsText.small(context.adapt(WsColors.n400))),
                     ),
                   ),
                   Expanded(
@@ -575,7 +580,7 @@ class _AuditTrailScreenState extends ConsumerState<AuditTrailScreen> {
                           _formatActionName(e.action),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: WsText.rowTitle(),
+                          style: WsText.rowTitle(context.adapt(WsColors.n900)),
                         ),
                         const SizedBox(height: 2),
                         Text(
@@ -584,7 +589,7 @@ class _AuditTrailScreenState extends ConsumerState<AuditTrailScreen> {
                               : '$subtitle · ${_formatActionName(e.actorRole)}',
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: WsText.small(),
+                          style: WsText.small(context.adapt(WsColors.n500)),
                         ),
                       ],
                     ),
@@ -599,7 +604,7 @@ class _AuditTrailScreenState extends ConsumerState<AuditTrailScreen> {
                         ? Icons.expand_less_rounded
                         : Icons.expand_more_rounded,
                     size: 18,
-                    color: WsColors.n400,
+                    color: context.adapt(WsColors.n400),
                   ),
                 ],
               );
@@ -618,18 +623,18 @@ class _AuditTrailScreenState extends ConsumerState<AuditTrailScreen> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(width: 120, child: Text(label, style: WsText.small())),
+          SizedBox(width: 120, child: Text(label, style: WsText.small(context.adapt(WsColors.n500)))),
           Expanded(
             child: SelectableText(
               value,
-              style: WsText.tabular(WsText.body(WsColors.n900)),
+              style: WsText.tabular(WsText.body(context.adapt(WsColors.n900))),
             ),
           ),
         ],
       ),
     );
     return Container(
-      color: WsColors.n50,
+      color: context.adapt(WsColors.n50),
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -643,13 +648,13 @@ class _AuditTrailScreenState extends ConsumerState<AuditTrailScreen> {
           field('Target ID', e.targetId ?? '—'),
           field('IP address', e.ipAddress ?? '—'),
           const SizedBox(height: 12),
-          Text('Event details', style: WsText.label(WsColors.n700)),
+          Text('Event details', style: WsText.label(context.adapt(WsColors.n700))),
           const SizedBox(height: 6),
           if (details != null && details.isNotEmpty)
             for (final kv in details.entries)
               field(kv.key, kv.value?.toString() ?? 'null')
           else
-            Text('No details recorded.', style: WsText.small()),
+            Text('No details recorded.', style: WsText.small(context.adapt(WsColors.n500))),
         ],
       ),
     );

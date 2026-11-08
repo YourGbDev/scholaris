@@ -3,6 +3,7 @@
 // Centralized mascot pose widget that automatically adapts to the student's
 // stored gender field, reserving space while the profile loads.
 
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -80,7 +81,7 @@ class MascotPoseView extends StatelessWidget {
                 MascotPose.confused => Icons.help_outline_rounded,
               },
               size: (height ?? 48) * 0.5,
-              color: const Color(0xFF0F4D2E),
+              color: context.adapt(Color(0xFF0F4D2E)),
             ),
           ),
         );

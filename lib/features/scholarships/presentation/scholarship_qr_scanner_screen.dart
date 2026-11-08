@@ -106,7 +106,7 @@ class _ScholarshipQrScannerScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: context.adapt(Colors.black),
       body: SafeArea(
         child: Stack(
           children: [
@@ -139,16 +139,16 @@ class _ScholarshipQrScannerScreenState
               child: LiquidGlass(
                 blur: 16,
                 borderRadius: 20,
-                tintColor: Colors.black,
+                tintColor: context.adapt(Colors.black),
                 tintOpacity: 0.50,
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
                 child: Row(
                   children: [
                     PressableScale(
                       child: IconButton(
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.arrow_back_rounded,
-                          color: Colors.white,
+                          color: context.adapt(Colors.white),
                         ),
                         tooltip: 'Back',
                         onPressed: () {
@@ -164,7 +164,7 @@ class _ScholarshipQrScannerScreenState
                         style: AppTypography.style(
                           AppTextRole.screenTitle,
                           fontSize: 16.5,
-                          color: Colors.white,
+                          color: context.adapt(Colors.white),
                           height: 1.25,
                           letterSpacing: -0.15,
                         ),
@@ -181,14 +181,14 @@ class _ScholarshipQrScannerScreenState
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
                                 color: isOn
-                                    ? Colors.white.withValues(alpha: 0.28)
+                                    ? context.adapt(Colors.white).withValues(alpha: 0.28)
                                     : Colors.transparent,
                               ),
                               child: Icon(
                                 isOn
                                     ? Icons.flash_on_rounded
                                     : Icons.flash_off_rounded,
-                                color: Colors.white,
+                                color: context.adapt(Colors.white),
                               ),
                             );
                           },
@@ -202,9 +202,9 @@ class _ScholarshipQrScannerScreenState
                     ),
                     PressableScale(
                       child: IconButton(
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.flip_camera_ios_rounded,
-                          color: Colors.white,
+                          color: context.adapt(Colors.white),
                         ),
                         tooltip: 'Switch camera',
                         onPressed: () {
@@ -226,7 +226,7 @@ class _ScholarshipQrScannerScreenState
               child: LiquidGlass(
                 blur: 16,
                 borderRadius: 22,
-                tintColor: Colors.black,
+                tintColor: context.adapt(Colors.black),
                 tintOpacity: 0.55,
                 padding: const EdgeInsets.all(16),
                 child: Column(
@@ -237,9 +237,9 @@ class _ScholarshipQrScannerScreenState
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: kError.withValues(alpha: 0.92),
+                          color: context.colors.error.withValues(alpha: 0.92),
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: Colors.white24),
+                          border: Border.all(color: context.adapt(Colors.white24)),
                         ),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
@@ -247,9 +247,9 @@ class _ScholarshipQrScannerScreenState
                           children: [
                             Row(
                               children: [
-                                const Icon(
+                                Icon(
                                   Icons.error_outline_rounded,
-                                  color: Colors.white,
+                                  color: context.adapt(Colors.white),
                                   size: 20,
                                 ),
                                 const SizedBox(width: 8),
@@ -259,7 +259,7 @@ class _ScholarshipQrScannerScreenState
                                     style: AppTypography.style(
                                       AppTextRole.sectionTitle,
                                       fontSize: 13,
-                                      color: Colors.white,
+                                      color: context.adapt(Colors.white),
                                       height: 1.25,
                                       letterSpacing: 0,
                                     ),
@@ -273,7 +273,7 @@ class _ScholarshipQrScannerScreenState
                               style: AppTypography.style(
                                 AppTextRole.body,
                                 fontSize: 12,
-                                color: Colors.white,
+                                color: context.adapt(Colors.white),
                                 height: 1.4,
                                 letterSpacing: 0,
                               ),
@@ -282,8 +282,8 @@ class _ScholarshipQrScannerScreenState
                             PressableScale(
                               child: ElevatedButton.icon(
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.white,
-                                  foregroundColor: kError,
+                                  backgroundColor: context.adapt(Colors.white),
+                                  foregroundColor: context.colors.error,
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(8),
                                   ),
@@ -311,7 +311,7 @@ class _ScholarshipQrScannerScreenState
                         style: AppTypography.style(
                           AppTextRole.caption,
                           fontSize: 13,
-                          color: Colors.white.withValues(alpha: 0.85),
+                          color: context.adapt(Colors.white).withValues(alpha: 0.85),
                           height: 1.4,
                           letterSpacing: 0,
                         ),
@@ -323,8 +323,8 @@ class _ScholarshipQrScannerScreenState
                     PressableScale(
                       child: TextButton.icon(
                         style: TextButton.styleFrom(
-                          foregroundColor: Colors.white,
-                          backgroundColor: Colors.white.withValues(alpha: 0.14),
+                          foregroundColor: context.adapt(Colors.white),
+                          backgroundColor: context.adapt(Colors.white).withValues(alpha: 0.14),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(20),
                           ),
@@ -367,7 +367,7 @@ class _ScholarshipQrScannerScreenState
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(24),
           border: Border.all(
-            color: _errorMessage != null ? kError : const Color(0xFFB3F1C6),
+            color: _errorMessage != null ? context.colors.error : context.adapt(Color(0xFFB3F1C6)),
             width: 2.5,
           ),
           boxShadow: [
@@ -388,10 +388,10 @@ class _ScholarshipQrScannerScreenState
               child: Container(
                 width: 20,
                 height: 20,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   border: Border(
-                    top: BorderSide(color: Colors.white, width: 3),
-                    left: BorderSide(color: Colors.white, width: 3),
+                    top: BorderSide(color: context.adapt(Colors.white), width: 3),
+                    left: BorderSide(color: context.adapt(Colors.white), width: 3),
                   ),
                 ),
               ),
@@ -402,10 +402,10 @@ class _ScholarshipQrScannerScreenState
               child: Container(
                 width: 20,
                 height: 20,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   border: Border(
-                    top: BorderSide(color: Colors.white, width: 3),
-                    right: BorderSide(color: Colors.white, width: 3),
+                    top: BorderSide(color: context.adapt(Colors.white), width: 3),
+                    right: BorderSide(color: context.adapt(Colors.white), width: 3),
                   ),
                 ),
               ),
@@ -416,10 +416,10 @@ class _ScholarshipQrScannerScreenState
               child: Container(
                 width: 20,
                 height: 20,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   border: Border(
-                    bottom: BorderSide(color: Colors.white, width: 3),
-                    left: BorderSide(color: Colors.white, width: 3),
+                    bottom: BorderSide(color: context.adapt(Colors.white), width: 3),
+                    left: BorderSide(color: context.adapt(Colors.white), width: 3),
                   ),
                 ),
               ),
@@ -430,10 +430,10 @@ class _ScholarshipQrScannerScreenState
               child: Container(
                 width: 20,
                 height: 20,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   border: Border(
-                    bottom: BorderSide(color: Colors.white, width: 3),
-                    right: BorderSide(color: Colors.white, width: 3),
+                    bottom: BorderSide(color: context.adapt(Colors.white), width: 3),
+                    right: BorderSide(color: context.adapt(Colors.white), width: 3),
                   ),
                 ),
               ),
@@ -451,10 +451,10 @@ class _ScholarshipQrScannerScreenState
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
+            Icon(
               Icons.videocam_off_outlined,
               size: 48,
-              color: Colors.white54,
+              color: context.adapt(Colors.white54),
             ),
             const SizedBox(height: 12),
             Text(
@@ -462,7 +462,7 @@ class _ScholarshipQrScannerScreenState
               style: AppTypography.style(
                 AppTextRole.sectionTitle,
                 fontSize: 17,
-                color: Colors.white,
+                color: context.adapt(Colors.white),
                 height: 1.25,
                 letterSpacing: -0.15,
               ),
@@ -474,7 +474,7 @@ class _ScholarshipQrScannerScreenState
               style: AppTypography.style(
                 AppTextRole.body,
                 fontSize: 13,
-                color: Colors.white70,
+                color: context.adapt(Colors.white70),
                 height: 1.4,
                 letterSpacing: 0,
               ),
@@ -483,8 +483,8 @@ class _ScholarshipQrScannerScreenState
             PressableScale(
               child: ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF0F4D2E),
-                  foregroundColor: Colors.white,
+                  backgroundColor: context.adapt(Color(0xFF0F4D2E)),
+                  foregroundColor: context.adapt(Colors.white),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 20,
                     vertical: 10,
@@ -509,7 +509,7 @@ class _ScholarshipQrScannerScreenState
     showDialog<void>(
       context: context,
       builder: (dialogCtx) => AlertDialog(
-        backgroundColor: Colors.white,
+        backgroundColor: context.adapt(Colors.white),
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text(
@@ -530,7 +530,7 @@ class _ScholarshipQrScannerScreenState
               style: AppTypography.style(
                 AppTextRole.body,
                 fontSize: 13,
-                color: const Color(0xFF404942),
+                color: context.adapt(Color(0xFF404942)),
                 height: 1.4,
                 letterSpacing: 0,
               ),
@@ -543,12 +543,12 @@ class _ScholarshipQrScannerScreenState
                 hintStyle: AppTypography.style(
                   AppTextRole.placeholder,
                   fontSize: 12.5,
-                  color: Colors.black38,
+                  color: context.adapt(Colors.black38),
                   height: 1.4,
                   letterSpacing: 0,
                 ),
                 filled: true,
-                fillColor: const Color(0xFFF4F3F8),
+                fillColor: context.adapt(Color(0xFFF4F3F8)),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
                   borderSide: BorderSide.none,
@@ -568,8 +568,8 @@ class _ScholarshipQrScannerScreenState
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF0F4D2E),
-              foregroundColor: Colors.white,
+              backgroundColor: context.adapt(Color(0xFF0F4D2E)),
+              foregroundColor: context.adapt(Colors.white),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8),
               ),

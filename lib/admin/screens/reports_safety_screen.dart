@@ -1,3 +1,4 @@
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:scholaris/features/provider/presentation/workspace/ws_components.dart';
@@ -177,13 +178,13 @@ class _ReportsSafetyScreenState extends ConsumerState<ReportsSafetyScreen> {
               width: double.infinity,
               padding: const EdgeInsets.all(WsSpace.x3),
               decoration: BoxDecoration(
-                color: WsColors.n50,
+                color: context.adapt(WsColors.n50),
                 borderRadius: BorderRadius.circular(WsRadius.control),
-                border: Border.all(color: WsColors.n200),
+                border: Border.all(color: context.adapt(WsColors.n200)),
               ),
               child: SelectableText(
                 row['description']?.toString() ?? 'Description unavailable',
-                style: WsText.body(),
+                style: WsText.body(context.adapt(WsColors.n700)),
               ),
             ),
             if (row['resolution_note'] != null)
@@ -191,12 +192,12 @@ class _ReportsSafetyScreenState extends ConsumerState<ReportsSafetyScreen> {
                 padding: const EdgeInsets.only(top: WsSpace.x3),
                 child: Text(
                   'Latest update: ${row['resolution_note']}',
-                  style: WsText.rowTitle(),
+                  style: WsText.rowTitle(context.adapt(WsColors.n900)),
                 ),
               ),
             if (evidence.isNotEmpty) ...[
               const SizedBox(height: WsSpace.x4),
-              Text('Attached evidence', style: WsText.section()),
+              Text('Attached evidence', style: WsText.section(context.adapt(WsColors.n950))),
               const SizedBox(height: WsSpace.x2),
               Wrap(
                 spacing: WsSpace.x2,
@@ -231,7 +232,7 @@ class _ReportsSafetyScreenState extends ConsumerState<ReportsSafetyScreen> {
               'Private admin review. Counts indicate review priorities, not '
               'findings of wrongdoing. Student reports and attached evidence '
               'are confidential to authorized administrators.',
-              style: WsText.small(),
+              style: WsText.small(context.adapt(WsColors.n500)),
             ),
           ],
         ),
@@ -399,7 +400,7 @@ class _ReportsSafetyScreenState extends ConsumerState<ReportsSafetyScreen> {
       const SizedBox(height: WsSpace.x4),
       if (filtered.isEmpty)
         Container(
-          decoration: wsPanel(),
+          decoration: wsPanel(context: context),
           child: WsEmpty(
             icon: Icons.shield_outlined,
             title: all.isEmpty
@@ -428,7 +429,7 @@ class _ReportsSafetyScreenState extends ConsumerState<ReportsSafetyScreen> {
       Text(
         'Provider payment correction requests stay in Payment & support and '
         'are excluded from this queue. ${wsPlural(filtered.length, 'report')} shown.',
-        style: WsText.small(),
+        style: WsText.small(context.adapt(WsColors.n500)),
       ),
     ];
   }
@@ -443,8 +444,8 @@ class _Fact extends StatelessWidget {
     child: Wrap(
       crossAxisAlignment: WrapCrossAlignment.start,
       children: [
-        SizedBox(width: 128, child: Text(label, style: WsText.small())),
-        Text(value, style: WsText.body(WsColors.n900)),
+        SizedBox(width: 128, child: Text(label, style: WsText.small(context.adapt(WsColors.n500)))),
+        Text(value, style: WsText.body(context.adapt(WsColors.n900))),
       ],
     ),
   );
@@ -466,21 +467,21 @@ class _ProviderFilter extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 10),
     width: 220,
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: context.adapt(Colors.white),
       borderRadius: BorderRadius.circular(WsRadius.control),
-      border: Border.all(color: WsColors.n200),
+      border: Border.all(color: context.adapt(WsColors.n200)),
     ),
     child: DropdownButtonHideUnderline(
       child: DropdownButton<String>(
         value: value,
         isDense: true,
         isExpanded: true,
-        icon: const Icon(
+        icon: Icon(
           Icons.expand_more_rounded,
           size: 16,
-          color: WsColors.n400,
+          color: context.adapt(WsColors.n400),
         ),
-        style: WsText.body(WsColors.n900),
+        style: WsText.body(context.adapt(WsColors.n900)),
         items: [
           const DropdownMenuItem(value: '', child: Text('All providers')),
           for (final e in providers.entries)
@@ -513,10 +514,10 @@ class _QueueHeader extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
         child: Row(
           children: [
-            Expanded(flex: 5, child: Text('Report', style: WsText.label())),
-            Expanded(flex: 3, child: Text('Reporter', style: WsText.label())),
-            SizedBox(width: 120, child: Text('Status', style: WsText.label())),
-            SizedBox(width: 130, child: Text('Received', style: WsText.label())),
+            Expanded(flex: 5, child: Text('Report', style: WsText.label(context.adapt(WsColors.n500)))),
+            Expanded(flex: 3, child: Text('Reporter', style: WsText.label(context.adapt(WsColors.n500)))),
+            SizedBox(width: 120, child: Text('Status', style: WsText.label(context.adapt(WsColors.n500)))),
+            SizedBox(width: 130, child: Text('Received', style: WsText.label(context.adapt(WsColors.n500)))),
           ],
         ),
       );
@@ -549,9 +550,9 @@ class _ReportRow extends StatelessWidget {
     final title = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(category, style: WsText.rowTitle()),
+        Text(category, style: WsText.rowTitle(context.adapt(WsColors.n900))),
         const SizedBox(height: 2),
-        Text('${g.scholarshipTitle} · ${g.providerName}', style: WsText.small()),
+        Text('${g.scholarshipTitle} · ${g.providerName}', style: WsText.small(context.adapt(WsColors.n500))),
       ],
     );
 
@@ -567,7 +568,7 @@ class _ReportRow extends StatelessWidget {
                 Expanded(flex: 5, child: title),
                 Expanded(
                   flex: 3,
-                  child: Text(reporterText, style: WsText.body()),
+                  child: Text(reporterText, style: WsText.body(context.adapt(WsColors.n700))),
                 ),
                 SizedBox(
                   width: 120,
@@ -575,7 +576,7 @@ class _ReportRow extends StatelessWidget {
                 ),
                 SizedBox(
                   width: 130,
-                  child: Text(received, style: WsText.tabular(WsText.small())),
+                  child: Text(received, style: WsText.tabular(WsText.small(context.adapt(WsColors.n500)))),
                 ),
               ],
             );
@@ -602,7 +603,7 @@ class _ReportRow extends StatelessWidget {
               const SizedBox(height: WsSpace.x2),
               Text(
                 'Reporter: $reporterText · $received',
-                style: WsText.small(),
+                style: WsText.small(context.adapt(WsColors.n500)),
               ),
             ],
           );
@@ -678,12 +679,12 @@ class _ReviewDialogState extends ConsumerState<_ReviewDialog> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Review outcome', style: WsText.label()),
+        Text('Review outcome', style: WsText.label(context.adapt(WsColors.n500))),
         const SizedBox(height: WsSpace.x2),
         DropdownButtonFormField<String>(
           initialValue: _status,
-          style: WsText.body(WsColors.n900),
-          decoration: wsInputDecoration(),
+          style: WsText.body(context.adapt(WsColors.n900)),
+          decoration: wsInputDecoration(context: context),
           items: const [
             DropdownMenuItem(value: 'under_review', child: Text('Under review')),
             DropdownMenuItem(value: 'resolved', child: Text('Resolved')),
@@ -698,7 +699,7 @@ class _ReviewDialogState extends ConsumerState<_ReviewDialog> {
         const SizedBox(height: WsSpace.x4),
         Text(
           'Explanation note (required, 10–1000 characters)',
-          style: WsText.label(),
+          style: WsText.label(context.adapt(WsColors.n500)),
         ),
         const SizedBox(height: WsSpace.x2),
         TextField(
@@ -706,7 +707,7 @@ class _ReviewDialogState extends ConsumerState<_ReviewDialog> {
           minLines: 3,
           maxLines: 5,
           enabled: !_saving,
-          style: WsText.body(WsColors.n900),
+          style: WsText.body(context.adapt(WsColors.n900)),
           decoration: wsInputDecoration(
             hint:
                 'Explain the inquiry findings, registrar verification, or resolution for this report.',
@@ -714,7 +715,7 @@ class _ReviewDialogState extends ConsumerState<_ReviewDialog> {
         ),
         if (_error != null) ...[
           const SizedBox(height: WsSpace.x2),
-          Text(_error!, style: WsText.small(WsColors.red700)),
+          Text(_error!, style: WsText.small(context.adapt(WsColors.red700))),
         ],
       ],
     ),

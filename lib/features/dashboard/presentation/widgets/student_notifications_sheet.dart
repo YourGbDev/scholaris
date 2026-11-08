@@ -39,7 +39,7 @@ Future<void> showStudentNotificationsSheet(BuildContext context) {
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    backgroundColor: Colors.white,
+    backgroundColor: context.adapt(Colors.white),
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
@@ -110,8 +110,8 @@ class StudentNotificationsSheet extends ConsumerWidget {
           title: row['title'] as String,
           subtitle: row['message'] as String,
           icon: Icons.notifications_active_outlined,
-          iconColor: kPrimary,
-          iconBgColor: kStudentDivider,
+          iconColor: context.colors.brand,
+          iconBgColor: context.colors.divider,
           badgeText: row['is_read'] == true ? 'Read' : 'New',
           onTap: () async {
             try {
@@ -149,8 +149,8 @@ class StudentNotificationsSheet extends ConsumerWidget {
           title: 'Could not load notifications',
           subtitle: 'Tap to retry.',
           icon: Icons.refresh,
-          iconColor: kPrimary,
-          iconBgColor: kStudentDivider,
+          iconColor: context.colors.brand,
+          iconBgColor: context.colors.divider,
           onTap: () => ref.invalidate(studentNotificationsProvider),
         ),
       );
@@ -175,12 +175,12 @@ class StudentNotificationsSheet extends ConsumerWidget {
                 width: 38,
                 height: 38,
                 decoration: BoxDecoration(
-                  color: kPrimary.withValues(alpha: 0.1),
+                  color: context.colors.brand.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.notifications_active_outlined,
-                  color: kPrimary,
+                  color: context.colors.brand,
                   size: 20,
                 ),
               ),
@@ -195,7 +195,7 @@ class StudentNotificationsSheet extends ConsumerWidget {
                       style: AppTypography.style(
                         AppTextRole.sectionTitle,
                         fontSize: 18,
-                        color: kOnSurface,
+                        color: context.colors.onSurface,
                         height: 1.25,
                         letterSpacing: -0.15,
                       ),
@@ -208,7 +208,7 @@ class StudentNotificationsSheet extends ConsumerWidget {
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: kPrimarySoft,
+                          color: context.adapt(kPrimarySoft),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
@@ -216,7 +216,7 @@ class StudentNotificationsSheet extends ConsumerWidget {
                           style: AppTypography.style(
                             AppTextRole.badge,
                             fontSize: 11,
-                            color: kPrimary,
+                            color: context.colors.brand,
                             height: 1.25,
                             letterSpacing: 0,
                           ),
@@ -233,9 +233,9 @@ class StudentNotificationsSheet extends ConsumerWidget {
                     minHeight: 44,
                   ),
                   padding: const EdgeInsets.all(10),
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.tune_rounded,
-                    color: Color(0xFF707971),
+                    color: context.adapt(Color(0xFF707971)),
                     size: 20,
                   ),
                   tooltip: 'Notification preferences',
@@ -269,10 +269,10 @@ class StudentNotificationsSheet extends ConsumerWidget {
                 physics: const AppleBouncingScrollPhysics(),
                 itemCount: items.length,
                 separatorBuilder: (context, index) =>
-                    const Divider(height: 1, color: kStudentDivider),
+                    Divider(height: 1, color: context.colors.divider),
                 itemBuilder: (ctx, index) {
                   final item = items[index];
-                  return _buildNotificationCard(item);
+                  return _buildNotificationCard(context, item);
                 },
               ),
             ),
@@ -305,8 +305,8 @@ class StudentNotificationsSheet extends ConsumerWidget {
                       ? 'Add your GWA to improve matches'
                       : 'Add your school/university to find campus-specific grants.'),
             icon: Icons.person_outline_rounded,
-            iconColor: kPrimary,
-            iconBgColor: kStudentDivider,
+            iconColor: context.colors.brand,
+            iconBgColor: context.colors.divider,
             badgeText: 'Action required',
             onTap: () {
               HapticFeedback.lightImpact();
@@ -343,8 +343,8 @@ class StudentNotificationsSheet extends ConsumerWidget {
               subtitle:
                   'Congratulations! Your submission for $schTitle has been ${isAwarded ? "awarded" : "approved"}. Tap to view award package.',
               icon: Icons.celebration_rounded,
-              iconColor: const Color(0xFF0F4D2E),
-              iconBgColor: const Color(0xFFDCF3E5),
+              iconColor: context.adapt(Color(0xFF0F4D2E)),
+              iconBgColor: context.adapt(Color(0xFFDCF3E5)),
               badgeText: isAwarded ? 'Awarded' : 'Approved',
               onTap: () {
                 HapticFeedback.lightImpact();
@@ -361,8 +361,8 @@ class StudentNotificationsSheet extends ConsumerWidget {
               subtitle:
                   '$schTitle • Dossier is queued for provider evaluation.',
               icon: Icons.send_rounded,
-              iconColor: _kSubmittedBlue,
-              iconBgColor: _kSubmittedBlueSoft,
+              iconColor: context.adapt(_kSubmittedBlue),
+              iconBgColor: context.adapt(_kSubmittedBlueSoft),
               badgeText: 'Submitted',
               onTap: () {
                 HapticFeedback.lightImpact();
@@ -378,8 +378,8 @@ class StudentNotificationsSheet extends ConsumerWidget {
               title: 'Application under review',
               subtitle: '$schTitle • Under review by the provider.',
               icon: Icons.hourglass_top_rounded,
-              iconColor: _kWaitingAmber,
-              iconBgColor: _kWaitingAmberSoft,
+              iconColor: context.adapt(_kWaitingAmber),
+              iconBgColor: context.adapt(_kWaitingAmberSoft),
               badgeText: 'Under review',
               onTap: () {
                 HapticFeedback.lightImpact();
@@ -396,8 +396,8 @@ class StudentNotificationsSheet extends ConsumerWidget {
               subtitle:
                   '$schTitle • Review completed. Tap to view provider remarks and alternatives.',
               icon: Icons.info_outline_rounded,
-              iconColor: kTextSupporting,
-              iconBgColor: kStudentDivider,
+              iconColor: context.colors.textSupporting,
+              iconBgColor: context.colors.divider,
               badgeText: 'Not selected',
               onTap: () {
                 HapticFeedback.lightImpact();
@@ -416,9 +416,9 @@ class StudentNotificationsSheet extends ConsumerWidget {
     return list;
   }
 
-  Widget _buildNotificationCard(StudentNotificationItem item) {
+  Widget _buildNotificationCard(BuildContext context, StudentNotificationItem item) {
     return Material(
-      color: kStudentSurfaceSubtle,
+      color: context.colors.surfaceSubtle,
       child: InkWell(
         onTap: item.onTap,
         child: Padding(
@@ -450,7 +450,7 @@ class StudentNotificationsSheet extends ConsumerWidget {
                           style: AppTypography.style(
                             AppTextRole.cardTitle,
                             fontSize: 13.5,
-                            color: kOnSurface,
+                            color: context.colors.onSurface,
                             height: 1.25,
                             letterSpacing: 0,
                           ),
@@ -485,7 +485,7 @@ class StudentNotificationsSheet extends ConsumerWidget {
                       style: AppTypography.style(
                         AppTextRole.subtitle,
                         fontSize: 12,
-                        color: kTextSupporting,
+                        color: context.colors.textSupporting,
                         height: 1.35,
                         letterSpacing: 0,
                       ),
@@ -495,12 +495,12 @@ class StudentNotificationsSheet extends ConsumerWidget {
               ),
               if (item.onTap != null) ...[
                 const SizedBox(width: 8),
-                const Padding(
+                Padding(
                   padding: EdgeInsets.only(top: 10),
                   child: Icon(
                     Icons.arrow_forward_ios_rounded,
                     size: 13,
-                    color: kTextSupporting,
+                    color: context.colors.textSupporting,
                   ),
                 ),
               ],
@@ -521,12 +521,12 @@ class StudentNotificationsSheet extends ConsumerWidget {
             width: 58,
             height: 58,
             decoration: BoxDecoration(
-              color: kStudentDivider,
+              color: context.colors.divider,
               borderRadius: BorderRadius.circular(18),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.notifications_none_rounded,
-              color: kPrimary,
+              color: context.colors.brand,
               size: 28,
             ),
           ),
@@ -536,7 +536,7 @@ class StudentNotificationsSheet extends ConsumerWidget {
             style: AppTypography.style(
               AppTextRole.sectionTitle,
               fontSize: 16.5,
-              color: kOnSurface,
+              color: context.colors.onSurface,
               height: 1.25,
               letterSpacing: -0.15,
             ),
@@ -548,7 +548,7 @@ class StudentNotificationsSheet extends ConsumerWidget {
             style: AppTypography.style(
               AppTextRole.body,
               fontSize: 12.5,
-              color: kTextSupporting,
+              color: context.colors.textSupporting,
               height: 1.45,
               letterSpacing: 0,
             ),
@@ -557,8 +557,8 @@ class StudentNotificationsSheet extends ConsumerWidget {
           PressableScale(
             child: OutlinedButton.icon(
               style: OutlinedButton.styleFrom(
-                foregroundColor: kPrimary,
-                side: const BorderSide(color: Color(0xFFB3F1C6), width: 1.2),
+                foregroundColor: context.colors.brand,
+                side: BorderSide(color: context.adapt(Color(0xFFB3F1C6)), width: 1.2),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),

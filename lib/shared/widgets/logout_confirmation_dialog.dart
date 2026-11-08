@@ -17,13 +17,13 @@ Future<bool> showLogoutConfirmationDialog(
     context: context,
     builder: (dialogContext) => AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      backgroundColor: Colors.white,
+      backgroundColor: context.adapt(Colors.white),
       title: Text(
         'Log out',
         style: AppTypography.style(
           AppTextRole.sectionTitle,
           fontSize: 17,
-          color: kNavyTrust,
+          color: context.adapt(kNavyTrust),
           height: 1.2,
           letterSpacing: -0.15,
         ),
@@ -33,7 +33,7 @@ Future<bool> showLogoutConfirmationDialog(
         style: AppTypography.style(
           AppTextRole.body,
           fontSize: 13,
-          color: const Color(0xFF404944),
+          color: context.adapt(Color(0xFF404944)),
           height: 1.4,
           letterSpacing: 0,
         ),
@@ -47,7 +47,7 @@ Future<bool> showLogoutConfirmationDialog(
             style: AppTypography.style(
               AppTextRole.button,
               fontSize: 13,
-              color: const Color(0xFF707971),
+              color: context.adapt(Color(0xFF707971)),
               height: 1.2,
               letterSpacing: -0.15,
             ),
@@ -61,7 +61,7 @@ Future<bool> showLogoutConfirmationDialog(
             style: AppTypography.style(
               AppTextRole.button,
               fontSize: 13,
-              color: kError,
+              color: context.colors.error,
               height: 1.2,
               letterSpacing: -0.15,
             ),

@@ -37,9 +37,16 @@ class EmptyStage extends StatelessWidget {
   Widget build(BuildContext context) {
     return ColoredBox(
       key: kEmptyStageKey,
-      color: kBackground,
+      color: context.colors.background,
       child: CustomPaint(
-        painter: const _StagePainter(),
+        painter: _StagePainter(
+          accent: context.adapt(kAccent),
+          shadowStrong: context.adapt(const Color(0x143D3527)),
+          shadowClear: context.adapt(const Color(0x003D3527)),
+          platform: context.adapt(_stagePlatform),
+          lip: context.adapt(_stageLip),
+          curtainTone: context.adapt(_curtainTone),
+        ),
         size: Size.infinite,
       ),
     );
@@ -47,7 +54,21 @@ class EmptyStage extends StatelessWidget {
 }
 
 class _StagePainter extends CustomPainter {
-  const _StagePainter();
+  const _StagePainter({
+    required this.accent,
+    required this.shadowStrong,
+    required this.shadowClear,
+    required this.platform,
+    required this.lip,
+    required this.curtainTone,
+  });
+
+  final Color accent;
+  final Color shadowStrong;
+  final Color shadowClear;
+  final Color platform;
+  final Color lip;
+  final Color curtainTone;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -59,9 +80,9 @@ class _StagePainter extends CustomPainter {
         center: const Alignment(0, -0.32),
         radius: 1.1,
         colors: [
-          kAccent.withValues(alpha: 0.06),
-          kAccent.withValues(alpha: 0.03),
-          kAccent.withValues(alpha: 0.0),
+          accent.withValues(alpha: 0.06),
+          accent.withValues(alpha: 0.03),
+          accent.withValues(alpha: 0.0),
         ],
         stops: const [0.0, 0.5, 1.0],
       ).createShader(Offset.zero & size);
@@ -76,8 +97,8 @@ class _StagePainter extends CustomPainter {
     final shadow = Paint()
       ..shader = RadialGradient(
         colors: [
-          const Color(0x143D3527),
-          const Color(0x003D3527),
+          shadowStrong,
+          shadowClear,
         ],
       ).createShader(Rect.fromCenter(
         center: platformCenter.translate(0, size.height * 0.015),
@@ -95,7 +116,7 @@ class _StagePainter extends CustomPainter {
 
     canvas.drawOval(
       Rect.fromCenter(center: platformCenter, width: platformW, height: platformH),
-      Paint()..color = _stagePlatform,
+      Paint()..color = platform,
     );
 
     // Front lip: a slightly smaller ellipse just below for gentle depth.
@@ -105,7 +126,7 @@ class _StagePainter extends CustomPainter {
         width: platformW * 0.96,
         height: platformH * 0.55,
       ),
-      Paint()..color = _stageLip,
+      Paint()..color = lip,
     );
 
     // --- Curtain suggestion: barely-there cream edges ----------------------
@@ -114,10 +135,10 @@ class _StagePainter extends CustomPainter {
         begin: Alignment.centerLeft,
         end: Alignment.centerRight,
         colors: [
-          _curtainTone.withValues(alpha: 0.9),
-          _curtainTone.withValues(alpha: 0.0),
-          _curtainTone.withValues(alpha: 0.0),
-          _curtainTone.withValues(alpha: 0.9),
+          curtainTone.withValues(alpha: 0.9),
+          curtainTone.withValues(alpha: 0.0),
+          curtainTone.withValues(alpha: 0.0),
+          curtainTone.withValues(alpha: 0.9),
         ],
         stops: const [0.0, 0.07, 0.93, 1.0],
       ).createShader(Offset.zero & size);
@@ -125,5 +146,11 @@ class _StagePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _StagePainter oldDelegate) => false;
+  bool shouldRepaint(covariant _StagePainter oldDelegate) =>
+      oldDelegate.accent != accent ||
+      oldDelegate.shadowStrong != shadowStrong ||
+      oldDelegate.shadowClear != shadowClear ||
+      oldDelegate.platform != platform ||
+      oldDelegate.lip != lip ||
+      oldDelegate.curtainTone != curtainTone;
 }

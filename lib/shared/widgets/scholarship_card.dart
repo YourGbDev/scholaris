@@ -221,7 +221,7 @@ class ScholarshipCard extends StatelessWidget {
       label: 'View ${scholarship.title}',
       child: PressableScale(
         child: Material(
-          color: Colors.white,
+          color: context.colors.surface,
           borderRadius: BorderRadius.circular(kRadiusCard),
           child: InkWell(
             borderRadius: BorderRadius.circular(kRadiusCard),
@@ -230,7 +230,7 @@ class ScholarshipCard extends StatelessWidget {
               extra: scholarship,
             ),
             child: Container(
-              decoration: kSoftCardDecoration,
+              decoration: context.colors.cardDecoration,
               child: Stack(
                 children: [
                   Padding(
@@ -272,7 +272,7 @@ class ScholarshipCard extends StatelessWidget {
                                     style: AppTypography.style(
                                       AppTextRole.badge,
                                       fontSize: 12,
-                                      color: kTextSupporting,
+                                      color: context.colors.textSupporting,
                                       height: 1.4,
                                       letterSpacing: 0,
                                     ),
@@ -322,17 +322,17 @@ class ScholarshipCard extends StatelessWidget {
                                     AppTextRole.cardTitle,
                                     fontSize: 15,
                                     height: 1.3,
-                                    color: kTextPrimary,
+                                    color: context.colors.textPrimary,
                                     letterSpacing: -.15,
                                   ),
                                 ),
                                 const SizedBox(height: 4),
                                 Row(
                                   children: [
-                                    const Icon(
+                                    Icon(
                                       Icons.account_balance_outlined,
                                       size: 15,
-                                      color: kTextSupporting,
+                                      color: context.colors.textSupporting,
                                     ),
                                     const SizedBox(width: 5),
                                     Expanded(
@@ -343,7 +343,7 @@ class ScholarshipCard extends StatelessWidget {
                                           AppTextRole.label,
                                           fontSize: 13,
                                           height: 1.45,
-                                          color: kTextSecondary,
+                                          color: context.colors.textSecondary,
                                           letterSpacing: 0,
                                         ),
                                       ),
@@ -363,7 +363,7 @@ class ScholarshipCard extends StatelessWidget {
                                       AppTextRole.caption,
                                       fontSize: 12,
                                       height: 1.4,
-                                      color: kTextSupporting,
+                                      color: context.colors.textSupporting,
                                       letterSpacing: 0,
                                     ),
                                   ),
@@ -373,7 +373,7 @@ class ScholarshipCard extends StatelessWidget {
                                 AppTextRole.metric,
                                 fontSize: 18,
                                 height: 1.2,
-                                color: kTextPrimary,
+                                color: context.colors.textPrimary,
                                 letterSpacing: -.3,
                               ),
                             );
@@ -383,10 +383,10 @@ class ScholarshipCard extends StatelessWidget {
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
-                                      const Icon(
+                                      Icon(
                                         Icons.school_outlined,
                                         size: 17,
-                                        color: kTextSupporting,
+                                        color: context.colors.textSupporting,
                                       ),
                                       const SizedBox(width: 6),
                                       Expanded(child: amountText),
@@ -423,7 +423,7 @@ class ScholarshipCard extends StatelessWidget {
                                 vertical: 4,
                               ),
                               decoration: BoxDecoration(
-                                color: kScholarshipTagBackground,
+                                color: context.colors.tagBackground,
                                 borderRadius: BorderRadius.circular(999),
                               ),
                               child: Text(
@@ -432,7 +432,7 @@ class ScholarshipCard extends StatelessWidget {
                                   AppTextRole.badge,
                                   fontSize: 12,
                                   height: 1.3,
-                                  color: kScholarshipTagForeground,
+                                  color: context.colors.tagForeground,
                                   letterSpacing: -.1,
                                 ),
                               ),
@@ -444,7 +444,7 @@ class ScholarshipCard extends StatelessWidget {
                                   vertical: 3,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: kScholarshipTagBackground,
+                                  color: context.colors.tagBackground,
                                   borderRadius: BorderRadius.circular(999),
                                 ),
                                 child: Text(
@@ -453,7 +453,7 @@ class ScholarshipCard extends StatelessWidget {
                                     AppTextRole.badge,
                                     fontSize: 12,
                                     height: 1.3,
-                                    color: kScholarshipTagForeground,
+                                    color: context.colors.tagForeground,
                                     letterSpacing: -.1,
                                   ),
                                 ),
@@ -468,7 +468,7 @@ class ScholarshipCard extends StatelessWidget {
                             Icon(
                               requirements.icon,
                               size: 14,
-                              color: kTextSupporting,
+                              color: context.colors.textSupporting,
                             ),
                             const SizedBox(width: 5),
                             Expanded(
@@ -477,7 +477,7 @@ class ScholarshipCard extends StatelessWidget {
                                 style: AppTypography.style(
                                   AppTextRole.body,
                                   fontSize: 13,
-                                  color: kTextSupporting,
+                                  color: context.colors.textSupporting,
                                   height: 1.4,
                                   letterSpacing: 0,
                                 ),
@@ -498,7 +498,7 @@ class ScholarshipCard extends StatelessWidget {
                                 ),
                                 style: TextButton.styleFrom(
                                   minimumSize: const Size(44, 44),
-                                  foregroundColor: kTextPrimary,
+                                  foregroundColor: context.colors.textPrimary,
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 4,
                                   ),
@@ -538,8 +538,8 @@ class ScholarshipCard extends StatelessWidget {
                                     ),
                                 style: ElevatedButton.styleFrom(
                                   minimumSize: const Size(44, 44),
-                                  backgroundColor: kPrimary,
-                                  foregroundColor: Colors.white,
+                                  backgroundColor: context.colors.brandFill,
+                                  foregroundColor: context.colors.onBrand,
                                   elevation: 0,
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 16,
@@ -559,7 +559,7 @@ class ScholarshipCard extends StatelessWidget {
                                         style: AppTypography.style(
                                           AppTextRole.button,
                                           fontSize: 13,
-                                          color: Colors.white,
+                                          color: context.colors.onBrand,
                                           height: 1.4,
                                           letterSpacing: 0,
                                         ),
@@ -724,17 +724,17 @@ class _BookmarkButtonState extends State<_BookmarkButton>
     if (showBurst) {
       icon = ScaleTransition(
         scale: _burstScale,
-        child: const Icon(
+        child: Icon(
           Icons.bookmark_rounded,
           size: 20,
-          color: kAccent,
+          color: context.adapt(kAccent),
         ),
       );
     } else {
       icon = Icon(
         showFilled ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
         size: 20,
-        color: showFilled ? kAccent : kTextSupporting,
+        color: showFilled ? context.adapt(kAccent) : context.colors.textSupporting,
       );
     }
 
@@ -770,17 +770,17 @@ class _DeadlineChip extends StatelessWidget {
     final IconData icon;
 
     if (expired) {
-      bg = const Color(0xFFE2E8E5);
-      fg = const Color(0xFF707971);
+      bg = context.adapt(Color(0xFFE2E8E5));
+      fg = context.adapt(Color(0xFF707971));
       icon = Icons.block_rounded;
     } else if (urgent) {
-      bg = kDeadlineUrgentSurface;
-      fg = kDeadlineUrgentInk;
+      bg = context.colors.urgentSurface;
+      fg = context.colors.urgentInk;
       icon = Icons.hourglass_top_rounded;
     } else {
       // An ordinary deadline is metadata, so it stays neutral.
-      bg = kStudentSurfaceSubtle;
-      fg = kTextSecondary;
+      bg = context.colors.surfaceSubtle;
+      fg = context.colors.textSecondary;
       icon = Icons.event_rounded;
     }
 
@@ -790,7 +790,7 @@ class _DeadlineChip extends StatelessWidget {
         color: bg,
         borderRadius: BorderRadius.circular(6),
         border: Border.all(
-          color: urgent ? kDeadlineUrgentBorder : kBorderLight,
+          color: urgent ? context.colors.urgentBorder : context.colors.cardBorder,
           width: 0.75,
         ),
       ),
@@ -825,14 +825,14 @@ class _AppliedChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
       decoration: BoxDecoration(
-        color: const Color(0xFFD7F0DF),
+        color: context.colors.isDark ? context.colors.brandSoft : const Color(0xFFD7F0DF),
         borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: const Color(0xFFB9D8C5), width: .75),
+        border: Border.all(color: context.colors.isDark ? context.colors.brandSoft : const Color(0xFFB9D8C5), width: .75),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.check_circle, size: 14, color: kPrimary),
+          Icon(Icons.check_circle, size: 14, color: context.colors.brand),
           const SizedBox(width: 3),
           Flexible(
             child: Text(
@@ -841,7 +841,7 @@ class _AppliedChip extends StatelessWidget {
                 AppTextRole.badge,
                 fontSize: 12,
                 letterSpacing: -.15,
-                color: const Color(0xFF345B40),
+                color: context.colors.isDark ? context.colors.brandSoftInk : const Color(0xFF345B40),
                 height: 1.4,
               ),
             ),

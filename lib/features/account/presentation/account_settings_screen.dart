@@ -31,6 +31,7 @@ import 'package:scholaris/features/account/presentation/change_email_dialog.dart
 import 'package:scholaris/features/account/repositories/account_repository.dart';
 import 'package:scholaris/features/auth/controllers/auth_controller.dart';
 import 'package:scholaris/shared/theme/app_theme.dart';
+import 'package:scholaris/shared/theme/appearance_provider.dart';
 
 import '../../home/presentation/widgets/student_app_tour.dart';
 
@@ -277,27 +278,27 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
     final emailConfirmed = ref.watch(emailConfirmedProvider);
 
     return Scaffold(
-      backgroundColor: kStudentCanvas,
+      backgroundColor: context.colors.canvas,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.colors.surface,
         elevation: 0.5,
         centerTitle: true,
-        leading: const BackButton(color: kTextPrimary),
+        leading: BackButton(color: context.colors.textPrimary),
         title: Text(
           'Account settings',
           style: AppTypography.style(
             AppTextRole.screenTitle,
             fontSize: 17,
-            color: kTextPrimary,
+            color: context.colors.textPrimary,
             height: 1.25,
             letterSpacing: -0.15,
           ),
         ),
         actions: [
           IconButton(
-            icon: const Icon(
+            icon: Icon(
               Icons.help_outline_rounded,
-              color: kTextSecondary,
+              color: context.colors.textSecondary,
               size: 22,
             ),
             tooltip: 'Help and support',
@@ -321,6 +322,12 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
             // Group 1: Account & Security
             _buildAccountAndSecuritySection(email, emailConfirmed),
             const SizedBox(height: 24),
+
+            // Appearance (only while dark mode is offered in this build)
+            if (ref.watch(darkModeAvailableProvider)) ...[
+              _buildAppearanceSection(),
+              const SizedBox(height: 24),
+            ],
 
             // Group 2: Notification Preferences
             _buildNotificationPreferencesSection(),
@@ -351,7 +358,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
       style: AppTypography.style(
         AppTextRole.sectionTitle,
         fontSize: 15,
-        color: kTextPrimary,
+        color: context.colors.textPrimary,
         height: 1.3,
         letterSpacing: 0,
       ),
@@ -377,10 +384,10 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
+              Icon(
                 Icons.verified_user_outlined,
                 size: 14,
-                color: kTextSecondary,
+                color: context.colors.textSecondary,
               ),
               const SizedBox(width: 4),
               Text(
@@ -388,7 +395,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                 style: AppTypography.style(
                   AppTextRole.badge,
                   fontSize: 12,
-                  color: kTextSecondary,
+                  color: context.colors.textSecondary,
                   height: 1.25,
                   letterSpacing: 0,
                 ),
@@ -399,21 +406,21 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
         const SizedBox(height: 12),
 
         Container(
-          decoration: kSoftCardDecoration,
+          decoration: context.colors.cardDecoration,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               // Email Row
               _buildEmailRow(email, emailConfirmed),
-              const Divider(height: 1, color: kStudentDivider),
+              Divider(height: 1, color: context.colors.divider),
 
               // Change Password Card
               _buildChangePasswordSection(),
-              const Divider(height: 1, color: kStudentDivider),
+              Divider(height: 1, color: context.colors.divider),
 
               // Phone Number Row
               _buildPhoneRow(),
-              const Divider(height: 1, color: kStudentDivider),
+              Divider(height: 1, color: context.colors.divider),
 
               // SUC Integration Row
               _buildSucIntegrationRow(),
@@ -439,7 +446,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                   style: AppTypography.style(
                     AppTextRole.label,
                     fontSize: 12,
-                    color: kTextSecondary,
+                    color: context.colors.textSecondary,
                     height: 1.4,
                     letterSpacing: 0,
                   ),
@@ -449,7 +456,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: emailConfirmed ? kPrimaryLight : kTertiaryFixed,
+                  color: emailConfirmed ? context.colors.brandSoft : context.colors.goldSurface,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
@@ -458,8 +465,8 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                     AppTextRole.badge,
                     fontSize: 12,
                     color: emailConfirmed
-                        ? kOnPrimaryFixedVariant
-                        : kOnTertiaryFixedVariant,
+                        ? context.colors.brandSoftInk
+                        : context.colors.goldInk,
                     height: 1.25,
                     letterSpacing: 0,
                   ),
@@ -473,7 +480,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
             style: AppTypography.style(
               AppTextRole.bodyEmphasis,
               fontSize: 15,
-              color: kTextPrimary,
+              color: context.colors.textPrimary,
               height: 1.25,
               letterSpacing: 0,
             ),
@@ -498,7 +505,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                         ? null
                         : _onResend,
                     style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: kPrimary),
+                      side: BorderSide(color: context.colors.brand),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 12,
                         vertical: 6,
@@ -513,7 +520,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                       style: AppTypography.style(
                         AppTextRole.button,
                         fontSize: 12,
-                        color: kPrimary,
+                        color: context.colors.brand,
                         height: 1.25,
                         letterSpacing: 0,
                       ),
@@ -529,7 +536,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                 style: AppTypography.style(
                   AppTextRole.caption,
                   fontSize: 12,
-                  color: kPrimary,
+                  color: context.colors.brand,
                   height: 1.4,
                   letterSpacing: 0,
                 ),
@@ -542,7 +549,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                 style: AppTypography.style(
                   AppTextRole.caption,
                   fontSize: 12,
-                  color: kError,
+                  color: context.colors.error,
                   height: 1.4,
                   letterSpacing: 0,
                 ),
@@ -567,10 +574,10 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
             padding: const EdgeInsets.all(16),
             child: Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.lock_outline_rounded,
                   size: 20,
-                  color: kTextSecondary,
+                  color: context.colors.textSecondary,
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -582,7 +589,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                         style: AppTypography.style(
                           AppTextRole.navigation,
                           fontSize: 13,
-                          color: kTextPrimary,
+                          color: context.colors.textPrimary,
                           height: 1.25,
                           letterSpacing: 0,
                         ),
@@ -593,7 +600,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                         style: AppTypography.style(
                           AppTextRole.subtitle,
                           fontSize: 12,
-                          color: kTextSecondary,
+                          color: context.colors.textSecondary,
                           height: 1.4,
                           letterSpacing: 0,
                         ),
@@ -605,10 +612,10 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                 AnimatedRotation(
                   turns: _passwordExpanded ? 0.5 : 0,
                   duration: const Duration(milliseconds: 200),
-                  child: const Icon(
+                  child: Icon(
                     Icons.expand_more_rounded,
                     size: 20,
-                    color: kTextSecondary,
+                    color: context.colors.textSecondary,
                   ),
                 ),
               ],
@@ -639,7 +646,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
             style: AppTypography.style(
               AppTextRole.caption,
               fontSize: 12,
-              color: kTextSecondary,
+              color: context.colors.textSecondary,
               height: 1.4,
               letterSpacing: 0,
             ),
@@ -684,16 +691,16 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: kErrorSoft,
+                      color: context.colors.errorSoft,
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: kError.withValues(alpha: 0.3)),
+                      border: Border.all(color: context.colors.error.withValues(alpha: 0.3)),
                     ),
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.error_outline_rounded,
                           size: 16,
-                          color: kError,
+                          color: context.colors.error,
                         ),
                         const SizedBox(width: 8),
                         Expanded(
@@ -702,7 +709,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                             style: AppTypography.style(
                               AppTextRole.caption,
                               fontSize: 12,
-                              color: kError,
+                              color: context.colors.error,
                               height: 1.4,
                               letterSpacing: 0,
                             ),
@@ -718,18 +725,18 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: kStudentSurfaceSubtle,
+                      color: context.colors.surfaceSubtle,
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
-                        color: kPrimary.withValues(alpha: 0.3),
+                        color: context.colors.brand.withValues(alpha: 0.3),
                       ),
                     ),
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.check_circle_rounded,
                           size: 16,
-                          color: kPrimary,
+                          color: context.colors.brand,
                         ),
                         const SizedBox(width: 8),
                         Expanded(
@@ -738,7 +745,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                             style: AppTypography.style(
                               AppTextRole.caption,
                               fontSize: 12,
-                              color: kPrimary,
+                              color: context.colors.brand,
                               height: 1.4,
                               letterSpacing: 0,
                             ),
@@ -753,20 +760,20 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                 ElevatedButton(
                   onPressed: _isSubmitting ? null : _onChangePassword,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: kPrimary,
-                    foregroundColor: Colors.white,
+                    backgroundColor: context.colors.brandFill,
+                    foregroundColor: context.colors.onBrand,
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
                   child: _isSubmitting
-                      ? const SizedBox(
+                      ? SizedBox(
                           width: 20,
                           height: 20,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: Colors.white,
+                            color: context.colors.onBrand,
                           ),
                         )
                       : Text(
@@ -774,7 +781,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                           style: AppTypography.style(
                             AppTextRole.button,
                             fontSize: 13,
-                            color: Colors.white,
+                            color: context.colors.onBrand,
                             height: 1.25,
                             letterSpacing: 0,
                           ),
@@ -801,7 +808,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
       style: AppTypography.style(
         AppTextRole.input,
         fontSize: 13,
-        color: kTextPrimary,
+        color: context.colors.textPrimary,
         height: 1.4,
         letterSpacing: 0,
       ),
@@ -809,41 +816,41 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
         labelText: label,
         labelStyle: AppTypography.style(
           AppTextRole.label,
-          color: kTextSecondary,
+          color: context.colors.textSecondary,
           fontSize: 13,
           height: 1.4,
           letterSpacing: 0,
         ),
-        prefixIcon: const Icon(
+        prefixIcon: Icon(
           Icons.lock_outline_rounded,
           size: 18,
-          color: kTextSecondary,
+          color: context.colors.textSecondary,
         ),
         suffixIcon: IconButton(
           icon: Icon(
             obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined,
             size: 18,
-            color: kTextSecondary,
+            color: context.colors.textSecondary,
           ),
           onPressed: onToggle,
         ),
         filled: true,
-        fillColor: kStudentSurfaceSubtle,
+        fillColor: context.colors.surfaceSubtle,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 14,
           vertical: 10,
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: kStudentDivider),
+          borderSide: BorderSide(color: context.colors.divider),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: kStudentDivider),
+          borderSide: BorderSide(color: context.colors.divider),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: kPrimary, width: 1.5),
+          borderSide: BorderSide(color: context.colors.brand, width: 1.5),
         ),
       ),
     );
@@ -864,7 +871,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                   style: AppTypography.style(
                     AppTextRole.label,
                     fontSize: 12,
-                    color: kTextSecondary,
+                    color: context.colors.textSecondary,
                     height: 1.4,
                     letterSpacing: 0,
                   ),
@@ -880,7 +887,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                       style: AppTypography.style(
                         AppTextRole.bodyEmphasis,
                         fontSize: 13,
-                        color: kTextPrimary,
+                        color: context.colors.textPrimary,
                         height: 1.25,
                         letterSpacing: 0,
                       ),
@@ -889,7 +896,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                       '•',
                       style: AppTypography.style(
                         AppTextRole.caption,
-                        color: kTextSecondary,
+                        color: context.colors.textSecondary,
                         height: 1.4,
                         letterSpacing: 0,
                       ),
@@ -899,7 +906,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                       style: AppTypography.style(
                         AppTextRole.caption,
                         fontSize: 12,
-                        color: kTextSecondary,
+                        color: context.colors.textSecondary,
                         height: 1.4,
                         letterSpacing: 0,
                       ),
@@ -930,7 +937,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                   style: AppTypography.style(
                     AppTextRole.label,
                     fontSize: 12,
-                    color: kTextSecondary,
+                    color: context.colors.textSecondary,
                     height: 1.4,
                     letterSpacing: 0,
                   ),
@@ -941,8 +948,8 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                     Container(
                       width: 7,
                       height: 7,
-                      decoration: const BoxDecoration(
-                        color: kTextSupporting,
+                      decoration: BoxDecoration(
+                        color: context.colors.textSupporting,
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -953,7 +960,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                         style: AppTypography.style(
                           AppTextRole.bodyEmphasis,
                           fontSize: 13,
-                          color: kTextPrimary,
+                          color: context.colors.textPrimary,
                           height: 1.25,
                           letterSpacing: 0,
                         ),
@@ -967,7 +974,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                   style: AppTypography.style(
                     AppTextRole.caption,
                     fontSize: 12,
-                    color: kTextSecondary,
+                    color: context.colors.textSecondary,
                     height: 1.4,
                     letterSpacing: 0,
                   ),
@@ -977,9 +984,9 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
           ),
           IconButton(
             tooltip: 'University record sync information',
-            icon: const Icon(
+            icon: Icon(
               Icons.sync_rounded,
-              color: kTextSecondary,
+              color: context.colors.textSecondary,
               size: 20,
             ),
             onPressed: () {
@@ -998,6 +1005,92 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
 
   // --- Group 2: Notification Preferences ------------------------------------
 
+  Widget _buildAppearanceSection() {
+    final mode = ref.watch(appearanceModeProvider);
+    const options = [
+      (ThemeMode.system, 'System', 'Match your device setting'),
+      (ThemeMode.light, 'Light', null),
+      (ThemeMode.dark, 'Dark', null),
+    ];
+    return Column(
+      key: const ValueKey('settings-appearance'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _sectionTitle('Appearance'),
+        const SizedBox(height: 12),
+        Container(
+          decoration: context.colors.cardDecoration,
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            children: [
+              for (final (i, (value, label, hint)) in options.indexed) ...[
+                if (i > 0) Divider(height: 1, color: context.colors.divider),
+                Semantics(
+                  selected: mode == value,
+                  inMutuallyExclusiveGroup: true,
+                  child: InkWell(
+                    key: ValueKey('appearance-${value.name}'),
+                    onTap: () => ref
+                        .read(appearanceModeProvider.notifier)
+                        .select(value),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 14,
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  label,
+                                  style: AppTypography.style(
+                                    AppTextRole.bodyEmphasis,
+                                    fontSize: 14,
+                                    height: 1.3,
+                                    color: context.colors.textPrimary,
+                                  ),
+                                ),
+                                if (hint != null) ...[
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    hint,
+                                    style: AppTypography.style(
+                                      AppTextRole.caption,
+                                      fontSize: 12,
+                                      height: 1.4,
+                                      color: context.colors.textSecondary,
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Icon(
+                            mode == value
+                                ? Icons.check_circle_rounded
+                                : Icons.circle_outlined,
+                            size: 22,
+                            color: mode == value
+                                ? context.colors.brand
+                                : context.colors.textSupporting,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _buildNotificationPreferencesSection() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1006,7 +1099,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
         const SizedBox(height: 12),
 
         Container(
-          decoration: kSoftCardDecoration,
+          decoration: context.colors.cardDecoration,
           child: Column(
             children: [
               _notificationSwitch(
@@ -1019,7 +1112,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                   _savePreference('alert_deadline', v);
                 },
               ),
-              const Divider(height: 1, color: kStudentDivider),
+              Divider(height: 1, color: context.colors.divider),
 
               _notificationSwitch(
                 title: 'New scholarship matches',
@@ -1031,7 +1124,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                   _savePreference('alert_matches', v);
                 },
               ),
-              const Divider(height: 1, color: kStudentDivider),
+              Divider(height: 1, color: context.colors.divider),
 
               _notificationSwitch(
                 title: 'Application status updates',
@@ -1042,7 +1135,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                   _savePreference('alert_status', v);
                 },
               ),
-              const Divider(height: 1, color: kStudentDivider),
+              Divider(height: 1, color: context.colors.divider),
 
               _notificationSwitch(
                 title: 'Weekly grant digest',
@@ -1053,7 +1146,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                   _savePreference('alert_weekly', v);
                 },
               ),
-              const Divider(height: 1, color: kStudentDivider),
+              Divider(height: 1, color: context.colors.divider),
 
               _notificationSwitch(
                 title: 'Email notifications',
@@ -1099,7 +1192,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                       style: AppTypography.style(
                         AppTextRole.label,
                         fontSize: 13,
-                        color: kTextPrimary,
+                        color: context.colors.textPrimary,
                         height: 1.25,
                         letterSpacing: 0,
                       ),
@@ -1111,16 +1204,16 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                           vertical: 1,
                         ),
                         decoration: BoxDecoration(
-                          color: kStudentSurfaceSubtle,
+                          color: context.colors.surfaceSubtle,
                           borderRadius: BorderRadius.circular(4),
-                          border: Border.all(color: kStudentDivider),
+                          border: Border.all(color: context.colors.divider),
                         ),
                         child: Text(
                           badge,
                           style: AppTypography.style(
                             AppTextRole.badge,
                             fontSize: 12,
-                            color: kTextSecondary,
+                            color: context.colors.textSecondary,
                             height: 1.25,
                             letterSpacing: 0,
                           ),
@@ -1134,7 +1227,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                   style: AppTypography.style(
                     AppTextRole.subtitle,
                     fontSize: 12,
-                    color: kTextSecondary,
+                    color: context.colors.textSecondary,
                     height: 1.35,
                     letterSpacing: 0,
                   ),
@@ -1145,7 +1238,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
           const SizedBox(width: 12),
           Switch(
             value: value,
-            activeTrackColor: kPrimary,
+            activeTrackColor: context.colors.brand,
             onChanged: onChanged,
           ),
         ],
@@ -1164,10 +1257,10 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
+              Icon(
                 Icons.gavel_rounded,
                 size: 14,
-                color: kTextSecondary,
+                color: context.colors.textSecondary,
               ),
               const SizedBox(width: 4),
               Text(
@@ -1175,7 +1268,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                 style: AppTypography.style(
                   AppTextRole.badge,
                   fontSize: 12,
-                  color: kTextSecondary,
+                  color: context.colors.textSecondary,
                   height: 1.25,
                   letterSpacing: 0,
                 ),
@@ -1186,14 +1279,14 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
         const SizedBox(height: 12),
 
         Container(
-          decoration: kSoftCardDecoration,
+          decoration: context.colors.cardDecoration,
           child: Column(
             children: [
               // Shielding Banner
               Container(
                 padding: const EdgeInsets.all(14),
-                decoration: const BoxDecoration(
-                  color: kStudentSurfaceSubtle,
+                decoration: BoxDecoration(
+                  color: context.colors.surfaceSubtle,
                   borderRadius: BorderRadius.vertical(
                     top: Radius.circular(kRadiusCard - .5),
                   ),
@@ -1205,13 +1298,13 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                       width: 32,
                       height: 32,
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: context.colors.surface,
                         borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: kStudentDivider),
+                        border: Border.all(color: context.colors.divider),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.shield_outlined,
-                        color: kTextSecondary,
+                        color: context.colors.textSecondary,
                         size: 18,
                       ),
                     ),
@@ -1225,7 +1318,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                             style: AppTypography.style(
                               AppTextRole.cardTitle,
                               fontSize: 13,
-                              color: kTextPrimary,
+                              color: context.colors.textPrimary,
                               height: 1.25,
                               letterSpacing: 0,
                             ),
@@ -1236,7 +1329,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                             style: AppTypography.style(
                               AppTextRole.body,
                               fontSize: 12,
-                              color: kTextSecondary,
+                              color: context.colors.textSecondary,
                               height: 1.35,
                               letterSpacing: 0,
                             ),
@@ -1288,7 +1381,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
         padding: const EdgeInsets.all(14),
         child: Row(
           children: [
-            Icon(icon, size: 20, color: kTextSecondary),
+            Icon(icon, size: 20, color: context.colors.textSecondary),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -1299,7 +1392,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                     style: AppTypography.style(
                       AppTextRole.navigation,
                       fontSize: 13,
-                      color: kTextPrimary,
+                      color: context.colors.textPrimary,
                       height: 1.25,
                       letterSpacing: 0,
                     ),
@@ -1309,7 +1402,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                     style: AppTypography.style(
                       AppTextRole.subtitle,
                       fontSize: 12,
-                      color: kTextSecondary,
+                      color: context.colors.textSecondary,
                       height: 1.4,
                       letterSpacing: 0,
                     ),
@@ -1318,7 +1411,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
               ),
             ),
             const SizedBox(width: 8),
-            Icon(trailingIcon, size: 18, color: kTextSecondary),
+            Icon(trailingIcon, size: 18, color: context.colors.textSecondary),
           ],
         ),
       ),
@@ -1335,7 +1428,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
         const SizedBox(height: 12),
 
         Container(
-          decoration: kSoftCardDecoration,
+          decoration: context.colors.cardDecoration,
           child: Column(
             children: [
               _actionListTile(
@@ -1349,16 +1442,16 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                 },
               ),
               // Advisor live chat row is hidden until live chat exists.
-              const Divider(height: 1, color: kStudentDivider),
+              Divider(height: 1, color: context.colors.divider),
 
               Padding(
                 padding: const EdgeInsets.all(14),
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.info_outline_rounded,
                       size: 20,
-                      color: kTextSecondary,
+                      color: context.colors.textSecondary,
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -1370,7 +1463,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                             style: AppTypography.style(
                               AppTextRole.label,
                               fontSize: 13,
-                              color: kTextPrimary,
+                              color: context.colors.textPrimary,
                               height: 1.25,
                               letterSpacing: 0,
                             ),
@@ -1380,7 +1473,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                             style: AppTypography.style(
                               AppTextRole.caption,
                               fontSize: 12,
-                              color: kTextSecondary,
+                              color: context.colors.textSecondary,
                               height: 1.4,
                               letterSpacing: 0,
                             ),
@@ -1394,7 +1487,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                         vertical: 3,
                       ),
                       decoration: BoxDecoration(
-                        color: kStudentSurfaceSubtle,
+                        color: context.colors.surfaceSubtle,
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
@@ -1402,7 +1495,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                         style: AppTypography.style(
                           AppTextRole.badge,
                           fontSize: 12,
-                          color: kTextSecondary,
+                          color: context.colors.textSecondary,
                           height: 1.25,
                           letterSpacing: 0,
                         ),
@@ -1435,24 +1528,24 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
               } catch (_) {}
             }
           },
-          icon: const Icon(
+          icon: Icon(
             Icons.logout_rounded,
             size: 18,
-            color: kTextSecondary,
+            color: context.colors.textSecondary,
           ),
           label: Text(
             'Sign out',
             style: AppTypography.style(
               AppTextRole.button,
               fontSize: 13,
-              color: kTextPrimary,
+              color: context.colors.textPrimary,
               height: 1.25,
               letterSpacing: 0,
             ),
           ),
           style: OutlinedButton.styleFrom(
-            side: const BorderSide(color: kStudentDivider, width: 1.5),
-            backgroundColor: Colors.white,
+            side: BorderSide(color: context.colors.divider, width: 1.5),
+            backgroundColor: context.colors.surface,
             minimumSize: const Size.fromHeight(48),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
@@ -1481,7 +1574,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
               style: AppTypography.style(
                 AppTextRole.button,
                 fontSize: 12,
-                color: kTextSecondary,
+                color: context.colors.textSecondary,
                 decoration: TextDecoration.underline,
                 height: 1.4,
                 letterSpacing: 0,
@@ -1497,10 +1590,10 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
           crossAxisAlignment: WrapCrossAlignment.center,
           spacing: 4,
           children: [
-            const Icon(
+            Icon(
               Icons.lock_outline_rounded,
               size: 14,
-              color: kTextSecondary,
+              color: context.colors.textSecondary,
             ),
             Text(
               'Encrypted in transit (TLS)',
@@ -1509,7 +1602,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                 AppTextRole.caption,
                 fontSize: 12,
                 letterSpacing: 0,
-                color: kTextSecondary,
+                color: context.colors.textSecondary,
                 height: 1.25,
               ),
             ),
@@ -1523,7 +1616,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
             style: AppTypography.style(
               AppTextRole.caption,
               fontSize: 12,
-              color: kTextSecondary,
+              color: context.colors.textSecondary,
               height: 1.4,
               letterSpacing: 0,
             ),

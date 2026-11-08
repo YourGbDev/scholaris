@@ -15,7 +15,7 @@ class IntroScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Scaffold(
-    backgroundColor: Colors.white,
+    backgroundColor: context.adapt(Colors.white),
     body: SafeArea(
       child: ResponsiveContainer(
         maxWidth: 460,
@@ -80,7 +80,7 @@ class StudentWelcomeContent extends StatelessWidget {
                         AppTextRole.screenTitle,
                         fontSize: 24,
                         height: 1.25,
-                        color: kTextPrimary,
+                        color: context.colors.textPrimary,
                         letterSpacing: -0.3,
                       ),
                     ),
@@ -91,7 +91,7 @@ class StudentWelcomeContent extends StatelessWidget {
                       style: AppTypography.style(
                         AppTextRole.subtitle,
                         fontSize: 14,
-                        color: kTextSecondary,
+                        color: context.colors.textSecondary,
                         height: 1.5,
                         letterSpacing: 0,
                       ),
@@ -112,8 +112,8 @@ class StudentWelcomeContent extends StatelessWidget {
                             horizontal: 20,
                             vertical: 14,
                           ),
-                          backgroundColor: kPrimary,
-                          foregroundColor: Colors.white,
+                          backgroundColor: context.colors.brand,
+                          foregroundColor: context.adapt(Colors.white),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
@@ -123,7 +123,7 @@ class StudentWelcomeContent extends StatelessWidget {
                           style: AppTypography.style(
                             AppTextRole.button,
                             fontSize: 13,
-                            color: Colors.white,
+                            color: context.adapt(Colors.white),
                             height: 1.4,
                             letterSpacing: 0,
                           ),
@@ -135,14 +135,14 @@ class StudentWelcomeContent extends StatelessWidget {
                         onPressed: onLogin,
                         style: TextButton.styleFrom(
                           minimumSize: const Size(44, 44),
-                          foregroundColor: kPrimary,
+                          foregroundColor: context.colors.brand,
                         ),
                         child: Text(
                           'Sign in',
                           style: AppTypography.style(
                             AppTextRole.button,
                             fontSize: 13,
-                            color: kPrimary,
+                            color: context.colors.brand,
                             height: 1.4,
                             letterSpacing: 0,
                           ),

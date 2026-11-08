@@ -19,6 +19,7 @@ import 'package:scholaris/features/provider/presentation/workspace/ws_components
 import 'package:scholaris/features/provider/presentation/workspace/ws_format.dart';
 import 'package:scholaris/features/provider/presentation/workspace/ws_tokens.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 
 class VerifiedArchiveRecord {
   const VerifiedArchiveRecord({
@@ -96,6 +97,10 @@ class _AdminBackupScreenState extends ConsumerState<AdminBackupScreen> {
   }
 
   Future<void> _showPipelineDialog() async {
+    // Snapshot the palette: this body uses colors after awaits.
+    final palette = context.colors;
+    Color adaptNow(Color c) =>
+        palette.isDark ? scholarisDarkVariant(c) : c;
     await LoginLockoutService.instance.logAuditEvent(
       action: 'ADMIN_DATABASE_BACKUP_STATUS_INSPECTED',
       targetType: 'database_backup',
@@ -128,14 +133,14 @@ class _AdminBackupScreenState extends ConsumerState<AdminBackupScreen> {
             Text(
               'Backups cannot be started from this console. They need '
               'protected encryption keys that only the secure host holds.',
-              style: WsText.body(),
+              style: WsText.body(adaptNow(WsColors.n700)),
             ),
             const SizedBox(height: WsSpace.x3),
             Text(
               'The host takes an encrypted backup every day at 02:00 UTC '
               '(10:00 AM Philippine time) and mirrors each archive off-site. '
               'To request an immediate backup, follow the operations runbook.',
-              style: WsText.body(),
+              style: WsText.body(adaptNow(WsColors.n700)),
             ),
           ],
         ),
@@ -144,6 +149,10 @@ class _AdminBackupScreenState extends ConsumerState<AdminBackupScreen> {
   }
 
   Future<void> _showRestoreGuidance(VerifiedArchiveRecord archive) async {
+    // Snapshot the palette: this body uses colors after awaits.
+    final palette = context.colors;
+    Color adaptNow(Color c) =>
+        palette.isDark ? scholarisDarkVariant(c) : c;
     await LoginLockoutService.instance.logAuditEvent(
       action: 'ADMIN_DATABASE_RECOVERY_INSPECTED',
       targetType: 'database_restore',
@@ -174,14 +183,14 @@ class _AdminBackupScreenState extends ConsumerState<AdminBackupScreen> {
               width: double.infinity,
               padding: const EdgeInsets.all(WsSpace.x3),
               decoration: BoxDecoration(
-                color: WsColors.red50,
+                color: adaptNow(WsColors.red50),
                 borderRadius: BorderRadius.circular(WsRadius.control),
-                border: Border.all(color: WsColors.red200),
+                border: Border.all(color: adaptNow(WsColors.red200)),
               ),
               child: Text(
                 'Restoring over live data is disabled. It could overwrite '
                 'student records and cannot be undone.',
-                style: WsText.body(WsColors.red700),
+                style: WsText.body(adaptNow(WsColors.red700)),
               ),
             ),
             const SizedBox(height: WsSpace.x4),
@@ -197,12 +206,12 @@ class _AdminBackupScreenState extends ConsumerState<AdminBackupScreen> {
                         'October 29, 2026 with 0 errors. Uploaded files and '
                         'runtime services were not part of that test.'
                   : 'This archive has not been test-restored.',
-              style: WsText.body(),
+              style: WsText.body(adaptNow(WsColors.n700)),
             ),
             const SizedBox(height: WsSpace.x3),
             Text(
               'Restore steps are in the operations runbook.',
-              style: WsText.small(),
+              style: WsText.small(adaptNow(WsColors.n500)),
             ),
           ],
         ),
@@ -329,10 +338,10 @@ class _KeyValue extends StatelessWidget {
     padding: const EdgeInsets.only(bottom: WsSpace.x1 + 2),
     child: Wrap(
       children: [
-        SizedBox(width: 88, child: Text(label, style: WsText.small())),
+        SizedBox(width: 88, child: Text(label, style: WsText.small(context.adapt(WsColors.n500)))),
         SelectableText(
           value,
-          style: WsText.tabular(WsText.body(WsColors.n900)),
+          style: WsText.tabular(WsText.body(context.adapt(WsColors.n900))),
         ),
       ],
     ),
@@ -357,9 +366,9 @@ class _StatusRow extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: WsText.rowTitle()),
+              Text(title, style: WsText.rowTitle(context.adapt(WsColors.n900))),
               const SizedBox(height: 2),
-              Text(detail, style: WsText.small()),
+              Text(detail, style: WsText.small(context.adapt(WsColors.n500))),
             ],
           ),
         ),
@@ -393,7 +402,7 @@ class _ArchiveRow extends StatelessWidget {
               Expanded(
                 child: Text(
                   a.filename,
-                  style: WsText.tabular(WsText.rowTitle()),
+                  style: WsText.tabular(WsText.rowTitle(context.adapt(WsColors.n900))),
                 ),
               ),
               const SizedBox(width: WsSpace.x2),
@@ -405,12 +414,12 @@ class _ArchiveRow extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 2),
-          Text(a.description, style: WsText.small()),
+          Text(a.description, style: WsText.small(context.adapt(WsColors.n500))),
           const SizedBox(height: WsSpace.x2),
           Text(
             '${wsShortDate(a.createdAt)} · ${a.formattedSize} · '
             'SHA-256 ${a.sha256Checksum.substring(0, 16)}…',
-            style: WsText.tabular(WsText.small()),
+            style: WsText.tabular(WsText.small(context.adapt(WsColors.n500))),
           ),
           const SizedBox(height: WsSpace.x3),
           Wrap(

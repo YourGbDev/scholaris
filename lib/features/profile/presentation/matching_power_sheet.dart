@@ -17,7 +17,7 @@ Future<void> showMatchingPowerSheet(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    backgroundColor: Colors.white,
+    backgroundColor: context.adapt(Colors.white),
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(kRadiusCard)),
     ),
@@ -52,7 +52,7 @@ class MatchingPowerSheet extends StatelessWidget {
                   style: AppTypography.style(
                     AppTextRole.sectionTitle,
                     fontSize: 17,
-                    color: kTextPrimary,
+                    color: context.colors.textPrimary,
                     height: 1.4,
                     letterSpacing: 0,
                   ),
@@ -60,7 +60,7 @@ class MatchingPowerSheet extends StatelessWidget {
               ),
               IconButton(
                 onPressed: () => Navigator.of(context).pop(),
-                icon: const Icon(Icons.close_rounded, color: kTextSecondary),
+                icon: Icon(Icons.close_rounded, color: context.colors.textSecondary),
                 tooltip: 'Close',
               ),
             ],
@@ -80,7 +80,7 @@ class MatchingPowerSheet extends StatelessWidget {
                           style: AppTypography.style(
                             AppTextRole.caption,
                             fontSize: 12,
-                            color: kTextSecondary,
+                            color: context.colors.textSecondary,
                             height: 1.4,
                             letterSpacing: 0,
                           ),
@@ -94,7 +94,7 @@ class MatchingPowerSheet extends StatelessWidget {
                         style: AppTypography.style(
                           AppTextRole.metric,
                           fontSize: 13,
-                          color: kPrimary,
+                          color: context.colors.brand,
                           height: 1.4,
                           letterSpacing: 0,
                         ),
@@ -108,8 +108,8 @@ class MatchingPowerSheet extends StatelessWidget {
                       key: const ValueKey('matching-power-progress-bar'),
                       value: report.ratio,
                       minHeight: 4,
-                      backgroundColor: kStudentDivider,
-                      valueColor: const AlwaysStoppedAnimation<Color>(kPrimary),
+                      backgroundColor: context.colors.divider,
+                      valueColor: AlwaysStoppedAnimation<Color>(context.colors.brand),
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -120,7 +120,7 @@ class MatchingPowerSheet extends StatelessWidget {
                     style: AppTypography.style(
                       AppTextRole.body,
                       fontSize: 12,
-                      color: kTextSecondary,
+                      color: context.colors.textSecondary,
                       height: 1.45,
                       letterSpacing: 0,
                     ),
@@ -131,7 +131,7 @@ class MatchingPowerSheet extends StatelessWidget {
                     style: AppTypography.style(
                       AppTextRole.caption,
                       fontSize: 12,
-                      color: kTextSecondary,
+                      color: context.colors.textSecondary,
                       height: 1.45,
                       letterSpacing: 0,
                     ),
@@ -142,7 +142,7 @@ class MatchingPowerSheet extends StatelessWidget {
                     style: AppTypography.style(
                       AppTextRole.sectionTitle,
                       fontSize: 13,
-                      color: kTextPrimary,
+                      color: context.colors.textPrimary,
                       height: 1.4,
                       letterSpacing: 0,
                     ),
@@ -170,8 +170,8 @@ class MatchingPowerSheet extends StatelessWidget {
                                   : Icons.add_rounded,
                               size: 20,
                               color: item.isComplete
-                                  ? kPrimary
-                                  : kTextSecondary,
+                                  ? context.colors.brand
+                                  : context.colors.textSecondary,
                             ),
                             const SizedBox(width: 12),
                             Expanded(
@@ -183,7 +183,7 @@ class MatchingPowerSheet extends StatelessWidget {
                                     style: AppTypography.style(
                                       AppTextRole.cardTitle,
                                       fontSize: 13,
-                                      color: kTextPrimary,
+                                      color: context.colors.textPrimary,
                                       height: 1.4,
                                       letterSpacing: 0,
                                     ),
@@ -194,7 +194,7 @@ class MatchingPowerSheet extends StatelessWidget {
                                     style: AppTypography.style(
                                       AppTextRole.subtitle,
                                       fontSize: 12,
-                                      color: kTextSecondary,
+                                      color: context.colors.textSecondary,
                                       height: 1.4,
                                       letterSpacing: 0,
                                     ),
@@ -207,7 +207,7 @@ class MatchingPowerSheet extends StatelessWidget {
                                     style: AppTypography.style(
                                       AppTextRole.badge,
                                       fontSize: 11,
-                                      color: kTextSecondary,
+                                      color: context.colors.textSecondary,
                                       height: 1.4,
                                       letterSpacing: 0,
                                     ),
@@ -216,17 +216,17 @@ class MatchingPowerSheet extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(width: 8),
-                            const Icon(
+                            Icon(
                               Icons.chevron_right_rounded,
                               size: 18,
-                              color: kTextSecondary,
+                              color: context.colors.textSecondary,
                             ),
                           ],
                         ),
                       ),
                     ),
                     if (item != report.items.last)
-                      const Divider(height: 1, color: kStudentDivider),
+                      Divider(height: 1, color: context.colors.divider),
                   ],
                 ],
               ),
@@ -242,7 +242,7 @@ class MatchingPowerSheet extends StatelessWidget {
               }
             },
             style: TextButton.styleFrom(
-              foregroundColor: kPrimary,
+              foregroundColor: context.colors.brand,
               minimumSize: const Size.fromHeight(48),
             ),
             child: Text(
@@ -250,7 +250,7 @@ class MatchingPowerSheet extends StatelessWidget {
               style: AppTypography.style(
                 AppTextRole.button,
                 fontSize: 13,
-                color: kPrimary,
+                color: context.colors.brand,
                 height: 1.4,
                 letterSpacing: 0,
               ),

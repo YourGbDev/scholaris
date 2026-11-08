@@ -10,6 +10,7 @@ import 'package:scholaris/features/provider/presentation/workspace/ws_components
 import 'package:scholaris/features/provider/presentation/workspace/ws_format.dart';
 import 'package:scholaris/features/provider/presentation/workspace/ws_tokens.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 
 // =============================================================================
 // 1. Domain Model: DisbursementRecord
@@ -348,7 +349,7 @@ class _DisbursementsOversightScreenState
         const SizedBox(height: WsSpace.x4),
         if (filtered.isEmpty)
           Container(
-            decoration: wsPanel(),
+            decoration: wsPanel(context: context),
             child: WsEmpty(
               icon: Icons.account_balance_wallet_outlined,
               title: all.isEmpty
@@ -385,7 +386,7 @@ class _DisbursementsOversightScreenState
         const SizedBox(height: WsSpace.x4),
         Text(
           '${wsPlural(filtered.length, 'payment')} shown of ${all.length}.',
-          style: WsText.small(),
+          style: WsText.small(context.adapt(WsColors.n500)),
         ),
       ],
     );
@@ -425,19 +426,19 @@ class _DisbursementsOversightScreenState
             _Fact('Disbursement ID', r.id),
             _Fact('Application ID', r.applicationId),
             const SizedBox(height: WsSpace.x3),
-            Text('Internal notes', style: WsText.label()),
+            Text('Internal notes', style: WsText.label(context.adapt(WsColors.n500))),
             const SizedBox(height: WsSpace.x2),
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(WsSpace.x3),
               decoration: BoxDecoration(
-                color: WsColors.n50,
+                color: context.adapt(WsColors.n50),
                 borderRadius: BorderRadius.circular(WsRadius.control),
-                border: Border.all(color: WsColors.n200),
+                border: Border.all(color: context.adapt(WsColors.n200)),
               ),
               child: Text(
                 hasNotes ? r.notes! : 'No notes',
-                style: WsText.body(hasNotes ? WsColors.n900 : WsColors.n400),
+                style: WsText.body(hasNotes ? context.adapt(WsColors.n900) : context.adapt(WsColors.n400)),
               ),
             ),
           ],
@@ -456,12 +457,12 @@ class _Fact extends StatelessWidget {
     padding: const EdgeInsets.only(bottom: WsSpace.x1 + 2),
     child: Wrap(
       children: [
-        SizedBox(width: 140, child: Text(label, style: WsText.small())),
+        SizedBox(width: 140, child: Text(label, style: WsText.small(context.adapt(WsColors.n500)))),
         SelectableText(
           value,
           style: tabular
-              ? WsText.tabular(WsText.body(WsColors.n900))
-              : WsText.body(WsColors.n900),
+              ? WsText.tabular(WsText.body(context.adapt(WsColors.n900)))
+              : WsText.body(context.adapt(WsColors.n900)),
         ),
       ],
     ),
@@ -482,10 +483,10 @@ class _HeaderRow extends StatelessWidget {
   final bool ascending;
   final ValueChanged<_SortKey> onSort;
 
-  Widget _h(String t, int flex) =>
-      Expanded(flex: flex, child: Text(t, style: WsText.label()));
+  Widget _h(BuildContext context, String t, int flex) =>
+      Expanded(flex: flex, child: Text(t, style: WsText.label(context.adapt(WsColors.n500))));
 
-  Widget _sortable(String t, int flex, _SortKey key, {bool end = false}) {
+  Widget _sortable(BuildContext context, String t, int flex, _SortKey key, {bool end = false}) {
     final active = sort == key;
     return Expanded(
       flex: flex,
@@ -499,7 +500,7 @@ class _HeaderRow extends StatelessWidget {
             children: [
               Text(
                 t,
-                style: WsText.label(active ? WsColors.n900 : WsColors.n500),
+                style: WsText.label(active ? context.adapt(WsColors.n900) : context.adapt(WsColors.n500)),
               ),
               if (active)
                 Icon(
@@ -507,7 +508,7 @@ class _HeaderRow extends StatelessWidget {
                       ? Icons.arrow_upward_rounded
                       : Icons.arrow_downward_rounded,
                   size: 12,
-                  color: WsColors.n700,
+                  color: context.adapt(WsColors.n700),
                 ),
             ],
           ),
@@ -521,17 +522,17 @@ class _HeaderRow extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
     child: Row(
       children: [
-        _h('Recipient', _fRecipient),
+        _h(context, 'Recipient', _fRecipient),
         const SizedBox(width: 16),
-        _h('Program', _fProgram),
+        _h(context, 'Program', _fProgram),
         const SizedBox(width: 16),
-        _h('Provider', _fProvider),
+        _h(context, 'Provider', _fProvider),
         const SizedBox(width: 16),
-        _sortable('Amount', _fAmount, _SortKey.amount, end: true),
+        _sortable(context, 'Amount', _fAmount, _SortKey.amount, end: true),
         const SizedBox(width: 16),
-        _h('Status', _fStatus),
+        _h(context, 'Status', _fStatus),
         const SizedBox(width: 16),
-        _sortable('Date', _fDate, _SortKey.date),
+        _sortable(context, 'Date', _fDate, _SortKey.date),
       ],
     ),
   );
@@ -567,13 +568,13 @@ class _WideRow extends StatelessWidget {
                         name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: WsText.rowTitle(),
+                        style: WsText.rowTitle(context.adapt(WsColors.n900)),
                       ),
                       Text(
                         _method(r.paymentMethod),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: WsText.small(),
+                        style: WsText.small(context.adapt(WsColors.n500)),
                       ),
                     ],
                   ),
@@ -588,7 +589,7 @@ class _WideRow extends StatelessWidget {
               r.scholarshipTitle ?? 'General bursary',
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: WsText.body(),
+              style: WsText.body(context.adapt(WsColors.n700)),
             ),
           ),
           const SizedBox(width: 16),
@@ -598,7 +599,7 @@ class _WideRow extends StatelessWidget {
               r.providerName ?? 'Not recorded',
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: WsText.body(),
+              style: WsText.body(context.adapt(WsColors.n700)),
             ),
           ),
           const SizedBox(width: 16),
@@ -607,7 +608,7 @@ class _WideRow extends StatelessWidget {
             child: Text(
               wsPeso(r.amount),
               textAlign: TextAlign.end,
-              style: WsText.tabular(WsText.rowTitle()),
+              style: WsText.tabular(WsText.rowTitle(context.adapt(WsColors.n900))),
             ),
           ),
           const SizedBox(width: 16),
@@ -623,7 +624,7 @@ class _WideRow extends StatelessWidget {
             flex: _fDate,
             child: Text(
               wsShortDate(r.createdAt),
-              style: WsText.tabular(WsText.small()),
+              style: WsText.tabular(WsText.small(context.adapt(WsColors.n500))),
             ),
           ),
         ],
@@ -652,7 +653,7 @@ class _StackedRow extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(child: Text(name, style: WsText.rowTitle())),
+              Expanded(child: Text(name, style: WsText.rowTitle(context.adapt(WsColors.n900)))),
               const SizedBox(width: 8),
               WsBadge(label, tone: tone),
             ],
@@ -661,7 +662,7 @@ class _StackedRow extends StatelessWidget {
           Text(
             '${r.scholarshipTitle ?? 'General bursary'} · '
             '${r.providerName ?? 'Provider not recorded'}',
-            style: WsText.small(),
+            style: WsText.small(context.adapt(WsColors.n500)),
           ),
           const SizedBox(height: 8),
           Wrap(
@@ -671,11 +672,11 @@ class _StackedRow extends StatelessWidget {
             children: [
               Text(
                 wsPeso(r.amount),
-                style: WsText.tabular(WsText.rowTitle()),
+                style: WsText.tabular(WsText.rowTitle(context.adapt(WsColors.n900))),
               ),
               Text(
                 '${_method(r.paymentMethod)} · ${wsShortDate(r.createdAt)}',
-                style: WsText.tabular(WsText.small()),
+                style: WsText.tabular(WsText.small(context.adapt(WsColors.n500))),
               ),
             ],
           ),

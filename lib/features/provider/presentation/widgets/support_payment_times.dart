@@ -1,6 +1,8 @@
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:flutter/material.dart';
 
 import '../workspace/ws_components.dart';
+import '../workspace/ws_tokens.dart';
 
 String supportRecordedTime(BuildContext context, dynamic value) {
   final time = value is String ? DateTime.tryParse(value)?.toLocal() : null;
@@ -17,7 +19,7 @@ class SupportPaymentTimes extends StatelessWidget {
     padding: const EdgeInsets.only(top: 4),
     child: Text(
       'Recorded sent: ${supportRecordedTime(context, payment['sent_at'])}${payment['received_at'] == null ? '' : '\nReceipt confirmed: ${supportRecordedTime(context, payment['received_at'])}'}',
-      style: WsText.small(),
+      style: WsText.small(context.adapt(WsColors.n500)),
     ),
   );
 }

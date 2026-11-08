@@ -1,3 +1,4 @@
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:scholaris/shared/theme/app_typography.dart';
 import 'package:flutter/material.dart';
 
@@ -21,8 +22,8 @@ class OrgSummaryDisclosure extends StatelessWidget {
     expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
     shape: const Border(bottom: BorderSide(color: kOrgBorder)),
     collapsedShape: const Border(bottom: BorderSide(color: kOrgBorder)),
-    iconColor: kOrgPrimary,
-    collapsedIconColor: kOrgTextSecondary,
+    iconColor: context.adapt(kOrgPrimary),
+    collapsedIconColor: context.adapt(kOrgTextSecondary),
     expansionAnimationStyle: AnimationStyle(
       duration: isReducedMotion(context)
           ? Duration.zero
@@ -33,7 +34,7 @@ class OrgSummaryDisclosure extends StatelessWidget {
       style: AppTypography.style(
         AppTextRole.cardTitle,
         fontSize: 13,
-        color: kOrgPrimary,
+        color: context.adapt(kOrgPrimary),
         height: 1.3,
         letterSpacing: 0,
       ),
@@ -43,7 +44,7 @@ class OrgSummaryDisclosure extends StatelessWidget {
       style: AppTypography.style(
         AppTextRole.body,
         fontSize: 13,
-        color: kOrgTextSecondary,
+        color: context.adapt(kOrgTextSecondary),
         height: 1.4,
         letterSpacing: 0,
       ),

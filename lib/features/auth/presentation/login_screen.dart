@@ -249,13 +249,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
       message,
       style: AppTypography.style(
         AppTextRole.body,
-        color: Colors.white,
+        color: context.adapt(Colors.white),
         fontSize: 13,
         height: 1.4,
         letterSpacing: 0,
       ),
     ),
-    backgroundColor: const Color(0xFF161C27),
+    backgroundColor: context.adapt(Color(0xFF161C27)),
     behavior: SnackBarBehavior.floating,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
   );
@@ -278,16 +278,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: kStudentSurfaceSubtle,
+          color: context.colors.surfaceSubtle,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: kStudentDivider),
+          border: Border.all(color: context.colors.divider),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(top: 1),
-              child: Icon(Icons.lock_clock_rounded, color: kError, size: 20),
+              child: Icon(Icons.lock_clock_rounded, color: context.colors.error, size: 20),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -304,7 +304,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                         style: AppTypography.style(
                           AppTextRole.cardTitle,
                           fontSize: 13,
-                          color: kTextPrimary,
+                          color: context.colors.textPrimary,
                           height: 1.4,
                           letterSpacing: 0,
                         ),
@@ -315,16 +315,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: context.adapt(Colors.white),
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: kBorderLight),
+                          border: Border.all(color: context.colors.cardBorder),
                         ),
                         child: Text(
                           timeStr,
                           style: AppTypography.style(
                             AppTextRole.metric,
                             fontSize: 12,
-                            color: kTextPrimary,
+                            color: context.colors.textPrimary,
                             height: 1.4,
                             letterSpacing: 0,
                           ),
@@ -338,7 +338,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                     style: AppTypography.style(
                       AppTextRole.caption,
                       fontSize: 13,
-                      color: kTextSecondary,
+                      color: context.colors.textSecondary,
                       height: 1.4,
                       letterSpacing: 0,
                     ),
@@ -366,16 +366,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF8E1),
+        color: context.adapt(Color(0xFFFFF8E1)),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFFFD54F)),
+        border: Border.all(color: context.adapt(Color(0xFFFFD54F))),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(
+          Icon(
             Icons.warning_amber_rounded,
-            color: Color(0xFFB26B00),
+            color: context.adapt(Color(0xFFB26B00)),
             size: 18,
           ),
           const SizedBox(width: 8),
@@ -385,7 +385,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
               style: AppTypography.style(
                 AppTextRole.caption,
                 fontSize: 13,
-                color: const Color(0xFF5D4037),
+                color: context.adapt(Color(0xFF5D4037)),
                 height: 1.4,
                 letterSpacing: 0,
               ),
@@ -406,7 +406,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     labelStyle: AppTypography.style(
       AppTextRole.label,
       fontSize: 14,
-      color: kTextPrimary,
+      color: context.colors.textPrimary,
       height: 1.4,
       letterSpacing: 0,
     ),
@@ -414,30 +414,30 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     hintStyle: AppTypography.style(
       AppTextRole.placeholder,
       fontSize: 14,
-      color: kTextSecondary,
+      color: context.colors.textSecondary,
       height: 1.4,
       letterSpacing: 0,
     ),
     suffixIcon: suffix,
     filled: true,
-    fillColor: Colors.white,
+    fillColor: context.adapt(Colors.white),
     contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
     border: OutlineInputBorder(
       borderRadius: BorderRadius.circular(12),
-      borderSide: const BorderSide(color: Color(0xFFCDD5CF)),
+      borderSide: BorderSide(color: context.adapt(Color(0xFFCDD5CF))),
     ),
     enabledBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(12),
-      borderSide: const BorderSide(color: Color(0xFFCDD5CF)),
+      borderSide: BorderSide(color: context.adapt(Color(0xFFCDD5CF))),
     ),
     focusedBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(12),
-      borderSide: const BorderSide(color: kPrimary, width: 1.5),
+      borderSide: BorderSide(color: context.colors.brand, width: 1.5),
     ),
     errorStyle: AppTypography.style(
       AppTextRole.caption,
       fontSize: 12,
-      color: const Color(0xFFBA1A1A),
+      color: context.adapt(Color(0xFFBA1A1A)),
       height: 1.4,
       letterSpacing: 0,
     ),
@@ -453,7 +453,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     }
     final locked = _lockoutStatus?.isLocked ?? false;
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: context.adapt(Colors.white),
       body: Listener(
         behavior: HitTestBehavior.translucent,
         onPointerDown: (_) {
@@ -542,7 +542,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                                       AppTextRole.subtitle,
                                       fontSize: 14,
                                       height: 1.45,
-                                      color: kTextSecondary,
+                                      color: context.colors.textSecondary,
                                       letterSpacing: 0,
                                     ),
                                   ),
@@ -605,7 +605,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                                               ? Icons.visibility_outlined
                                               : Icons.visibility_off_outlined,
                                           size: 20,
-                                          color: kTextSecondary,
+                                          color: context.colors.textSecondary,
                                         ),
                                         onPressed: () => setState(
                                           () => _obscurePassword =
@@ -620,7 +620,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                                       onPressed: _onForgotPassword,
                                       style: TextButton.styleFrom(
                                         minimumSize: const Size(44, 44),
-                                        foregroundColor: kPrimary,
+                                        foregroundColor: context.colors.brand,
                                       ),
                                       child: Text(
                                         'Forgot password?',
@@ -653,7 +653,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                                                   'remember-me-checkbox',
                                                 ),
                                                 value: _rememberMe,
-                                                activeColor: kPrimary,
+                                                activeColor: context.colors.brand,
                                                 materialTapTargetSize:
                                                     MaterialTapTargetSize
                                                         .shrinkWrap,
@@ -677,7 +677,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                                                   style: AppTypography.style(
                                                     AppTextRole.label,
                                                     fontSize: 13,
-                                                    color: kTextSecondary,
+                                                    color: context.colors.textSecondary,
                                                     height: 1.4,
                                                     letterSpacing: 0,
                                                   ),
@@ -704,16 +704,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                                         vertical: 14,
                                       ),
                                       backgroundColor: locked
-                                          ? const Color(0xFFBA1A1A)
-                                          : kPrimary,
-                                      foregroundColor: Colors.white,
+                                          ? context.adapt(Color(0xFFBA1A1A))
+                                          : context.colors.brand,
+                                      foregroundColor: context.adapt(Colors.white),
                                       disabledBackgroundColor: locked
-                                          ? const Color(0xFFE2A0A0)
+                                          ? context.adapt(Color(0xFFE2A0A0))
                                           : _isLoading
-                                          ? kPrimary
+                                          ? context.colors.brand
                                           : null,
                                       disabledForegroundColor: locked
-                                          ? Colors.white.withValues(alpha: .8)
+                                          ? context.adapt(Colors.white).withValues(alpha: .8)
                                           : null,
                                       shape: RoundedRectangleBorder(
                                         borderRadius: BorderRadius.circular(12),
@@ -721,12 +721,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                                       elevation: 0,
                                     ),
                                     child: _isLoading
-                                        ? const SizedBox(
+                                        ? SizedBox(
                                             width: 20,
                                             height: 20,
                                             child: CircularProgressIndicator(
                                               strokeWidth: 2,
-                                              color: Colors.white,
+                                              color: context.adapt(Colors.white),
                                             ),
                                           )
                                         : Text(
@@ -753,7 +753,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                                         style: AppTypography.style(
                                           AppTextRole.body,
                                           fontSize: 13,
-                                          color: kTextSecondary,
+                                          color: context.colors.textSecondary,
                                           height: 1.4,
                                           letterSpacing: 0,
                                         ),
@@ -762,7 +762,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                                         onPressed: () => context.go('/signup'),
                                         style: TextButton.styleFrom(
                                           minimumSize: const Size(44, 44),
-                                          foregroundColor: kPrimary,
+                                          foregroundColor: context.colors.brand,
                                         ),
                                         child: Text(
                                           'Sign up',
@@ -782,7 +782,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                                       onPressed: _openProviderPortal,
                                       style: TextButton.styleFrom(
                                         minimumSize: const Size(44, 44),
-                                        foregroundColor: kPrimary,
+                                        foregroundColor: context.colors.brand,
                                       ),
                                       child: Text(
                                         'Become a scholarship provider',

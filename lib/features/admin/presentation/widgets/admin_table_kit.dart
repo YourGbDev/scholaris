@@ -1,6 +1,7 @@
 // Small table/filter helpers shared by the super-admin Programs and
 // Applications screens. Built only from the workspace kit tokens.
 
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:scholaris/features/provider/presentation/workspace/ws_components.dart';
 import 'package:scholaris/features/provider/presentation/workspace/ws_tokens.dart';
@@ -28,7 +29,7 @@ class AdminHeaderCell extends StatelessWidget {
       label,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: WsText.label(sorted ? WsColors.n900 : WsColors.n500),
+      style: WsText.label(sorted ? context.adapt(WsColors.n900) : context.adapt(WsColors.n500)),
     );
     final content = Row(
       mainAxisSize: MainAxisSize.min,
@@ -41,7 +42,7 @@ class AdminHeaderCell extends StatelessWidget {
                 ? Icons.arrow_upward_rounded
                 : Icons.arrow_downward_rounded,
             size: 12,
-            color: WsColors.n700,
+            color: context.adapt(WsColors.n700),
           ),
         ],
       ],
@@ -56,7 +57,7 @@ class AdminHeaderCell extends StatelessWidget {
       label: 'Sort by $label',
       child: InkWell(
         onTap: onSort,
-        hoverColor: WsColors.n100,
+        hoverColor: context.adapt(WsColors.n100),
         splashColor: Colors.transparent,
         mouseCursor: SystemMouseCursors.click,
         child: Padding(
@@ -74,16 +75,16 @@ class AdminMenuOption<T> {
   final String label;
 }
 
-PopupMenuThemeData _menuTheme() => PopupMenuThemeData(
-  color: Colors.white,
+PopupMenuThemeData _menuTheme(BuildContext context) => PopupMenuThemeData(
+  color: context.adapt(Colors.white),
   surfaceTintColor: Colors.transparent,
   elevation: 4,
   shadowColor: const Color(0x33000000),
   shape: RoundedRectangleBorder(
     borderRadius: BorderRadius.circular(WsRadius.control + 2),
-    side: kWsHairline,
+    side: BorderSide(color: context.adapt(WsColors.n200)),
   ),
-  textStyle: WsText.body(WsColors.n900),
+  textStyle: WsText.body(context.adapt(WsColors.n900)),
 );
 
 /// Compact outlined filter that opens a menu (for example "Provider: All").
@@ -108,7 +109,7 @@ class AdminFilterMenu<T> extends StatelessWidget {
       orElse: () => options.first,
     );
     return Theme(
-      data: Theme.of(context).copyWith(popupMenuTheme: _menuTheme()),
+      data: Theme.of(context).copyWith(popupMenuTheme: _menuTheme(context)),
       child: PopupMenuButton<T>(
         tooltip: '$label filter',
         position: PopupMenuPosition.under,
@@ -124,10 +125,10 @@ class AdminFilterMenu<T> extends StatelessWidget {
                   SizedBox(
                     width: 18,
                     child: o.value == value
-                        ? const Icon(
+                        ? Icon(
                             Icons.check_rounded,
                             size: 14,
-                            color: WsColors.n700,
+                            color: context.adapt(WsColors.n700),
                           )
                         : null,
                   ),
@@ -136,7 +137,7 @@ class AdminFilterMenu<T> extends StatelessWidget {
                       o.label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: WsText.body(WsColors.n900),
+                      style: WsText.body(context.adapt(WsColors.n900)),
                     ),
                   ),
                 ],
@@ -147,28 +148,28 @@ class AdminFilterMenu<T> extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 32, maxWidth: 280),
           padding: const EdgeInsets.symmetric(horizontal: 10),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: context.adapt(Colors.white),
             borderRadius: BorderRadius.circular(WsRadius.control),
-            border: Border.all(color: WsColors.n200),
+            border: Border.all(color: context.adapt(WsColors.n200)),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('$label:', style: WsText.small(WsColors.n500)),
+              Text('$label:', style: WsText.small(context.adapt(WsColors.n500))),
               const SizedBox(width: 6),
               Flexible(
                 child: Text(
                   current.label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: WsText.label(WsColors.n900),
+                  style: WsText.label(context.adapt(WsColors.n900)),
                 ),
               ),
               const SizedBox(width: 4),
-              const Icon(
+              Icon(
                 Icons.expand_more_rounded,
                 size: 16,
-                color: WsColors.n400,
+                color: context.adapt(WsColors.n400),
               ),
             ],
           ),
@@ -208,7 +209,7 @@ class AdminRowMenu<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Theme(
-    data: Theme.of(context).copyWith(popupMenuTheme: _menuTheme()),
+    data: Theme.of(context).copyWith(popupMenuTheme: _menuTheme(context)),
     child: PopupMenuButton<T>(
       tooltip: tooltip,
       padding: EdgeInsets.zero,
@@ -228,7 +229,7 @@ class AdminRowMenu<T> extends StatelessWidget {
                   Icon(
                     a.icon,
                     size: 15,
-                    color: a.danger ? WsColors.red600 : WsColors.n500,
+                    color: a.danger ? context.adapt(WsColors.red600) : context.adapt(WsColors.n500),
                   ),
                   const SizedBox(width: 10),
                 ],
@@ -236,7 +237,7 @@ class AdminRowMenu<T> extends StatelessWidget {
                   child: Text(
                     a.label,
                     style: WsText.body(
-                      a.danger ? WsColors.red700 : WsColors.n900,
+                      a.danger ? context.adapt(WsColors.red700) : context.adapt(WsColors.n900),
                     ),
                   ),
                 ),
@@ -244,10 +245,10 @@ class AdminRowMenu<T> extends StatelessWidget {
             ),
           ),
       ],
-      child: const SizedBox(
+      child: SizedBox(
         width: 28,
         height: 28,
-        child: Icon(Icons.more_horiz_rounded, size: 18, color: WsColors.n500),
+        child: Icon(Icons.more_horiz_rounded, size: 18, color: context.adapt(WsColors.n500)),
       ),
     ),
   );
@@ -265,11 +266,11 @@ class AdminDetailRow extends StatelessWidget {
     padding: const EdgeInsets.symmetric(vertical: 6),
     child: LayoutBuilder(
       builder: (context, c) {
-        final labelText = Text(label, style: WsText.small(WsColors.n500));
+        final labelText = Text(label, style: WsText.small(context.adapt(WsColors.n500)));
         final valueText = Text(
           value,
           style: WsText.tabular(
-            WsText.body(muted ? WsColors.n400 : WsColors.n900),
+            WsText.body(muted ? context.adapt(WsColors.n400) : context.adapt(WsColors.n900)),
           ),
         );
         if (c.maxWidth < 320) {
@@ -298,6 +299,6 @@ class AdminGroupTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(top: 12, bottom: 2),
-    child: Text(title, style: WsText.section()),
+    child: Text(title, style: WsText.section(context.adapt(WsColors.n950))),
   );
 }

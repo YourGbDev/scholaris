@@ -67,12 +67,19 @@ class _LoadingArc extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CustomPaint(size: const Size(32, 32), painter: _LoadingArcPainter());
+    return CustomPaint(size: const Size(32, 32), painter: _LoadingArcPainter(
+        primary: context.colors.brand,
+        accent: context.adapt(kAccent),
+      ),
+    );
   }
 }
 
 class _LoadingArcPainter extends CustomPainter {
-  _LoadingArcPainter();
+  _LoadingArcPainter({required this.primary, required this.accent});
+
+  final Color primary;
+  final Color accent;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -85,7 +92,7 @@ class _LoadingArcPainter extends CustomPainter {
     final radius = size.width / 2 - paint.strokeWidth;
 
     // Arc 1: kPrimary, ~120 degrees.
-    paint.color = kPrimary;
+    paint.color = primary;
     canvas.drawArc(
       Rect.fromCircle(center: center, radius: radius),
       0,
@@ -95,7 +102,7 @@ class _LoadingArcPainter extends CustomPainter {
     );
 
     // Arc 2: kAccent, ~120 degrees, rotated ~180 degrees.
-    paint.color = kAccent;
+    paint.color = accent;
     canvas.drawArc(
       Rect.fromCircle(center: center, radius: radius),
       3.14,
@@ -106,7 +113,8 @@ class _LoadingArcPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_LoadingArcPainter old) => false;
+  bool shouldRepaint(_LoadingArcPainter old) =>
+      old.primary != primary || old.accent != accent;
 }
 
 class EmptyView extends StatelessWidget {
@@ -131,8 +139,8 @@ class EmptyView extends StatelessWidget {
   Widget build(BuildContext context) {
     final effectiveIcon = icon ?? Icons.inbox_rounded;
     final iconWidget = animateSearchIcon
-        ? _SearchIconAnimation(icon: effectiveIcon, color: Colors.white)
-        : Icon(effectiveIcon, size: 24, color: Colors.white);
+        ? _SearchIconAnimation(icon: effectiveIcon, color: context.adapt(Colors.white))
+        : Icon(effectiveIcon, size: 24, color: context.adapt(Colors.white));
 
     // Stitch Concentric Halo Assembly
     final visualWidget = Center(
@@ -141,7 +149,7 @@ class EmptyView extends StatelessWidget {
         height: 88,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: kPrimary.withValues(alpha: 0.08),
+          color: context.colors.brand.withValues(alpha: 0.08),
         ),
         alignment: Alignment.center,
         child: Container(
@@ -149,7 +157,7 @@ class EmptyView extends StatelessWidget {
           height: 66,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: kPrimary.withValues(alpha: 0.14),
+            color: context.colors.brand.withValues(alpha: 0.14),
           ),
           alignment: Alignment.center,
           child: Stack(
@@ -160,7 +168,7 @@ class EmptyView extends StatelessWidget {
                 height: 46,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: kPrimary,
+                  color: context.colors.brand,
                   boxShadow: [
                     BoxShadow(
                       color: kPrimary.withValues(alpha: 0.25),
@@ -178,8 +186,8 @@ class EmptyView extends StatelessWidget {
                 child: Container(
                   width: 18,
                   height: 18,
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
+                  decoration: BoxDecoration(
+                    color: context.adapt(Colors.white),
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
@@ -190,10 +198,10 @@ class EmptyView extends StatelessWidget {
                     ],
                   ),
                   alignment: Alignment.center,
-                  child: const Icon(
+                  child: Icon(
                     Icons.search_rounded,
                     size: 11,
-                    color: kPrimary,
+                    color: context.colors.brand,
                   ),
                 ),
               ),
@@ -209,7 +217,7 @@ class EmptyView extends StatelessWidget {
         child: Container(
           margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-          decoration: kSoftCardDecoration,
+          decoration: context.colors.cardDecoration,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -221,7 +229,7 @@ class EmptyView extends StatelessWidget {
                 style: AppTypography.style(
                   AppTextRole.sectionTitle,
                   fontSize: 17,
-                  color: kTextPrimary,
+                  color: context.colors.textPrimary,
                   height: 1.25,
                   letterSpacing: -0.15,
                 ),
@@ -233,7 +241,7 @@ class EmptyView extends StatelessWidget {
                 style: AppTypography.style(
                   AppTextRole.body,
                   fontSize: 13.5,
-                  color: kTextSecondary,
+                  color: context.colors.textSecondary,
                   height: 1.45,
                   letterSpacing: 0,
                 ),
@@ -243,8 +251,8 @@ class EmptyView extends StatelessWidget {
                 ElevatedButton(
                   onPressed: onAction,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: kPrimary,
-                    foregroundColor: Colors.white,
+                    backgroundColor: context.colors.brand,
+                    foregroundColor: context.adapt(Colors.white),
                     elevation: 0,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 20,
@@ -259,7 +267,7 @@ class EmptyView extends StatelessWidget {
                     style: AppTypography.style(
                       AppTextRole.button,
                       fontSize: 13.5,
-                      color: Colors.white,
+                      color: context.adapt(Colors.white),
                       height: 1.25,
                       letterSpacing: 0,
                     ),
@@ -319,7 +327,7 @@ class _SearchIconAnimationState extends State<_SearchIconAnimation>
           child: Icon(
             widget.icon,
             size: 24,
-            color: widget.color ?? Colors.white,
+            color: widget.color ?? context.adapt(Colors.white),
           ),
         );
       },
@@ -358,7 +366,7 @@ class ErrorView extends StatelessWidget {
               style: AppTypography.style(
                 AppTextRole.sectionTitle,
                 fontSize: 17,
-                color: kTextPrimary,
+                color: context.colors.textPrimary,
                 height: 1.25,
                 letterSpacing: -0.15,
               ),
@@ -372,7 +380,7 @@ class ErrorView extends StatelessWidget {
               style: AppTypography.style(
                 AppTextRole.body,
                 fontSize: 13.5,
-                color: kTextSecondary,
+                color: context.colors.textSecondary,
                 height: 1.4,
                 letterSpacing: 0,
               ),
@@ -382,8 +390,8 @@ class ErrorView extends StatelessWidget {
               ElevatedButton.icon(
                 onPressed: onRetry,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: kPrimary,
-                  foregroundColor: Colors.white,
+                  backgroundColor: context.colors.brand,
+                  foregroundColor: context.adapt(Colors.white),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 20,
                     vertical: 12,
@@ -431,9 +439,9 @@ class InlineFormErrorBanner extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: kErrorSoft,
+        color: context.colors.errorSoft,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: kError.withValues(alpha: 0.3)),
+        border: Border.all(color: context.colors.error.withValues(alpha: 0.3)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -454,7 +462,7 @@ class InlineFormErrorBanner extends StatelessWidget {
                     style: AppTypography.style(
                       AppTextRole.sectionTitle,
                       fontSize: 13.5,
-                      color: kError,
+                      color: context.colors.error,
                       height: 1.25,
                       letterSpacing: 0,
                     ),
@@ -466,7 +474,7 @@ class InlineFormErrorBanner extends StatelessWidget {
                   style: AppTypography.style(
                     AppTextRole.body,
                     fontSize: 12.5,
-                    color: kError,
+                    color: context.colors.error,
                     height: 1.35,
                     letterSpacing: 0,
                   ),
@@ -476,7 +484,7 @@ class InlineFormErrorBanner extends StatelessWidget {
           ),
           if (onDismiss != null)
             IconButton(
-              icon: const Icon(Icons.close_rounded, size: 16, color: kError),
+              icon: Icon(Icons.close_rounded, size: 16, color: context.colors.error),
               onPressed: onDismiss,
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(),

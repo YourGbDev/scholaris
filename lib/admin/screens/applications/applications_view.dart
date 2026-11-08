@@ -2,6 +2,7 @@
 // program/provider filters, search, and a sortable table that opens the
 // detail panel.
 
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:scholaris/features/admin/presentation/admin_scholarships_provider.dart';
@@ -294,7 +295,7 @@ class _ApplicationsViewState extends ConsumerState<ApplicationsView> {
         const SizedBox(height: WsSpace.x4),
         if (filtered.isEmpty)
           Container(
-            decoration: wsPanel(),
+            decoration: wsPanel(context: context),
             child: WsEmpty(
               icon: Icons.assignment_outlined,
               title: rows.isEmpty ? 'No applications yet' : 'No applications found',
@@ -328,7 +329,7 @@ class _ApplicationsViewState extends ConsumerState<ApplicationsView> {
             filtered.length == rows.length
                 ? wsPlural(rows.length, 'application')
                 : '${filtered.length} of ${wsPlural(rows.length, 'application')}',
-            style: WsText.tabular(WsText.small(WsColors.n400)),
+            style: WsText.tabular(WsText.small(context.adapt(WsColors.n400))),
           ),
         ],
       ],

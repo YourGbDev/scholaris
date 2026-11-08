@@ -1,4 +1,4 @@
-import '../../../../shared/theme/app_theme.dart' show kSoftCardDecoration;
+import 'package:scholaris/shared/theme/scholaris_colors.dart';
 
 import 'package:flutter/material.dart';
 
@@ -17,7 +17,7 @@ class ProviderOverviewCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    decoration: kSoftCardDecoration,
+    decoration: context.colors.cardDecoration,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,

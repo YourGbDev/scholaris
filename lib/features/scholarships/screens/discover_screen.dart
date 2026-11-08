@@ -78,12 +78,12 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
     final showHelperCard = matchesList.isNotEmpty || hasBrowse;
 
     return Scaffold(
-      backgroundColor: kStudentCanvas,
+      backgroundColor: context.colors.canvas,
       body: SafeArea(
         bottom: false,
         child: ResponsiveContainer(
           child: RefreshIndicator(
-            color: const Color(0xFF0F4D2E),
+            color: context.adapt(Color(0xFF0F4D2E)),
             onRefresh: () async {
               ref.invalidate(dashboardProvider);
               ref.invalidate(currentProfileProvider);
@@ -204,12 +204,12 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
               width: 36,
               height: 36,
               decoration: BoxDecoration(
-                color: kPrimary,
+                color: context.colors.brand,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.school_rounded,
-                color: Colors.white,
+                color: context.adapt(Colors.white),
                 size: 20,
               ),
             ),
@@ -221,7 +221,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                   AppTextRole.screenTitle,
                   fontSize: 18,
                   height: 1.25,
-                  color: kTextPrimary,
+                  color: context.colors.textPrimary,
                   letterSpacing: -0.15,
                 ),
               ),
@@ -394,7 +394,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
               style: AppTypography.style(
                 AppTextRole.button,
                 fontSize: 12,
-                color: const Color(0xFF0F4D2E),
+                color: context.adapt(Color(0xFF0F4D2E)),
                 height: 1.4,
                 letterSpacing: 0,
               ),
@@ -415,7 +415,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
           AppTextRole.sectionTitle,
           fontSize: 17,
           height: 1.25,
-          color: kTextPrimary,
+          color: context.colors.textPrimary,
           letterSpacing: -0.15,
         ),
       ),
@@ -431,7 +431,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
           AppTextRole.body,
           fontSize: 13,
           height: 1.4,
-          color: kTextSupporting,
+          color: context.colors.textSupporting,
           letterSpacing: 0,
         ),
       ),
@@ -519,7 +519,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
           padding: const EdgeInsets.only(bottom: 14),
           child: Container(
             padding: const EdgeInsets.all(16),
-            decoration: kSoftCardDecoration,
+            decoration: context.colors.cardDecoration,
             child: const Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -580,7 +580,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                 style: AppTypography.style(
                   AppTextRole.caption,
                   fontSize: 13,
-                  color: const Color(0xFF404942),
+                  color: context.adapt(Color(0xFF404942)),
                   height: 1.4,
                   letterSpacing: 0,
                 ),
@@ -644,22 +644,22 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
   Widget _buildEditorialHelperCard(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-      decoration: kSoftCardDecoration,
+      decoration: context.colors.cardDecoration,
       child: Column(
         children: [
           Container(
             width: 48,
             height: 48,
             decoration: BoxDecoration(
-              color: kStudentSurfaceSubtle,
+              color: context.colors.surfaceSubtle,
               shape: BoxShape.circle,
-              border: Border.all(color: kStudentDivider),
+              border: Border.all(color: context.colors.divider),
             ),
-            child: const Center(
+            child: Center(
               child: Icon(
                 Icons.filter_list_rounded,
                 size: 24,
-                color: kTextSecondary,
+                color: context.colors.textSecondary,
               ),
             ),
           ),
@@ -670,7 +670,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
             style: AppTypography.style(
               AppTextRole.cardTitle,
               fontSize: 17,
-              color: kTextPrimary,
+              color: context.colors.textPrimary,
               height: 1.4,
               letterSpacing: 0,
             ),
@@ -679,11 +679,11 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
           OutlinedButton(
             onPressed: () => showDiscoveryFilterSheet(context),
             style: OutlinedButton.styleFrom(
-              foregroundColor: kTextPrimary,
+              foregroundColor: context.colors.textPrimary,
               minimumSize: const Size(44, 44),
               elevation: 0,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              side: const BorderSide(color: kBorderLight),
+              side: BorderSide(color: context.colors.cardBorder),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
               ),
@@ -700,7 +700,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                     style: AppTypography.style(
                       AppTextRole.button,
                       fontSize: 13,
-                      color: kTextPrimary,
+                      color: context.colors.textPrimary,
                       height: 1.4,
                       letterSpacing: 0,
                     ),
@@ -719,7 +719,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
       child: Container(
         margin: const EdgeInsets.symmetric(vertical: 20),
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
-        decoration: kSoftCardDecoration,
+        decoration: context.colors.cardDecoration,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -731,7 +731,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
               style: AppTypography.style(
                 AppTextRole.sectionTitle,
                 fontSize: 17,
-                color: const Color(0xFF161C27),
+                color: context.adapt(Color(0xFF161C27)),
                 height: 1.4,
                 letterSpacing: 0,
               ),
@@ -743,7 +743,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
               style: AppTypography.style(
                 AppTextRole.body,
                 fontSize: 13.5,
-                color: const Color(0xFF404942),
+                color: context.adapt(Color(0xFF404942)),
                 height: 1.45,
                 letterSpacing: 0,
               ),
@@ -753,8 +753,8 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
               onPressed: () =>
                   ref.read(discoveryFilterProvider.notifier).reset(),
               style: ElevatedButton.styleFrom(
-                backgroundColor: kPrimary,
-                foregroundColor: Colors.white,
+                backgroundColor: context.colors.brand,
+                foregroundColor: context.adapt(Colors.white),
                 elevation: 0,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 20,
@@ -769,7 +769,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                 style: AppTypography.style(
                   AppTextRole.button,
                   fontSize: 13.5,
-                  color: Colors.white,
+                  color: context.adapt(Colors.white),
                   height: 1.4,
                   letterSpacing: 0,
                 ),
@@ -793,9 +793,9 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: kStudentSurfaceSubtle,
+              color: context.colors.surfaceSubtle,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: kStudentDivider),
+              border: Border.all(color: context.colors.divider),
             ),
             child: Row(
               children: [
@@ -811,7 +811,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                     style: AppTypography.style(
                       AppTextRole.caption,
                       fontSize: 13,
-                      color: const Color(0xFF404942),
+                      color: context.adapt(Color(0xFF404942)),
                       height: 1.35,
                       letterSpacing: 0,
                     ),
@@ -829,7 +829,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
       children: [
         Container(
           padding: const EdgeInsets.all(20),
-          decoration: kSoftCardDecoration,
+          decoration: context.colors.cardDecoration,
           child: Column(
             children: [
               const MascotPoseView(pose: MascotPose.consoling, height: 110),
@@ -840,7 +840,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                 style: AppTypography.style(
                   AppTextRole.sectionTitle,
                   fontSize: 17,
-                  color: const Color(0xFF161C27),
+                  color: context.adapt(Color(0xFF161C27)),
                   height: 1.4,
                   letterSpacing: 0,
                 ),
@@ -852,7 +852,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                 style: AppTypography.style(
                   AppTextRole.caption,
                   fontSize: 13,
-                  color: const Color(0xFF404942),
+                  color: context.adapt(Color(0xFF404942)),
                   height: 1.4,
                   letterSpacing: 0,
                 ),
@@ -861,8 +861,8 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
               ElevatedButton(
                 onPressed: () => context.go('/profile'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: kPrimary,
-                  foregroundColor: Colors.white,
+                  backgroundColor: context.colors.brand,
+                  foregroundColor: context.adapt(Colors.white),
                   elevation: 0,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 20,
@@ -877,7 +877,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                   style: AppTypography.style(
                     AppTextRole.button,
                     fontSize: 13.5,
-                    color: Colors.white,
+                    color: context.adapt(Colors.white),
                     height: 1.4,
                     letterSpacing: 0,
                   ),
@@ -932,9 +932,9 @@ class _SearchFieldState extends ConsumerState<_SearchField> {
     final query = ref.watch(discoveryFilterProvider).query;
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.adapt(Colors.white),
         borderRadius: BorderRadius.circular(12),
-        border: kCardBorderCrisp,
+        border: Border.fromBorderSide(context.colors.hairline),
         boxShadow: kCardElevationCrisp,
       ),
       child: TextField(
@@ -945,7 +945,7 @@ class _SearchFieldState extends ConsumerState<_SearchField> {
         style: AppTypography.style(
           AppTextRole.input,
           fontSize: 15,
-          color: kTextPrimary,
+          color: context.colors.textPrimary,
           height: 1.4,
           letterSpacing: 0,
         ),
@@ -954,13 +954,13 @@ class _SearchFieldState extends ConsumerState<_SearchField> {
           hintStyle: AppTypography.style(
             AppTextRole.placeholder,
             fontSize: 15,
-            color: kTextSupporting,
+            color: context.colors.textSupporting,
             height: 1.4,
             letterSpacing: 0,
           ),
-          prefixIcon: const Icon(
+          prefixIcon: Icon(
             Icons.search_rounded,
-            color: Color(0xFF404942),
+            color: context.adapt(Color(0xFF404942)),
             size: 22,
           ),
           filled: true,
@@ -998,7 +998,7 @@ class _FilterButton extends ConsumerWidget {
       child: Tooltip(
         message: 'Open discovery filters',
         child: Material(
-          color: Colors.white,
+          color: context.adapt(Colors.white),
           borderRadius: BorderRadius.circular(12),
           child: InkWell(
             onTap: onPressed,
@@ -1009,20 +1009,20 @@ class _FilterButton extends ConsumerWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(12),
-                border: kCardBorderCrisp,
+                border: Border.fromBorderSide(context.colors.hairline),
                 boxShadow: kCardElevationCrisp,
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.tune_rounded, color: kTextPrimary, size: 20),
+                  Icon(Icons.tune_rounded, color: context.colors.textPrimary, size: 20),
                   const SizedBox(width: 5),
                   Text(
                     'Filter',
                     style: AppTypography.style(
                       AppTextRole.button,
                       fontSize: 15,
-                      color: kTextPrimary,
+                      color: context.colors.textPrimary,
                       height: 1.4,
                       letterSpacing: 0,
                     ),
@@ -1035,7 +1035,7 @@ class _FilterButton extends ConsumerWidget {
                         vertical: 1.5,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF0F4D2E), // primary-container
+                        color: context.adapt(Color(0xFF0F4D2E)), // primary-container
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
@@ -1043,7 +1043,7 @@ class _FilterButton extends ConsumerWidget {
                         style: AppTypography.style(
                           AppTextRole.badge,
                           fontSize: 10,
-                          color: Colors.white,
+                          color: context.adapt(Colors.white),
                           height: 1.4,
                           letterSpacing: 0,
                         ),
@@ -1080,13 +1080,13 @@ class _StitchCarouselChip extends StatelessWidget {
     final Border? border;
 
     if (isActive) {
-      bg = const Color(0xFF0F4D2E); // primary-container
-      fg = Colors.white;
+      bg = context.adapt(Color(0xFF0F4D2E)); // primary-container
+      fg = context.adapt(Colors.white);
       border = null;
     } else {
-      bg = Colors.white;
-      fg = kTextPrimary;
-      border = kCardBorderCrisp;
+      bg = context.adapt(Colors.white);
+      fg = context.colors.textPrimary;
+      border = Border.fromBorderSide(context.colors.hairline);
     }
 
     return PressableScale(
@@ -1153,10 +1153,10 @@ class _ActiveFilterChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFF0F0F0),
+        color: context.adapt(Color(0xFFF0F0F0)),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: const Color(0xFF0F4D2E).withValues(alpha: 0.25),
+          color: context.adapt(Color(0xFF0F4D2E)).withValues(alpha: 0.25),
         ),
       ),
       child: Row(
@@ -1169,7 +1169,7 @@ class _ActiveFilterChip extends StatelessWidget {
               style: AppTypography.style(
                 AppTextRole.label,
                 fontSize: 12,
-                color: const Color(0xFF0F4D2E),
+                color: context.adapt(Color(0xFF0F4D2E)),
                 height: 1.4,
                 letterSpacing: 0,
               ),
@@ -1181,14 +1181,14 @@ class _ActiveFilterChip extends StatelessWidget {
               child: InkWell(
                 onTap: onRemove,
                 borderRadius: BorderRadius.circular(20),
-                child: const SizedBox(
+                child: SizedBox(
                   width: 44,
                   height: 44,
                   child: Center(
                     child: Icon(
                       Icons.close,
                       size: 14,
-                      color: Color(0xFF0F4D2E),
+                      color: context.adapt(Color(0xFF0F4D2E)),
                     ),
                   ),
                 ),

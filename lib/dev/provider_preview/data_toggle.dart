@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:scholaris/shared/theme/app_typography.dart';
 
 import 'worst_case_fixtures.dart';
 
@@ -47,12 +48,11 @@ class PreviewDataToggle extends StatelessWidget {
                     ),
                     child: Text(
                       d.label,
-                      style: const TextStyle(
+                      style: AppTypography.style(
+                        AppTextRole.label,
                         fontSize: 11,
                         height: 1.2,
-                        color: Color(0xFF171717),
-                        fontWeight: FontWeight.w500,
-                        fontFamily: 'sans-serif',
+                        color: const Color(0xFF171717),
                       ),
                     ),
                   ),

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:scholaris/dev/provider_preview/main.dart' as preview;
@@ -21,13 +20,30 @@ void main() {
       of: find.byType(WsSidebar),
       matching: find.text(label),
     );
-    if (inSidebar.evaluate().isNotEmpty) {
-      final target = inSidebar.last;
-      await tester.ensureVisible(target);
-      await tester.pumpAndSettle();
-      await tester.tap(target);
-      await tester.pumpAndSettle();
+    // At 200% text the lazily built sidebar can scroll an earlier entry out of
+    // the tree; scroll back up to find it.
+    if (inSidebar.evaluate().isEmpty) {
+      final scrollable = find.descendant(
+        of: find.byType(WsSidebar),
+        matching: find.byType(Scrollable),
+      );
+      if (scrollable.evaluate().isNotEmpty) {
+        await tester.scrollUntilVisible(
+          inSidebar,
+          -200,
+          scrollable: scrollable.first,
+          maxScrolls: 20,
+        );
+        await tester.pumpAndSettle();
+      }
     }
+    // Fail loudly: a silently skipped tab would leave that screen untested.
+    expect(inSidebar, findsWidgets, reason: 'Sidebar entry "$label" not found at ${width}px');
+    final target = inSidebar.last;
+    await tester.ensureVisible(target);
+    await tester.pumpAndSettle();
+    await tester.tap(target);
+    await tester.pumpAndSettle();
   }
 
   void checkNoException(WidgetTester tester, String reason) {

@@ -588,7 +588,9 @@ void main() {
 
       expect(find.text('Application submitted'), findsOneWidget);
       expect(find.text('Explore matches'), findsOneWidget);
-      expect(countOf('closing-soon'), 2);
+      // Three fixtures close within 14 days (2, 5 and 10 days out); the tile
+      // counts all of them, matches included.
+      expect(countOf('closing-soon'), 3);
       expect(countOf('saved'), 1);
       expect(countOf('applied'), 1);
     });
@@ -724,7 +726,8 @@ void main() {
 
       expect(find.byKey(const ValueKey('eli-advice-card')), findsNothing);
       expect(find.text('Deadline Alert!'), findsNothing);
-      expect(find.text('Closing soon (2)'), findsOneWidget);
+      expect(find.byKey(const ValueKey('closing-soon-section')), findsOneWidget);
+      expect(find.textContaining('Closing soon ('), findsNothing);
     });
   });
 }

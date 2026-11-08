@@ -34,7 +34,9 @@ class DashboardInfo {
   /// Number of personalized matches for the signed-in student.
   final int matchCount;
 
-  /// Number of scholarships surfaced in the closing-soon section.
+  /// Every open scholarship closing within the "closing soon" window, matches
+  /// included. Powers the Home tile, so it can be larger than
+  /// [closingSoonScholarships] (which leaves out matches already shown above).
   final int closingSoonCount;
 
   /// Number of scholarships the signed-in student has saved.
@@ -55,13 +57,15 @@ class DashboardInfo {
 
 /// Injectable reference time used for deadline math. Defaults to the current
 /// time; tests override this to keep closing-soon calculations deterministic.
+/// Home's pull-to-refresh invalidates it so a long-open app re-reads the clock.
 final dashboardReferenceNowProvider = Provider<DateTime>(
   (ref) => DateTime.now(),
 );
 
 /// Scholarships in [catalog] that close within the same "closing soon" window
-/// the discovery filter uses ([isClosingSoon]) and are still open (deadline not
-/// yet passed), sorted by soonest deadline.
+/// the discovery filter uses ([isClosingSoon]) and are still open, sorted by
+/// soonest deadline. "Open" is day-granular ([isDeadlinePassed]), so a
+/// scholarship stays listed for the whole of its deadline day.
 /// Deterministic and unit-testable.
 List<Scholarship> closingSoonScholarships(
   List<Scholarship> catalog, {
@@ -70,7 +74,7 @@ List<Scholarship> closingSoonScholarships(
   final reference = now ?? DateTime.now();
   final soon = catalog
       .where((s) => isClosingSoon(s.deadline.difference(reference).inDays))
-      .where((s) => !s.deadline.isBefore(reference))
+      .where((s) => !isDeadlinePassed(s.deadline, now: reference))
       .toList()
     ..sort((a, b) {
       final deadlineCmp = a.deadline.compareTo(b.deadline);
@@ -88,6 +92,10 @@ List<Scholarship> closingSoonScholarships(
 /// part of the catalog therefore appears exactly once on the dashboard, and it
 /// is never shown twice on the same screen (the matches section already
 /// surfaces it with its urgency chip).
+///
+/// The count differs on purpose: [DashboardInfo.closingSoonCount] counts every
+/// open scholarship closing soon, matches included, so the Home tile reflects
+/// all urgent deadlines rather than only the ones listed in that section.
 DashboardInfo buildDashboardInfo({
   required List<Scholarship> matches,
   required List<Scholarship> catalog,
@@ -98,10 +106,16 @@ DashboardInfo buildDashboardInfo({
   final matchIds = matches.map((s) => s.id).toSet();
   final browse = catalog.where((s) => !matchIds.contains(s.id)).toList();
   final closingSoon = closingSoonScholarships(browse, now: now);
+  final seenIds = <String>{};
+  final everything = [
+    ...matches,
+    ...catalog,
+  ].where((s) => seenIds.add(s.id)).toList();
+  final closingSoonTotal = closingSoonScholarships(everything, now: now).length;
 
   return DashboardInfo(
     matchCount: matches.length,
-    closingSoonCount: closingSoon.length,
+    closingSoonCount: closingSoonTotal,
     savedCount: bookmarkIds.length,
     appliedCount:
         applications.where(ApplicationFilters.isActive).length,

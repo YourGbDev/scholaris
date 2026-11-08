@@ -138,6 +138,7 @@ class _StudentDashboardScreenState
           child: RefreshIndicator(
             color: const Color(0xFF0F4D2E),
             onRefresh: () async {
+              ref.invalidate(dashboardReferenceNowProvider);
               ref.invalidate(dashboardProvider);
               ref.invalidate(currentProfileProvider);
               ref.invalidate(matchesProvider);
@@ -189,7 +190,7 @@ class _StudentDashboardScreenState
                 const SizedBox(height: 24),
 
                 // 4b. Deadline Alert & Urgency Sections (when closing soon)
-                if (info.closingSoonCount > 0) ...[
+                if (info.closingSoonScholarships.isNotEmpty) ...[
                   _buildClosingSoonSection(
                     context,
                     ref,
@@ -870,7 +871,7 @@ class _StudentDashboardScreenState
           structural: true,
           child: _buildSectionHeader(
             context,
-            title: 'Closing soon (${info.closingSoonCount})',
+            title: 'Closing soon',
           ),
         ),
         SizedBox(height: _sectionHeaderGap(context)),

@@ -200,6 +200,14 @@ void main() {
       expect(soon.map((s) => s.id), ['today']);
     });
 
+    test('keeps a scholarship listed for the rest of its deadline day', () {
+      final soon = closingSoonScholarships(
+        [_s(id: 'today', deadline: _now)],
+        now: _now.add(const Duration(hours: 15)),
+      );
+      expect(soon.map((s) => s.id), ['today']);
+    });
+
     test('excludes an already-closed scholarship', () {
       final soon = closingSoonScholarships(
         [_s(id: 'closed', deadline: _at(-1))],
@@ -289,8 +297,32 @@ void main() {
 
       // match1 (5 days) is closing soon but is a match — it must not be
       // re-surfaced in the closing-soon list; only the browse remainder is.
-      expect(info.closingSoonCount, 1);
       expect(info.closingSoonScholarships.map((s) => s.id), ['browseSoon']);
+      // The tile count still includes it: every open scholarship closing soon.
+      expect(info.closingSoonCount, 2);
+    });
+
+    test('tile count includes matches even when the list below is empty', () {
+      final info = buildDashboardInfo(
+        matches: [match1],
+        catalog: [match1, browseFar],
+        bookmarkIds: const {},
+        applications: const [],
+        now: _now,
+      );
+      expect(info.closingSoonCount, 1);
+      expect(info.closingSoonScholarships, isEmpty);
+    });
+
+    test('a scholarship listed only as a match is counted once', () {
+      final info = buildDashboardInfo(
+        matches: [match1],
+        catalog: const [],
+        bookmarkIds: const {},
+        applications: const [],
+        now: _now,
+      );
+      expect(info.closingSoonCount, 1);
     });
 
     test('empty dashboard surfaces no matches, saved or applied', () {
@@ -342,8 +374,9 @@ void main() {
 
       // DOST is the only match (BARMM is region-restricted to BARMM).
       expect(info.matchCount, 1);
-      // BARMM is the browse remainder and closes in 6 days → closing soon.
-      expect(info.closingSoonCount, 1);
+      // BARMM is the browse remainder and closes in 6 days → listed. The tile
+      // count also includes DOST, a match closing in 10 days.
+      expect(info.closingSoonCount, 2);
       expect(info.closingSoonScholarships.map((s) => s.id), ['sch-barmm']);
       expect(info.savedCount, 1);
       expect(info.appliedCount, 1);

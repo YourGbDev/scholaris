@@ -43,6 +43,34 @@ String wsRelative(DateTime d, {DateTime? now}) {
   return wsShortDate(local, now: ref);
 }
 
+const _leadingTitles = {
+  'dr', 'dra', 'engr', 'atty', 'arch', 'prof', //
+  'mr', 'mrs', 'ms', 'hon', 'rev', 'fr', 'sr',
+};
+
+/// The name to address someone by: their first given name, skipping a
+/// leading title ("Dr.", "Engr.", "Atty.") and keeping the Filipino "Ma."
+/// (Maria) with the name it abbreviates. "Ma. Kristine Joy dela Cruz" is
+/// "Ma. Kristine" — never just "Ma.", which reads as "Mom".
+String wsFirstName(String fullName) {
+  final parts = fullName
+      .trim()
+      .split(RegExp(r'\s+'))
+      .where((p) => p.isNotEmpty)
+      .toList();
+  if (parts.isEmpty) return '';
+  var i = 0;
+  while (i < parts.length - 1 &&
+      _leadingTitles.contains(parts[i].toLowerCase().replaceAll('.', ''))) {
+    i++;
+  }
+  final first = parts[i];
+  if (first.toLowerCase() == 'ma.' && i + 1 < parts.length) {
+    return '$first ${parts[i + 1]}';
+  }
+  return first;
+}
+
 String wsGreeting([DateTime? now]) {
   final h = (now ?? DateTime.now()).hour;
   if (h < 12) return 'Good morning';
@@ -50,14 +78,18 @@ String wsGreeting([DateTime? now]) {
   return 'Good evening';
 }
 
+/// "1,250,000" — counts use the same grouping as amounts.
+String wsCount(num n) => n.round().toString().replaceAllMapped(
+  RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+  (m) => '${m[1]},',
+);
+
+/// Groups a bare integer value ("1284" → "1,284"); other text passes through.
+String wsDisplayValue(String value) =>
+    RegExp(r'^\d{4,}$').hasMatch(value) ? wsCount(int.parse(value)) : value;
+
 /// "₱1,250,000".
-String wsPeso(num amount) {
-  final whole = amount.round().toString().replaceAllMapped(
-    RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
-    (m) => '${m[1]},',
-  );
-  return '₱$whole';
-}
+String wsPeso(num amount) => '₱${wsCount(amount)}';
 
 String wsPlural(int n, String one, [String? many]) =>
-    '$n ${n == 1 ? one : (many ?? '${one}s')}';
+    '${wsCount(n)} ${n == 1 ? one : (many ?? '${one}s')}';

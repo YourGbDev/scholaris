@@ -203,8 +203,8 @@ void main() {
     await tester.tap(inDrawer('Audit log'));
     await tester.pumpAndSettle();
     expect(find.text('Audit log'), findsWidgets);
-    expect(find.text('user_created'), findsOneWidget);
-    await tester.tap(find.text('user_created'));
+    expect(find.text('User created'), findsOneWidget);
+    await tester.tap(find.text('User created'));
     await tester.pumpAndSettle();
     expect(find.text('Event ID'), findsOneWidget);
     expect(find.text('Event details'), findsOneWidget);
@@ -292,10 +292,10 @@ void main() {
         await tester.tap(navItem('Audit log'));
         await tester.pumpAndSettle();
         expect(find.text('Audit log'), findsWidgets);
-        expect(find.text('user_created'), findsOneWidget);
-        expect(find.text('role_and_status_updated'), findsOneWidget);
+        expect(find.text('User created'), findsOneWidget);
+        expect(find.text('Role and status updated'), findsOneWidget);
 
-        await tester.tap(find.text('user_created'));
+        await tester.tap(find.text('User created'));
         await tester.pumpAndSettle();
         expect(find.text('Event ID'), findsOneWidget);
         expect(find.text('Event details'), findsOneWidget);

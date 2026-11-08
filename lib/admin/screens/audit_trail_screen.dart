@@ -167,7 +167,21 @@ class _AuditTrailScreenState extends ConsumerState<AuditTrailScreen> {
     return '${id.substring(0, 8)}...';
   }
 
-  String _formatActionName(String action) => action.replaceAll('_', ' ');
+  /// Readable label for a stored action/role key. Known actions get a past-
+  /// tense phrase; anything else becomes sentence case ("user_created" →
+  /// "User created"). Exports keep the raw key.
+  String _formatActionName(String action) {
+    const known = {
+      'provider_verify': 'Provider verified',
+      'scholarship_create': 'Program created',
+      'scholarship_flagged': 'Program flagged',
+      'status_transition_approved': 'Application approved',
+      'role_and_status_updated': 'Role and status updated',
+    };
+    final label = known[action] ?? action.replaceAll('_', ' ').trim();
+    if (label.isEmpty) return action;
+    return label[0].toUpperCase() + label.substring(1);
+  }
 
   void _resetPaging() => _visible = _pageSize;
 
@@ -196,6 +210,8 @@ class _AuditTrailScreenState extends ConsumerState<AuditTrailScreen> {
         final q = query.toLowerCase();
         final hit =
             log.action.toLowerCase().contains(q) ||
+            // Match what the row shows too ("approved" finds "Application approved").
+            _formatActionName(log.action).toLowerCase().contains(q) ||
             log.targetType.toLowerCase().contains(q) ||
             (log.targetId ?? '').toLowerCase().contains(q) ||
             (log.actorEmail ?? '').toLowerCase().contains(q) ||
@@ -271,10 +287,16 @@ class _AuditTrailScreenState extends ConsumerState<AuditTrailScreen> {
           children: [
             WsPageHeader(
               title: 'Audit log',
-              subtitle: '${allLogs.length} audit events recorded',
+              subtitle: '${wsPlural(allLogs.length, 'audit event')} recorded',
               actions: [
                 WsButton(
-                  label: 'Copy report (${filtered.length})',
+                  label: 'Refresh',
+                  icon: Icons.refresh_rounded,
+                  busy: logsAsync.isRefreshing,
+                  onPressed: () => ref.invalidate(auditTrailLogsProvider),
+                ),
+                WsButton(
+                  label: 'Copy report (${wsCount(filtered.length)})',
                   icon: Icons.copy_rounded,
                   tooltip: 'Copy the filtered entries to the clipboard as text',
                   onPressed: filtered.isEmpty
@@ -434,11 +456,8 @@ class _AuditTrailScreenState extends ConsumerState<AuditTrailScreen> {
                 variant: WsButtonVariant.ghost,
                 onPressed: _clearFilters,
               ),
-            WsIconButton(
-              icon: Icons.refresh_rounded,
-              tooltip: 'Reload audit log',
-              onPressed: () => ref.invalidate(auditTrailLogsProvider),
-            ),
+            // Refresh lives in the page header: a bare icon here, beside
+            // "Date range", read like "reset filters".
           ],
         );
       },
@@ -553,14 +572,16 @@ class _AuditTrailScreenState extends ConsumerState<AuditTrailScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          e.action,
+                          _formatActionName(e.action),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: WsText.rowTitle(),
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          wide ? subtitle : '$subtitle · ${e.actorRole}',
+                          wide
+                              ? subtitle
+                              : '$subtitle · ${_formatActionName(e.actorRole)}',
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: WsText.small(),
@@ -570,7 +591,7 @@ class _AuditTrailScreenState extends ConsumerState<AuditTrailScreen> {
                   ),
                   if (wide) ...[
                     const SizedBox(width: 12),
-                    WsBadge(e.actorRole, dot: false),
+                    WsBadge(_formatActionName(e.actorRole), dot: false),
                   ],
                   const SizedBox(width: 8),
                   Icon(

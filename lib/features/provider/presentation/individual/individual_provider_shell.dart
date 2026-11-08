@@ -139,6 +139,10 @@ class _IndividualProviderShellState
             onClose?.call();
             _go(1);
           },
+          onAllPrograms: () {
+            onClose?.call();
+            _go(1);
+          },
           footerItem: const WsNavItem(
             id: 2,
             label: 'Profile & settings',

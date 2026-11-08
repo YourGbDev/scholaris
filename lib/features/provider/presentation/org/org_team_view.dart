@@ -265,8 +265,12 @@ String _memberCaption(OrganizationTeamMember m) {
   if (m.isReviewer) {
     return '${m.assignedScholarshipCount} scholarship grant${m.assignedScholarshipCount == 1 ? "" : "s"} assigned for review';
   }
-  final id = m.userId;
-  return 'Organization member · ID #${id.substring(0, id.length > 8 ? 8 : id.length)}';
+  // Say what the role can reach (mirrors the shell's RBAC: org admins see
+  // everything, finance sees Funding and Reports). A truncated database ID
+  // meant nothing to the admin reading this list.
+  if (m.isOrgAdmin) return 'Full access: decisions, funding and team';
+  if (m.isFinance) return 'Access to funding and reports';
+  return 'Organization member';
 }
 
 class _MemberRow extends StatelessWidget {

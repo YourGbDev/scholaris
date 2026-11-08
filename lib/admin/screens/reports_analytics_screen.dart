@@ -11,6 +11,7 @@ import 'package:scholaris/features/provider/presentation/workspace/ws_components
 import 'package:scholaris/features/provider/presentation/workspace/ws_format.dart';
 import 'package:scholaris/features/provider/presentation/workspace/ws_reports_widgets.dart';
 import 'package:scholaris/features/provider/presentation/workspace/ws_tokens.dart';
+import 'package:scholaris/features/provider/presentation/workspace/ws_trend_chart.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'audit_trail_screen.dart';
@@ -26,6 +27,8 @@ class ReportsAnalyticsData {
     required this.totalScholarshipValue,
     required this.scholarshipCount,
     required this.recentAuditLogs,
+    this.applicationDates = const [],
+    this.accountDates = const [],
   });
 
   final Map<String, int> applicationStatusCounts;
@@ -33,6 +36,12 @@ class ReportsAnalyticsData {
   final double totalScholarshipValue;
   final int scholarshipCount;
   final List<AuditLogEntry> recentAuditLogs;
+
+  /// When each non-draft application was submitted (for the weekly trend).
+  final List<DateTime> applicationDates;
+
+  /// When each account was created (for the weekly trend).
+  final List<DateTime> accountDates;
 }
 
 // =============================================================================
@@ -46,8 +55,9 @@ final reportsAnalyticsDataProvider = FutureProvider<ReportsAnalyticsData>((
 
   // Run all 4 queries concurrently in parallel
   final results = await Future.wait([
-    supabase.from('applications').select('status'),
-    supabase.from('profiles').select('role'),
+    // The dates feed the weekly trends; both columns already exist.
+    supabase.from('applications').select('status, applied_at'),
+    supabase.from('profiles').select('role, created_at'),
     supabase.from('scholarships').select('amount'),
     supabase
         .from('audit_logs')
@@ -72,16 +82,26 @@ final reportsAnalyticsDataProvider = FutureProvider<ReportsAnalyticsData>((
     'rejected': 0,
     'withdrawn': 0,
   };
+  DateTime? dateOf(Object? raw) =>
+      raw is String && raw.isNotEmpty ? DateTime.tryParse(raw) : null;
+
+  final applicationDates = <DateTime>[];
   for (final row in appsResponse) {
     final s = row['status'] as String? ?? 'unknown';
     appStatusMap[s] = (appStatusMap[s] ?? 0) + 1;
+    // Drafts were never submitted, so they do not count toward the trend.
+    final submitted = s == 'draft' ? null : dateOf(row['applied_at']);
+    if (submitted != null) applicationDates.add(submitted);
   }
 
   // 2. Profiles by role
   final profileRoleMap = <String, int>{};
+  final accountDates = <DateTime>[];
   for (final row in profilesResponse) {
     final r = row['role'] as String? ?? 'unknown';
     profileRoleMap[r] = (profileRoleMap[r] ?? 0) + 1;
+    final created = dateOf(row['created_at']);
+    if (created != null) accountDates.add(created);
   }
 
   // 3. Scholarship coverage sum
@@ -102,6 +122,8 @@ final reportsAnalyticsDataProvider = FutureProvider<ReportsAnalyticsData>((
     totalScholarshipValue: sumValue,
     scholarshipCount: scholarshipsResponse.length,
     recentAuditLogs: auditList,
+    applicationDates: applicationDates,
+    accountDates: accountDates,
   );
 });
 
@@ -279,6 +301,46 @@ class _ReportsAnalyticsScreenState
             Text(
               'Declared value is the sum of program amounts, not funding held or money sent.',
               style: WsText.small(),
+            ),
+            const SizedBox(height: 40),
+            // Change over time: two charts on one shared week axis, each on
+            // its own scale (never one chart with two y-axes).
+            const WsSectionHeader(
+              title: 'Trends',
+              meta: 'Weekly · last 12 complete weeks',
+            ),
+            LayoutBuilder(
+              builder: (context, c) {
+                final applications = WsTrendCard(
+                  title: 'Applications submitted',
+                  series: wsWeeklySeries(data.applicationDates),
+                  unit: 'application',
+                  unitPlural: 'applications',
+                );
+                final accounts = WsTrendCard(
+                  title: 'New accounts',
+                  series: wsWeeklySeries(data.accountDates),
+                  unit: 'account',
+                  unitPlural: 'accounts',
+                );
+                return c.maxWidth >= 900
+                    ? Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(child: applications),
+                          const SizedBox(width: 24),
+                          Expanded(child: accounts),
+                        ],
+                      )
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          applications,
+                          const SizedBox(height: 16),
+                          accounts,
+                        ],
+                      );
+              },
             ),
             const SizedBox(height: 40),
             LayoutBuilder(

@@ -506,7 +506,16 @@ class _TrancheRow extends StatelessWidget {
         }
         return Row(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [Expanded(child: text), const SizedBox(width: 24), Flexible(child: figures)],
+          // Figures stay non-flex (capped) so every amount lines up on the
+          // card's right edge instead of floating in a shared flex slot.
+          children: [
+            Expanded(child: text),
+            const SizedBox(width: 24),
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: c.maxWidth * 0.4),
+              child: figures,
+            ),
+          ],
         );
       },
     ),

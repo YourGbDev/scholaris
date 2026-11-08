@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:scholaris/shared/theme/app_typography.dart';
 
+import 'ws_format.dart';
 import 'ws_tokens.dart';
 
 // ---------------------------------------------------------------------------
@@ -248,7 +249,13 @@ class _WsButtonState extends State<WsButton> {
             child: AnimatedContainer(
               duration: WsMotion.hover,
               constraints: BoxConstraints(minHeight: height),
-              padding: EdgeInsets.symmetric(horizontal: widget.small ? 10 : 12),
+              // The 4px vertical inset is inert at 1× (text + inset < minHeight,
+              // so buttons stay 28/32px) and only gives enlarged system text
+              // breathing room instead of touching the border.
+              padding: EdgeInsets.symmetric(
+                horizontal: widget.small ? 10 : 12,
+                vertical: 4,
+              ),
               decoration: BoxDecoration(
                 color: _hover && _enabled ? bgHover : bg,
                 borderRadius: BorderRadius.circular(WsRadius.control),
@@ -566,47 +573,49 @@ class WsSectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 12),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Expanded(
-          child: Semantics(
-            header: true,
-            child: Text(
-              title,
-              style: WsText.section(),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-        ),
-        // Trailing items keep their natural width (capped) so the title, not
-        // the trailing text, absorbs the free space.
-        if (meta != null) ...[
-          const SizedBox(width: 8),
-          Flexible(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 200),
-              child: Text(
-                meta!,
-                textAlign: TextAlign.end,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: WsText.tabular(WsText.small(WsColors.n400)),
+    child: LayoutBuilder(
+      builder: (context, constraints) {
+        // Trailing items keep their natural width, capped so the title always
+        // keeps most of the row. They stay non-flex: a Flexible would split the
+        // free space with the title and strand the meta mid-row.
+        final cap = (constraints.maxWidth * 0.4).clamp(0.0, 200.0);
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Expanded(
+              child: Semantics(
+                header: true,
+                child: Text(
+                  title,
+                  style: WsText.section(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
             ),
-          ),
-        ],
-        if (actionLabel != null) ...[
-          const SizedBox(width: 8),
-          Flexible(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 200),
-              child: WsLink(label: actionLabel!, onTap: onAction),
-            ),
-          ),
-        ],
-      ],
+            if (meta != null) ...[
+              const SizedBox(width: 8),
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: cap),
+                child: Text(
+                  meta!,
+                  textAlign: TextAlign.end,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: WsText.tabular(WsText.small(WsColors.n400)),
+                ),
+              ),
+            ],
+            if (actionLabel != null) ...[
+              const SizedBox(width: 8),
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: cap),
+                child: WsLink(label: actionLabel!, onTap: onAction),
+              ),
+            ],
+          ],
+        );
+      },
     ),
   );
 }
@@ -657,6 +666,8 @@ class WsMetric {
     this.captionTone = WsTone.neutral,
     this.progress,
     this.available = true,
+    this.trend,
+    this.trendLabel,
   });
 
   final String label;
@@ -667,6 +678,12 @@ class WsMetric {
 
   /// When false the value renders muted (missing data is not emphasized).
   final bool available;
+
+  /// Optional sparkline under the caption (e.g. a `WsSparkline`).
+  final Widget? trend;
+
+  /// What [trend] shows, for screen readers (the tile reads as one label).
+  final String? trendLabel;
 }
 
 /// One bordered strip of metrics separated by hairline dividers.
@@ -678,9 +695,46 @@ class WsMetricStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, c) {
-        final columns = c.maxWidth >= 140.0 * metrics.length + 40
-            ? metrics.length
-            : (c.maxWidth >= 420 ? 2 : 1);
+        // As many columns as fit: all across, else a 2×2 grid, else one
+        // column. A layout is used only when every value fits its cell at the
+        // current text scale, so values never shrink or break mid-number
+        // ("₱100,00 / 0"). Labels and captions may wrap, but only between
+        // words: their longest word must fit too ("Listed sch / olarships").
+        bool fits(int columns) {
+          final cellText = c.maxWidth / columns - 40;
+          final scaler = MediaQuery.textScalerOf(context);
+          double widthOf(String text, TextStyle style) {
+            final painter = TextPainter(
+              text: TextSpan(text: text, style: style),
+              textDirection: TextDirection.ltr,
+              textScaler: scaler,
+              maxLines: 1,
+            )..layout();
+            final w = painter.width;
+            painter.dispose();
+            return w;
+          }
+
+          final wordStyle = WsText.small().copyWith(fontSize: 13);
+          for (final m in metrics) {
+            if (widthOf(wsDisplayValue(m.value), WsText.metric()) > cellText) {
+              return false;
+            }
+            for (final text in [m.label, ?m.caption]) {
+              for (final word in text.split(RegExp(r'\s+'))) {
+                if (word.isNotEmpty && widthOf(word, wordStyle) > cellText) {
+                  return false;
+                }
+              }
+            }
+          }
+          return true;
+        }
+
+        final columns = [
+          if (c.maxWidth >= 140.0 * metrics.length + 40) metrics.length,
+          if (metrics.length > 2) 2,
+        ].firstWhere(fits, orElse: () => 1);
         final rows = <List<WsMetric>>[];
         for (var i = 0; i < metrics.length; i += columns) {
           rows.add(metrics.sublist(i, (i + columns).clamp(0, metrics.length)));
@@ -737,8 +791,9 @@ class _MetricCell extends StatelessWidget {
     };
     return Semantics(
       container: true,
-      label: '${metric.label}: ${metric.value}'
-          '${metric.caption == null ? '' : ', ${metric.caption}'}',
+      label: '${metric.label}: ${wsDisplayValue(metric.value)}'
+          '${metric.caption == null ? '' : ', ${metric.caption}'}'
+          '${metric.trendLabel == null ? '' : '. ${metric.trendLabel}'}',
       excludeSemantics: true,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
@@ -749,7 +804,7 @@ class _MetricCell extends StatelessWidget {
             Text(metric.label, style: WsText.small(WsColors.n500).copyWith(fontSize: 13)),
             const SizedBox(height: 6),
             Text(
-              metric.value,
+              wsDisplayValue(metric.value),
               style: metric.available
                   ? WsText.metric()
                   : WsText.metric(WsColors.n400),
@@ -769,6 +824,10 @@ class _MetricCell extends StatelessWidget {
             if (metric.caption != null) ...[
               const SizedBox(height: 8),
               Text(metric.caption!, style: WsText.small(captionColor).copyWith(fontSize: 13)),
+            ],
+            if (metric.trend != null) ...[
+              const SizedBox(height: 10),
+              metric.trend!,
             ],
           ],
         ),
@@ -1060,7 +1119,7 @@ class _SegmentButtonState extends State<_SegmentButton> {
                 if (widget.count != null) ...[
                   const SizedBox(width: 6),
                   Text(
-                    '${widget.count}',
+                    wsCount(widget.count!),
                     style: WsText.tabular(
                       WsText.small(selected ? WsColors.n500 : WsColors.n400)
                           .copyWith(fontSize: 12),

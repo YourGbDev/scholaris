@@ -335,7 +335,7 @@ class _OrgIncomingApplicationsTabState
           _table(displayApps, profiles, scholarshipsMap),
         const SizedBox(height: 12),
         Text(
-          'Showing ${displayApps.length} of ${apps.length} applications$awardNote',
+          'Showing ${wsCount(displayApps.length)} of ${wsCount(apps.length)} applications$awardNote',
           style: WsText.tabular(WsText.small(WsColors.n400)),
         ),
       ],
@@ -478,8 +478,29 @@ class _OrgIncomingApplicationsTabState
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(name, style: WsText.rowTitle()),
-                          if (detailParts.isNotEmpty)
+                          Text(
+                            name,
+                            style: WsText.rowTitle(),
+                            maxLines: columns ? 1 : null,
+                            overflow: columns ? TextOverflow.ellipsis : null,
+                          ),
+                          // Table rows keep a steady two-line rhythm: school,
+                          // then course · GWA. Stacked (phone) rows wrap freely.
+                          if (columns) ...[
+                            for (final line in [
+                              detailParts.isEmpty ? null : detailParts.first,
+                              detailParts.length > 1
+                                  ? detailParts.skip(1).join(' · ')
+                                  : null,
+                            ])
+                              if (line != null)
+                                Text(
+                                  line,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: WsText.small(),
+                                ),
+                          ] else if (detailParts.isNotEmpty)
                             Text(
                               detailParts.join(' · '),
                               style: WsText.small(),

@@ -236,11 +236,15 @@ class _LogRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Flexible(
+              // Non-flex with a cap: a Flexible here split the row's free
+              // space with the summary and left the time floating mid-row.
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 140),
                 child: Text(
                   time,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.end,
                   style: WsText.tabular(WsText.small(WsColors.n400)),
                 ),
               ),

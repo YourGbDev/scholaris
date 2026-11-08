@@ -69,9 +69,9 @@ void main() {
       expect(find.text('3 audit events recorded'), findsOneWidget);
 
       // Verify log actions rendered in table/cards
-      expect(find.text('user_created'), findsOneWidget);
-      expect(find.text('role_and_status_updated'), findsOneWidget);
-      expect(find.text('account_lockout_triggered'), findsOneWidget);
+      expect(find.text('User created'), findsOneWidget);
+      expect(find.text('Role and status updated'), findsOneWidget);
+      expect(find.text('Account lockout triggered'), findsOneWidget);
     });
 
     testWidgets('renders fluid card feed on mobile viewport (< 768px)', (tester) async {
@@ -84,9 +84,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Audit log'), findsOneWidget);
-      expect(find.text('user_created'), findsOneWidget);
-      expect(find.text('role_and_status_updated'), findsOneWidget);
-      expect(find.text('account_lockout_triggered'), findsOneWidget);
+      expect(find.text('User created'), findsOneWidget);
+      expect(find.text('Role and status updated'), findsOneWidget);
+      expect(find.text('Account lockout triggered'), findsOneWidget);
     });
 
     testWidgets('search query filters audit logs by action or actor', (tester) async {
@@ -102,9 +102,9 @@ void main() {
       await tester.enterText(searchField, 'lockout');
       await tester.pumpAndSettle();
 
-      expect(find.text('account_lockout_triggered'), findsOneWidget);
-      expect(find.text('user_created'), findsNothing);
-      expect(find.text('role_and_status_updated'), findsNothing);
+      expect(find.text('Account lockout triggered'), findsOneWidget);
+      expect(find.text('User created'), findsNothing);
+      expect(find.text('Role and status updated'), findsNothing);
     });
 
     testWidgets('action dropdown filter filters audit logs', (tester) async {
@@ -120,12 +120,15 @@ void main() {
       await tester.tap(find.text('Action  '));
       await tester.pumpAndSettle();
 
-      // Select the "user created" action
-      await tester.tap(find.text('user created').last);
+      // Select the "User created" action (the open menu is the last match).
+      await tester.tap(find.text('User created').last);
       await tester.pumpAndSettle();
 
-      expect(find.text('user_created'), findsOneWidget);
-      expect(find.text('account_lockout_triggered'), findsNothing);
+      // The label now appears in both the filter and the row, so assert the
+      // filter's effect through the rows it removed.
+      expect(find.text('User created'), findsWidgets);
+      expect(find.text('Account lockout triggered'), findsNothing);
+      expect(find.text('Role and status updated'), findsNothing);
     });
 
     testWidgets('tapping a log entry expands its structured details inline', (tester) async {
@@ -138,7 +141,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Tap first log row
-      await tester.tap(find.text('user_created'));
+      await tester.tap(find.text('User created'));
       await tester.pumpAndSettle();
 
       expect(find.text('Event ID'), findsOneWidget);
@@ -146,7 +149,7 @@ void main() {
       expect(find.text('Event details'), findsOneWidget);
       expect(find.textContaining('Juan Dela Cruz'), findsOneWidget);
 
-      await tester.tap(find.text('user_created'));
+      await tester.tap(find.text('User created'));
       await tester.pumpAndSettle();
 
       expect(find.text('Event ID'), findsNothing);

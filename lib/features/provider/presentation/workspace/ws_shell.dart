@@ -7,6 +7,7 @@ import 'package:scholaris/shared/theme/app_typography.dart';
 import 'package:scholaris/shared/widgets/scholaris_logo.dart';
 
 import 'ws_components.dart';
+import 'ws_format.dart';
 import 'ws_tokens.dart';
 
 class WsNavItem {
@@ -66,6 +67,7 @@ class WsSidebar extends StatelessWidget {
     this.onSearch,
     this.programs = const [],
     this.onProgram,
+    this.onAllPrograms,
     this.footerItem,
     this.onClose,
   });
@@ -81,6 +83,9 @@ class WsSidebar extends StatelessWidget {
   final VoidCallback? onSearch;
   final List<WsProgramLink> programs;
   final ValueChanged<String>? onProgram;
+
+  /// When set, the program shortcuts are capped and end in a "View all" row.
+  final VoidCallback? onAllPrograms;
   final WsNavItem? footerItem;
 
   /// Shown in drawer mode.
@@ -177,17 +182,38 @@ class WsSidebar extends StatelessWidget {
                     padding: const EdgeInsets.fromLTRB(10, 22, 10, 6),
                     child: Text('Active programs', style: WsText.eyebrow()),
                   ),
-                  for (final p in programs)
-                    _SidebarButton(
-                      leading: WsDot(color: p.color, size: 8, square: true),
-                      label: p.label,
-                      onTap: () => onProgram?.call(p.id),
-                      trailing: Text(
-                        p.trailing,
-                        style: WsText.tabular(
-                          WsText.small(WsColors.n400).copyWith(fontSize: 12),
+                  // A handful of shortcuts, not a second program index: long
+                  // lists push Settings off-screen and truncate into
+                  // identical-looking prefixes. The tooltip shows full names.
+                  for (final p in programs.take(
+                    onAllPrograms == null ? programs.length : _kSidebarProgramLimit,
+                  ))
+                    Tooltip(
+                      message: p.label,
+                      waitDuration: const Duration(milliseconds: 500),
+                      child: _SidebarButton(
+                        leading: WsDot(color: p.color, size: 8, square: true),
+                        label: p.label,
+                        onTap: () => onProgram?.call(p.id),
+                        trailing: Text(
+                          wsDisplayValue(p.trailing),
+                          style: WsText.tabular(
+                            WsText.small(WsColors.n400).copyWith(fontSize: 12),
+                          ),
                         ),
                       ),
+                    ),
+                  if (onAllPrograms != null &&
+                      programs.length > _kSidebarProgramLimit)
+                    _SidebarButton(
+                      label: 'View all ${wsCount(programs.length)}',
+                      muted: true,
+                      leading: const Icon(
+                        Icons.more_horiz_rounded,
+                        size: 14,
+                        color: WsColors.n400,
+                      ),
+                      onTap: onAllPrograms!,
                     ),
                 ],
               ],
@@ -301,7 +327,7 @@ class _NavButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(WsRadius.pill),
         ),
         child: Text(
-          '${item.badge}',
+          wsCount(item.badge!),
           style: WsText.tabular(
             AppTypography.style(
               AppTextRole.badge,
@@ -314,7 +340,7 @@ class _NavButton extends StatelessWidget {
       );
     } else if (item.count != null && item.count! > 0) {
       trailing = Text(
-        '${item.count}',
+        wsCount(item.count!),
         style: WsText.tabular(
           WsText.small(WsColors.n400).copyWith(fontSize: 12),
         ),
@@ -334,6 +360,8 @@ class _NavButton extends StatelessWidget {
     );
   }
 }
+
+const _kSidebarProgramLimit = 5;
 
 class _SidebarButton extends StatefulWidget {
   const _SidebarButton({

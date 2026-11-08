@@ -229,7 +229,7 @@ class _IndividualApplicationsTabState
           _table(displayApps, profiles, scholarshipsMap),
         const SizedBox(height: 12),
         Text(
-          'Showing ${displayApps.length} of ${apps.length} applications',
+          'Showing ${wsCount(displayApps.length)} of ${wsCount(apps.length)} applications',
           style: WsText.tabular(WsText.small(WsColors.n400)),
         ),
       ],
@@ -398,7 +398,7 @@ class _IndividualApplicationsTabState
                 final name = _name(app, profile);
                 final date = _date(app);
                 final detailParts = <String>[
-                  for (final s in [profile?.course, profile?.school])
+                  for (final s in [profile?.school, profile?.course])
                     if (s != null && s.isNotEmpty) s,
                   if (profile != null && profile.gpa > 0)
                     'GWA ${profile.gpa.toStringAsFixed(2)}',
@@ -411,8 +411,28 @@ class _IndividualApplicationsTabState
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(name, style: WsText.rowTitle()),
-                          if (detailParts.isNotEmpty)
+                          Text(
+                            name,
+                            style: WsText.rowTitle(),
+                            maxLines: columns ? 1 : null,
+                            overflow: columns ? TextOverflow.ellipsis : null,
+                          ),
+                          // Same two-line table rhythm as the org list.
+                          if (columns) ...[
+                            for (final line in [
+                              detailParts.isEmpty ? null : detailParts.first,
+                              detailParts.length > 1
+                                  ? detailParts.skip(1).join(' · ')
+                                  : null,
+                            ])
+                              if (line != null)
+                                Text(
+                                  line,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: WsText.small(),
+                                ),
+                          ] else if (detailParts.isNotEmpty)
                             Text(
                               detailParts.join(' · '),
                               style: WsText.small(),

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../shared/theme/app_theme.dart';
 
+import '../../../admin/screens/applications/application_record.dart';
 import '../../../admin/screens/platform_overview_screen.dart';
 import '../../../features/admin/presentation/admin_analytics_provider.dart';
 import '../../../features/admin/presentation/admin_home_screen.dart';
@@ -24,6 +25,7 @@ import '../../../features/scholarships/models/scholarship.dart';
 import '../../../features/scholarships/providers/scholarships_provider.dart';
 import '../provider_preview/fake_support_concerns.dart';
 import '../provider_preview/fake_support_repository.dart';
+import 'admin_preview_data.dart';
 import 'student_report_preview.dart';
 
 void main() => runApp(buildAdminPreview());
@@ -129,6 +131,54 @@ Widget buildAdminPreview({bool errorPreview = false}) {
       }),
       supportRepositoryProvider.overrideWithValue(PreviewSupportRepository()),
       adminAllApplicationsProvider.overrideWith((ref) async => applications),
+      // The Applications page has its own query; without this the preview
+      // reached for Supabase and only ever showed its error state.
+      ...adminDirectoryOverrides(
+        now: now,
+        errors: errors,
+        programs: programs,
+        applications: applications,
+      ),
+      adminApplicationsProvider.overrideWith((ref) async {
+        if (errors) throw StateError('Fictional applications failure');
+        const students = [
+          ('Sofia Cruz', 'University of Santo Tomas', 'BS Nursing', 1.30),
+          ('Miguel Santos', 'Bicol University', 'BS Civil Engineering', 1.75),
+          ('Andrea Lim', 'Mindanao State University – Iligan Institute of Technology', 'BS Chemistry', 1.50),
+          ('Paolo Garcia', 'Polytechnic University of the Philippines', 'BS Accountancy', 2.10),
+        ];
+        return [
+          for (final (i, a) in applications.indexed)
+            ApplicationRecord.fromMap(
+              {
+                'id': a.id,
+                'user_id': a.userId,
+                'scholarship_id': a.scholarshipId,
+                'status': a.status.name,
+                'applied_at': now.subtract(Duration(days: i + 1)).toIso8601String(),
+                'updated_at': now.subtract(Duration(hours: i * 5)).toIso8601String(),
+                'scholarships': {
+                  for (final p in programs.where((p) => p.id == a.scholarshipId))
+                    ...{
+                      'title': p.title,
+                      'amount': p.amount,
+                      'provider': p.provider,
+                      'created_by': p.createdBy,
+                    },
+                },
+              },
+              profile: {
+                'id': a.userId,
+                'full_name': students[i % students.length].$1,
+                'school': students[i % students.length].$2,
+                'course': students[i % students.length].$3,
+                'gpa': students[i % students.length].$4,
+                'year_level': 2 + i % 3,
+                'region': 'NCR',
+              },
+            ),
+        ];
+      }),
       scholarshipsProvider.overrideWith((ref) async => programs),
       platformOverviewDataProvider.overrideWith(
         (ref) async => const PlatformOverviewData(

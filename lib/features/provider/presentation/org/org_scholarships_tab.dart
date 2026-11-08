@@ -813,7 +813,7 @@ class _ProgramRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = scholarship;
     final status = _status(s);
-    final amount = s.slots != null ? '${s.slots} × ${s.formattedAmount}' : s.formattedAmount;
+    final amount = s.slots != null ? '${wsCount(s.slots!)} × ${s.formattedAmount}' : s.formattedAmount;
     final menu = _RowMenu(
       scholarship: s,
       canManage: canManage,
@@ -833,17 +833,28 @@ class _ProgramRow extends StatelessWidget {
                   children: [
                     WsDot(color: color, size: 8, square: true),
                     const SizedBox(width: 10),
-                    Flexible(
-                      child: Text(
-                        s.title,
+                    // Title and award size share one Expanded so the title
+                    // gets all the free space (a Flexible + Spacer pair split
+                    // it in half and truncated titles beside empty space).
+                    Expanded(
+                      child: Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(
+                              text: s.title,
+                              style: WsText.rowTitle().copyWith(fontSize: 14),
+                            ),
+                            TextSpan(
+                              text: '   $amount',
+                              style: WsText.tabular(WsText.small(WsColors.n400)),
+                            ),
+                          ],
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: WsText.rowTitle().copyWith(fontSize: 14),
                       ),
                     ),
-                    const SizedBox(width: 10),
-                    Text(amount, style: WsText.tabular(WsText.small(WsColors.n400))),
-                    const Spacer(),
+                    const SizedBox(width: 16),
                     Text(_deadlineText(s), style: WsText.small()),
                     const SizedBox(width: 12),
                     WsBadge(status.$1, tone: status.$2),

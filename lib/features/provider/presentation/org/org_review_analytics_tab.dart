@@ -10,6 +10,7 @@ import '../workspace/ws_components.dart';
 import '../workspace/ws_format.dart';
 import '../workspace/ws_reports_widgets.dart';
 import '../workspace/ws_tokens.dart';
+import '../workspace/ws_trend_chart.dart';
 
 /// Submission cohorts, rather than a historical funnel inferred from current status.
 List<Application> reviewCohort(
@@ -161,6 +162,20 @@ class _ReviewAnalyticsPanelState extends State<ReviewAnalyticsPanel> {
     final decided =
         counts[ApplicationStatus.approved]! +
         counts[ApplicationStatus.awarded]!;
+    // The trend follows both filters: Program picks the applications, and
+    // the Submitted window picks how many complete weeks to plot.
+    final trendWeeks = _days == 30 ? 4 : 12;
+    final trend = wsWeeklySeries(
+      [
+        for (final a in reviewCohort(
+          widget.applications,
+          now: DateTime.now(),
+          scholarshipId: selected,
+        ))
+          ?a.appliedAt,
+      ],
+      weeks: trendWeeks,
+    );
 
     return WsPage(
       children: [
@@ -225,6 +240,17 @@ class _ReviewAnalyticsPanelState extends State<ReviewAnalyticsPanel> {
               available: decisionDays != null,
             ),
           ],
+        ),
+        const SizedBox(height: WsSpace.x10),
+        WsReportSection(
+          title: 'Trends',
+          meta: 'Weekly · last $trendWeeks complete weeks',
+          child: WsTrendCard(
+            title: 'Applications submitted',
+            series: trend,
+            unit: 'application',
+            unitPlural: 'applications',
+          ),
         ),
         const SizedBox(height: WsSpace.x10),
         WsReportSection(

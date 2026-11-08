@@ -583,20 +583,26 @@ class _ProgramRow extends StatelessWidget {
           final head = wide
               ? Row(
                   children: [
-                    Flexible(
-                      child: Text(
-                        s.title,
+                    // One Expanded for title + amount (see org Programs row).
+                    Expanded(
+                      child: Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(
+                              text: s.title,
+                              style: WsText.rowTitle().copyWith(fontSize: 14),
+                            ),
+                            TextSpan(
+                              text: '   $amount',
+                              style: WsText.tabular(WsText.small(WsColors.n400)),
+                            ),
+                          ],
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: WsText.rowTitle().copyWith(fontSize: 14),
                       ),
                     ),
-                    const SizedBox(width: 10),
-                    Text(
-                      amount,
-                      style: WsText.tabular(WsText.small(WsColors.n400)),
-                    ),
-                    const Spacer(),
+                    const SizedBox(width: 16),
                     Text(_deadlineText(s), style: WsText.small()),
                     const SizedBox(width: 12),
                     WsBadge(status.$1, tone: status.$2),

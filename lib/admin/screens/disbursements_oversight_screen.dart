@@ -239,10 +239,12 @@ class _DisbursementsOversightScreenState
           subtitle:
               'Approval is a provider decision on an application. Money counts '
               'as released only once a payment here is recorded as released.',
+          // Labeled like every other workspace page header's refresh.
           actions: [
-            WsIconButton(
+            WsButton(
+              label: 'Refresh',
               icon: Icons.refresh_rounded,
-              tooltip: 'Refresh payments',
+              busy: disbsAsync.isRefreshing,
               onPressed: () => ref.invalidate(adminDisbursementsProvider),
             ),
           ],

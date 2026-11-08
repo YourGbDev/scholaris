@@ -64,6 +64,20 @@ class ProgramsTable extends StatelessWidget {
 
   static const _pad = EdgeInsets.symmetric(horizontal: 20, vertical: 12);
 
+  /// Header and rows share this so their columns always line up. The gutter
+  /// keeps an end-aligned number column (Slots, Applications) from running
+  /// into the start-aligned column after it ("SlotsDeadline").
+  static Widget _columns(List<(int, Widget)> cells, Widget trailing) => Row(
+    children: [
+      for (final (i, (flex, child)) in cells.indexed) ...[
+        if (i > 0) const SizedBox(width: 16),
+        Expanded(flex: flex, child: child),
+      ],
+      const SizedBox(width: 8),
+      trailing,
+    ],
+  );
+
   Widget _header() {
     AdminHeaderCell cell(String l, ProgramSortKey? k, {bool end = false}) =>
         AdminHeaderCell(
@@ -75,24 +89,15 @@ class ProgramsTable extends StatelessWidget {
         );
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-      child: Row(
-        children: [
-          Expanded(flex: 5, child: cell('Program', ProgramSortKey.title)),
-          Expanded(flex: 3, child: cell('Provider', null)),
-          Expanded(
-            flex: 2,
-            child: cell('Amount', ProgramSortKey.amount, end: true),
-          ),
-          Expanded(flex: 1, child: cell('Slots', null, end: true)),
-          Expanded(flex: 2, child: cell('Deadline', ProgramSortKey.deadline)),
-          Expanded(
-            flex: 2,
-            child: cell('Applications', ProgramSortKey.applications, end: true),
-          ),
-          Expanded(flex: 2, child: Align(alignment: Alignment.centerLeft, child: cell('Status', null))),
-          const SizedBox(width: 28),
-        ],
-      ),
+      child: _columns([
+        (5, cell('Program', ProgramSortKey.title)),
+        (3, cell('Provider', null)),
+        (2, cell('Amount', ProgramSortKey.amount, end: true)),
+        (1, cell('Slots', null, end: true)),
+        (2, cell('Deadline', ProgramSortKey.deadline)),
+        (2, cell('Applications', ProgramSortKey.applications, end: true)),
+        (2, Align(alignment: Alignment.centerLeft, child: cell('Status', null))),
+      ], const SizedBox(width: 28)),
     );
   }
 
@@ -105,11 +110,11 @@ class ProgramsTable extends StatelessWidget {
           padding: _pad,
           onTap: () => onAction(r, ProgramAction.inspect),
           semanticLabel: 'View ${r.scholarship.title}',
-          child: Row(
-            children: [
-              Expanded(
-                flex: 5,
-                child: Row(
+          child: _columns(
+            [
+              (
+                5,
+                Row(
                   children: [
                     WsDot(color: _dotFor(r.id), size: 8),
                     const SizedBox(width: 10),
@@ -124,10 +129,10 @@ class ProgramsTable extends StatelessWidget {
                   ],
                 ),
               ),
-              Expanded(flex: 3, child: _ProviderCell(r)),
-              Expanded(
-                flex: 2,
-                child: Text(
+              (3, _ProviderCell(r)),
+              (
+                2,
+                Text(
                   wsPeso(r.scholarship.amount),
                   textAlign: TextAlign.end,
                   maxLines: 1,
@@ -135,17 +140,22 @@ class ProgramsTable extends StatelessWidget {
                   style: WsText.tabular(WsText.body(WsColors.n900)),
                 ),
               ),
-              Expanded(
-                flex: 1,
-                child: Text(
-                  r.scholarship.slots == null ? '-' : '${r.scholarship.slots}',
+              (
+                1,
+                Text(
+                  // An en dash reads as "not set"; a hyphen looked like a minus.
+                  r.scholarship.slots == null ? '–' : wsCount(r.scholarship.slots!),
                   textAlign: TextAlign.end,
-                  style: WsText.tabular(WsText.body()),
+                  style: WsText.tabular(
+                    r.scholarship.slots == null
+                        ? WsText.body(WsColors.n400)
+                        : WsText.body(),
+                  ),
                 ),
               ),
-              Expanded(
-                flex: 2,
-                child: Text(
+              (
+                2,
+                Text(
                   wsShortDate(r.scholarship.deadline),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -154,27 +164,27 @@ class ProgramsTable extends StatelessWidget {
                   ),
                 ),
               ),
-              Expanded(
-                flex: 2,
-                child: Text(
-                  '${r.demand}',
+              (
+                2,
+                Text(
+                  wsCount(r.demand),
                   textAlign: TextAlign.end,
                   style: WsText.tabular(WsText.body()),
                 ),
               ),
-              Expanded(
-                flex: 2,
-                child: Align(
+              (
+                2,
+                Align(
                   alignment: Alignment.centerLeft,
                   child: programStatusBadge(r),
                 ),
               ),
-              AdminRowMenu<ProgramAction>(
-                tooltip: 'Actions for ${r.scholarship.title}',
-                actions: _actions(r, busyIds.contains(r.id)),
-                onSelected: (a) => onAction(r, a),
-              ),
             ],
+            AdminRowMenu<ProgramAction>(
+              tooltip: 'Actions for ${r.scholarship.title}',
+              actions: _actions(r, busyIds.contains(r.id)),
+              onSelected: (a) => onAction(r, a),
+            ),
           ),
         ),
     ],

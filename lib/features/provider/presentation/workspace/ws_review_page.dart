@@ -382,7 +382,7 @@ class _QueuePane extends StatelessWidget {
               children: [
                 Expanded(child: Text('Queue', style: WsText.label())),
                 Text(
-                  '$done/${queue.length} reviewed',
+                  '${wsCount(done)}/${wsCount(queue.length)} reviewed',
                   style: WsText.tabular(WsText.small(WsColors.n400).copyWith(fontSize: 12)),
                 ),
               ],
@@ -643,8 +643,19 @@ class _ApplicationBodyState extends ConsumerState<_ApplicationBody> {
                           runSpacing: 6,
                           children: [
                             wsStatusBadge(app, individual: individual),
+                            // Raw bracket keys ("low") read as noise on their
+                            // own; say what they measure.
                             if (p?.incomeBracket != null)
-                              WsBadge(p!.incomeBracket!, tone: WsTone.neutral, dot: false),
+                              WsBadge(
+                                switch (p!.incomeBracket!) {
+                                  'low' => 'Low income',
+                                  'mid' => 'Middle income',
+                                  'high' => 'Higher income',
+                                  final other => other,
+                                },
+                                tone: WsTone.neutral,
+                                dot: false,
+                              ),
                           ],
                         ),
                       ],

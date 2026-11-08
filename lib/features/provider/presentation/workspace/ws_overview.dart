@@ -15,6 +15,7 @@ import 'ws_components.dart';
 import 'ws_format.dart';
 import 'ws_review_launcher.dart';
 import 'ws_tokens.dart';
+import 'ws_trend_chart.dart';
 
 class WsOverview extends ConsumerWidget {
   const WsOverview({
@@ -85,6 +86,13 @@ class WsOverview extends ConsumerWidget {
     final now = DateTime.now();
     final weekAgo = now.subtract(const Duration(days: 7));
     final thisWeek = apps.where((a) => a.appliedAt?.isAfter(weekAgo) ?? false).length;
+    // Rolling 7-day windows, so the sparkline's last point is exactly the
+    // "+N this week" above it.
+    final weekly = wsRollingWeekCounts(
+      [for (final a in apps) ?a.appliedAt],
+      now: now,
+    );
+    final hasTrend = weekly.any((c) => c > 0);
     final decided = apps.where(
       (a) => const [
         ApplicationStatus.approved,
@@ -117,7 +125,7 @@ class WsOverview extends ConsumerWidget {
         })
         .toList();
 
-    final firstName = identity.name.trim().split(RegExp(r'\s+')).first;
+    final firstName = wsFirstName(identity.name);
     final subtitleParts = <String>[
       if (queue.isEmpty)
         'Nothing is waiting for you right now'
@@ -220,15 +228,20 @@ class WsOverview extends ConsumerWidget {
             WsMetric(
               label: 'Applications received',
               value: loading ? '—' : '${apps.length}',
-              caption: thisWeek > 0 ? '+$thisWeek this week' : 'None new this week',
+              caption: thisWeek > 0 ? '+${wsCount(thisWeek)} this week' : 'None new this week',
               captionTone: thisWeek > 0 ? WsTone.success : WsTone.neutral,
+              trend: loading || !hasTrend ? null : WsSparkline(values: weekly),
+              trendLabel: loading || !hasTrend
+                  ? null
+                  : 'Applications per week over the last 12 weeks, oldest to '
+                        'newest: ${weekly.map(wsCount).join(', ')}',
             ),
             WsMetric(
               label: 'Reviews completed',
               value: apps.isEmpty ? '—' : '${(reviewed / apps.length * 100).round()}%',
               available: apps.isNotEmpty,
               progress: apps.isEmpty ? null : reviewed / apps.length,
-              caption: '$reviewed of ${apps.length} reviewed',
+              caption: '${wsCount(reviewed)} of ${wsCount(apps.length)} reviewed',
             ),
             WsMetric(
               label: 'Funding committed',
@@ -266,10 +279,11 @@ class WsOverview extends ConsumerWidget {
                 else
                   WsList(children: [for (final a in attention) _AttentionRow(item: a)]),
                 const SizedBox(height: 40),
+                // Count up front, way out at the bottom (only when the list is
+                // cut off) — the same pattern as "Your review queue".
                 WsSectionHeader(
                   title: 'Programs in progress',
-                  actionLabel: 'All programs',
-                  onAction: onPrograms,
+                  meta: active.isEmpty ? null : wsCount(active.length),
                 ),
                 if (active.isEmpty)
                   Container(
@@ -286,12 +300,18 @@ class WsOverview extends ConsumerWidget {
                 else
                   WsList(
                     children: [
-                      for (final s in active)
+                      // Home is a summary: the soonest few, then a way out.
+                      for (final s in active.take(_kHomeListLimit))
                         _ProgramRow(
                           scholarship: s,
                           color: dotFor(s.id),
                           apps: apps.where((a) => a.scholarshipId == s.id).toList(),
                           onTap: () => onProgram?.call(s.id),
+                        ),
+                      if (active.length > _kHomeListLimit)
+                        _ViewAllRow(
+                          label: 'View all ${wsPlural(active.length, 'program')}',
+                          onTap: onPrograms,
                         ),
                     ],
                   ),
@@ -300,7 +320,10 @@ class WsOverview extends ConsumerWidget {
             final side = Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                WsSectionHeader(title: 'Your review queue', meta: '${queue.length}'),
+                WsSectionHeader(
+                  title: 'Your review queue',
+                  meta: queue.isEmpty ? null : wsCount(queue.length),
+                ),
                 Container(
                   decoration: wsPanel(),
                   clipBehavior: Clip.antiAlias,
@@ -327,6 +350,13 @@ class WsOverview extends ConsumerWidget {
                                     : (a.appliedAt == null ? '' : wsShortDate(a.appliedAt!)),
                                 highlight: wsAwaitingDecision(a),
                                 onTap: () => openApplicantReview(context, ref, a, queue: queue),
+                              ),
+                            ],
+                            if (queue.length > 6) ...[
+                              const Divider(height: 1, thickness: 1, color: WsColors.n100),
+                              _ViewAllRow(
+                                label: 'View all ${wsCount(queue.length)} in Applications',
+                                onTap: onApplications,
                               ),
                             ],
                           ],
@@ -580,35 +610,65 @@ class _ProgramRow extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Wrap(
-            spacing: 10,
-            runSpacing: 4,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
+          // Title (with its award size) on the left, deadline pinned right, so
+          // every row reads the same way whatever the title length. Narrow or
+          // enlarged text moves the deadline under the title.
+          LayoutBuilder(
+            builder: (context, c) {
+              final title = Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  WsDot(color: color, size: 8, square: true),
+                  Padding(
+                    padding: EdgeInsets.only(
+                      top: MediaQuery.textScalerOf(context).scale(6),
+                    ),
+                    child: WsDot(color: color, size: 8, square: true),
+                  ),
                   const SizedBox(width: 10),
-                  Flexible(
-                    child: Text(
-                      s.title,
-                      style: WsText.rowTitle().copyWith(fontSize: 14),
+                  Expanded(
+                    child: Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(
+                            text: s.title,
+                            style: WsText.rowTitle().copyWith(fontSize: 14),
+                          ),
+                          TextSpan(
+                            text: '   ${s.slots != null ? '${wsCount(s.slots!)} × ${s.formattedAmount}' : s.formattedAmount}',
+                            style: WsText.tabular(WsText.small(WsColors.n400)),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ],
-              ),
-              Text(
-                s.slots != null ? '${s.slots} × ${s.formattedAmount}' : s.formattedAmount,
-                style: WsText.tabular(WsText.small(WsColors.n400)),
-              ),
-              Text(
+              );
+              final deadline = Text(
                 open
                     ? 'Accepting until ${wsShortDate(s.deadline)}'
                     : 'Closed ${wsShortDate(s.deadline)}',
                 style: WsText.small(),
-              ),
-            ],
+              );
+              final scale = MediaQuery.textScalerOf(context).scale(1);
+              if (c.maxWidth / scale < 440) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    title,
+                    const SizedBox(height: 4),
+                    Padding(padding: const EdgeInsets.only(left: 18), child: deadline),
+                  ],
+                );
+              }
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: title),
+                  const SizedBox(width: 16),
+                  Padding(padding: const EdgeInsets.only(top: 1), child: deadline),
+                ],
+              );
+            },
           ),
           const SizedBox(height: 12),
           ClipRRect(
@@ -673,6 +733,31 @@ class _ProgramRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Home lists show this many rows before handing off to the full page.
+const _kHomeListLimit = 5;
+
+/// Quiet footer row that leads from a Home summary to the full list.
+class _ViewAllRow extends StatelessWidget {
+  const _ViewAllRow({required this.label, required this.onTap});
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => WsRow(
+    onTap: onTap,
+    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+    semanticLabel: label,
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(label, style: WsText.label(WsColors.n700)),
+        ),
+        const Icon(Icons.arrow_forward_rounded, size: 16, color: WsColors.n400),
+      ],
+    ),
+  );
 }
 
 class _QueueRow extends StatelessWidget {
@@ -774,7 +859,7 @@ class _TeamActivity extends ConsumerWidget {
                         TextSpan(
                           children: [
                             TextSpan(
-                              text: log.actorName.split(' ').first,
+                              text: wsFirstName(log.actorName),
                               style: WsText.rowTitle().copyWith(fontSize: 13),
                             ),
                             TextSpan(text: ' ${wsActivityVerb(log)}', style: WsText.small().copyWith(fontSize: 13)),

@@ -600,8 +600,10 @@ class _ProgramRow extends StatelessWidget {
           if (missing > 0) ...[
             const SizedBox(height: 8),
             Text(
-              '$missing approved ${missing == 1 ? 'application has' : 'applications have'} no recorded commitment yet. Totals are incomplete until you record the agreed amounts.',
-              style: WsText.small(WsColors.red700),
+              '${wsCount(missing)} approved ${missing == 1 ? 'application has' : 'applications have'} no recorded commitment yet. Totals are incomplete until you record the agreed amounts.',
+              // Incomplete records are a warning (amber), matching the same
+              // notice on Applications; red stays reserved for over-budget.
+              style: WsText.small(WsColors.amber700),
             ),
           ],
         ],

@@ -326,6 +326,10 @@ class _OrgProviderShellState extends ConsumerState<OrgProviderShell> {
           onClose?.call();
           _openProgramApplications(id);
         },
+        onAllPrograms: () {
+          onClose?.call();
+          _select(2);
+        },
         footerItem: const WsNavItem(
           id: 5,
           label: 'Settings',

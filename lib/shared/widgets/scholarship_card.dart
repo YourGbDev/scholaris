@@ -10,7 +10,7 @@
 // 3. Provider row with a neutral institution emblem
 // 4. Bold grant amount in ₱ with frequency/renewal subtitle
 // 5. Criteria chips (degree, need-based, year level, etc.)
-// 6. Quiet "View details" link; "Apply now" is the only filled button
+// 6. "View details" and "Apply now" buttons, side by side
 //
 // Owner-approved November 9: one meaning per color on student cards. Green is
 // for actions and success, red only for deadline urgency, gold for saved;
@@ -234,14 +234,7 @@ class ScholarshipCard extends StatelessWidget {
               child: Stack(
                 children: [
                   Padding(
-                    // A text-only footer brings its own 44px touch height, so
-                    // the card keeps less padding beneath it.
-                    padding: EdgeInsets.fromLTRB(
-                      16,
-                      14,
-                      16,
-                      canShowApply ? 14 : 4,
-                    ),
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -485,10 +478,9 @@ class ScholarshipCard extends StatelessWidget {
                             ),
                           ],
                         ),
-                        SizedBox(height: canShowApply ? 8 : 0),
+                        const SizedBox(height: 8),
                         LayoutBuilder(
                           builder: (context, constraints) {
-                            // Quiet text link; the whole card is also tappable.
                             final details = PressableScale(
                               child: TextButton(
                                 key: viewDetailsKey,
@@ -498,33 +490,27 @@ class ScholarshipCard extends StatelessWidget {
                                 ),
                                 style: TextButton.styleFrom(
                                   minimumSize: const Size(44, 44),
+                                  backgroundColor: context.adapt(
+                                    const Color(0xFFF4F6F8),
+                                  ),
                                   foregroundColor: context.colors.textPrimary,
                                   padding: const EdgeInsets.symmetric(
-                                    horizontal: 4,
+                                    horizontal: 12,
+                                    vertical: 12,
                                   ),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(12),
                                   ),
                                 ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Flexible(
-                                      child: Text(
-                                        'View details',
-                                        style: AppTypography.style(
-                                          AppTextRole.button,
-                                          fontSize: 13,
-                                          height: 1.4,
-                                          letterSpacing: 0,
-                                        ),
-                                      ),
-                                    ),
-                                    const Icon(
-                                      Icons.chevron_right_rounded,
-                                      size: 16,
-                                    ),
-                                  ],
+                                child: Text(
+                                  'View details',
+                                  textAlign: TextAlign.center,
+                                  style: AppTypography.style(
+                                    AppTextRole.button,
+                                    fontSize: 13,
+                                    height: 1.4,
+                                    letterSpacing: 0,
+                                  ),
                                 ),
                               ),
                             );
@@ -542,7 +528,7 @@ class ScholarshipCard extends StatelessWidget {
                                   foregroundColor: context.colors.onBrand,
                                   elevation: 0,
                                   padding: const EdgeInsets.symmetric(
-                                    horizontal: 16,
+                                    horizontal: 12,
                                     vertical: 12,
                                   ),
                                   shape: RoundedRectangleBorder(
@@ -575,8 +561,8 @@ class ScholarshipCard extends StatelessWidget {
                               ),
                             );
                             if (!canShowApply) {
-                              return Align(
-                                alignment: Alignment.centerRight,
+                              return SizedBox(
+                                width: double.infinity,
                                 child: details,
                               );
                             }
@@ -586,21 +572,17 @@ class ScholarshipCard extends StatelessWidget {
                               return Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
-                                  Align(
-                                    alignment: Alignment.centerRight,
-                                    child: details,
-                                  ),
-                                  const SizedBox(height: 4),
+                                  details,
+                                  const SizedBox(height: 8),
                                   apply,
                                 ],
                               );
                             }
                             return Row(
-                              mainAxisAlignment: MainAxisAlignment.end,
                               children: [
-                                Flexible(child: details),
+                                Expanded(child: details),
                                 const SizedBox(width: 8),
-                                apply,
+                                Expanded(child: apply),
                               ],
                             );
                           },

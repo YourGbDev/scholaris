@@ -81,7 +81,7 @@ void main() {
       await tester.tap(find.text('Open saved'));
       await tester.pumpAndSettle();
       final container = ProviderScope.containerOf(tester.element(find.byType(SavedScreen)));
-      await tester.tap(discover ? find.text('Discover Scholarships') : find.byTooltip('Back'));
+      await tester.tap(discover ? find.text('Discover scholarships') : find.byTooltip('Back'));
       await tester.pumpAndSettle();
       expect(find.text('Open saved'), findsOneWidget);
       expect(find.byType(SavedScreen), findsNothing);
@@ -113,7 +113,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Header title and count
-      expect(find.text('Saved Scholarships'), findsOneWidget);
+      expect(find.text('Saved scholarships'), findsOneWidget);
       expect(find.text('(0 saved)'), findsOneWidget);
 
       // Empty state literal headline & body from Stitch code.html
@@ -131,11 +131,11 @@ void main() {
       );
 
       // Primary CTA button
-      expect(find.text('Discover Scholarships'), findsOneWidget);
+      expect(find.text('Discover scholarships'), findsOneWidget);
 
       // Trending Grants Near You suggested section
-      expect(find.text('Trending Grants Near You'), findsOneWidget);
-      expect(find.text('SUGGESTED'), findsOneWidget);
+      expect(find.text('Trending grants near you'), findsOneWidget);
+      expect(find.text('Suggested'), findsOneWidget);
       expect(
         find.text('DOST-SEI Undergraduate Merit Scholarship'),
         findsOneWidget,
@@ -252,7 +252,7 @@ void main() {
       await tester.pumpWidget(_wrapSavedScreen(bookmarks: bookmarks));
       await tester.pumpAndSettle();
 
-      expect(find.text('Saved Scholarships'), findsOneWidget);
+      expect(find.text('Saved scholarships'), findsOneWidget);
       expect(find.text("Save scholarships you're interested in"), findsOneWidget);
       expect(tester.takeException(), isNull);
     });

@@ -168,8 +168,8 @@ void main() {
       await tester.pumpAndSettle();
 
       // Tap Start Application
-      await tester.scrollUntilVisible(find.text('Start Application'), 500);
-      await tester.tap(find.text('Start Application'));
+      await tester.scrollUntilVisible(find.text('Start application'), 500);
+      await tester.tap(find.text('Start application'));
       await tester.pumpAndSettle();
 
       expect(find.text('Apply to this scholarship?'), findsOneWidget);
@@ -189,7 +189,7 @@ void main() {
       expect(rows.single['status'], 'draft');
 
       // Scholarship detail now renders Draft in progress banner with Continue Application
-      expect(find.text('DRAFT IN PROGRESS'), findsOneWidget);
+      expect(find.text('Draft in progress'), findsOneWidget);
       expect(find.text('You have a saved draft'), findsOneWidget);
       expect(find.byKey(const ValueKey('continue-application')), findsOneWidget);
     });
@@ -203,8 +203,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.scrollUntilVisible(find.text('Start Application'), 500);
-      await tester.tap(find.text('Start Application'));
+      await tester.scrollUntilVisible(find.text('Start application'), 500);
+      await tester.tap(find.text('Start application'));
       await tester.pumpAndSettle();
 
       // Tap close button in modal header
@@ -249,8 +249,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.scrollUntilVisible(find.text('DRAFT IN PROGRESS'), 500);
-      expect(find.text('DRAFT IN PROGRESS'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('Draft in progress'), 500);
+      expect(find.text('Draft in progress'), findsOneWidget);
       final continueBtn = find.byKey(const ValueKey('continue-application'));
       expect(continueBtn, findsOneWidget);
 
@@ -327,7 +327,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Draft In Progress'), findsOneWidget);
+      expect(find.text('Draft in progress'), findsOneWidget);
       expect(find.byKey(const ValueKey('detail-continue-application')), findsOneWidget);
     });
   });

@@ -5,14 +5,18 @@
 // `design-reference/stitch_scholaris_mobile_app/scholaris_account_app_settings/code.html`
 //
 // Sections:
-//   1. Account & Security — email, verification badge, re-auth password change form,
-//      2FA indicators, phone SMS alerts, and SUC CRS SSO connected status.
-//   2. Notification Preferences — deadline approaching priority alerts, 90%+ match
-//      alerts, application status updates, weekly grant digest, and email notices.
-//   3. Privacy & Data Shield — RA 10173 data usage banner, privacy policy, data
-//      dossier export, and third-party SUC permissions.
-//   4. Support & About — student help desk, live chat, and app build details.
-//   5. Account Actions & Trust Footer — calm logout, deactivation, and security facts.
+//   1. Account & security — email, verification badge, collapsible re-auth
+//      password change form, phone SMS alerts, and SUC SSO status.
+//   2. Notification preferences — deadline, match, status, digest and email
+//      toggles.
+//   3. Privacy & data shield — RA 10173 data usage banner and privacy policy.
+//   4. Support & about — tour replay and app build details.
+//   5. Account actions & trust footer — quiet sign out, deactivation, and
+//      security facts.
+//
+// Owner-approved November 9, 2026: rows whose only action was a snackbar
+// promising something that never happens (emailed data export, advisor live
+// chat, third-party permissions) stay hidden until the feature is real.
 
 import 'package:scholaris/shared/theme/app_typography.dart';
 import 'package:flutter/material.dart';
@@ -52,6 +56,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
   bool _obscureNew = true;
   bool _obscureConfirm = true;
 
+  bool _passwordExpanded = false;
   bool _isSubmitting = false;
   bool _isResending = false;
   bool _passwordChanged = false;
@@ -179,7 +184,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
       });
       await SuccessOverlay.show(
         context,
-        title: 'Password Changed Successfully',
+        title: 'Password changed successfully',
         subtitle: 'Your account credentials have been updated securely.',
         pose: MascotPose.celebrating,
       );
@@ -279,7 +284,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
         centerTitle: true,
         leading: const BackButton(color: kTextPrimary),
         title: Text(
-          'Account Settings',
+          'Account settings',
           style: AppTypography.style(
             AppTextRole.screenTitle,
             fontSize: 17,
@@ -295,7 +300,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
               color: kTextSecondary,
               size: 22,
             ),
-            tooltip: 'Help and Support',
+            tooltip: 'Help and support',
             onPressed: () {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
@@ -327,7 +332,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
 
             // Group 4: Support & About
             _buildSupportAndAboutSection(),
-            const SizedBox(height: 28),
+            const SizedBox(height: 24),
 
             // Group 5: Bottom Account Actions & Security Footer
             _buildBottomAccountActionsSection(),
@@ -337,66 +342,61 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
     );
   }
 
+  // --- Shared section title -------------------------------------------------
+
+  /// Sentence-case charcoal section title used by every settings group.
+  Widget _sectionTitle(String title, {Widget? trailing}) {
+    final text = Text(
+      title,
+      style: AppTypography.style(
+        AppTextRole.sectionTitle,
+        fontSize: 15,
+        color: kTextPrimary,
+        height: 1.3,
+        letterSpacing: 0,
+      ),
+    );
+    if (trailing == null) return text;
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [text, trailing],
+    );
+  }
+
   // --- Group 1: Account & Security ------------------------------------------
 
   Widget _buildAccountAndSecuritySection(String? email, bool emailConfirmed) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          alignment: WrapAlignment.spaceBetween,
-          children: [
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'Account',
-                  style: AppTypography.style(
-                    AppTextRole.sectionTitle,
-                    fontSize: 12,
-                    letterSpacing: 0.5,
-                    color: kTextSecondary,
-                    height: 1.25,
-                  ),
+        _sectionTitle(
+          'Account & security',
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.verified_user_outlined,
+                size: 14,
+                color: kTextSecondary,
+              ),
+              const SizedBox(width: 4),
+              Text(
+                'Secured',
+                style: AppTypography.style(
+                  AppTextRole.badge,
+                  fontSize: 12,
+                  color: kTextSecondary,
+                  height: 1.25,
+                  letterSpacing: 0,
                 ),
-                Text(
-                  ' & Security',
-                  style: AppTypography.style(
-                    AppTextRole.sectionTitle,
-                    fontSize: 12,
-                    letterSpacing: 0.5,
-                    color: kTextSecondary,
-                    height: 1.25,
-                  ),
-                ),
-              ],
-            ),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.verified_user_rounded,
-                  size: 14,
-                  color: kPrimary,
-                ),
-                const SizedBox(width: 4),
-                Text(
-                  'Secured',
-                  style: AppTypography.style(
-                    AppTextRole.badge,
-                    fontSize: 11,
-                    color: kPrimary,
-                    height: 1.25,
-                    letterSpacing: 0,
-                  ),
-                ),
-              ],
-            ),
-          ],
+              ),
+            ],
+          ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 12),
 
         Container(
           decoration: kSoftCardDecoration,
@@ -405,15 +405,15 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
             children: [
               // Email Row
               _buildEmailRow(email, emailConfirmed),
-              const Divider(height: 1, color: kStudentSurfaceSubtle),
+              const Divider(height: 1, color: kStudentDivider),
 
               // Change Password Card
               _buildChangePasswordSection(),
-              const Divider(height: 1, color: kStudentSurfaceSubtle),
+              const Divider(height: 1, color: kStudentDivider),
 
               // Phone Number Row
               _buildPhoneRow(),
-              const Divider(height: 1, color: kStudentSurfaceSubtle),
+              const Divider(height: 1, color: kStudentDivider),
 
               // SUC Integration Row
               _buildSucIntegrationRow(),
@@ -435,7 +435,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
             children: [
               Flexible(
                 child: Text(
-                  'Email Address',
+                  'Email address',
                   style: AppTypography.style(
                     AppTextRole.label,
                     fontSize: 12,
@@ -456,7 +456,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                   emailConfirmed ? 'Verified' : 'Not verified',
                   style: AppTypography.style(
                     AppTextRole.badge,
-                    fontSize: 11,
+                    fontSize: 12,
                     color: emailConfirmed
                         ? kOnPrimaryFixedVariant
                         : kOnTertiaryFixedVariant,
@@ -477,7 +477,8 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
               height: 1.25,
               letterSpacing: 0,
             ),
-            overflow: TextOverflow.ellipsis,
+            // Long addresses wrap instead of being cut off.
+            softWrap: true,
           ),
           if (email != null && email.isNotEmpty)
             TextButton(
@@ -502,22 +503,19 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                         horizontal: 12,
                         vertical: 6,
                       ),
-                      minimumSize: Size.zero,
+                      minimumSize: const Size(44, 44),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8),
                       ),
                     ),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        _isResending ? 'Sending…' : 'Resend verification email',
-                        style: AppTypography.style(
-                          AppTextRole.button,
-                          fontSize: 12,
-                          color: kPrimary,
-                          height: 1.25,
-                          letterSpacing: 0,
-                        ),
+                    child: Text(
+                      _isResending ? 'Sending…' : 'Resend verification email',
+                      style: AppTypography.style(
+                        AppTextRole.button,
+                        fontSize: 12,
+                        color: kPrimary,
+                        height: 1.25,
+                        letterSpacing: 0,
                       ),
                     ),
                   ),
@@ -557,61 +555,85 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
   }
 
   Widget _buildChangePasswordSection() {
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            alignment: WrapAlignment.spaceBetween,
-            children: [
-              Text(
-                'Change password',
-                style: AppTypography.style(
-                  AppTextRole.button,
-                  fontSize: 13,
-                  color: kTextPrimary,
-                  height: 1.25,
-                  letterSpacing: 0,
+    final header = Semantics(
+      button: true,
+      expanded: _passwordExpanded,
+      child: InkWell(
+        key: const ValueKey('settings-change-password-toggle'),
+        onTap: () => setState(() => _passwordExpanded = !_passwordExpanded),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.lock_outline_rounded,
+                  size: 20,
+                  color: kTextSecondary,
                 ),
-              ),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
-                    Icons.lock_outline_rounded,
-                    size: 14,
-                    color: kPrimary,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Change password',
+                        style: AppTypography.style(
+                          AppTextRole.navigation,
+                          fontSize: 13,
+                          color: kTextPrimary,
+                          height: 1.25,
+                          letterSpacing: 0,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Confirm your current password to set a new one.',
+                        style: AppTypography.style(
+                          AppTextRole.subtitle,
+                          fontSize: 12,
+                          color: kTextSecondary,
+                          height: 1.4,
+                          letterSpacing: 0,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 4),
-                  Text(
-                    'Password protection',
-                    style: AppTypography.style(
-                      AppTextRole.cardTitle,
-                      fontSize: 11,
-                      color: kPrimary,
-                      height: 1.25,
-                      letterSpacing: 0,
-                    ),
+                ),
+                const SizedBox(width: 8),
+                AnimatedRotation(
+                  turns: _passwordExpanded ? 0.5 : 0,
+                  duration: const Duration(milliseconds: 200),
+                  child: const Icon(
+                    Icons.expand_more_rounded,
+                    size: 20,
+                    color: kTextSecondary,
                   ),
-                ],
-              ),
-            ],
-          ),
-          const SizedBox(height: 2),
-          Text(
-            'Confirm your current password to set a new one.',
-            style: AppTypography.style(
-              AppTextRole.subtitle,
-              fontSize: 12,
-              color: kTextSecondary,
-              height: 1.4,
-              letterSpacing: 0,
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 4),
+        ),
+      ),
+    );
+    if (!_passwordExpanded) return header;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        header,
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          child: _buildChangePasswordForm(),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildChangePasswordForm() {
+    return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
           Text(
             'Use at least 8 characters, including uppercase, lowercase, a number, and a special character.',
             style: AppTypography.style(
@@ -631,7 +653,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
               children: [
                 _passwordInputField(
                   controller: _currentPasswordController,
-                  label: 'Current Password',
+                  label: 'Current password',
                   obscure: _obscureCurrent,
                   onToggle: () =>
                       setState(() => _obscureCurrent = !_obscureCurrent),
@@ -641,7 +663,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
 
                 _passwordInputField(
                   controller: _newPasswordController,
-                  label: 'New Password',
+                  label: 'New password',
                   obscure: _obscureNew,
                   onToggle: () => setState(() => _obscureNew = !_obscureNew),
                   validator: _validateNewPassword,
@@ -650,7 +672,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
 
                 _passwordInputField(
                   controller: _confirmPasswordController,
-                  label: 'Confirm New Password',
+                  label: 'Confirm new password',
                   obscure: _obscureConfirm,
                   onToggle: () =>
                       setState(() => _obscureConfirm = !_obscureConfirm),
@@ -710,14 +732,16 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                           color: kPrimary,
                         ),
                         const SizedBox(width: 8),
-                        Text(
-                          'Password updated successfully.',
-                          style: AppTypography.style(
-                            AppTextRole.caption,
-                            fontSize: 12,
-                            color: kPrimary,
-                            height: 1.4,
-                            letterSpacing: 0,
+                        Expanded(
+                          child: Text(
+                            'Password updated successfully.',
+                            style: AppTypography.style(
+                              AppTextRole.caption,
+                              fontSize: 12,
+                              color: kPrimary,
+                              height: 1.4,
+                              letterSpacing: 0,
+                            ),
                           ),
                         ),
                       ],
@@ -746,7 +770,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                           ),
                         )
                       : Text(
-                          'Update Password',
+                          'Update password',
                           style: AppTypography.style(
                             AppTextRole.button,
                             fontSize: 13,
@@ -760,7 +784,6 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
             ),
           ),
         ],
-      ),
     );
   }
 
@@ -837,7 +860,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Phone Number',
+                  'Phone number',
                   style: AppTypography.style(
                     AppTextRole.label,
                     fontSize: 12,
@@ -847,7 +870,10 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                   ),
                 ),
                 const SizedBox(height: 2),
-                Row(
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 2,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(
                       '+63 917 ••• •421',
@@ -859,7 +885,6 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                         letterSpacing: 0,
                       ),
                     ),
-                    const SizedBox(width: 6),
                     Text(
                       '•',
                       style: AppTypography.style(
@@ -869,18 +894,14 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                         letterSpacing: 0,
                       ),
                     ),
-                    const SizedBox(width: 6),
-                    Flexible(
-                      child: Text(
-                        'SMS alerts active',
-                        style: AppTypography.style(
-                          AppTextRole.caption,
-                          fontSize: 12,
-                          color: kTextSecondary,
-                          height: 1.4,
-                          letterSpacing: 0,
-                        ),
-                        overflow: TextOverflow.ellipsis,
+                    Text(
+                      'SMS alerts active',
+                      style: AppTypography.style(
+                        AppTextRole.caption,
+                        fontSize: 12,
+                        color: kTextSecondary,
+                        height: 1.4,
+                        letterSpacing: 0,
                       ),
                     ),
                   ],
@@ -888,11 +909,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
               ],
             ),
           ),
-          const Icon(
-            Icons.chevron_right_rounded,
-            color: Color(0xFF707971),
-            size: 20,
-          ),
+          // No chevron: this row has no action.
         ],
       ),
     );
@@ -909,7 +926,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Academic Institution SSO',
+                  'Academic institution SSO',
                   style: AppTypography.style(
                     AppTextRole.label,
                     fontSize: 12,
@@ -925,7 +942,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                       width: 7,
                       height: 7,
                       decoration: const BoxDecoration(
-                        color: kPrimary,
+                        color: kTextSupporting,
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -940,7 +957,6 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                           height: 1.25,
                           letterSpacing: 0,
                         ),
-                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                   ],
@@ -950,7 +966,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                   'University record sync is not available yet.',
                   style: AppTypography.style(
                     AppTextRole.caption,
-                    fontSize: 11,
+                    fontSize: 12,
                     color: kTextSecondary,
                     height: 1.4,
                     letterSpacing: 0,
@@ -963,7 +979,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
             tooltip: 'University record sync information',
             icon: const Icon(
               Icons.sync_rounded,
-              color: Color(0xFF707971),
+              color: kTextSecondary,
               size: 20,
             ),
             onPressed: () {
@@ -986,52 +1002,39 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          'NOTIFICATION PREFERENCES',
-          style: AppTypography.style(
-            AppTextRole.sectionTitle,
-            fontSize: 12,
-            letterSpacing: 0.5,
-            color: kTextSecondary,
-            height: 1.25,
-          ),
-        ),
-        const SizedBox(height: 8),
+        _sectionTitle('Notification preferences'),
+        const SizedBox(height: 12),
 
         Container(
           decoration: kSoftCardDecoration,
           child: Column(
             children: [
               _notificationSwitch(
-                title: 'Deadline Approaching Alerts',
+                title: 'Deadline approaching alerts',
                 subtitle: 'Push & SMS notifications 48 hours before grant submission cutoff.',
                 badge: 'Priority',
-                badgeColor: const Color(0xFFFFDAD6),
-                badgeTextColor: const Color(0xFF93000A),
                 value: _alertDeadline,
                 onChanged: (v) {
                   setState(() => _alertDeadline = v);
                   _savePreference('alert_deadline', v);
                 },
               ),
-              const Divider(height: 1, color: kStudentSurfaceSubtle),
+              const Divider(height: 1, color: kStudentDivider),
 
               _notificationSwitch(
-                title: 'New Scholarship Matches',
+                title: 'New scholarship matches',
                 subtitle: 'Instant alerts when an opportunity fits your exact academic profile.',
                 badge: '90%+',
-                badgeColor: kTertiaryFixed,
-                badgeTextColor: kOnTertiaryFixedVariant,
                 value: _alertMatches,
                 onChanged: (v) {
                   setState(() => _alertMatches = v);
                   _savePreference('alert_matches', v);
                 },
               ),
-              const Divider(height: 1, color: kStudentSurfaceSubtle),
+              const Divider(height: 1, color: kStudentDivider),
 
               _notificationSwitch(
-                title: 'Application Status Updates',
+                title: 'Application status updates',
                 subtitle: 'Real-time alerts when screening panels advance your dossier.',
                 value: _alertStatus,
                 onChanged: (v) {
@@ -1039,10 +1042,10 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                   _savePreference('alert_status', v);
                 },
               ),
-              const Divider(height: 1, color: kStudentSurfaceSubtle),
+              const Divider(height: 1, color: kStudentDivider),
 
               _notificationSwitch(
-                title: 'Weekly Grant Digest',
+                title: 'Weekly grant digest',
                 subtitle: 'A curated Friday summary of regional grants and university aids.',
                 value: _alertWeeklyDigest,
                 onChanged: (v) {
@@ -1050,10 +1053,10 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                   _savePreference('alert_weekly', v);
                 },
               ),
-              const Divider(height: 1, color: kStudentSurfaceSubtle),
+              const Divider(height: 1, color: kStudentDivider),
 
               _notificationSwitch(
-                title: 'Email Notifications',
+                title: 'Email notifications',
                 subtitle: 'Receive formal notices, receipt confirmations, and interview invites.',
                 value: _alertEmail,
                 onChanged: (v) {
@@ -1072,8 +1075,6 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
     required String title,
     required String subtitle,
     String? badge,
-    Color? badgeColor,
-    Color? badgeTextColor,
     required bool value,
     required ValueChanged<bool> onChanged,
   }) {
@@ -1086,44 +1087,45 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
+                // Titles wrap; the neutral badge drops to the next line when
+                // space runs out.
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Flexible(
-                      child: Text(
-                        title,
-                        style: AppTypography.style(
-                          AppTextRole.label,
-                          fontSize: 13,
-                          color: kTextPrimary,
-                          height: 1.25,
-                          letterSpacing: 0,
-                        ),
-                        overflow: TextOverflow.ellipsis,
+                    Text(
+                      title,
+                      style: AppTypography.style(
+                        AppTextRole.label,
+                        fontSize: 13,
+                        color: kTextPrimary,
+                        height: 1.25,
+                        letterSpacing: 0,
                       ),
                     ),
-                    if (badge != null) ...[
-                      const SizedBox(width: 6),
+                    if (badge != null)
                       Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 6,
                           vertical: 1,
                         ),
                         decoration: BoxDecoration(
-                          color: badgeColor ?? kPrimaryLight,
+                          color: kStudentSurfaceSubtle,
                           borderRadius: BorderRadius.circular(4),
+                          border: Border.all(color: kStudentDivider),
                         ),
                         child: Text(
                           badge,
                           style: AppTypography.style(
                             AppTextRole.badge,
-                            fontSize: 10,
-                            color: badgeTextColor ?? kPrimary,
+                            fontSize: 12,
+                            color: kTextSecondary,
                             height: 1.25,
                             letterSpacing: 0,
                           ),
                         ),
                       ),
-                    ],
                   ],
                 ),
                 const SizedBox(height: 2),
@@ -1131,7 +1133,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                   subtitle,
                   style: AppTypography.style(
                     AppTextRole.subtitle,
-                    fontSize: 11,
+                    fontSize: 12,
                     color: kTextSecondary,
                     height: 1.35,
                     letterSpacing: 0,
@@ -1157,43 +1159,31 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Flexible(
-              child: Text(
-                'PRIVACY & DATA SHIELD',
+        _sectionTitle(
+          'Privacy & data shield',
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.gavel_rounded,
+                size: 14,
+                color: kTextSecondary,
+              ),
+              const SizedBox(width: 4),
+              Text(
+                'RA 10173',
                 style: AppTypography.style(
-                  AppTextRole.sectionTitle,
+                  AppTextRole.badge,
                   fontSize: 12,
-                  letterSpacing: 0.5,
                   color: kTextSecondary,
                   height: 1.25,
+                  letterSpacing: 0,
                 ),
-                overflow: TextOverflow.ellipsis,
               ),
-            ),
-            const SizedBox(width: 8),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.gavel_rounded, size: 13, color: kSecondary),
-                const SizedBox(width: 4),
-                Text(
-                  'RA 10173',
-                  style: AppTypography.style(
-                    AppTextRole.badge,
-                    fontSize: 11,
-                    color: kSecondary,
-                    height: 1.25,
-                    letterSpacing: 0,
-                  ),
-                ),
-              ],
-            ),
-          ],
+            ],
+          ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 12),
 
         Container(
           decoration: kSoftCardDecoration,
@@ -1215,12 +1205,13 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                       width: 32,
                       height: 32,
                       decoration: BoxDecoration(
-                        color: kPrimaryLight,
+                        color: Colors.white,
                         borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: kStudentDivider),
                       ),
                       child: const Icon(
-                        Icons.shield_rounded,
-                        color: kPrimary,
+                        Icons.shield_outlined,
+                        color: kTextSecondary,
                         size: 18,
                       ),
                     ),
@@ -1230,7 +1221,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Data Usage & Income Shielding',
+                            'Data usage & income shielding',
                             style: AppTypography.style(
                               AppTextRole.cardTitle,
                               fontSize: 13,
@@ -1244,7 +1235,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                             'Your exact income is never sold or disclosed to third parties. Only verified eligibility tiers are shared with accredited providers under Philippine Data Privacy Act protections.',
                             style: AppTypography.style(
                               AppTextRole.body,
-                              fontSize: 11,
+                              fontSize: 12,
                               color: kTextSecondary,
                               height: 1.35,
                               letterSpacing: 0,
@@ -1260,7 +1251,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
               // Action Items
               _actionListTile(
                 icon: Icons.description_outlined,
-                title: 'Privacy Policy & Student Rights',
+                title: 'Privacy policy & student rights',
                 subtitle:
                     'Review terms, statutory rights, and data processing basis',
                 trailingIcon: Icons.open_in_new_rounded,
@@ -1275,42 +1266,8 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                   );
                 },
               ),
-              const Divider(height: 1, color: kStudentSurfaceSubtle),
-
-              _actionListTile(
-                icon: Icons.download_rounded,
-                title: 'Export My Data Dossier',
-                subtitle: 'Download submitted transcripts, grades, and logs (JSON/PDF)',
-                trailingIcon: Icons.arrow_forward_rounded,
-                onTap: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        'Preparing encrypted archive. A download link will be emailed to your inbox within 15 minutes.',
-                      ),
-                      duration: Duration(seconds: 3),
-                    ),
-                  );
-                },
-              ),
-              const Divider(height: 1, color: kStudentSurfaceSubtle),
-
-              _actionListTile(
-                icon: Icons.admin_panel_settings_outlined,
-                title: 'Manage Third-Party SUC Permissions',
-                subtitle: 'Control institutional access grants & API keys',
-                trailingIcon: Icons.chevron_right_rounded,
-                onTap: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        'Manage permissions for UP CRS, CHED UniFAST, and DOST portal.',
-                      ),
-                      duration: Duration(seconds: 2),
-                    ),
-                  );
-                },
-              ),
+              // Data export and third-party permissions rows are hidden until
+              // those features exist (owner decision, November 9).
             ],
           ),
         ),
@@ -1351,7 +1308,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                     subtitle,
                     style: AppTypography.style(
                       AppTextRole.subtitle,
-                      fontSize: 11,
+                      fontSize: 12,
                       color: kTextSecondary,
                       height: 1.4,
                       letterSpacing: 0,
@@ -1361,7 +1318,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
               ),
             ),
             const SizedBox(width: 8),
-            Icon(trailingIcon, size: 18, color: const Color(0xFF707971)),
+            Icon(trailingIcon, size: 18, color: kTextSecondary),
           ],
         ),
       ),
@@ -1374,17 +1331,8 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          'SUPPORT & ABOUT',
-          style: AppTypography.style(
-            AppTextRole.sectionTitle,
-            fontSize: 12,
-            letterSpacing: 0.5,
-            color: kTextSecondary,
-            height: 1.25,
-          ),
-        ),
-        const SizedBox(height: 8),
+        _sectionTitle('Support & about'),
+        const SizedBox(height: 12),
 
         Container(
           decoration: kSoftCardDecoration,
@@ -1400,24 +1348,8 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                   Navigator.of(context).pop();
                 },
               ),
-              const Divider(height: 1, color: Color(0xFFF0F0F0)),
-              _actionListTile(
-                icon: Icons.forum_outlined,
-                title: 'Student Help Desk & FAQs',
-                subtitle: 'Live chat with accredited Scholar Advisors',
-                trailingIcon: Icons.chevron_right_rounded,
-                onTap: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        'Connecting to Scholaris Advisor live chat...',
-                      ),
-                      duration: Duration(seconds: 2),
-                    ),
-                  );
-                },
-              ),
-              const Divider(height: 1, color: kStudentSurfaceSubtle),
+              // Advisor live chat row is hidden until live chat exists.
+              const Divider(height: 1, color: kStudentDivider),
 
               Padding(
                 padding: const EdgeInsets.all(14),
@@ -1434,7 +1366,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Scholaris App Version',
+                            'Scholaris app version',
                             style: AppTypography.style(
                               AppTextRole.label,
                               fontSize: 13,
@@ -1447,7 +1379,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                             'AY 2024–2025 Edition • Build 489',
                             style: AppTypography.style(
                               AppTextRole.caption,
-                              fontSize: 11,
+                              fontSize: 12,
                               color: kTextSecondary,
                               height: 1.4,
                               letterSpacing: 0,
@@ -1469,8 +1401,8 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                         'v2.4.0',
                         style: AppTypography.style(
                           AppTextRole.badge,
-                          fontSize: 11,
-                          color: kSecondary,
+                          fontSize: 12,
+                          color: kTextSecondary,
                           height: 1.25,
                           letterSpacing: 0,
                         ),
@@ -1503,13 +1435,17 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
               } catch (_) {}
             }
           },
-          icon: const Icon(Icons.logout_rounded, size: 18, color: kSecondary),
+          icon: const Icon(
+            Icons.logout_rounded,
+            size: 18,
+            color: kTextSecondary,
+          ),
           label: Text(
-            'Log Out',
+            'Sign out',
             style: AppTypography.style(
               AppTextRole.button,
               fontSize: 13,
-              color: kSecondary,
+              color: kTextPrimary,
               height: 1.25,
               letterSpacing: 0,
             ),
@@ -1538,12 +1474,14 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                 ),
               );
             },
+            style: TextButton.styleFrom(minimumSize: const Size(44, 44)),
             child: Text(
-              'Delete or Deactivate Account',
+              'Delete or deactivate account',
+              textAlign: TextAlign.center,
               style: AppTypography.style(
                 AppTextRole.button,
                 fontSize: 12,
-                color: const Color(0xFF707971),
+                color: kTextSecondary,
                 decoration: TextDecoration.underline,
                 height: 1.4,
                 letterSpacing: 0,
@@ -1554,22 +1492,24 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
         const SizedBox(height: 12),
 
         // Security & Data Protection Footer
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+        Wrap(
+          alignment: WrapAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 4,
           children: [
             const Icon(
               Icons.lock_outline_rounded,
               size: 14,
-              color: Color(0xFF707971),
+              color: kTextSecondary,
             ),
-            const SizedBox(width: 4),
             Text(
-              'ENCRYPTED IN TRANSIT (TLS)',
+              'Encrypted in transit (TLS)',
+              textAlign: TextAlign.center,
               style: AppTypography.style(
-                AppTextRole.badge,
-                fontSize: 10,
-                letterSpacing: 0.5,
-                color: const Color(0xFF707971),
+                AppTextRole.caption,
+                fontSize: 12,
+                letterSpacing: 0,
+                color: kTextSecondary,
                 height: 1.25,
               ),
             ),
@@ -1578,11 +1518,12 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
         const SizedBox(height: 2),
         Center(
           child: Text(
-            'Access-Controlled Storage',
+            'Access-controlled storage',
+            textAlign: TextAlign.center,
             style: AppTypography.style(
-              AppTextRole.badge,
-              fontSize: 11,
-              color: const Color(0xFF707971),
+              AppTextRole.caption,
+              fontSize: 12,
+              color: kTextSecondary,
               height: 1.4,
               letterSpacing: 0,
             ),

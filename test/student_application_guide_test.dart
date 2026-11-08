@@ -70,7 +70,7 @@ void main() {
       expect(find.text('Ready to apply?'), findsOneWidget);
       expect(find.byType(ScholarshipDetailScreen), findsOneWidget);
       await tester.tap(
-        find.bySemanticsLabel('Guide action: Start Application'),
+        find.bySemanticsLabel('Guide action: Start application'),
       );
       await tester.pumpAndSettle();
       expect(find.byType(ScholarshipDetailScreen), findsNothing);

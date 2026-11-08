@@ -131,7 +131,7 @@ class _StudentChatScreenState extends ConsumerState<StudentChatScreen> {
                                               style: AppTypography.style(
                                                 AppTextRole.cardTitle,
                                                 fontSize: 17,
-                                                color: kPrimary,
+                                                color: kOnSurface,
                                                 height: 1.4,
                                                 letterSpacing: 0,
                                               ),
@@ -139,7 +139,7 @@ class _StudentChatScreenState extends ConsumerState<StudentChatScreen> {
                                           ),
                                         ],
                                       ),
-                                      const SizedBox(height: 20),
+                                      const SizedBox(height: 12),
                                       Text(
                                         'Hi, $first!',
                                         style: AppTypography.style(
@@ -161,17 +161,6 @@ class _StudentChatScreenState extends ConsumerState<StudentChatScreen> {
                                           letterSpacing: 0,
                                         ),
                                       ),
-                                      const SizedBox(height: 16),
-                                      Text(
-                                        'AI replies are not connected yet.',
-                                        style: AppTypography.style(
-                                          AppTextRole.caption,
-                                          fontSize: 13,
-                                          height: 1.4,
-                                          color: kTextSupporting,
-                                          letterSpacing: 0,
-                                        ),
-                                      ),
                                     ],
                                   ),
                                 ),
@@ -188,46 +177,42 @@ class _StudentChatScreenState extends ConsumerState<StudentChatScreen> {
                                   children: [
                                     Wrap(
                                       spacing: 8,
-                                      runSpacing: 4,
+                                      runSpacing: 8,
                                       children: [
                                         _tool(
                                           Icons.qr_code_scanner_rounded,
                                           'Scan QR',
-                                          () => _explain(
-                                            'Scan QR',
-                                            'Scan a Scholaris scholarship QR code to open its details. Camera access may be requested.',
-                                            () =>
-                                                ScholarshipQrScannerScreen.show(
-                                                  context,
-                                                ),
-                                          ),
+                                          () {
+                                            FocusScope.of(context).unfocus();
+                                            ScholarshipQrScannerScreen.show(
+                                              context,
+                                            );
+                                          },
                                         ),
                                         _tool(
                                           Icons.upload_file_outlined,
                                           'Upload document',
-                                          () => _explain(
-                                            'Upload document',
-                                            'Choose an existing application, then attach a required document. Files are not sent to AI chat.',
-                                            () => showDocumentUploadSheet(
-                                              context,
-                                            ),
-                                          ),
+                                          () {
+                                            FocusScope.of(context).unfocus();
+                                            showDocumentUploadSheet(context);
+                                          },
                                         ),
                                         _tool(
                                           Icons.search_rounded,
                                           'Find scholarships',
-                                          () => _explain('Find scholarships', 'Explore Discover to check scholarship eligibility, requirements, and deadlines.', () {
+                                          () {
+                                            FocusScope.of(context).unfocus();
                                             ref
                                                 .read(
                                                   homeTabIndexProvider.notifier,
                                                 )
                                                 .selectTab(1);
                                             context.go('/home');
-                                          }),
+                                          },
                                         ),
                                       ],
                                     ),
-                                    const SizedBox(height: 10),
+                                    const SizedBox(height: 12),
                                     DecoratedBox(
                                       decoration: BoxDecoration(
                                         color: Colors.white,
@@ -298,7 +283,7 @@ class _StudentChatScreenState extends ConsumerState<StudentChatScreen> {
                                         ),
                                       ),
                                     ),
-                                    const SizedBox(height: 8),
+                                    const SizedBox(height: 12),
                                     Text(
                                       'Coming soon · Your draft stays on this screen.',
                                       textAlign: TextAlign.center,
@@ -332,7 +317,7 @@ class _StudentChatScreenState extends ConsumerState<StudentChatScreen> {
         label: Text(
           label,
           style: AppTypography.style(
-            AppTextRole.cardTitle,
+            AppTextRole.button,
             fontSize: 13,
             color: kOnSurface,
             height: 1.4,
@@ -345,69 +330,4 @@ class _StudentChatScreenState extends ConsumerState<StudentChatScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         ),
       );
-
-  Future<void> _explain(
-    String title,
-    String description,
-    VoidCallback open,
-  ) async {
-    FocusScope.of(context).unfocus();
-    final proceed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: Colors.white,
-        title: Text(
-          title,
-          style: AppTypography.style(
-            AppTextRole.sectionTitle,
-            fontSize: 20,
-            color: kOnSurface,
-            height: 1.4,
-            letterSpacing: 0,
-          ),
-        ),
-        content: SingleChildScrollView(
-          child: Text(
-            description,
-            style: AppTypography.style(
-              AppTextRole.body,
-              fontSize: 14,
-              height: 1.5,
-              color: kTextSecondary,
-              letterSpacing: 0,
-            ),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(
-              'Cancel',
-              style: AppTypography.style(
-                AppTextRole.button,
-                fontSize: 13,
-                color: kTextSecondary,
-                height: 1.4,
-                letterSpacing: 0,
-              ),
-            ),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(
-              'Open tool',
-              style: AppTypography.style(
-                AppTextRole.button,
-                fontSize: 13,
-                color: kPrimary,
-                height: 1.4,
-                letterSpacing: 0,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-    if (mounted && proceed == true) open();
-  }
 }

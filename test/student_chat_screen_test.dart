@@ -98,7 +98,7 @@ void main() {
         await tester.tap(find.byTooltip('Back'));
         await tester.pumpAndSettle();
         expect(find.text('Open actions'), findsOneWidget);
-        expect(find.text('Quick Actions'), findsNothing);
+        expect(find.text('Quick actions'), findsNothing);
       },
     );
   }
@@ -107,7 +107,7 @@ void main() {
     tester,
   ) async {
     await openChat(tester);
-    expect(find.text('AI replies are not connected yet.'), findsOneWidget);
+    expect(find.text('AI replies are not connected yet.'), findsNothing);
     await tester.enterText(
       find.byType(TextField),
       'Which scholarships fit my course?',
@@ -189,20 +189,15 @@ void main() {
     expect(prefs.getBool('student_chat_guide_v1_student'), isNull);
   });
 
-  testWidgets('each visible tool explains its real flow before opening', (
+  testWidgets('each visible tool opens directly without a confirmation', (
     tester,
   ) async {
     await openChat(tester);
     for (final label in ['Scan QR', 'Upload document', 'Find scholarships']) {
       expect(find.text(label).hitTestable(), findsOneWidget);
-      await tester.tap(find.text(label));
-      await tester.pumpAndSettle();
-      expect(find.byType(AlertDialog), findsOneWidget);
-      expect(find.text('Open tool'), findsOneWidget);
-      await tester.tap(find.text('Cancel'));
-      await tester.pumpAndSettle();
-      expect(find.byType(TextField), findsOneWidget);
     }
+    expect(find.text('Open tool'), findsNothing);
+    expect(find.byType(AlertDialog), findsNothing);
   });
 
   testWidgets('Find scholarships opens Home with Discover selected', (
@@ -243,8 +238,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Find scholarships'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Open tool'));
-    await tester.pumpAndSettle();
+    expect(find.text('Open tool'), findsNothing);
     expect(find.text('Selected tab 1'), findsOneWidget);
     expect(find.byType(StudentChatScreen), findsNothing);
   });

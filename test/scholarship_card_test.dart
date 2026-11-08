@@ -116,14 +116,14 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final apply = find.text('Apply Now');
+    final apply = find.text('Apply now');
     expect(
       find.ancestor(of: apply, matching: find.byType(FittedBox)),
       findsNothing,
     );
     expect(
       tester.getTopLeft(apply).dy,
-      greaterThan(tester.getBottomLeft(find.text('View Details')).dy),
+      greaterThan(tester.getBottomLeft(find.text('View details')).dy),
     );
     expect(tester.takeException(), isNull);
   });
@@ -226,7 +226,7 @@ void main() {
               100,
         ),
       );
-      expect(find.text('Apply Now'), findsOneWidget);
+      expect(find.text('Apply now'), findsOneWidget);
       await renderAt(320);
       expect(
         tester.getTopLeft(find.textContaining('₱50,000')).dy,
@@ -240,7 +240,7 @@ void main() {
     },
   );
   testWidgets(
-    'Apply Now carries the application intent, View Details does not',
+    'Apply now carries the application intent, View details does not',
     (tester) async {
       final scholarship = _scholarship();
       final router = GoRouter(
@@ -270,17 +270,17 @@ void main() {
       );
       addTearDown(router.dispose);
       await tester.pumpWidget(MaterialApp.router(routerConfig: router));
-      await tester.tap(find.text('Apply Now'));
+      await tester.tap(find.text('Apply now'));
       await tester.pumpAndSettle();
       expect(find.text('1'), findsOneWidget);
       router.pop();
       await tester.pumpAndSettle();
-      await tester.tap(find.text('View Details'));
+      await tester.tap(find.text('View details'));
       await tester.pumpAndSettle();
       expect(find.text('details'), findsOneWidget);
     },
   );
-  testWidgets('only a qualifying high match offers Apply Now', (tester) async {
+  testWidgets('only a qualifying high match offers Apply now', (tester) async {
     const qualified = StudentProfile(
       id: 'student',
       fullName: 'Student',
@@ -304,7 +304,7 @@ void main() {
         ),
       ),
     );
-    expect(find.text('Apply Now'), findsOneWidget);
+    expect(find.text('Apply now'), findsOneWidget);
     expect(find.text('Profile match'), findsOneWidget);
     expect(find.text('98% Fit'), findsNothing);
     await tester.pumpWidget(
@@ -316,9 +316,9 @@ void main() {
         ),
       ),
     );
-    expect(find.text('Apply Now'), findsNothing);
+    expect(find.text('Apply now'), findsNothing);
     expect(find.text('Review criteria'), findsOneWidget);
-    expect(find.text('View Details'), findsOneWidget);
+    expect(find.text('View details'), findsOneWidget);
   });
   testWidgets('a closed scholarship does not offer quick apply', (
     tester,
@@ -339,8 +339,8 @@ void main() {
       ),
     );
     expect(find.text('Closed'), findsOneWidget);
-    expect(find.text('Apply Now'), findsNothing);
-    expect(find.text('View Details'), findsOneWidget);
+    expect(find.text('Apply now'), findsNothing);
+    expect(find.text('View details'), findsOneWidget);
   });
   testWidgets('an applied scholarship does not offer quick apply', (
     tester,
@@ -364,8 +364,8 @@ void main() {
       ),
     );
     expect(find.text('Applied'), findsOneWidget);
-    expect(find.text('Apply Now'), findsNothing);
-    expect(find.text('View Details'), findsOneWidget);
+    expect(find.text('Apply now'), findsNothing);
+    expect(find.text('View details'), findsOneWidget);
     expect(appliedAgain, isFalse);
   });
   testWidgets('award amount stays readable on narrow enlarged-text cards', (
@@ -501,10 +501,10 @@ void main() {
     );
 
     expect(
-      tester.getSize(find.widgetWithText(TextButton, 'View Details')).height,
+      tester.getSize(find.widgetWithText(TextButton, 'View details')).height,
       greaterThanOrEqualTo(44),
     );
-    expect(find.text('Apply Now'), findsNothing);
+    expect(find.text('Apply now'), findsNothing);
   });
 
   group('applied indicator', () {
@@ -659,7 +659,9 @@ void main() {
       expect(providerTypeColor(''), const Color(0xFF1B3A5C));
     });
 
-    testWidgets('provider icon uses the provider accent color', (tester) async {
+    testWidgets('provider icon stays neutral (one meaning per color)', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         _wrap(card: ScholarshipCard(scholarship: _scholarship())),
       );
@@ -667,7 +669,7 @@ void main() {
       final icon = tester.widget<Icon>(
         find.byIcon(Icons.account_balance_outlined),
       );
-      expect(icon.color, const Color(0xFF1B3A5C));
+      expect(icon.color, kTextSupporting);
     });
   });
 
@@ -696,8 +698,8 @@ void main() {
       expect(find.textContaining('Match'), findsNothing);
 
       // 2. Both actions are available for a qualified student.
-      expect(find.text('View Details'), findsOneWidget);
-      expect(find.text('Apply Now'), findsOneWidget);
+      expect(find.text('View details'), findsOneWidget);
+      expect(find.text('Apply now'), findsOneWidget);
 
       // 3. No "Why this matches you" on discover card
       expect(find.text('Why this matches you'), findsNothing);
@@ -706,7 +708,7 @@ void main() {
     });
 
     testWidgets(
-      'lower fit card (<90%) shows single full-width View Details button only',
+      'lower fit card (<90%) shows only the quiet View details link',
       (tester) async {
         await tester.pumpWidget(
           _wrap(
@@ -721,9 +723,9 @@ void main() {
         expect(find.text('Check eligibility'), findsOneWidget);
         expect(find.textContaining('Match'), findsNothing);
 
-        // 2. Only View Details button present; Apply Now is omitted
-        expect(find.text('View Details'), findsOneWidget);
-        expect(find.text('Apply Now'), findsNothing);
+        // 2. Only View details button present; Apply now is omitted
+        expect(find.text('View details'), findsOneWidget);
+        expect(find.text('Apply now'), findsNothing);
         expect(find.byIcon(Icons.arrow_forward_rounded), findsNothing);
 
         expect(find.textContaining('STEM Exam Qualifier'), findsOneWidget);

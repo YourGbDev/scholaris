@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:scholaris/shared/theme/app_theme.dart' show kOnSurface;
 import 'package:scholaris/features/home/presentation/home_screen.dart';
 
 void main() {
@@ -98,7 +99,7 @@ void main() {
 
     final plusIconWidget = tester.widget<Icon>(addIconFinder);
     print('  - "+" Icon color: ${plusIconWidget.color}');
-    expect(plusIconWidget.color, equals(const Color(0xFF1C1C1E)),
+    expect(plusIconWidget.color, equals(kOnSurface),
         reason: '"+" icon uses the requested near-black ink.');
 
     // Trace ancestors of the "+" icon up to the LiquidGlass widget

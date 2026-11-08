@@ -75,8 +75,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Notifications'), findsOneWidget);
-      expect(find.text("You're All Caught Up"), findsOneWidget);
-      expect(find.text('Notification Preferences'), findsOneWidget);
+      expect(find.text("You're all caught up"), findsOneWidget);
+      expect(find.text('Notification preferences'), findsOneWidget);
     });
 
     testWidgets('renders profile completion notice when GPA is missing', (tester) async {
@@ -99,9 +99,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Notifications'), findsOneWidget);
-      expect(find.text('1 Active'), findsOneWidget);
-      expect(find.text('Complete Your Academic Profile'), findsOneWidget);
-      expect(find.text('Action Required'), findsOneWidget);
+      expect(find.text('1 active'), findsOneWidget);
+      expect(find.text('Complete your academic profile'), findsOneWidget);
+      expect(find.text('Action required'), findsOneWidget);
     });
 
     testWidgets('renders live application status notices', (tester) async {
@@ -144,8 +144,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Notifications'), findsOneWidget);
-      expect(find.text('1 Active'), findsOneWidget);
-      expect(find.text('Application Under Review'), findsOneWidget);
+      expect(find.text('1 active'), findsOneWidget);
+      expect(find.text('Application submitted'), findsOneWidget);
       expect(find.text('Submitted'), findsOneWidget);
       expect(find.textContaining('DOST STEM Excellence Grant'), findsOneWidget);
     });
@@ -186,7 +186,7 @@ void main() {
           notifications: [
             {
               'id': 'notif_award_1',
-              'title': 'Grant Awarded!',
+              'title': 'Grant awarded',
               'message': 'Congratulations! Your submission for Ayala Future Leaders Program 2026 has been awarded.',
               'is_read': false,
               'target_id': 'app_2',
@@ -196,7 +196,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Grant Awarded!'), findsOneWidget);
+      expect(find.text('Grant awarded'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });

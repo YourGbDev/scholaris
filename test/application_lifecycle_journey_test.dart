@@ -141,8 +141,8 @@ void main() {
       ),
     );
 
-    expect(find.text('Start Application'), findsOneWidget);
-    await tester.tap(find.text('Start Application'));
+    expect(find.text('Start application'), findsOneWidget);
+    await tester.tap(find.text('Start application'));
     await tester.pump(const Duration(milliseconds: 500));
 
     // Day 15: the write only happens after the pre-apply confirmation.
@@ -167,9 +167,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pump(const Duration(milliseconds: 500));
 
-    expect(find.text('My Applications'), findsOneWidget);
+    expect(find.text('My applications'), findsOneWidget);
     expect(find.text('1 Total'), findsOneWidget);
-    expect(find.text('1 Pending'), findsOneWidget);
+    expect(find.text('1 Submitted'), findsOneWidget);
     expect(find.text('0 Approved'), findsOneWidget);
     expect(find.text('Withdrawn (0)'), findsOneWidget);
 
@@ -208,7 +208,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
 
     // The pending count dropped; the withdrawn filter chip exists.
-    expect(find.text('0 Pending'), findsOneWidget);
+    expect(find.text('0 Submitted'), findsOneWidget);
     expect(find.text('1 Total'), findsOneWidget);
     expect(find.text('Withdrawn (1)'), findsOneWidget);
 
@@ -264,6 +264,6 @@ void main() {
     // The duplicate guard is unchanged: the preserved (withdrawn) record
     // still shows the applied banner, not a re-apply affordance.
     expect(find.text('Application withdrawn'), findsOneWidget);
-    expect(find.text('Start Application'), findsNothing);
+    expect(find.text('Start application'), findsNothing);
   });
 }

@@ -63,8 +63,16 @@ class _StudentChatGuideState extends State<StudentChatGuide> {
   int _step = 0;
   final _scroll = ScrollController();
   void _move(int step) {
-    setState(() => _step = step);
+    setState(() => _step = step.clamp(0, 2));
     if (_scroll.hasClients) _scroll.jumpTo(0);
+  }
+
+  void _next() {
+    if (_step >= 2) {
+      widget.onFinish();
+    } else {
+      _move(_step + 1);
+    }
   }
 
   @override
@@ -93,12 +101,20 @@ class _StudentChatGuideState extends State<StudentChatGuide> {
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
           child: Row(
             children: [
-              if (_step > 0)
-                IconButton(
-                  tooltip: 'Previous guide step',
-                  onPressed: () => _move(_step - 1),
-                  icon: const Icon(Icons.arrow_back_rounded, color: kPrimary),
-                ),
+              SizedBox(
+                width: 48,
+                height: 48,
+                child: _step > 0
+                    ? IconButton(
+                        tooltip: 'Previous guide step',
+                        onPressed: () => _move(_step - 1),
+                        icon: const Icon(
+                          Icons.arrow_back_rounded,
+                          color: kPrimary,
+                        ),
+                      )
+                    : null,
+              ),
               Expanded(
                 child: Text(
                   '${_step + 1} of 3',
@@ -149,73 +165,85 @@ class _StudentChatGuideState extends State<StudentChatGuide> {
           child: SingleChildScrollView(
             controller: _scroll,
             padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                ChatCompanionArtwork(
-                  gender: widget.gender,
-                  pose: ['welcome', 'explain', 'tools'][_step],
-                  size: 144,
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  titles[_step],
-                  style: AppTypography.style(
-                    AppTextRole.screenTitle,
-                    fontSize: 24,
-                    height: 1.2,
-                    color: kOnSurface,
-                    letterSpacing: 0,
+            child: AnimatedSwitcher(
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : const Duration(milliseconds: 200),
+              switchInCurve: Curves.easeOut,
+              switchOutCurve: Curves.easeOut,
+              layoutBuilder: (current, previous) => Stack(
+                alignment: Alignment.topLeft,
+                children: [...previous, ?current],
+              ),
+              child: Column(
+                key: ValueKey(_step),
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ChatCompanionArtwork(
+                    gender: widget.gender,
+                    pose: ['welcome', 'explain', 'tools'][_step],
+                    size: 144,
                   ),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  descriptions[_step],
-                  style: AppTypography.style(
-                    AppTextRole.body,
-                    fontSize: 14,
-                    height: 1.5,
-                    color: kTextSecondary,
-                    letterSpacing: 0,
-                  ),
-                ),
-                const SizedBox(height: 24),
-                if (_step == 1) ...[
-                  _example(
-                    Icons.search_rounded,
-                    'Find scholarships',
-                    'Browse opportunities in Discover.',
-                  ),
-                  _example(
-                    Icons.chat_bubble_outline_rounded,
-                    'Understand the details',
-                    'AI explanations are coming soon. Check each provider’s requirements.',
-                  ),
-                ],
-                if (_step == 2) ...[
-                  _example(
-                    Icons.qr_code_scanner_rounded,
-                    'Scan QR',
-                    'Open a scholarship from its Scholaris code.',
-                  ),
-                  _example(
-                    Icons.upload_file_outlined,
-                    'Upload document',
-                    'Choose an application and attach its required files.',
-                  ),
-                ],
-                if (_step == 0)
+                  const SizedBox(height: 12),
                   Text(
-                    'AI chat · Coming soon',
+                    titles[_step],
                     style: AppTypography.style(
-                      AppTextRole.caption,
-                      fontSize: 13,
-                      color: kTextSupporting,
-                      height: 1.4,
+                      AppTextRole.screenTitle,
+                      fontSize: 24,
+                      height: 1.2,
+                      color: kOnSurface,
                       letterSpacing: 0,
                     ),
                   ),
-              ],
+                  const SizedBox(height: 12),
+                  Text(
+                    descriptions[_step],
+                    style: AppTypography.style(
+                      AppTextRole.body,
+                      fontSize: 14,
+                      height: 1.5,
+                      color: kTextSecondary,
+                      letterSpacing: 0,
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  if (_step == 1) ...[
+                    _example(
+                      Icons.search_rounded,
+                      'Find scholarships',
+                      'Browse opportunities in Discover.',
+                    ),
+                    _example(
+                      Icons.chat_bubble_outline_rounded,
+                      'Understand the details',
+                      'AI explanations are coming soon. Check each provider’s requirements.',
+                    ),
+                  ],
+                  if (_step == 2) ...[
+                    _example(
+                      Icons.qr_code_scanner_rounded,
+                      'Scan QR',
+                      'Open a scholarship from its Scholaris code.',
+                    ),
+                    _example(
+                      Icons.upload_file_outlined,
+                      'Upload document',
+                      'Choose an application and attach its required files.',
+                    ),
+                  ],
+                  if (_step == 0)
+                    Text(
+                      'AI chat · Coming soon',
+                      style: AppTypography.style(
+                        AppTextRole.caption,
+                        fontSize: 13,
+                        color: kTextSupporting,
+                        height: 1.4,
+                        letterSpacing: 0,
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ),
@@ -232,7 +260,7 @@ class _StudentChatGuideState extends State<StudentChatGuide> {
                   vertical: 14,
                 ),
               ),
-              onPressed: _step == 2 ? widget.onFinish : () => _move(_step + 1),
+              onPressed: _next,
               child: Text(
                 _step == 2 ? 'Start chat' : 'Continue',
                 style: AppTypography.style(
@@ -251,7 +279,7 @@ class _StudentChatGuideState extends State<StudentChatGuide> {
   }
 
   Widget _example(IconData icon, String title, String description) => Padding(
-    padding: const EdgeInsets.only(bottom: 20),
+    padding: const EdgeInsets.only(bottom: 12),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -264,7 +292,7 @@ class _StudentChatGuideState extends State<StudentChatGuide> {
               Text(
                 title,
                 style: AppTypography.style(
-                  AppTextRole.cardTitle,
+                  AppTextRole.bodyEmphasis,
                   fontSize: 14,
                   color: kOnSurface,
                   height: 1.4,

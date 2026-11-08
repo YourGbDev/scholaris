@@ -647,7 +647,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // Action sheet should display options
-        expect(find.text('Quick Actions'), findsOneWidget);
+        expect(find.text('Quick actions'), findsOneWidget);
         expect(find.text('Scan QR code'), findsOneWidget);
         expect(find.text('Upload document'), findsOneWidget);
       },

@@ -586,7 +586,7 @@ void main() {
             .first,
       );
 
-      expect(find.text('Application Submitted'), findsOneWidget);
+      expect(find.text('Application submitted'), findsOneWidget);
       expect(find.text('Explore matches'), findsOneWidget);
       expect(countOf('closing-soon'), 2);
       expect(countOf('saved'), 1);
@@ -652,13 +652,13 @@ void main() {
         expect(
           find.text(
             status == 'approved'
-                ? 'Application Approved'
-                : 'Scholarship Awarded!',
+                ? 'Application approved'
+                : 'Scholarship awarded!',
           ),
           findsOneWidget,
         );
         if (status == 'approved') {
-          expect(find.text('Scholarship Awarded!'), findsNothing);
+          expect(find.text('Scholarship awarded!'), findsNothing);
         }
       });
     }
@@ -724,7 +724,7 @@ void main() {
 
       expect(find.byKey(const ValueKey('eli-advice-card')), findsNothing);
       expect(find.text('Deadline Alert!'), findsNothing);
-      expect(find.text('Closing Soon (2)'), findsOneWidget);
+      expect(find.text('Closing soon (2)'), findsOneWidget);
     });
   });
 }

@@ -396,7 +396,7 @@ void main() {
 
       expect(find.text('DOST-SEI Scholarship'), findsOneWidget);
       expect(find.text('Profile match'), findsWidgets);
-      expect(find.text('View Details'), findsWidgets);
+      expect(find.text('View details'), findsWidgets);
     });
   });
 
@@ -431,7 +431,7 @@ void main() {
       // "grant" matches only browse items (TESDA, BARMM).
       await _typeSearch(tester, 'grant');
 
-      expect(find.text('Your Matches'), findsOneWidget);
+      expect(find.text('Your Matches'), findsNothing);
       expect(find.text('No scholarships found'), findsNothing);
       expect(
         find.text(

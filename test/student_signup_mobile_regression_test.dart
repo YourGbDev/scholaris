@@ -40,8 +40,8 @@ void main() {
 
       // Student brand indicators are present
       expect(find.text('Create your account'), findsOneWidget);
-      expect(find.text('ISKOLAR NG BAYAN'), findsOneWidget);
-      expect(find.text('Free Forever For Students'), findsOneWidget);
+      expect(find.text('ISKOLAR NG BAYAN'), findsNothing);
+      expect(find.text('Free forever for students'), findsOneWidget);
 
       // Student/Provider role selector is completely removed from mobile signup
       expect(find.text('I am joining as:'), findsNothing);

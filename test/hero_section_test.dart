@@ -123,7 +123,7 @@ void main() {
         });
         await tester.pumpWidget(_buildTestApp(applications: applications));
         await tester.pumpAndSettle();
-        expect(find.text('Application Submitted'), findsOneWidget);
+        expect(find.text('Application submitted'), findsOneWidget);
         expect(find.text('Explore matches'), findsOneWidget);
         expect(
           find.widgetWithText(TextButton, 'Explore matches'),

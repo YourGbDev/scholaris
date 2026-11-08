@@ -172,7 +172,7 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      expect(find.text('Choose Your Avatar'), findsOneWidget);
+      expect(find.text('Choose your avatar'), findsOneWidget);
       expect(find.textContaining('Pick a doodle'), findsOneWidget);
       expect(find.byKey(const ValueKey('avatar-setup-later')), findsOneWidget);
 

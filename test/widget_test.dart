@@ -42,12 +42,12 @@ void main() {
       (tester) async {
     await tester.pumpWidget(_wrap('personal'));
 
-    expect(find.text('Profile Setup'), findsOneWidget);
+    expect(find.text('Profile setup'), findsOneWidget);
     expect(find.text('Step 1 of 3'), findsOneWidget);
-    expect(find.text('Personal Information'), findsOneWidget);
-    expect(find.text('Full Name *'), findsOneWidget);
+    expect(find.text('Personal information'), findsOneWidget);
+    expect(find.text('Full name *'), findsOneWidget);
     expect(find.text('Nationality *'), findsOneWidget);
-    expect(find.text('Birth Date (optional)'), findsOneWidget);
+    expect(find.text('Birth date (optional)'), findsOneWidget);
   });
 
   testWidgets('academic step renders GPA, year level, course and school',
@@ -55,11 +55,11 @@ void main() {
     await tester.pumpWidget(_wrap('academic'));
 
     expect(find.text('Step 2 of 3'), findsOneWidget);
-    expect(find.text('Academic Information'), findsOneWidget);
-    expect(find.text('Year Level *'), findsOneWidget);
+    expect(find.text('Academic information'), findsOneWidget);
+    expect(find.text('Year level *'), findsOneWidget);
     expect(find.text('Course *'), findsOneWidget);
     expect(find.text('GPA *'), findsOneWidget);
-    expect(find.textContaining('College or University'), findsOneWidget);
+    expect(find.textContaining('college or university'), findsOneWidget);
   });
 
   testWidgets('financial step renders income, region and optional flags',
@@ -67,12 +67,12 @@ void main() {
     await tester.pumpWidget(_wrap('financial'));
 
     expect(find.text('Step 3 of 3'), findsOneWidget);
-    expect(find.text('Financial Information'), findsOneWidget);
-    expect(find.text('Monthly Family Income *'), findsOneWidget);
+    expect(find.text('Financial information'), findsOneWidget);
+    expect(find.text('Monthly family income *'), findsOneWidget);
     expect(find.text('Prefer not to say'), findsOneWidget);
     expect(find.text('Region *'), findsOneWidget);
     expect(find.text('Province (optional)'), findsOneWidget);
-    expect(find.text('City / Municipality (optional)'), findsOneWidget);
+    expect(find.text('City / municipality (optional)'), findsOneWidget);
     expect(find.text('Has a disability'), findsOneWidget);
     expect(find.text('Indigenous person'), findsOneWidget);
   });

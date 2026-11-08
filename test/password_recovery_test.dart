@@ -133,10 +133,10 @@ void main() {
         ProviderScope(child: const MaterialApp(home: ForgotPasswordScreen())),
       );
 
-      expect(find.text('Forgot Password?'), findsOneWidget);
+      expect(find.text('Forgot password?'), findsOneWidget);
       expect(find.text('Email'), findsOneWidget);
       expect(find.text('Send reset code'), findsOneWidget);
-      expect(find.text('Log in'), findsOneWidget);
+      expect(find.text('Sign in'), findsOneWidget);
     });
 
     testWidgets('rejects an invalid email before any API call', (tester) async {
@@ -179,14 +179,14 @@ void main() {
         ProviderScope(child: const MaterialApp(home: ResetPasswordScreen())),
       );
 
-      // Stitch treatment: Credential update chip + verified account card + form
-      expect(find.text('CREDENTIAL UPDATE'), findsOneWidget);
-      expect(find.text('VERIFIED ACCOUNT'), findsOneWidget);
-      expect(find.text('Create New Password'), findsOneWidget);
-      expect(find.text('New Password'), findsOneWidget);
-      expect(find.text('Confirm New Password'), findsOneWidget);
-      expect(find.text('Reset Password'), findsOneWidget);
-      expect(find.text('Cancel & Back to Login'), findsOneWidget);
+      // Sentence-case heading, verified account row and form (no caps eyebrow)
+      expect(find.text('CREDENTIAL UPDATE'), findsNothing);
+      expect(find.text('Verified account'), findsOneWidget);
+      expect(find.text('Create new password'), findsOneWidget);
+      expect(find.text('New password'), findsOneWidget);
+      expect(find.text('Confirm new password'), findsOneWidget);
+      expect(find.text('Reset password'), findsOneWidget);
+      expect(find.text('Cancel and back to sign in'), findsOneWidget);
     });
 
     testWidgets('rejects empty, short and mismatched passwords locally', (
@@ -198,8 +198,8 @@ void main() {
 
       // The button sits below the fold on the default test viewport (the V1
       // hero takes the top band); scroll it into view before tapping.
-      await tester.ensureVisible(find.text('Reset Password'));
-      await tester.tap(find.text('Reset Password'));
+      await tester.ensureVisible(find.text('Reset password'));
+      await tester.tap(find.text('Reset password'));
       await tester.pumpAndSettle();
       expect(find.text('Enter a new password.'), findsOneWidget);
       expect(find.text('Confirm your new password.'), findsOneWidget);
@@ -207,8 +207,8 @@ void main() {
       final fields = find.byType(TextFormField);
       await tester.enterText(fields.at(0), 'short');
       await tester.enterText(fields.at(1), 'different');
-      await tester.ensureVisible(find.text('Reset Password'));
-      await tester.tap(find.text('Reset Password'));
+      await tester.ensureVisible(find.text('Reset password'));
+      await tester.tap(find.text('Reset password'));
       await tester.pumpAndSettle();
 
       expect(
@@ -650,7 +650,7 @@ void main() {
       await tester.tap(find.text('Forgot password?'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Forgot Password?'), findsOneWidget);
+      expect(find.text('Forgot password?'), findsOneWidget);
     });
   });
 }

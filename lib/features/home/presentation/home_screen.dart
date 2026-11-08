@@ -767,7 +767,7 @@ class StudentBottomNav extends StatelessWidget {
     );
     final Duration animDuration = isReducedMotion(context)
         ? Duration.zero
-        : kDurationSlow;
+        : const Duration(milliseconds: 250);
 
     final Widget navDockContent;
     if (!isAccessible) {
@@ -974,7 +974,7 @@ class StudentBottomNav extends StatelessWidget {
                     borderRadius: BorderRadius.circular(pillBorderRadius),
                     border: Border.all(
                       color: isHighContrast
-                          ? const Color(0xFF1C1C1E)
+                          ? kOnSurface
                           : const Color(0x30747775),
                       width: isHighContrast ? 1.5 : .7,
                     ),
@@ -1020,7 +1020,7 @@ class StudentBottomNav extends StatelessWidget {
                     alignment: Alignment.centerLeft,
                     child: AnimatedContainer(
                       duration: animDuration,
-                      curve: Curves.easeInOutCubic,
+                      curve: Curves.easeOutCubic,
                       width: pillWidth,
                       height: effectiveCollapsed ? 56 : dockHeight,
                       child: navDock,
@@ -1151,10 +1151,7 @@ class _StudentNavCompactControlState extends State<_StudentNavCompactControl> {
             decoration: _isFocused
                 ? BoxDecoration(
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: const Color(0xFF0F4D2E),
-                      width: 2.0,
-                    ),
+                    border: Border.all(color: kPrimary, width: 2.0),
                   )
                 : const BoxDecoration(),
             child: ExcludeSemantics(
@@ -1212,7 +1209,7 @@ class _StudentNavItemState extends State<_StudentNavItem>
   bool _isFocused = false;
   late final AnimationController _selection = AnimationController(
     vsync: this,
-    duration: kStudentSelectionDuration,
+    duration: const Duration(milliseconds: 200),
     value: 1,
   );
 
@@ -1299,10 +1296,7 @@ class _StudentNavItemState extends State<_StudentNavItem>
             decoration: _isFocused
                 ? BoxDecoration(
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: const Color(0xFF0F4D2E),
-                      width: 2.0,
-                    ),
+                    border: Border.all(color: kPrimary, width: 2.0),
                   )
                 : const BoxDecoration(),
             child: ExcludeSemantics(
@@ -1329,7 +1323,7 @@ class _StudentNavItemState extends State<_StudentNavItem>
                                 !widget.selected ||
                                 widget.isAccessible
                             ? 1
-                            : 1 + .06 * math.sin(math.pi * _selection.value),
+                            : 1 + .03 * math.sin(math.pi * _selection.value),
                         child: child,
                       ),
                       child: Column(
@@ -1347,9 +1341,7 @@ class _StudentNavItemState extends State<_StudentNavItem>
                                   ? widget.selectedIcon
                                   : widget.icon,
                               size: widget.isAccessible ? 18.0 : 20.5,
-                              color: widget.selected
-                                  ? ink
-                                  : kTextSupporting,
+                              color: widget.selected ? ink : kTextSupporting,
                             ),
                           ),
                           SizedBox(height: widget.isAccessible ? 1.0 : 3.5),
@@ -1421,10 +1413,13 @@ class _StudentQuickActionButtonState extends State<_StudentQuickActionButton> {
   @override
   Widget build(BuildContext context) {
     Widget content = Center(
-      child: Icon(
-        widget.isOpen ? Icons.close_rounded : Icons.add_rounded,
-        color: const Color(0xFF1C1C1E),
-        size: 21,
+      child: AnimatedRotation(
+        turns: widget.isOpen ? .125 : 0,
+        duration: isReducedMotion(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 150),
+        curve: Curves.easeOut,
+        child: const Icon(Icons.add_rounded, color: kOnSurface, size: 21),
       ),
     );
 
@@ -1434,7 +1429,7 @@ class _StudentQuickActionButtonState extends State<_StudentQuickActionButton> {
             decoration: BoxDecoration(
               color: Colors.white,
               shape: BoxShape.circle,
-              border: Border.all(color: const Color(0xFF1C1C1E), width: 1.5),
+              border: Border.all(color: kOnSurface, width: 1.5),
               boxShadow: const [
                 BoxShadow(
                   color: Color(0x14000000),
@@ -1484,10 +1479,7 @@ class _StudentQuickActionButtonState extends State<_StudentQuickActionButton> {
             decoration: _isFocused
                 ? BoxDecoration(
                     shape: BoxShape.circle,
-                    border: Border.all(
-                      color: const Color(0xFF0F4D2E),
-                      width: 2.5,
-                    ),
+                    border: Border.all(color: kPrimary, width: 2.5),
                   )
                 : const BoxDecoration(),
             child: ExcludeSemantics(
@@ -1498,8 +1490,8 @@ class _StudentQuickActionButtonState extends State<_StudentQuickActionButton> {
                   child: AnimatedContainer(
                     duration: isReducedMotion(context)
                         ? Duration.zero
-                        : kDurationSlow,
-                    curve: Curves.easeInOutCubic,
+                        : const Duration(milliseconds: 250),
+                    curve: Curves.easeOutCubic,
                     width: widget.isCollapsed ? 56 : widget.size,
                     height: widget.isCollapsed ? 56 : widget.size,
                     child: buttonSurface,

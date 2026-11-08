@@ -63,7 +63,7 @@ void main() {
       final frequency =
           (amount.textSpan as TextSpan).children!.last as TextSpan;
       expect(frequency.style!.fontWeight, FontWeight.w400);
-      expect(label('View Details').style!.fontWeight, FontWeight.w500);
+      expect(label('View details').style!.fontWeight, FontWeight.w500);
       expect(tester.takeException(), isNull);
     },
   );

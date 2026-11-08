@@ -113,8 +113,8 @@ void main() {
         capacity: const ScholarshipCapacity(scholarshipId: 'sch-stem-101', totalSlots: 25, occupiedSlots: 1, remainingSlots: 24, isUncapped: false),
       ));
       await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(find.text('Start Application'), 200, scrollable: find.byType(Scrollable).first);
-      expect(find.text('Start Application'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('Start application'), 200, scrollable: find.byType(Scrollable).first);
+      expect(find.text('Start application'), findsOneWidget);
       expect(find.text('View application options'), findsNothing);
       expect(tester.takeException(), isNull);
     });
@@ -167,7 +167,7 @@ void main() {
 
       // Open badge text
       expect(
-        find.text('Open to all accredited Philippine universities & colleges'),
+        find.text('Open to students at any accredited Philippine school'),
         findsOneWidget,
       );
 
@@ -179,7 +179,7 @@ void main() {
 
       // Apply button should be visible and ready
       expect(find.byKey(const ValueKey('apply-now')), findsOneWidget);
-      expect(find.text('Start Application'), findsOneWidget);
+      expect(find.text('Start application'), findsOneWidget);
     });
 
     testWidgets('Matching partner school: Renders green eligible badge and enables apply', (tester) async {
@@ -211,13 +211,13 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.textContaining('Eligible based on declared profile (Matches: University of the Philippines Diliman)'),
+        find.textContaining('Your school, University of the Philippines Diliman, is eligible.'),
         findsOneWidget,
       );
 
       // Apply button remains enabled
       expect(find.byKey(const ValueKey('apply-now')), findsOneWidget);
-      expect(find.text('Start Application'), findsOneWidget);
+      expect(find.text('Start application'), findsOneWidget);
     });
 
     testWidgets('Non-matching partner school: Renders ineligible notice and gates Apply button', (tester) async {
@@ -250,13 +250,13 @@ void main() {
 
       // Ineligible guidance badge
       expect(
-        find.text('Ineligible based on profile: Restricted to partner institutions.'),
+        find.text('This scholarship is limited to partner schools, and yours is not on the list.'),
         findsAtLeastNWidgets(1),
       );
 
       // Apply button should NOT be available; instead gate notice is shown
       expect(find.byKey(const ValueKey('apply-now')), findsNothing);
-      expect(find.text('Start Application'), findsNothing);
+      expect(find.text('Start application'), findsNothing);
     });
 
     testWidgets('Legacy unlinked profile (school_id == null): Renders update prompt and fails closed', (tester) async {
@@ -289,14 +289,14 @@ void main() {
 
       // Guidance badge prompts to update profile
       expect(
-        find.text('Profile update required: Please select your institution in your profile to verify partner eligibility.'),
+        find.text('Add your school to your profile so we can check partner eligibility.'),
         findsOneWidget,
       );
 
       // Apply button should NOT be available; readiness prompt with action is shown
       expect(find.byKey(const ValueKey('apply-now')), findsNothing);
-      expect(find.text('Start Application'), findsNothing);
-      expect(find.text('Profile update required'), findsOneWidget);
+      expect(find.text('Start application'), findsNothing);
+      expect(find.text('Add your school'), findsOneWidget);
       expect(find.text('Update profile'), findsOneWidget);
     });
 
@@ -327,9 +327,9 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      expect(find.text('Slot Capacity & Seat Accounting'), findsOneWidget);
-      expect(find.text('Uncapped'), findsOneWidget);
-      expect(find.text('Uncapped capacity • 5 scholars approved'), findsOneWidget);
+      expect(find.text('Available slots'), findsOneWidget);
+      expect(find.text('No slot limit'), findsOneWidget);
+      expect(find.text('No slot limit · 5 approved'), findsOneWidget);
     });
 
     testWidgets('Capacity accounting: Capped slots render remaining seat metric', (tester) async {
@@ -359,8 +359,8 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      expect(find.text('24 Seats Open'), findsOneWidget);
-      expect(find.text('25 total • 1 occupied • 24 remaining'), findsOneWidget);
+      expect(find.text('24 slots open'), findsOneWidget);
+      expect(find.text('25 total · 1 taken · 24 left'), findsOneWidget);
     });
 
     testWidgets('Capacity accounting: Full capacity gates apply button', (tester) async {
@@ -390,10 +390,10 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      expect(find.text('Capacity Reached'), findsOneWidget);
-      expect(find.text('Scholarship capacity reached'), findsOneWidget);
+      expect(find.text('No slots left'), findsOneWidget);
+      expect(find.text('This scholarship is full'), findsOneWidget);
       expect(find.byKey(const ValueKey('apply-now')), findsNothing);
-      expect(find.text('Start Application'), findsNothing);
+      expect(find.text('Start application'), findsNothing);
     });
 
     testWidgets('Responsive rendering: Zero overflow on narrow mobile (360x800)', (tester) async {

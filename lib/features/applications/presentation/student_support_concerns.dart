@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:scholaris/shared/theme/app_theme.dart';
+import 'package:scholaris/shared/theme/app_typography.dart';
+
 import '../../provider/repositories/support_concern_repository.dart';
 
 class StudentSupportConcerns extends ConsumerStatefulWidget {
@@ -23,54 +26,192 @@ class _StudentSupportConcernsState
   @override
   Widget build(BuildContext context) {
     final concerns = ref.watch(supportConcernsProvider(widget.applicationId));
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Need help with this scholarship?',
-              style: Theme.of(context).textTheme.titleMedium,
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: kSoftCardDecoration,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Need help with this scholarship?',
+            style: AppTypography.style(
+              AppTextRole.sectionTitle,
+              fontSize: 15,
+              color: kOnSurface,
+              height: 1.25,
+              letterSpacing: 0,
             ),
-            const SizedBox(height: 8),
-            const Text(
-              'Report an unsafe request, a release fee, or a payment problem. Your report details are shared with platform admins, not the provider. Reports are reviewed; this is not a live emergency service.',
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Report an unsafe request, a release fee, or a payment problem. Your report details are shared with platform admins, not the provider. Reports are reviewed; this is not a live emergency service.',
+            style: AppTypography.style(
+              AppTextRole.body,
+              fontSize: 13,
+              color: kOnSurfaceVariant,
+              height: 1.4,
+              letterSpacing: 0,
             ),
-            TextButton.icon(
-              onPressed: _report,
-              icon: const Icon(Icons.flag_outlined),
-              label: const Text('Report a problem'),
+          ),
+          const SizedBox(height: 12),
+          TextButton.icon(
+            onPressed: _report,
+            style: TextButton.styleFrom(
+              minimumSize: const Size(44, 44),
+              foregroundColor: kPrimary,
             ),
-            concerns.when(
-              loading: () => const Text('Loading your reports…'),
-              error: (_, _) => TextButton(
-                onPressed: () => ref.invalidate(
-                  supportConcernsProvider(widget.applicationId),
-                ),
-                child: const Text('Reports unavailable. Try again'),
+            icon: const Icon(Icons.flag_outlined),
+            label: Text(
+              'Report a problem',
+              style: AppTypography.style(
+                AppTextRole.button,
+                fontSize: 13,
+                height: 1.25,
+                letterSpacing: 0,
               ),
-              data: (rows) => Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+            ),
+          ),
+          concerns.when(
+            loading: () => Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Text(
+                'Loading your reports…',
+                style: AppTypography.style(
+                  AppTextRole.caption,
+                  fontSize: 12,
+                  color: kOnSurfaceVariant,
+                  height: 1.4,
+                  letterSpacing: 0,
+                ),
+              ),
+            ),
+            error: (_, _) => Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Wrap(
+                spacing: 12,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  for (final row in rows)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 12),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            '${supportConcernCategories[row['category']]} · ${(row['status'] as String).replaceAll('_', ' ')}',
-                          ),
-                          if (row['resolution_note'] != null)
-                            Text('Admin update: ${row['resolution_note']}'),
-                        ],
+                  Text(
+                    'Reports are unavailable right now.',
+                    style: AppTypography.style(
+                      AppTextRole.caption,
+                      fontSize: 12,
+                      color: kOnSurfaceVariant,
+                      height: 1.4,
+                      letterSpacing: 0,
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () => ref.invalidate(
+                      supportConcernsProvider(widget.applicationId),
+                    ),
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(44, 44),
+                      foregroundColor: kPrimary,
+                    ),
+                    child: Text(
+                      'Try again',
+                      style: AppTypography.style(
+                        AppTextRole.button,
+                        fontSize: 13,
+                        height: 1.25,
+                        letterSpacing: 0,
                       ),
                     ),
+                  ),
                 ],
               ),
             ),
-          ],
+            data: (rows) => Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final row in rows)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 6,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Text(
+                              supportConcernCategories[row['category']] ??
+                                  'Other concern',
+                              style: AppTypography.style(
+                                AppTextRole.bodyEmphasis,
+                                fontSize: 13,
+                                color: kOnSurface,
+                                height: 1.4,
+                                letterSpacing: 0,
+                              ),
+                            ),
+                            _ConcernStatusPill(status: '${row['status']}'),
+                          ],
+                        ),
+                        if (row['resolution_note'] != null) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            'Admin update: ${row['resolution_note']}',
+                            style: AppTypography.style(
+                              AppTextRole.body,
+                              fontSize: 13,
+                              color: kOnSurfaceVariant,
+                              height: 1.4,
+                              letterSpacing: 0,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ConcernStatusPill extends StatelessWidget {
+  const _ConcernStatusPill({required this.status});
+  final String status;
+
+  @override
+  Widget build(BuildContext context) {
+    final (String label, Color fg, Color bg) = switch (status) {
+      'under_review' || 'in_review' => (
+        'In review',
+        const Color(0xFF6B4A00),
+        const Color(0xFFFFF1CC),
+      ),
+      'resolved' => (
+        'Resolved',
+        const Color(0xFF145131),
+        const Color(0xFFDCF3E5),
+      ),
+      'open' => ('Open', kOnSurfaceVariant, kStudentSurfaceSubtle),
+      'dismissed' => ('Dismissed', kOnSurfaceVariant, kStudentSurfaceSubtle),
+      _ => ('Update pending', kOnSurfaceVariant, kStudentSurfaceSubtle),
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: kStudentDivider),
+      ),
+      child: Text(
+        label,
+        style: AppTypography.style(
+          AppTextRole.badge,
+          fontSize: 12,
+          color: fg,
+          height: 1.25,
+          letterSpacing: 0,
         ),
       ),
     );

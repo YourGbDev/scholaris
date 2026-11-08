@@ -117,7 +117,7 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
                         runSpacing: 2,
                         children: [
                           Text(
-                            'Saved Scholarships',
+                            'Saved scholarships',
                             style: AppTypography.style(
                               AppTextRole.screenTitle,
                               fontSize: 20,
@@ -126,10 +126,8 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
                               height: 1.4,
                             ),
                           ),
-                          CountUpAnimation(
-                            targetValue: savedCount,
-                            prefix: '(',
-                            suffix: ' saved)',
+                          Text(
+                            '($savedCount saved)',
                             style: AppTypography.style(
                               AppTextRole.badge,
                               fontSize: 13,
@@ -251,7 +249,7 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
       itemCount: 4,
       separatorBuilder: (_, _) => const SizedBox(height: 14),
-      itemBuilder: (_, _) => const SkeletonBand(height: 140, borderRadius: 16),
+      itemBuilder: (_, _) => const SkeletonBand(height: 140, borderRadius: 26),
     );
   }
 
@@ -524,7 +522,7 @@ class _SavedEmptyState extends ConsumerWidget {
                       ),
                       icon: const Icon(Icons.arrow_forward_rounded, size: 16),
                       label: Text(
-                        'Discover Scholarships',
+                        'Discover scholarships',
                         style: AppTypography.style(
                           AppTextRole.button,
                           fontSize: 13,
@@ -551,13 +549,12 @@ class _SavedEmptyState extends ConsumerWidget {
                     const Icon(
                       Icons.local_fire_department_rounded,
                       size: 18,
-                      color: Color(0xFFFABC28),
+                      color: kTextSecondary,
                     ),
                     const SizedBox(width: 6),
                     Flexible(
                       child: Text(
-                        'Trending Grants Near You',
-                        overflow: TextOverflow.ellipsis,
+                        'Trending grants near you',
                         style: AppTypography.style(
                           AppTextRole.sectionTitle,
                           fontSize: 14.5,
@@ -577,16 +574,17 @@ class _SavedEmptyState extends ConsumerWidget {
                   vertical: 2.5,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFD2E4FF),
+                  color: kStudentSurfaceSubtle,
                   borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: kStudentDivider),
                 ),
                 child: Text(
-                  'SUGGESTED',
+                  'Suggested',
                   style: AppTypography.style(
                     AppTextRole.badge,
-                    fontSize: 10,
-                    color: const Color(0xFF001C38),
-                    letterSpacing: 0.5,
+                    fontSize: 10.5,
+                    color: kTextSecondary,
+                    letterSpacing: 0,
                     height: 1.4,
                   ),
                 ),
@@ -608,8 +606,6 @@ class _SavedEmptyState extends ConsumerWidget {
                 frequency: '/yr',
                 badgeText: 'Closing in 14 days',
                 badgeIcon: Icons.schedule_rounded,
-                badgeColor: const Color(0xFFFFDAD6),
-                badgeTextColor: const Color(0xFFBA1A1A),
               ),
             ),
           ),
@@ -628,8 +624,6 @@ class _SavedEmptyState extends ConsumerWidget {
                 frequency: '/yr',
                 badgeText: 'SUC Accredited',
                 badgeIcon: Icons.verified_rounded,
-                badgeColor: const Color(0xFFD2E4FF),
-                badgeTextColor: const Color(0xFF001C38),
               ),
             ),
           ),
@@ -649,8 +643,6 @@ class _SuggestedGrantCard extends ConsumerWidget {
     required this.frequency,
     required this.badgeText,
     required this.badgeIcon,
-    required this.badgeColor,
-    required this.badgeTextColor,
   });
 
   final String scholarshipId;
@@ -661,8 +653,6 @@ class _SuggestedGrantCard extends ConsumerWidget {
   final String frequency;
   final String badgeText;
   final IconData badgeIcon;
-  final Color badgeColor;
-  final Color badgeTextColor;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -676,10 +666,10 @@ class _SuggestedGrantCard extends ConsumerWidget {
     );
 
     return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(14),
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(kRadiusCard),
       child: InkWell(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(kRadiusCard),
         onTap: () {
           if (realScholarship != null) {
             Navigator.of(context).push(
@@ -694,18 +684,8 @@ class _SuggestedGrantCard extends ConsumerWidget {
           }
         },
         child: Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: const Color(0xFFE2E8E5), width: 1.0),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x08000000),
-                blurRadius: 8,
-                offset: Offset(0, 2),
-              ),
-            ],
-          ),
+          padding: const EdgeInsets.all(16),
+          decoration: kSoftCardDecoration,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -739,8 +719,6 @@ class _SuggestedGrantCard extends ConsumerWidget {
                         const SizedBox(height: 6),
                         Text(
                           title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                           style: AppTypography.style(
                             AppTextRole.cardTitle,
                             fontSize: 14.5,
@@ -752,8 +730,6 @@ class _SuggestedGrantCard extends ConsumerWidget {
                         const SizedBox(height: 2),
                         Text(
                           provider,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                           style: AppTypography.style(
                             AppTextRole.subtitle,
                             fontSize: 12,
@@ -768,9 +744,7 @@ class _SuggestedGrantCard extends ConsumerWidget {
                   const SizedBox(width: 8),
                   PressableScale(
                     child: Material(
-                      color: isSaved
-                          ? const Color(0xFF0F4D2E)
-                          : kStudentSurfaceSubtle,
+                      color: kStudentSurfaceSubtle,
                       shape: const CircleBorder(),
                       child: InkWell(
                         customBorder: const CircleBorder(),
@@ -819,15 +793,13 @@ class _SuggestedGrantCard extends ConsumerWidget {
                           } catch (_) {}
                         },
                         child: Padding(
-                          padding: const EdgeInsets.all(8),
+                          padding: const EdgeInsets.all(13),
                           child: Icon(
                             isSaved
                                 ? Icons.bookmark_rounded
                                 : Icons.bookmark_outline_rounded,
                             size: 18,
-                            color: isSaved
-                                ? Colors.white
-                                : const Color(0xFF436084),
+                            color: isSaved ? kAccent : kTextSecondary,
                           ),
                         ),
                       ),
@@ -842,8 +814,9 @@ class _SuggestedGrantCard extends ConsumerWidget {
                   vertical: 6,
                 ),
                 decoration: BoxDecoration(
-                  color: kStudentSurfaceSubtle.withValues(alpha: 0.6),
+                  color: kStudentSurfaceSubtle,
                   borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: kStudentDivider),
                 ),
                 child: Wrap(
                   alignment: WrapAlignment.spaceBetween,
@@ -861,7 +834,7 @@ class _SuggestedGrantCard extends ConsumerWidget {
                           style: AppTypography.style(
                             AppTextRole.metric,
                             fontSize: 15,
-                            color: const Color(0xFF0F4D2E),
+                            color: kTextPrimary,
                             height: 1.4,
                             letterSpacing: 0,
                           ),
@@ -884,20 +857,21 @@ class _SuggestedGrantCard extends ConsumerWidget {
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: badgeColor,
+                        color: Colors.white,
                         borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: kStudentDivider),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(badgeIcon, size: 12, color: badgeTextColor),
+                          Icon(badgeIcon, size: 12, color: kTextSecondary),
                           const SizedBox(width: 3),
                           Text(
                             badgeText,
                             style: AppTypography.style(
                               AppTextRole.badge,
                               fontSize: 10.5,
-                              color: badgeTextColor,
+                              color: kTextSecondary,
                               height: 1.4,
                               letterSpacing: 0,
                             ),

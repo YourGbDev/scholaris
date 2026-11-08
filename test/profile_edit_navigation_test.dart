@@ -85,7 +85,7 @@ void main() {
             ),
           );
           await tester.pumpAndSettle();
-          expect(find.text('Save Changes'), findsOneWidget);
+          expect(find.text('Save changes'), findsOneWidget);
           expect(find.textContaining(RegExp(r'Step [123] of 3')), findsNothing);
           expect(find.text('66%'), findsNothing);
           final original = switch (step) {
@@ -106,8 +106,8 @@ void main() {
           await tester.enterText(field, replacement);
           await tester.testTextInput.receiveAction(TextInputAction.done);
           if (save) {
-            await tester.ensureVisible(find.text('Save Changes'));
-            await tester.tap(find.text('Save Changes'));
+            await tester.ensureVisible(find.text('Save changes'));
+            await tester.tap(find.text('Save changes'));
           } else {
             await tester.tap(find.byTooltip('Back to profile'));
           }

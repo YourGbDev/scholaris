@@ -22,7 +22,9 @@ class _StudentTabEntranceState extends State<StudentTabEntrance>
     with SingleTickerProviderStateMixin {
   late final AnimationController _animation = AnimationController(
     vsync: this,
-    duration: widget.visit == 0 ? widget.firstArrivalDuration : const Duration(milliseconds: 520),
+    duration: widget.visit == 0
+        ? widget.firstArrivalDuration
+        : const Duration(milliseconds: 520),
     value: 1,
   );
   bool get _immediate =>
@@ -65,24 +67,33 @@ class _StudentTabEntranceState extends State<StudentTabEntrance>
   }
 
   @override
-  Widget build(BuildContext context) =>
-      Listener(
-        onPointerDown: (_) {
-          if (widget.visit == 0 && _animation.isAnimating) _animation.value = 1;
-        },
-        child: _StudentVisitClock(animation: _animation, firstArrival: widget.visit == 0 && widget.firstArrivalDuration.inMilliseconds > 520, child: widget.child),
-      );
+  Widget build(BuildContext context) => Listener(
+    onPointerDown: (_) {
+      if (widget.visit == 0 && _animation.isAnimating) _animation.value = 1;
+    },
+    child: _StudentVisitClock(
+      animation: _animation,
+      firstArrival:
+          widget.visit == 0 && widget.firstArrivalDuration.inMilliseconds > 520,
+      child: widget.child,
+    ),
+  );
 }
 
 // The scope itself does not notify on ticks: only reveal layers rebuild, not
 // the page's providers, lists or retained children.
 class _StudentVisitClock extends InheritedWidget {
-  const _StudentVisitClock({required this.animation, required this.firstArrival, required super.child});
+  const _StudentVisitClock({
+    required this.animation,
+    required this.firstArrival,
+    required super.child,
+  });
   final Animation<double> animation;
   final bool firstArrival;
   @override
   bool updateShouldNotify(_StudentVisitClock oldWidget) =>
-      animation != oldWidget.animation || firstArrival != oldWidget.firstArrival;
+      animation != oldWidget.animation ||
+      firstArrival != oldWidget.firstArrival;
 }
 
 /// Fade and gently lift a section. Equal order means the same row/phase; long lists
@@ -120,13 +131,18 @@ class StudentTabReveal extends StatelessWidget {
     final fade = showImmediately
         ? const AlwaysStoppedAnimation<double>(1)
         : clock.firstArrival
-        ? CurveTween(curve: Interval(phase * .1, (phase * .1 + .45).clamp(0.0, 1.0), curve: Curves.easeOutCubic)).animate(clock.animation)
+        ? CurveTween(
+            curve: Interval(
+              phase * .1,
+              (phase * .1 + .45).clamp(0.0, 1.0),
+              curve: Curves.easeOutCubic,
+            ),
+          ).animate(clock.animation)
         : isStructure
-        ? CurveTween(curve: const Interval(.08, .40,
-            curve: Curves.easeOutCubic)).animate(clock.animation)
-        : CurveTween(
-            curve: rowCurve,
-          ).animate(clock.animation);
+        ? CurveTween(
+            curve: const Interval(.08, .40, curve: Curves.easeOutCubic),
+          ).animate(clock.animation)
+        : CurveTween(curve: rowCurve).animate(clock.animation);
     return AnimatedBuilder(
       animation: fade,
       child: child,
@@ -139,7 +155,15 @@ class StudentTabReveal extends StatelessWidget {
             child: IgnorePointer(
               ignoring: hidden,
               child: Transform.translate(
-                offset: Offset(0, (showImmediately ? 0 : isStructure ? 6 : 8) * (1 - fade.value)),
+                offset: Offset(
+                  0,
+                  (showImmediately
+                          ? 0
+                          : isStructure
+                          ? 6
+                          : 8) *
+                      (1 - fade.value),
+                ),
                 child: FadeTransition(opacity: fade, child: child),
               ),
             ),

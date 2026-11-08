@@ -78,9 +78,9 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
   };
 
   String get _stepTitle => switch (widget.step) {
-    'personal' => 'Personal Information',
-    'academic' => 'Academic Information',
-    _ => 'Financial Information',
+    'personal' => 'Personal information',
+    'academic' => 'Academic information',
+    _ => 'Financial information',
   };
 
   String get _stepSubtitle => switch (widget.step) {
@@ -90,9 +90,9 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
   };
 
   String get _stepTrackerCategory => switch (widget.step) {
-    'personal' => 'Academics & Basics',
-    'academic' => 'Residency & Location',
-    _ => 'Financial Matching',
+    'personal' => 'Personal details',
+    'academic' => 'School & grades',
+    _ => 'Income & location',
   };
 
   @override
@@ -206,15 +206,20 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                 },
               )
             : null,
-        title: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // At enlarged text the wordmark gives its room to the page title
+            // so the title is never truncated in the fixed-height app bar.
+            if (MediaQuery.textScalerOf(context).scale(15) <= 20) ...[
               const ScholarisLogo(compact: true),
               const SizedBox(width: 8),
-              Text(
-                _isEditing ? 'Edit Profile' : 'Profile Setup',
+            ],
+            Flexible(
+              child: Text(
+                _isEditing ? 'Edit profile' : 'Profile setup',
+                softWrap: true,
+                overflow: TextOverflow.visible,
                 style: AppTypography.style(
                   AppTextRole.screenTitle,
                   color: kPrimary,
@@ -223,8 +228,8 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                   letterSpacing: -0.15,
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
         actions: [
           IconButton(
@@ -233,7 +238,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
               color: kTextSecondary,
               size: 22,
             ),
-            tooltip: 'Help and Support',
+            tooltip: 'Help and support',
             onPressed: () {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
@@ -271,7 +276,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                     // Step Tracker & Visual Meter
                     if (!_isEditing) ...[
                       _buildStepMeter(),
-                      const SizedBox(height: 18),
+                      const SizedBox(height: 24),
                     ],
 
                     // Step Header Titles
@@ -296,20 +301,20 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                         letterSpacing: 0,
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 12),
 
                     // Context / Insight Card
                     _buildInsightBanner(),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 24),
 
                     // Step Fields
                     ..._buildStepFields(context, notifier, state),
 
                     if (state.error != null) ...[
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 24),
                       _buildErrorBanner(state.error!),
                     ],
-                    const SizedBox(height: 28),
+                    const SizedBox(height: 24),
 
                     // Bottom Action Bar
                     _buildButtons(context, state),
@@ -334,37 +339,20 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // The badge shows wizard step progress, not profile completeness.
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Flexible(
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    'Step $_stepIndex of 3',
-                    style: AppTypography.style(
-                      AppTextRole.label,
-                      color: kPrimary,
-                      fontSize: 12,
-                      letterSpacing: 0.5,
-                      height: 1.25,
-                    ),
-                  ),
-                  Flexible(
-                    child: Text(
-                      ' • $_stepTrackerCategory',
-                      style: AppTypography.style(
-                        AppTextRole.label,
-                        color: kPrimary,
-                        fontSize: 12,
-                        letterSpacing: 0.3,
-                        height: 1.25,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
+            Expanded(
+              child: Text(
+                _stepTrackerCategory,
+                style: AppTypography.style(
+                  AppTextRole.label,
+                  color: kTextSecondary,
+                  fontSize: 12,
+                  letterSpacing: 0.3,
+                  height: 1.25,
+                ),
               ),
             ),
             const SizedBox(width: 8),
@@ -447,66 +435,22 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
   }
 
   Widget _buildStepBadge() {
-    if (_stepIndex == 1) {
-      return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-        decoration: BoxDecoration(
-          color: kPrimaryLight,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Text(
-          '33% Complete',
-          style: AppTypography.style(
-            AppTextRole.badge,
-            fontSize: 11,
-            color: kPrimary,
-            height: 1.25,
-            letterSpacing: 0,
-          ),
-        ),
-      );
-    }
-    if (_stepIndex == 2) {
-      return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-        decoration: BoxDecoration(
-          color: kStudentDivider,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Text(
-          '66%',
-          style: AppTypography.style(
-            AppTextRole.badge,
-            fontSize: 11,
-            color: kTextPrimary,
-            height: 1.25,
-            letterSpacing: 0,
-          ),
-        ),
-      );
-    }
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
       decoration: BoxDecoration(
-        color: kTertiaryFixed,
+        color: kStudentSurfaceSubtle,
         borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: kStudentDivider),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.stars_rounded, size: 13, color: kOnTertiaryFixed),
-          const SizedBox(width: 4),
-          Text(
-            'Final Step',
-            style: AppTypography.style(
-              AppTextRole.badge,
-              fontSize: 11,
-              color: kOnTertiaryFixed,
-              height: 1.25,
-              letterSpacing: 0,
-            ),
-          ),
-        ],
+      child: Text(
+        'Step $_stepIndex of 3',
+        style: AppTypography.style(
+          AppTextRole.badge,
+          fontSize: 11,
+          color: kTextPrimary,
+          height: 1.25,
+          letterSpacing: 0,
+        ),
       ),
     );
   }
@@ -528,12 +472,13 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
               width: 36,
               height: 36,
               decoration: BoxDecoration(
-                color: const Color(0xFFD2E4FF),
+                color: kStudentSurfaceSubtle,
                 borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: kStudentDivider),
               ),
               child: const Icon(
                 Icons.verified_rounded,
-                color: Color(0xFF1B3A5C),
+                color: kTextSecondary,
                 size: 20,
               ),
             ),
@@ -543,7 +488,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '740+ Active Philippine Grants',
+                    '740+ active Philippine grants',
                     style: AppTypography.style(
                       AppTextRole.cardTitle,
                       fontSize: 13,
@@ -584,12 +529,13 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
               width: 36,
               height: 36,
               decoration: BoxDecoration(
-                color: const Color(0xFFD2E4FF),
+                color: kStudentSurfaceSubtle,
                 borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: kStudentDivider),
               ),
               child: const Icon(
                 Icons.school_rounded,
-                color: Color(0xFF1B3A5C),
+                color: kTextSecondary,
                 size: 20,
               ),
             ),
@@ -599,7 +545,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Targeting Philippine Academic Grants',
+                    'Targeting Philippine academic grants',
                     style: AppTypography.style(
                       AppTextRole.cardTitle,
                       fontSize: 13,
@@ -643,12 +589,13 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                 width: 38,
                 height: 38,
                 decoration: BoxDecoration(
-                  color: kPrimaryLight,
+                  color: kStudentSurfaceSubtle,
                   borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: kStudentDivider),
                 ),
                 child: const Icon(
                   Icons.verified_user_rounded,
-                  color: kPrimary,
+                  color: kTextSecondary,
                   size: 20,
                 ),
               ),
@@ -658,11 +605,11 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '100% Confidential & Protected',
+                      '100% confidential & protected',
                       style: AppTypography.style(
                         AppTextRole.cardTitle,
                         fontSize: 13,
-                        color: kPrimary,
+                        color: kTextPrimary,
                         height: 1.25,
                         letterSpacing: 0,
                       ),
@@ -698,9 +645,9 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
     return switch (widget.step) {
       'personal' => [
         _buildAvatarSetupCard(context),
-        const SizedBox(height: 20),
+        const SizedBox(height: 24),
         _textField(
-          label: 'Full Name',
+          label: 'Full name',
           controller: _fullNameController,
           onChanged: notifier.setFullName,
           required: true,
@@ -709,7 +656,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
           helperText: 'Matches official school enrollment records, PSA birth certificate, and national ID.',
           validator: (_) => _fieldError((e) => e.fullName),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 24),
         _textField(
           label: 'Nationality',
           controller: _nationalityController,
@@ -720,16 +667,16 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
           helperText: 'Required for Philippine republic grants, LGU subsidies, and state university funds.',
           validator: (_) => _fieldError((e) => e.nationality),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 24),
         _birthDateField(context, notifier, state),
-        const SizedBox(height: 16),
+        const SizedBox(height: 24),
         _buildGenderSelector(notifier, state),
-        const SizedBox(height: 20),
+        const SizedBox(height: 24),
         _buildTrustMicroPanel(),
       ],
       'academic' => [
         _buildYearLevelSelector(notifier, state),
-        const SizedBox(height: 16),
+        const SizedBox(height: 24),
         _textField(
           label: 'Course',
           controller: _courseController,
@@ -740,27 +687,27 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
           helperText: 'DOST Priority S&T courses, Agri-Fisheries, and Tech-Voc endowments match automatically to this field.',
           validator: (_) => _fieldError((e) => e.course),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 24),
         _buildSchoolSelector(notifier, state),
-        const SizedBox(height: 16),
+        const SizedBox(height: 24),
         _buildGpaCard(notifier, state),
       ],
       _ => [
         // Subsidies Unlocked Visualizer Tile
         _buildSubsidiesUnlockedTile(state),
-        const SizedBox(height: 18),
+        const SizedBox(height: 24),
 
         // Monthly Family Income
         _buildIncomeField(notifier, state),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
 
         // Low-pressure opt-out card
         _buildOptOutTile(notifier, state),
-        const SizedBox(height: 20),
+        const SizedBox(height: 24),
 
         // Regional Context Accent Card
         _buildLocationContextCard(),
-        const SizedBox(height: 14),
+        const SizedBox(height: 12),
 
         _dropdown<String>(
           label: 'Region',
@@ -789,7 +736,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
             if (value != null) notifier.setRegion(value);
           },
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 12),
         _textField(
           label: 'Province',
           controller: _provinceController,
@@ -799,9 +746,9 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
           prefixIcon: Icons.location_on_outlined,
           helperText: 'Matches provincial council educational assistance & governor grants.',
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 12),
         _textField(
-          label: 'City / Municipality',
+          label: 'City / municipality',
           controller: _cityController,
           onChanged: notifier.setCityMunicipality,
           optional: true,
@@ -809,15 +756,15 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
           prefixIcon: Icons.location_city_outlined,
           helperText: 'Unlocks dedicated City Hall LGU grants (e.g., QC Youth Development Scholarship).',
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 12),
 
         // LGU Funding Insight Tip Card
         _buildLguFundingInsightCard(),
-        const SizedBox(height: 20),
+        const SizedBox(height: 24),
 
         // Government & Foundation Qualifiers Section
         _buildGovernmentQualifiersSection(notifier, state),
-        const SizedBox(height: 16),
+        const SizedBox(height: 24),
 
         // Security & Data Privacy Act Micro-Footer
         _buildDataPrivacyFooter(),
@@ -834,14 +781,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
 
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kStudentDivider),
-        boxShadow: const [
-          BoxShadow(color: kCardShadow, blurRadius: 8, offset: Offset(0, 2)),
-        ],
-      ),
+      decoration: kSoftCardDecoration,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -853,7 +793,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Choose Your Avatar',
+                      'Choose your avatar',
                       style: AppTypography.style(
                         AppTextRole.sectionTitle,
                         fontSize: 13,
@@ -913,7 +853,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
           Row(
             children: [
               AvatarDisplay(
@@ -993,7 +933,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
       borderRadius: BorderRadius.circular(12),
       child: InputDecorator(
         decoration: _fieldDecoration(
-          label: 'Birth Date',
+          label: 'Birth date',
           optional: true,
           prefixIcon: Icons.calendar_month_outlined,
           helperText: 'Several youth fellowships and youth development funds filter by age eligibility (18–25).',
@@ -1023,7 +963,11 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
       children: [
         Row(
           children: [
-            const Icon(Icons.person_outline_rounded, size: 16, color: kPrimary),
+            const Icon(
+              Icons.person_outline_rounded,
+              size: 16,
+              color: kTextSecondary,
+            ),
             const SizedBox(width: 6),
             Text(
               'Gender',
@@ -1037,7 +981,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
             ),
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 12),
         Row(
           children: [
             Expanded(
@@ -1159,20 +1103,23 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.lock_outline_rounded, size: 15, color: kPrimary),
+          const Icon(
+            Icons.lock_outline_rounded,
+            size: 15,
+            color: kTextSecondary,
+          ),
           const SizedBox(width: 8),
           Flexible(
             child: Text(
               'Protected by 256-bit encryption • Only matched with accredited partners',
               style: AppTypography.style(
-                AppTextRole.badge,
+                AppTextRole.caption,
                 fontSize: 11,
                 color: kTextSecondary,
                 height: 1.25,
                 letterSpacing: 0,
               ),
               textAlign: TextAlign.center,
-              overflow: TextOverflow.ellipsis,
             ),
           ),
         ],
@@ -1193,7 +1140,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'Year Level *',
+              'Year level *',
               style: AppTypography.style(
                 AppTextRole.label,
                 fontSize: 13,
@@ -1204,46 +1151,17 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
             ),
           ],
         ),
-        const SizedBox(height: 8),
-        GridView.count(
-          crossAxisCount: 2,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 8,
-          crossAxisSpacing: 8,
-          childAspectRatio: 3.2,
-          children: [
-            _yearPill(
-              level: 1,
-              title: '1st Year (Freshman)',
-              isSelected: state.yearLevel == 1,
-              onTap: () => notifier.setYearLevel(1),
-            ),
-            _yearPill(
-              level: 2,
-              title: '2nd Year (Sophomore)',
-              isSelected: state.yearLevel == 2,
-              onTap: () => notifier.setYearLevel(2),
-            ),
-            _yearPill(
-              level: 3,
-              title: '3rd Year (Junior)',
-              isSelected: state.yearLevel == 3,
-              onTap: () => notifier.setYearLevel(3),
-            ),
-            _yearPill(
-              level: 4,
-              title: '4th Year+ / Graduating',
-              isSelected: state.yearLevel >= 4,
-              onTap: () => notifier.setYearLevel(4),
-            ),
-          ],
-        ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 12),
+        _yearLevelOptions(notifier, state),
+        const SizedBox(height: 12),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Icon(Icons.info_outline_rounded, size: 14, color: kPrimary),
+            const Icon(
+              Icons.info_outline_rounded,
+              size: 14,
+              color: kTextSecondary,
+            ),
             const SizedBox(width: 6),
             Expanded(
               child: Text(
@@ -1259,6 +1177,75 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
             ),
           ],
         ),
+      ],
+    );
+  }
+
+  /// Year-level options: two per row with rows that grow to fit wrapped
+  /// labels, and a single full-width column once text is enlarged, so no
+  /// label is ever truncated.
+  Widget _yearLevelOptions(
+    ProfileSetupNotifier notifier,
+    ProfileSetupState state,
+  ) {
+    final pills = [
+      _yearPill(
+        level: 1,
+        title: '1st year (freshman)',
+        isSelected: state.yearLevel == 1,
+        onTap: () => notifier.setYearLevel(1),
+      ),
+      _yearPill(
+        level: 2,
+        title: '2nd year (sophomore)',
+        isSelected: state.yearLevel == 2,
+        onTap: () => notifier.setYearLevel(2),
+      ),
+      _yearPill(
+        level: 3,
+        title: '3rd year (junior)',
+        isSelected: state.yearLevel == 3,
+        onTap: () => notifier.setYearLevel(3),
+      ),
+      _yearPill(
+        level: 4,
+        title: '4th year+ / graduating',
+        isSelected: state.yearLevel >= 4,
+        onTap: () => notifier.setYearLevel(4),
+      ),
+    ];
+
+    final textIsEnlarged =
+        MediaQuery.textScalerOf(context).scale(12) > 12 * 1.3;
+    if (textIsEnlarged) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var i = 0; i < pills.length; i++) ...[
+            if (i > 0) const SizedBox(height: 8),
+            pills[i],
+          ],
+        ],
+      );
+    }
+
+    Widget pair(Widget a, Widget b) => IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(child: a),
+          const SizedBox(width: 8),
+          Expanded(child: b),
+        ],
+      ),
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        pair(pills[0], pills[1]),
+        const SizedBox(height: 8),
+        pair(pills[2], pills[3]),
       ],
     );
   }
@@ -1282,34 +1269,37 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(12),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                width: 7,
-                height: 7,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: isSelected ? kPrimaryFixedDim : kStudentDivider,
-                ),
-              ),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  title,
-                  style: AppTypography.style(
-                    AppTextRole.label,
-                    fontSize: 12,
-                    color: isSelected ? Colors.white : kTextPrimary,
-                    height: 1.25,
-                    letterSpacing: 0,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  width: 7,
+                  height: 7,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: isSelected ? kPrimaryFixedDim : kStudentDivider,
                   ),
-                  overflow: TextOverflow.ellipsis,
                 ),
-              ),
-            ],
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    title,
+                    style: AppTypography.style(
+                      AppTextRole.label,
+                      fontSize: 12,
+                      color: isSelected ? Colors.white : kTextPrimary,
+                      height: 1.25,
+                      letterSpacing: 0,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -1332,7 +1322,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
             children: [
               Expanded(
                 child: Text(
-                  'Grade Point Average (GWA)',
+                  'Grade point average (GWA)',
                   style: AppTypography.style(
                     AppTextRole.sectionTitle,
                     fontSize: 13,
@@ -1340,22 +1330,22 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                     height: 1.25,
                     letterSpacing: 0,
                   ),
-                  overflow: TextOverflow.ellipsis,
                 ),
               ),
               const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
-                  color: kPrimaryLight,
+                  color: Colors.white,
                   borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: kStudentDivider),
                 ),
                 child: Text(
-                  'Merit Factor',
+                  'Merit factor',
                   style: AppTypography.style(
                     AppTextRole.badge,
                     fontSize: 10,
-                    color: kPrimary,
+                    color: kTextSecondary,
                     height: 1.25,
                     letterSpacing: 0,
                   ),
@@ -1363,7 +1353,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
 
           // Scale Switcher Tabs
           Container(
@@ -1371,6 +1361,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
             decoration: BoxDecoration(
               color: kStudentSurfaceSubtle,
               borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: kStudentDivider),
             ),
             child: Row(
               children: [
@@ -1409,7 +1400,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
               letterSpacing: 0,
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
 
           // Qualification Live Badge
           Container(
@@ -1423,7 +1414,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
               children: [
                 const Icon(
                   Icons.workspace_premium_rounded,
-                  color: kPrimary,
+                  color: kTextSecondary,
                   size: 18,
                 ),
                 const SizedBox(width: 8),
@@ -1442,7 +1433,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                           text: 'DOST-SEI & Megaworld Foundation ',
                           style: AppTypography.style(
                             AppTextRole.bodyEmphasis,
-                            color: kPrimary,
+                            color: kTextPrimary,
                           ),
                         ),
                         TextSpan(
@@ -1523,12 +1514,13 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                   width: 36,
                   height: 36,
                   decoration: BoxDecoration(
-                    color: kPrimary,
+                    color: Colors.white,
                     borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: kStudentDivider),
                   ),
                   child: const Icon(
                     Icons.payments_outlined,
-                    color: Colors.white,
+                    color: kTextSecondary,
                     size: 20,
                   ),
                 ),
@@ -1538,7 +1530,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Subsidies Unlocked',
+                        'Subsidies unlocked',
                         style: AppTypography.style(
                           AppTextRole.cardTitle,
                           fontSize: 10,
@@ -1549,16 +1541,15 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                       ),
                       Text(
                         isUndisclosed
-                            ? 'Merit Only Filter Active'
-                            : '₱60,000+ Potential / yr',
+                            ? 'Merit-only filter active'
+                            : '₱60,000+ potential / yr',
                         style: AppTypography.style(
                           AppTextRole.bodyEmphasis,
                           fontSize: 13,
-                          color: kPrimary,
+                          color: kTextPrimary,
                           height: 1.25,
                           letterSpacing: 0,
                         ),
-                        overflow: TextOverflow.ellipsis,
                       ),
                     ],
                   ),
@@ -1570,8 +1561,9 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(
-              color: kPrimaryLight,
+              color: Colors.white,
               borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: kStudentDivider),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -1580,17 +1572,17 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                   width: 5,
                   height: 5,
                   decoration: const BoxDecoration(
-                    color: kPrimary,
+                    color: kTextSecondary,
                     shape: BoxShape.circle,
                   ),
                 ),
                 const SizedBox(width: 4),
                 Text(
-                  'Active Filter',
+                  'Active filter',
                   style: AppTypography.style(
                     AppTextRole.badge,
                     fontSize: 10,
-                    color: kPrimary,
+                    color: kTextSecondary,
                     height: 1.25,
                     letterSpacing: 0,
                   ),
@@ -1627,7 +1619,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
             letterSpacing: 0,
           ),
           decoration: InputDecoration(
-            labelText: 'Monthly Family Income *',
+            labelText: 'Monthly family income *',
             labelStyle: AppTypography.style(
               AppTextRole.label,
               color: kTextSecondary,
@@ -1644,6 +1636,8 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
               letterSpacing: 0,
             ),
             helperText: 'Combined gross monthly income of parents, guardians, or breadwinners living in your home.',
+            helperMaxLines: 12,
+            errorMaxLines: 12,
             helperStyle: AppTypography.style(
               AppTextRole.caption,
               color: kTextSecondary,
@@ -1699,11 +1693,11 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
             ),
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 12),
 
         // Quick Select Bracket Pills
         Text(
-          'Quick Select Bracket',
+          'Quick select bracket',
           style: AppTypography.style(
             AppTextRole.sectionTitle,
             fontSize: 11,
@@ -1712,10 +1706,10 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
             letterSpacing: 0,
           ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 8),
         Wrap(
-          spacing: 6,
-          runSpacing: 6,
+          spacing: 8,
+          runSpacing: 8,
           children: [
             _bracketPill('Under ₱15,000', '12000', notifier, state),
             _bracketPill('₱15,000–₱30,000', '25000', notifier, state),
@@ -1743,7 +1737,9 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                 notifier.setMonthlyFamilyIncome(amount);
               },
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          constraints: const BoxConstraints(minHeight: 44),
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
             color: isSelected ? kPrimary : Colors.white,
             borderRadius: BorderRadius.circular(8),
@@ -1818,19 +1814,22 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
       ),
       child: Row(
         children: [
-          const Icon(Icons.my_location_rounded, color: kNavyTrust, size: 18),
+          const Icon(
+            Icons.my_location_rounded,
+            color: kTextSecondary,
+            size: 18,
+          ),
           const SizedBox(width: 8),
           Flexible(
             child: Text(
-              'Targeting Philippine Local Subsidies',
+              'Targeting Philippine local subsidies',
               style: AppTypography.style(
                 AppTextRole.cardTitle,
                 fontSize: 12,
-                color: kNavyTrust,
+                color: kTextPrimary,
                 height: 1.25,
                 letterSpacing: 0,
               ),
-              overflow: TextOverflow.ellipsis,
             ),
           ),
         ],
@@ -1855,10 +1854,11 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: kStudentDivider),
             ),
             child: const Icon(
-              Icons.lightbulb_rounded,
-              color: kTertiaryFixedDim,
+              Icons.lightbulb_outline_rounded,
+              color: kTextSecondary,
               size: 18,
             ),
           ),
@@ -1868,11 +1868,11 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'LGU Funding Insight',
+                  'LGU funding insight',
                   style: AppTypography.style(
                     AppTextRole.cardTitle,
                     fontSize: 12,
-                    color: kSecondary,
+                    color: kTextPrimary,
                     height: 1.25,
                     letterSpacing: 0,
                   ),
@@ -1895,7 +1895,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                         text: '₱10,000–₱25,000/sem',
                         style: AppTypography.style(
                           AppTextRole.bodyEmphasis,
-                          color: kPrimary,
+                          color: kTextPrimary,
                         ),
                       ),
                       TextSpan(
@@ -1920,7 +1920,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Government & Foundation Qualifiers',
+          'Government & foundation qualifiers',
           style: AppTypography.style(
             AppTextRole.sectionTitle,
             fontSize: 13,
@@ -1940,27 +1940,27 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
             letterSpacing: 0,
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
 
         // Qualifier 1: 4Ps Beneficiary Household
         _qualifierTile(
           icon: Icons.family_restroom_rounded,
-          title: '4Ps Beneficiary Household',
+          title: '4Ps beneficiary household',
           subtitle: 'Pantawid Pamilyang Pilipino Program recipient',
           value: _is4psBeneficiary,
           onChanged: (val) => setState(() => _is4psBeneficiary = val),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 12),
 
         // Qualifier 2: Solo Parent Dependent
         _qualifierTile(
           icon: Icons.escalator_warning_rounded,
-          title: 'Solo Parent Dependent',
+          title: 'Solo parent dependent',
           subtitle: 'Supported under Solo Parents Welfare Act',
           value: _isSoloParentDependent,
           onChanged: (val) => setState(() => _isSoloParentDependent = val),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 12),
 
         // Qualifier 3: Has a disability
         _qualifierTile(
@@ -1970,7 +1970,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
           value: state.hasDisability,
           onChanged: notifier.setHasDisability,
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 12),
 
         // Qualifier 4: Indigenous person
         _qualifierTile(
@@ -2007,10 +2007,10 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
           width: 32,
           height: 32,
           decoration: BoxDecoration(
-            color: value ? kPrimaryLight : kStudentSurfaceSubtle,
+            color: kStudentSurfaceSubtle,
             borderRadius: BorderRadius.circular(8),
           ),
-          child: Icon(icon, color: value ? kPrimary : kSecondary, size: 18),
+          child: Icon(icon, color: kTextSecondary, size: 18),
         ),
         title: Text(
           title,
@@ -2044,20 +2044,23 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.bolt_rounded, size: 16, color: kPrimary),
+            const Icon(
+              Icons.info_outline_rounded,
+              size: 14,
+              color: kTextSecondary,
+            ),
             const SizedBox(width: 4),
             Flexible(
               child: Text(
-                'Next: We will calculate your matched scholarship pool in real-time!',
+                'Your income is used only to match you with need-based scholarships you may qualify for.',
                 style: AppTypography.style(
-                  AppTextRole.button,
+                  AppTextRole.caption,
                   fontSize: 11,
-                  color: kPrimary,
-                  height: 1.25,
+                  color: kTextSecondary,
+                  height: 1.4,
                   letterSpacing: 0,
                 ),
                 textAlign: TextAlign.center,
-                overflow: TextOverflow.ellipsis,
               ),
             ),
           ],
@@ -2083,7 +2086,6 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                   letterSpacing: 0,
                 ),
                 textAlign: TextAlign.center,
-                overflow: TextOverflow.ellipsis,
               ),
             ),
           ],
@@ -2223,6 +2225,8 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
         letterSpacing: 0,
       ),
       helperText: helperText,
+      helperMaxLines: 12,
+      errorMaxLines: 12,
       helperStyle: AppTypography.style(
         AppTextRole.caption,
         color: kTextSecondary,
@@ -2376,9 +2380,9 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                         Flexible(
                           child: Text(
                             isEditing
-                                ? 'Save Changes'
+                                ? 'Save changes'
                                 : isLastStep
-                                ? 'Complete Profile'
+                                ? 'Complete profile'
                                 : 'Continue',
                             style: AppTypography.style(
                               AppTextRole.button,
@@ -2387,7 +2391,6 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                               height: 1.25,
                               letterSpacing: 0,
                             ),
-                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
                         const SizedBox(width: 6),
@@ -2431,9 +2434,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                 children: [
                   Flexible(
                     child: Text(
-                      'Enrolled College or University',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      'Enrolled college or university',
                       style: AppTypography.style(
                         AppTextRole.label,
                         fontSize: 13,
@@ -2445,7 +2446,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                   ),
                   const SizedBox(width: 4),
                   Text(
-                    '(Optional)',
+                    '(optional)',
                     style: AppTypography.style(
                       AppTextRole.caption,
                       fontSize: 12,
@@ -2459,7 +2460,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
             ),
             TextButton.icon(
               icon: const Icon(Icons.add, size: 14),
-              label: const Text('Add Unlisted'),
+              label: const Text('Add unlisted'),
               style: TextButton.styleFrom(
                 foregroundColor: kPrimary,
                 textStyle: AppTypography.style(
@@ -2850,7 +2851,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
             borderRadius: BorderRadius.circular(16),
           ),
           title: Text(
-            'Add Higher Education Institution',
+            'Add higher education institution',
             style: AppTypography.style(
               AppTextRole.sectionTitle,
               fontSize: 15,
@@ -2886,7 +2887,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                     letterSpacing: 0,
                   ),
                   decoration: InputDecoration(
-                    labelText: 'Institution Name *',
+                    labelText: 'Institution name *',
                     labelStyle: AppTypography.style(
                       AppTextRole.label,
                       fontSize: 12,
@@ -2981,7 +2982,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                       ),
                     )
                   : Text(
-                      'Add Institution',
+                      'Add institution',
                       style: AppTypography.style(
                         AppTextRole.button,
                         fontSize: 13,

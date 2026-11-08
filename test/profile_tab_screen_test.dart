@@ -110,7 +110,7 @@ void main() {
     await tester.pumpWidget(_harness(profileFactory: () async => _profile()));
     await tester.pumpAndSettle();
 
-    expect(find.text('Account Settings'), findsOneWidget);
+    expect(find.text('Account settings'), findsOneWidget);
     expect(find.text('Email, verification and password'), findsOneWidget);
   });
 
@@ -122,9 +122,9 @@ void main() {
     await tester.pumpWidget(_harness(profileFactory: () async => _profile()));
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.text('Account Settings'));
+    await tester.ensureVisible(find.text('Account settings'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Account Settings'));
+    await tester.tap(find.text('Account settings'));
     await tester.pumpAndSettle();
 
     // The pushed screen shows the account email and verification status.
@@ -247,7 +247,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Top bar & Header
-      expect(find.text('My Profile'), findsOneWidget);
+      expect(find.text('My profile'), findsOneWidget);
       expect(find.text('Your details and account'), findsOneWidget);
       expect(find.text('Student profile'), findsNothing);
       expect(find.text('Student ID / SUC:'), findsNothing);
@@ -255,22 +255,22 @@ void main() {
       // Verified Credentials section
       expect(find.text('Profile details'), findsOneWidget);
       expect(find.text('3 Categories Provided'), findsNothing);
-      expect(find.text('Academic Information'), findsOneWidget);
+      expect(find.text('Academic information'), findsOneWidget);
       expect(find.text('Institution not declared on profile'), findsNothing);
-      expect(find.text('Location & Residency'), findsOneWidget);
+      expect(find.text('Location & residency'), findsOneWidget);
       expect(
         find.text('Residency information added to your profile'),
         findsNothing,
       );
       expect(find.text('Diliman, Quezon City'), findsNothing);
-      expect(find.text('Financial Background'), findsOneWidget);
+      expect(find.text('Financial background'), findsOneWidget);
       expect(
         find.text('Scholarship requirements vary by program.'),
         findsOneWidget,
       );
 
       // Documents & Quick Actions
-      expect(find.text('Documents & Quick Actions'), findsOneWidget);
+      expect(find.text('Documents & quick actions'), findsOneWidget);
       expect(find.text('Scholaris Passport'), findsOneWidget);
       expect(find.text('University transcript sync'), findsOneWidget);
 
@@ -293,7 +293,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
-      expect(find.text('My Profile'), findsOneWidget);
+      expect(find.text('My profile'), findsOneWidget);
     });
   });
 }

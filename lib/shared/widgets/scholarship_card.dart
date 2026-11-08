@@ -7,10 +7,14 @@
 // 1. Top row: profile readiness label + deadline/status metadata
 //    (e.g. "5 days left" with hourglass) + Bookmark button
 // 2. Title in bundled semantic semibold
-// 3. Verified provider row with verified_user emblem
+// 3. Provider row with a neutral institution emblem
 // 4. Bold grant amount in ₱ with frequency/renewal subtitle
 // 5. Criteria chips (degree, need-based, year level, etc.)
-// 6. Quick Apply primary CTA button
+// 6. Quiet "View details" link; "Apply now" is the only filled button
+//
+// Owner-approved November 9: one meaning per color on student cards. Green is
+// for actions and success, red only for deadline urgency, gold for saved;
+// decorative icons, the amount and ordinary metadata stay neutral.
 
 import 'package:scholaris/shared/theme/app_typography.dart';
 
@@ -28,7 +32,15 @@ import '../theme/app_motion.dart';
 import '../theme/app_theme.dart';
 import '../utils/constants.dart';
 
-/// Maps a scholarship provider string to a brand palette accent color:
+/// Deadline urgency is the only red on student scholarship surfaces; the Home
+/// "Closing soon" tile reuses these so the chip and the tile agree.
+const Color kDeadlineUrgentInk = Color(0xFFC62828);
+const Color kDeadlineUrgentSurface = Color(0xFFFFF0EE);
+const Color kDeadlineUrgentBorder = Color(0xFFE8B9B3);
+
+/// Maps a scholarship provider string to a brand palette accent color.
+/// Student cards no longer tint the provider emblem with it (one meaning per
+/// color); it remains available for callers that need provider grouping:
 /// - University / College / Academic -> Bridge Green (kPrimary)
 /// - NGO / Foundation / Association / Alliance -> Coral Connect (kCoralConnect)
 /// - Private / Corporate / Bank -> Golden Opportunity (kAccent)
@@ -197,9 +209,9 @@ class ScholarshipCard extends StatelessWidget {
     }
     if (criteriaChips.isEmpty) {
       if (scholarship.maxMonthlyIncome != null) {
-        criteriaChips.add('Need-Based');
+        criteriaChips.add('Need-based');
       } else {
-        criteriaChips.add('Merit-Based');
+        criteriaChips.add('Merit-based');
       }
     }
 
@@ -222,7 +234,14 @@ class ScholarshipCard extends StatelessWidget {
               child: Stack(
                 children: [
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                    // A text-only footer brings its own 44px touch height, so
+                    // the card keeps less padding beneath it.
+                    padding: EdgeInsets.fromLTRB(
+                      16,
+                      14,
+                      16,
+                      canShowApply ? 14 : 4,
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -310,18 +329,16 @@ class ScholarshipCard extends StatelessWidget {
                                 const SizedBox(height: 4),
                                 Row(
                                   children: [
-                                    Icon(
+                                    const Icon(
                                       Icons.account_balance_outlined,
                                       size: 15,
-                                      color: providerTypeColor(
-                                        scholarship.provider,
-                                      ),
+                                      color: kTextSupporting,
                                     ),
                                     const SizedBox(width: 5),
                                     Expanded(
                                       child: Text(
                                         scholarship.provider ??
-                                            'Scholarship Provider',
+                                            'Scholarship provider',
                                         style: AppTypography.style(
                                           AppTextRole.label,
                                           fontSize: 13,
@@ -356,7 +373,7 @@ class ScholarshipCard extends StatelessWidget {
                                 AppTextRole.metric,
                                 fontSize: 18,
                                 height: 1.2,
-                                color: kPrimary,
+                                color: kTextPrimary,
                                 letterSpacing: -.3,
                               ),
                             );
@@ -369,7 +386,7 @@ class ScholarshipCard extends StatelessWidget {
                                       const Icon(
                                         Icons.school_outlined,
                                         size: 17,
-                                        color: Color(0xFF657168),
+                                        color: kTextSupporting,
                                       ),
                                       const SizedBox(width: 6),
                                       Expanded(child: amountText),
@@ -451,7 +468,7 @@ class ScholarshipCard extends StatelessWidget {
                             Icon(
                               requirements.icon,
                               size: 14,
-                              color: const Color(0xFF64748B),
+                              color: kTextSupporting,
                             ),
                             const SizedBox(width: 5),
                             Expanded(
@@ -460,7 +477,7 @@ class ScholarshipCard extends StatelessWidget {
                                 style: AppTypography.style(
                                   AppTextRole.body,
                                   fontSize: 13,
-                                  color: const Color(0xFF64748B),
+                                  color: kTextSupporting,
                                   height: 1.4,
                                   letterSpacing: 0,
                                 ),
@@ -468,9 +485,10 @@ class ScholarshipCard extends StatelessWidget {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 8),
+                        SizedBox(height: canShowApply ? 8 : 0),
                         LayoutBuilder(
                           builder: (context, constraints) {
+                            // Quiet text link; the whole card is also tappable.
                             final details = PressableScale(
                               child: TextButton(
                                 key: viewDetailsKey,
@@ -480,25 +498,33 @@ class ScholarshipCard extends StatelessWidget {
                                 ),
                                 style: TextButton.styleFrom(
                                   minimumSize: const Size(44, 44),
-                                  backgroundColor: const Color(0xFFF4F6F8),
                                   foregroundColor: kTextPrimary,
                                   padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 12,
+                                    horizontal: 4,
                                   ),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(12),
                                   ),
                                 ),
-                                child: Text(
-                                  'View Details',
-                                  textAlign: TextAlign.center,
-                                  style: AppTypography.style(
-                                    AppTextRole.button,
-                                    fontSize: 13,
-                                    height: 1.4,
-                                    letterSpacing: 0,
-                                  ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Flexible(
+                                      child: Text(
+                                        'View details',
+                                        style: AppTypography.style(
+                                          AppTextRole.button,
+                                          fontSize: 13,
+                                          height: 1.4,
+                                          letterSpacing: 0,
+                                        ),
+                                      ),
+                                    ),
+                                    const Icon(
+                                      Icons.chevron_right_rounded,
+                                      size: 16,
+                                    ),
+                                  ],
                                 ),
                               ),
                             );
@@ -516,7 +542,7 @@ class ScholarshipCard extends StatelessWidget {
                                   foregroundColor: Colors.white,
                                   elevation: 0,
                                   padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
+                                    horizontal: 16,
                                     vertical: 12,
                                   ),
                                   shape: RoundedRectangleBorder(
@@ -528,7 +554,7 @@ class ScholarshipCard extends StatelessWidget {
                                   children: [
                                     Flexible(
                                       child: Text(
-                                        'Apply Now',
+                                        'Apply now',
                                         textAlign: TextAlign.center,
                                         style: AppTypography.style(
                                           AppTextRole.button,
@@ -549,8 +575,8 @@ class ScholarshipCard extends StatelessWidget {
                               ),
                             );
                             if (!canShowApply) {
-                              return SizedBox(
-                                width: double.infinity,
+                              return Align(
+                                alignment: Alignment.centerRight,
                                 child: details,
                               );
                             }
@@ -560,17 +586,21 @@ class ScholarshipCard extends StatelessWidget {
                               return Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
-                                  details,
-                                  const SizedBox(height: 8),
+                                  Align(
+                                    alignment: Alignment.centerRight,
+                                    child: details,
+                                  ),
+                                  const SizedBox(height: 4),
                                   apply,
                                 ],
                               );
                             }
                             return Row(
+                              mainAxisAlignment: MainAxisAlignment.end,
                               children: [
-                                Expanded(child: details),
+                                Flexible(child: details),
                                 const SizedBox(width: 8),
-                                Expanded(child: apply),
+                                apply,
                               ],
                             );
                           },
@@ -704,7 +734,7 @@ class _BookmarkButtonState extends State<_BookmarkButton>
       icon = Icon(
         showFilled ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
         size: 20,
-        color: showFilled ? kAccent : const Color(0xFF436084),
+        color: showFilled ? kAccent : kTextSupporting,
       );
     }
 
@@ -744,12 +774,13 @@ class _DeadlineChip extends StatelessWidget {
       fg = const Color(0xFF707971);
       icon = Icons.block_rounded;
     } else if (urgent) {
-      bg = const Color(0xFFFFF0EE);
-      fg = const Color(0xFFC62828);
+      bg = kDeadlineUrgentSurface;
+      fg = kDeadlineUrgentInk;
       icon = Icons.hourglass_top_rounded;
     } else {
-      bg = const Color(0xFFEDF1F5);
-      fg = const Color(0xFF344E6B);
+      // An ordinary deadline is metadata, so it stays neutral.
+      bg = kStudentSurfaceSubtle;
+      fg = kTextSecondary;
       icon = Icons.event_rounded;
     }
 
@@ -759,7 +790,7 @@ class _DeadlineChip extends StatelessWidget {
         color: bg,
         borderRadius: BorderRadius.circular(6),
         border: Border.all(
-          color: urgent ? const Color(0xFFE8B9B3) : const Color(0xFFCDD5DF),
+          color: urgent ? kDeadlineUrgentBorder : kBorderLight,
           width: 0.75,
         ),
       ),

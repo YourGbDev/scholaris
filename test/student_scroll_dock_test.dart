@@ -712,7 +712,7 @@ void main() {
 
       // Action sheet opens
       expect(find.byType(StudentActionSheet), findsOneWidget);
-      expect(find.text('Quick Actions'), findsOneWidget);
+      expect(find.text('Quick actions'), findsOneWidget);
     });
 
     testWidgets('19. PointerScrollEvent (wheel) >= 24px collapses dock',

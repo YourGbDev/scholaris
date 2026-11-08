@@ -92,6 +92,23 @@ Future<void> main() async {
       'deadline': '2026-12-18',
     };
   }
+  // Local screenshot fixture only: two scholarships the sample student does not
+  // match that close soon, so Home's "Closing soon" section can be reviewed.
+  if (params['sample'] == 'closing' && rows.isNotEmpty) {
+    for (final (id, title, provider, days) in [
+      ('sch-closing-a', 'Bayanihan Nursing Grant', 'Bayanihan Foundation', 5),
+      ('sch-closing-b', 'Kalinga Engineering Award', 'Kalinga Association', 9),
+    ]) {
+      rows.add({
+        ...rows[0],
+        'id': id,
+        'title': title,
+        'provider': provider,
+        'min_gpa': 3.9,
+        'deadline': DateTime.now().add(Duration(days: days)).toIso8601String(),
+      });
+    }
+  }
   final scope = ProviderContainer(
     overrides: [
       currentUserIdProvider.overrideWithValue(user),

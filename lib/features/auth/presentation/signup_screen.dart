@@ -1,7 +1,7 @@
 // lib/features/auth/presentation/signup_screen.dart
 //
-// Account creation against Supabase. Rebuilt to match the Stitch design
-// system with Philippine context ("Iskolar ng Bayan", ₱480M+ active grants,
+// Account creation against Supabase. White canvas, login-style outlined
+// floating-label fields, Philippine context (₱480M+ active grants,
 // RA 10173 compliance, University/School & PH phone inputs).
 //
 // Preserves local validation, Supabase sign up flow, and test suite contracts.
@@ -143,7 +143,7 @@ class _SignupScreenState extends State<SignupScreen> {
   String _friendlyError(AuthException error) {
     if (error.message.contains('already registered') ||
         error.message.toLowerCase().contains('already exists')) {
-      return 'An account with this email already exists. Please log in instead.';
+      return 'An account with this email already exists. Please sign in instead.';
     }
     return error.message;
   }
@@ -173,26 +173,29 @@ class _SignupScreenState extends State<SignupScreen> {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            met
-                ? Icons.check_circle_rounded
-                : Icons.radio_button_unchecked_rounded,
-            size: 13,
-            color: met ? kPrimary : const Color(0xFF9E9E9E),
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Icon(
+              met
+                  ? Icons.check_circle_rounded
+                  : Icons.radio_button_unchecked_rounded,
+              size: 14,
+              color: met ? kPrimary : kTextSupporting,
+            ),
           ),
-          const SizedBox(width: 6),
+          const SizedBox(width: 8),
           Expanded(
             child: Text(
               label,
               style: AppTypography.style(
-                AppTextRole.label,
-                fontSize: 11,
-                color: met ? kPrimary : const Color(0xFF757575),
+                AppTextRole.caption,
+                fontSize: 12,
+                color: met ? kPrimary : kTextSupporting,
                 height: 1.4,
                 letterSpacing: 0,
               ),
-              overflow: TextOverflow.ellipsis,
             ),
           ),
         ],
@@ -216,907 +219,651 @@ class _SignupScreenState extends State<SignupScreen> {
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
   );
 
-  @override
-  Widget build(BuildContext context) {
-    final passwordStrength = _calculatePasswordStrength(
-      _passwordController.text,
-    );
-    final passwordsMatch =
-        _passwordController.text.isNotEmpty &&
-        _passwordController.text == _confirmPasswordController.text;
+  /// Strength color: neutral before input, amber while weak/fair, green when
+  /// strong. Red is reserved for validation errors.
+  Color _strengthColor(int score) {
+    if (score <= 0) return kStudentDivider;
+    if (score >= 3) return kPrimary;
+    return _kStrengthAmber;
+  }
 
-    return Scaffold(
-      backgroundColor: kSurfaceWarm,
-      body: SafeArea(
-        child: Column(
-          children: [
-            // Top Navigation Bar
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: Row(
-                children: [
-                  IconButton(
-                    icon: const Icon(
-                      Icons.arrow_back_rounded,
-                      color: kTextPrimary,
-                    ),
-                    onPressed: () {
-                      if (Navigator.of(context).canPop()) {
-                        Navigator.of(context).pop();
-                      } else {
-                        context.go('/login');
-                      }
-                    },
-                    tooltip: 'Go back',
-                  ),
-                  const SizedBox(width: 4),
-                  const Flexible(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: ScholarisLogo(compact: true),
-                    ),
-                  ),
-                  const Spacer(),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: kSurfaceCard,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: kBorderLight),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.help_outline_rounded,
-                            size: 16,
-                            color: kTextSecondary,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            'Help',
-                            style: AppTypography.style(
-                              AppTextRole.button,
-                              fontSize: 12,
-                              color: kTextSecondary,
-                              height: 1.4,
-                              letterSpacing: 0,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
+  Widget _promoRow() {
+    Widget item(
+      IconData icon,
+      String text, {
+      AppTextRole role = AppTextRole.label,
+    }) {
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 16, color: kTextSupporting),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              text,
+              style: AppTypography.style(
+                role,
+                fontSize: 13,
+                color: kTextPrimary,
+                height: 1.4,
+                letterSpacing: 0,
               ),
             ),
+          ),
+        ],
+      );
+    }
 
-            // Scrollable Content
-            Expanded(
-              child: SingleChildScrollView(
-                physics: const AppleBouncingScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 440),
-                    child: Form(
-                      key: _formKey,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          // Iskolar ng Bayan Pill
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: kPrimaryLight,
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Container(
-                                    width: 7,
-                                    height: 7,
-                                    decoration: const BoxDecoration(
-                                      color: kPrimary,
-                                      shape: BoxShape.circle,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Text(
-                                    'ISKOLAR NG BAYAN',
-                                    style: AppTypography.style(
-                                      AppTextRole.label,
-                                      fontSize: 11,
-                                      color: kPrimary,
-                                      letterSpacing: 0.8,
-                                      height: 1.2,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 8),
+    return Container(
+      key: const ValueKey('signup-promo-row'),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: kStudentSurfaceSubtle,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: kStudentDivider),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: 16,
+            runSpacing: 8,
+            children: [
+              item(
+                Icons.payments_outlined,
+                '₱480M+ active grants',
+                role: AppTextRole.metric,
+              ),
+              item(Icons.verified_outlined, 'Free forever for students'),
+              item(Icons.check_circle_outline_rounded, '100% free'),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Vetted opportunities spanning Luzon, Visayas & Mindanao',
+            style: AppTypography.style(
+              AppTextRole.caption,
+              fontSize: 12,
+              color: kTextSupporting,
+              height: 1.4,
+              letterSpacing: 0,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
-                          // Heading
-                          Text(
-                            'Create your account',
-                            style: AppTypography.style(
-                              AppTextRole.screenTitle,
-                              fontSize: 20,
-                              color: kTextPrimary,
-                              height: 1.2,
-                              letterSpacing: -0.15,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            'Access thousands of verified scholarships across the Philippines tailored to your background.',
-                            style: AppTypography.style(
-                              AppTextRole.subtitle,
-                              fontSize: 12,
-                              color: kTextSecondary,
-                              height: 1.4,
-                              letterSpacing: 0,
-                            ),
-                          ),
-                          const SizedBox(height: 14),
-
-                          // Motivational Grant Stat Banner
-                          Container(
-                            padding: const EdgeInsets.all(14),
-                            decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                colors: [kPrimary, Color(0xFF1B3A5C)],
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                              ),
-                              borderRadius: BorderRadius.circular(14),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: kPrimary.withValues(alpha: 0.2),
-                                  blurRadius: 10,
-                                  offset: const Offset(0, 3),
-                                ),
-                              ],
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Flexible(
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 8,
-                                          vertical: 3,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: Colors.white.withValues(
-                                            alpha: 0.15,
-                                          ),
-                                          borderRadius: BorderRadius.circular(
-                                            12,
-                                          ),
-                                        ),
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            const Icon(
-                                              Icons.verified_rounded,
-                                              size: 14,
-                                              color: kAccent,
-                                            ),
-                                            const SizedBox(width: 4),
-                                            Flexible(
-                                              child: Text(
-                                                'Free Forever For Students',
-                                                overflow: TextOverflow.ellipsis,
-                                                style: AppTypography.style(
-                                                  AppTextRole.badge,
-                                                  fontSize: 10,
-                                                  color: Colors.white,
-                                                  height: 1.2,
-                                                  letterSpacing: -0.15,
-                                                ),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 6),
-                                    Text(
-                                      '100% Free',
-                                      style: AppTypography.style(
-                                        AppTextRole.badge,
-                                        fontSize: 11,
-                                        color: const Color(0xFFB3F1C6),
-                                        height: 1.2,
-                                        letterSpacing: -0.15,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  '₱480M+ Active Grants',
-                                  style: AppTypography.style(
-                                    AppTextRole.metric,
-                                    fontSize: 20,
-                                    color: Colors.white,
-                                    height: 1.2,
-                                    letterSpacing: -0.15,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  'Vetted opportunities spanning Luzon, Visayas & Mindanao',
-                                  style: AppTypography.style(
-                                    AppTextRole.caption,
-                                    fontSize: 11,
-                                    color: Colors.white.withValues(alpha: 0.85),
-                                    height: 1.4,
-                                    letterSpacing: 0,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-
-                          // 1. Full Legal Name (TextFormField index 0)
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                'Full Name',
-                                style: AppTypography.style(
-                                  AppTextRole.label,
-                                  fontSize: 13,
-                                  color: kTextPrimary,
-                                  height: 1.2,
-                                  letterSpacing: -0.15,
-                                ),
-                              ),
-                              Flexible(
-                                child: Text(
-                                  'As on PSA birth certificate',
-                                  overflow: TextOverflow.ellipsis,
-                                  style: AppTypography.style(
-                                    AppTextRole.caption,
-                                    fontSize: 11,
-                                    color: kTextSecondary,
-                                    height: 1.4,
-                                    letterSpacing: 0,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 6),
-                          _formTextField(
-                            controller: _fullNameController,
-                            hintText: 'e.g. Maya Santos Dela Cruz',
-                            prefixIcon: Icons.person_outline_rounded,
-                            textInputAction: TextInputAction.next,
-                            validator: _validateFullName,
-                          ),
-                          const SizedBox(height: 12),
-
-                          // 2. University, College, or High School (TextField - preserves FormField indices)
-                          Text(
-                            'University, College, or High School',
-                            style: AppTypography.style(
-                              AppTextRole.label,
-                              fontSize: 13,
-                              color: kTextPrimary,
-                              height: 1.2,
-                              letterSpacing: -0.15,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          _auxTextField(
-                            controller: _schoolController,
-                            hintText: 'e.g. UP Diliman, PUP, UST, DLSU, or High School',
-                            prefixIcon: Icons.domain_rounded,
-                            textInputAction: TextInputAction.next,
-                          ),
-                          const SizedBox(height: 12),
-
-                          // 3. Email (TextFormField index 1)
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                'Email',
-                                style: AppTypography.style(
-                                  AppTextRole.label,
-                                  fontSize: 13,
-                                  color: kTextPrimary,
-                                  height: 1.2,
-                                  letterSpacing: -0.15,
-                                ),
-                              ),
-                              Flexible(
-                                child: Text(
-                                  'School or personal',
-                                  overflow: TextOverflow.ellipsis,
-                                  style: AppTypography.style(
-                                    AppTextRole.caption,
-                                    fontSize: 11,
-                                    color: kTextSecondary,
-                                    height: 1.4,
-                                    letterSpacing: 0,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 6),
-                          _formTextField(
-                            controller: _emailController,
-                            hintText:
-                                'e.g. maya.santos@up.edu.ph or personal email',
-                            prefixIcon: Icons.alternate_email_rounded,
-                            keyboardType: TextInputType.emailAddress,
-                            textInputAction: TextInputAction.next,
-                            validator: _validateEmail,
-                          ),
-                          const SizedBox(height: 12),
-
-                          // 4. Mobile number (optional) (TextField)
-                          Text(
-                            'Mobile number (optional)',
-                            style: AppTypography.style(
-                              AppTextRole.label,
-                              fontSize: 13,
-                              color: kTextPrimary,
-                              height: 1.2,
-                              letterSpacing: -0.15,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Row(
-                            children: [
-                              Container(
-                                height: 46,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: kSurfaceContainer,
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(color: kBorderLight),
-                                ),
-                                child: Row(
-                                  children: [
-                                    const Text(
-                                      '🇵🇭',
-                                      style: TextStyle(fontSize: 13),
-                                    ),
-                                    const SizedBox(width: 4),
-                                    Text(
-                                      '+63',
-                                      style: AppTypography.style(
-                                        AppTextRole.label,
-                                        fontSize: 12,
-                                        color: kTextPrimary,
-                                        height: 1.2,
-                                        letterSpacing: -0.15,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: _auxTextField(
-                                  controller: _phoneController,
-                                  hintText: '917 890 1234',
-                                  keyboardType: TextInputType.phone,
-                                  textInputAction: TextInputAction.next,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
-
-                          // 5. Password (TextFormField index 2)
-                          Text(
-                            'Password',
-                            style: AppTypography.style(
-                              AppTextRole.label,
-                              fontSize: 13,
-                              color: kTextPrimary,
-                              height: 1.2,
-                              letterSpacing: -0.15,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          _formTextField(
-                            controller: _passwordController,
-                            hintText: 'Minimum 8 characters',
-                            prefixIcon: Icons.lock_outline_rounded,
-                            obscureText: _obscurePassword,
-                            textInputAction: TextInputAction.next,
-                            onChanged: (_) => setState(() {}),
-                            validator: _validatePassword,
-                            suffixIcon: IconButton(
-                              icon: Icon(
-                                _obscurePassword
-                                    ? Icons.visibility_off
-                                    : Icons.visibility,
-                                color: kTextSecondary,
-                                size: 20,
-                              ),
-                              onPressed: () => setState(
-                                () => _obscurePassword = !_obscurePassword,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-
-                          // Password Strength Gauge
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Container(
-                                  height: 4,
-                                  decoration: BoxDecoration(
-                                    color: passwordStrength >= 1
-                                        ? (passwordStrength == 1
-                                              ? Colors.orange
-                                              : kPrimary)
-                                        : Colors.black12,
-                                    borderRadius: BorderRadius.circular(2),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 4),
-                              Expanded(
-                                child: Container(
-                                  height: 4,
-                                  decoration: BoxDecoration(
-                                    color: passwordStrength >= 2
-                                        ? kPrimary
-                                        : Colors.black12,
-                                    borderRadius: BorderRadius.circular(2),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 4),
-                              Expanded(
-                                child: Container(
-                                  height: 4,
-                                  decoration: BoxDecoration(
-                                    color: passwordStrength >= 3
-                                        ? kPrimary
-                                        : Colors.black12,
-                                    borderRadius: BorderRadius.circular(2),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 6),
-                          Wrap(
-                            alignment: WrapAlignment.spaceBetween,
-                            spacing: 8,
-                            runSpacing: 4,
-                            children: [
-                              Text(
-                                'Password Complexity',
-                                style: AppTypography.style(
-                                  AppTextRole.sectionTitle,
-                                  fontSize: 11,
-                                  color: kTextSecondary,
-                                  height: 1.4,
-                                  letterSpacing: 0,
-                                ),
-                              ),
-                              Text(
-                                PasswordValidator.strengthLabel(
-                                  passwordStrength,
-                                ),
-                                style: AppTypography.style(
-                                  AppTextRole.label,
-                                  fontSize: 11,
-                                  color: passwordStrength >= 3
-                                      ? kPrimary
-                                      : (passwordStrength == 2
-                                            ? Colors.orange
-                                            : const Color(0xFFBA1A1A)),
-                                  height: 1.4,
-                                  letterSpacing: 0,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 6),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 8,
-                            ),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFF6F8FA),
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(
-                                color: const Color(0xFFE2E8E5),
-                              ),
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                _requirementRow(
-                                  'At least 8 characters',
-                                  PasswordValidator.hasMinLength(
-                                    _passwordController.text,
-                                  ),
-                                ),
-                                _requirementRow(
-                                  'Uppercase & lowercase letters',
-                                  PasswordValidator.hasUppercase(
-                                        _passwordController.text,
-                                      ) &&
-                                      PasswordValidator.hasLowercase(
-                                        _passwordController.text,
-                                      ),
-                                ),
-                                _requirementRow(
-                                  'At least one number (0-9)',
-                                  PasswordValidator.hasDigit(
-                                    _passwordController.text,
-                                  ),
-                                ),
-                                _requirementRow(
-                                  'Special character (!@#\$%^&*)',
-                                  PasswordValidator.hasSpecialChar(
-                                    _passwordController.text,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-
-                          // 6. Confirm Password (TextFormField index 3)
-                          Wrap(
-                            alignment: WrapAlignment.spaceBetween,
-                            spacing: 8,
-                            runSpacing: 4,
-                            children: [
-                              Text(
-                                'Confirm Password',
-                                style: AppTypography.style(
-                                  AppTextRole.label,
-                                  fontSize: 13,
-                                  color: kTextPrimary,
-                                  height: 1.2,
-                                  letterSpacing: -0.15,
-                                ),
-                              ),
-                              if (passwordsMatch)
-                                Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const Icon(
-                                      Icons.check_circle_rounded,
-                                      size: 14,
-                                      color: kPrimary,
-                                    ),
-                                    const SizedBox(width: 4),
-                                    Text(
-                                      'Passwords match',
-                                      style: AppTypography.style(
-                                        AppTextRole.badge,
-                                        fontSize: 11,
-                                        color: kPrimary,
-                                        height: 1.4,
-                                        letterSpacing: 0,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                            ],
-                          ),
-                          const SizedBox(height: 6),
-                          _formTextField(
-                            controller: _confirmPasswordController,
-                            hintText: 'Re-enter your password',
-                            prefixIcon: Icons.lock_clock_outlined,
-                            obscureText: _obscureConfirm,
-                            textInputAction: TextInputAction.done,
-                            onChanged: (_) => setState(() {}),
-                            onFieldSubmitted: (_) => _onSignUp(),
-                            validator: _validateConfirmPassword,
-                            suffixIcon: IconButton(
-                              icon: Icon(
-                                _obscureConfirm
-                                    ? Icons.visibility_off
-                                    : Icons.visibility,
-                                color: kTextSecondary,
-                                size: 20,
-                              ),
-                              onPressed: () => setState(
-                                () => _obscureConfirm = !_obscureConfirm,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-
-                          // RA 10173 Consent Checkbox
-                          GestureDetector(
-                            onTap: () => setState(
-                              () => _agreedToPrivacy = !_agreedToPrivacy,
-                            ),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                SizedBox(
-                                  width: 24,
-                                  height: 24,
-                                  child: Checkbox(
-                                    value: _agreedToPrivacy,
-                                    activeColor: kPrimary,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(4),
-                                    ),
-                                    onChanged: (val) {
-                                      setState(
-                                        () => _agreedToPrivacy = val ?? false,
-                                      );
-                                    },
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    'I agree to the Terms of Service and Data Privacy Policy in accordance with the Philippine Data Privacy Act of 2012 (RA 10173).',
-                                    style: AppTypography.style(
-                                      AppTextRole.body,
-                                      fontSize: 11,
-                                      color: kTextSecondary,
-                                      height: 1.4,
-                                      letterSpacing: 0,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+  Widget _footer() {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ElevatedButton(
+          onPressed: _isLoading ? null : _onSignUp,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: kPrimary,
+            foregroundColor: Colors.white,
+            disabledBackgroundColor: _isLoading ? kPrimary : null,
+            elevation: 0,
+            minimumSize: const Size(double.infinity, 48),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+          child: _isLoading
+              ? const SizedBox(
+                  height: 20,
+                  width: 20,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white,
                   ),
+                )
+              : Text(
+                  'Sign up',
+                  textAlign: TextAlign.center,
+                  style: AppTypography.style(
+                    AppTextRole.button,
+                    fontSize: 14,
+                    color: Colors.white,
+                    height: 1.4,
+                    letterSpacing: 0,
+                  ),
+                ),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          alignment: WrapAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(
+              'Already have an account?',
+              style: AppTypography.style(
+                AppTextRole.body,
+                fontSize: 13,
+                color: kTextSecondary,
+                height: 1.4,
+                letterSpacing: 0,
+              ),
+            ),
+            TextButton(
+              onPressed: () => context.go('/login'),
+              style: TextButton.styleFrom(
+                minimumSize: const Size(44, 44),
+                foregroundColor: kPrimary,
+              ),
+              child: Text(
+                'Sign in',
+                style: AppTypography.style(
+                  AppTextRole.button,
+                  fontSize: 13,
+                  height: 1.4,
+                  letterSpacing: 0,
                 ),
               ),
             ),
+          ],
+        ),
+      ],
+    );
+  }
 
-            // Pinned Bottom Action Cluster: guarantees visibility on all viewports
-            Container(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.05),
-                    blurRadius: 10,
-                    offset: const Offset(0, -3),
+  @override
+  Widget build(BuildContext context) {
+    final password = _passwordController.text;
+    final passwordStrength = _calculatePasswordStrength(password);
+    final passwordsMatch =
+        password.isNotEmpty && password == _confirmPasswordController.text;
+    final strengthColor = _strengthColor(passwordStrength);
+    // At enlarged text the pinned footer would eat the viewport, so it joins
+    // the scrolling content instead.
+    final footerScrolls =
+        MediaQuery.textScalerOf(context).scale(14) > 14 * 1.3;
+
+    final form = Form(
+      key: _formKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Create your account',
+            style: AppTypography.style(
+              AppTextRole.screenTitle,
+              fontSize: 24,
+              color: kTextPrimary,
+              height: 1.25,
+              letterSpacing: -.3,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Access thousands of verified scholarships across the Philippines tailored to your background.',
+            style: AppTypography.style(
+              AppTextRole.subtitle,
+              fontSize: 14,
+              color: kTextSecondary,
+              height: 1.45,
+              letterSpacing: 0,
+            ),
+          ),
+          const SizedBox(height: 24),
+          _promoRow(),
+          const SizedBox(height: 24),
+
+          // TextFormField index 0
+          _formTextField(
+            controller: _fullNameController,
+            label: 'Full name',
+            hintText: 'e.g. Maya Santos Dela Cruz',
+            helperText: 'As on your PSA birth certificate',
+            textInputAction: TextInputAction.next,
+            autofillHints: const [AutofillHints.name],
+            validator: _validateFullName,
+          ),
+          const SizedBox(height: 24),
+
+          // TextField (not a FormField; keeps FormField indices stable)
+          _auxTextField(
+            controller: _schoolController,
+            label: 'University, college, or high school',
+            hintText: 'e.g. UP Diliman, PUP, UST, DLSU, or high school',
+            textInputAction: TextInputAction.next,
+          ),
+          const SizedBox(height: 24),
+
+          // TextFormField index 1
+          _formTextField(
+            controller: _emailController,
+            label: 'Email',
+            hintText: 'e.g. maya.santos@up.edu.ph',
+            helperText: 'School or personal email',
+            keyboardType: TextInputType.emailAddress,
+            textInputAction: TextInputAction.next,
+            autofillHints: const [AutofillHints.email],
+            validator: _validateEmail,
+          ),
+          const SizedBox(height: 24),
+
+          // TextField
+          _auxTextField(
+            controller: _phoneController,
+            label: 'Mobile number (optional)',
+            hintText: '917 890 1234',
+            prefixText: '+63 ',
+            keyboardType: TextInputType.phone,
+            textInputAction: TextInputAction.next,
+          ),
+          const SizedBox(height: 24),
+
+          // TextFormField index 2
+          _formTextField(
+            controller: _passwordController,
+            label: 'Password',
+            hintText: 'Minimum 8 characters',
+            obscureText: _obscurePassword,
+            textInputAction: TextInputAction.next,
+            autofillHints: const [AutofillHints.newPassword],
+            onChanged: (_) => setState(() {}),
+            validator: _validatePassword,
+            suffixIcon: IconButton(
+              tooltip: _obscurePassword ? 'Show password' : 'Hide password',
+              icon: Icon(
+                _obscurePassword
+                    ? Icons.visibility_outlined
+                    : Icons.visibility_off_outlined,
+                color: kTextSecondary,
+                size: 20,
+              ),
+              onPressed: () =>
+                  setState(() => _obscurePassword = !_obscurePassword),
+            ),
+          ),
+          const SizedBox(height: 12),
+          if (password.isNotEmpty) ...[
+            Row(
+              key: const ValueKey('signup-strength-meter'),
+              children: [
+                for (var i = 1; i <= 3; i++) ...[
+                  if (i > 1) const SizedBox(width: 4),
+                  Expanded(
+                    child: Container(
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: passwordStrength >= i
+                            ? strengthColor
+                            : kStudentDivider,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
                   ),
                 ],
+              ],
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                Text(
+                  'Password complexity',
+                  style: AppTypography.style(
+                    AppTextRole.label,
+                    fontSize: 12,
+                    color: kTextSecondary,
+                    height: 1.4,
+                    letterSpacing: 0,
+                  ),
+                ),
+                Text(
+                  PasswordValidator.strengthLabel(passwordStrength),
+                  style: AppTypography.style(
+                    AppTextRole.label,
+                    fontSize: 12,
+                    color: passwordStrength >= 3 ? kPrimary : _kStrengthAmber,
+                    height: 1.4,
+                    letterSpacing: 0,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+          ],
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: kStudentSurfaceSubtle,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: kStudentDivider),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _requirementRow(
+                  'At least 8 characters',
+                  PasswordValidator.hasMinLength(password),
+                ),
+                _requirementRow(
+                  'Uppercase & lowercase letters',
+                  PasswordValidator.hasUppercase(password) &&
+                      PasswordValidator.hasLowercase(password),
+                ),
+                _requirementRow(
+                  'At least one number (0-9)',
+                  PasswordValidator.hasDigit(password),
+                ),
+                _requirementRow(
+                  'Special character (!@#\$%^&*)',
+                  PasswordValidator.hasSpecialChar(password),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 24),
+
+          // TextFormField index 3
+          _formTextField(
+            controller: _confirmPasswordController,
+            label: 'Confirm password',
+            hintText: 'Re-enter your password',
+            obscureText: _obscureConfirm,
+            textInputAction: TextInputAction.done,
+            autofillHints: const [AutofillHints.newPassword],
+            onChanged: (_) => setState(() {}),
+            onFieldSubmitted: (_) => _onSignUp(),
+            validator: _validateConfirmPassword,
+            suffixIcon: IconButton(
+              tooltip: _obscureConfirm ? 'Show password' : 'Hide password',
+              icon: Icon(
+                _obscureConfirm
+                    ? Icons.visibility_outlined
+                    : Icons.visibility_off_outlined,
+                color: kTextSecondary,
+                size: 20,
               ),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 440),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+              onPressed: () =>
+                  setState(() => _obscureConfirm = !_obscureConfirm),
+            ),
+          ),
+          if (passwordsMatch) ...[
+            const SizedBox(height: 8),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Padding(
+                  padding: EdgeInsets.only(top: 1),
+                  child: Icon(
+                    Icons.check_circle_rounded,
+                    size: 14,
+                    color: kPrimary,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    'Passwords match',
+                    style: AppTypography.style(
+                      AppTextRole.caption,
+                      fontSize: 12,
+                      color: kPrimary,
+                      height: 1.4,
+                      letterSpacing: 0,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+          const SizedBox(height: 12),
+
+          // RA 10173 consent: the whole row is one 44px+ tap target.
+          MergeSemantics(
+            child: InkWell(
+              borderRadius: BorderRadius.circular(8),
+              onTap: () =>
+                  setState(() => _agreedToPrivacy = !_agreedToPrivacy),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 44),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      ElevatedButton(
-                        onPressed: _isLoading ? null : _onSignUp,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: kPrimary,
-                          foregroundColor: Colors.white,
-                          elevation: 2,
-                          padding: const EdgeInsets.symmetric(vertical: 14),
+                      SizedBox(
+                        width: 24,
+                        height: 24,
+                        child: Checkbox(
+                          value: _agreedToPrivacy,
+                          activeColor: kPrimary,
+                          materialTapTargetSize:
+                              MaterialTapTargetSize.shrinkWrap,
+                          visualDensity: VisualDensity.compact,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          onChanged: (val) => setState(
+                            () => _agreedToPrivacy = val ?? false,
                           ),
                         ),
-                        child: _isLoading
-                            ? const SizedBox(
-                                height: 20,
-                                width: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: Colors.white,
-                                ),
-                              )
-                            : FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Text(
-                                      'Sign up',
-                                      style: AppTypography.style(
-                                        AppTextRole.button,
-                                        fontSize: 15,
-                                        color: Colors.white,
-                                        height: 1.2,
-                                        letterSpacing: -0.15,
-                                      ),
-                                    ),
-                                    Text(
-                                      ' — Create Free Account',
-                                      overflow: TextOverflow.ellipsis,
-                                      style: AppTypography.style(
-                                        AppTextRole.button,
-                                        fontSize: 13,
-                                        color: Colors.white.withValues(
-                                          alpha: 0.9,
-                                        ),
-                                        height: 1.2,
-                                        letterSpacing: -0.15,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 6),
-                                    const Icon(
-                                      Icons.arrow_forward_rounded,
-                                      size: 18,
-                                    ),
-                                  ],
-                                ),
-                              ),
                       ),
-                      const SizedBox(height: 8),
-
-                      // Already have an account? Log in
-                      Wrap(
-                        alignment: WrapAlignment.center,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          Text(
-                            'Already have an account? ',
-                            style: AppTypography.style(
-                              AppTextRole.body,
-                              fontSize: 12,
-                              color: kTextSecondary,
-                              height: 1.4,
-                              letterSpacing: 0,
-                            ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          'I agree to the Terms of Service and Data Privacy Policy in accordance with the Philippine Data Privacy Act of 2012 (RA 10173).',
+                          style: AppTypography.style(
+                            AppTextRole.caption,
+                            fontSize: 13,
+                            color: kTextSecondary,
+                            height: 1.4,
+                            letterSpacing: 0,
                           ),
-                          TextButton(
-                            onPressed: () => context.go('/login'),
-                            style: TextButton.styleFrom(
-                              padding: EdgeInsets.zero,
-                              minimumSize: Size.zero,
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  'Log in',
-                                  style: AppTypography.style(
-                                    AppTextRole.button,
-                                    fontSize: 12,
-                                    color: kPrimary,
-                                    height: 1.2,
-                                    letterSpacing: -0.15,
-                                  ),
-                                ),
-                                const Icon(
-                                  Icons.chevron_right_rounded,
-                                  size: 16,
-                                  color: kPrimary,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
                     ],
                   ),
                 ),
               ),
             ),
+          ),
+          if (footerScrolls) ...[
+            const SizedBox(height: 24),
+            _footer(),
+          ],
+        ],
+      ),
+    );
+
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 480),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  child: Row(
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.arrow_back_rounded, size: 20),
+                        onPressed: () {
+                          if (Navigator.of(context).canPop()) {
+                            Navigator.of(context).pop();
+                          } else {
+                            context.go('/login');
+                          }
+                        },
+                        tooltip: 'Go back',
+                      ),
+                      const SizedBox(width: 4),
+                      const Flexible(child: ScholarisLogo(compact: true)),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                physics: const AppleBouncingScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 440),
+                    child: AutofillGroup(child: form),
+                  ),
+                ),
+              ),
+            ),
+            if (!footerScrolls)
+              Container(
+                padding: const EdgeInsets.fromLTRB(24, 12, 24, 12),
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  border: Border(top: BorderSide(color: kStudentDivider)),
+                ),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 440),
+                    child: _footer(),
+                  ),
+                ),
+              ),
           ],
         ),
       ),
     );
   }
 
+  /// Login's outlined floating-label decoration, shared by every field.
+  InputDecoration _fieldDecoration({
+    required String label,
+    required String hintText,
+    String? helperText,
+    String? prefixText,
+    Widget? suffixIcon,
+  }) => InputDecoration(
+    labelText: label,
+    floatingLabelBehavior: FloatingLabelBehavior.always,
+    labelStyle: AppTypography.style(
+      AppTextRole.label,
+      fontSize: 14,
+      color: kTextPrimary,
+      height: 1.4,
+      letterSpacing: 0,
+    ),
+    hintText: hintText,
+    hintStyle: AppTypography.style(
+      AppTextRole.placeholder,
+      fontSize: 14,
+      color: kTextSecondary,
+      height: 1.4,
+      letterSpacing: 0,
+    ),
+    helperText: helperText,
+    helperMaxLines: 3,
+    helperStyle: AppTypography.style(
+      AppTextRole.caption,
+      fontSize: 12,
+      color: kTextSupporting,
+      height: 1.4,
+      letterSpacing: 0,
+    ),
+    prefixText: prefixText,
+    prefixStyle: AppTypography.style(
+      AppTextRole.input,
+      fontSize: 14,
+      color: kTextPrimary,
+      height: 1.4,
+      letterSpacing: 0,
+    ),
+    suffixIcon: suffixIcon,
+    filled: true,
+    fillColor: Colors.white,
+    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: const BorderSide(color: Color(0xFFCDD5CF)),
+    ),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: const BorderSide(color: Color(0xFFCDD5CF)),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: const BorderSide(color: kPrimary, width: 1.5),
+    ),
+    errorBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: const BorderSide(color: kError),
+    ),
+    focusedErrorBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: const BorderSide(color: kError, width: 1.5),
+    ),
+    errorStyle: AppTypography.style(
+      AppTextRole.caption,
+      fontSize: 12,
+      color: kError,
+      height: 1.4,
+      letterSpacing: 0,
+    ),
+    errorMaxLines: 3,
+  );
+
   Widget _formTextField({
     required TextEditingController controller,
+    required String label,
     required String hintText,
     required FormFieldValidator<String> validator,
-    IconData? prefixIcon,
+    String? helperText,
     Widget? suffixIcon,
     bool obscureText = false,
     TextInputAction? textInputAction,
     TextInputType? keyboardType,
+    Iterable<String>? autofillHints,
     void Function(String)? onChanged,
     void Function(String)? onFieldSubmitted,
   }) {
     return TextFormField(
       controller: controller,
       obscureText: obscureText,
+      autocorrect: !obscureText,
+      enableSuggestions: !obscureText,
       textInputAction: textInputAction,
       keyboardType: keyboardType,
+      autofillHints: autofillHints,
       onChanged: onChanged,
       onFieldSubmitted: onFieldSubmitted,
       style: AppTypography.style(
         AppTextRole.input,
-        fontSize: 13,
+        fontSize: 14,
         color: kTextPrimary,
         height: 1.4,
         letterSpacing: 0,
       ),
       validator: validator,
-      decoration: InputDecoration(
+      decoration: _fieldDecoration(
+        label: label,
         hintText: hintText,
-        hintStyle: AppTypography.style(
-          AppTextRole.placeholder,
-          fontSize: 13,
-          color: Colors.black38,
-          height: 1.4,
-          letterSpacing: 0,
-        ),
-        prefixIcon: prefixIcon != null
-            ? Icon(prefixIcon, size: 20, color: kTextSecondary)
-            : null,
+        helperText: helperText,
         suffixIcon: suffixIcon,
-        filled: true,
-        fillColor: Colors.white,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 14,
-          vertical: 12,
-        ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: kBorderLight),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: kBorderLight),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: kPrimary, width: 1.5),
-        ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Colors.redAccent),
-        ),
-        focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Colors.redAccent, width: 1.5),
-        ),
       ),
     );
   }
 
   Widget _auxTextField({
     required TextEditingController controller,
+    required String label,
     required String hintText,
-    IconData? prefixIcon,
+    String? prefixText,
     TextInputAction? textInputAction,
     TextInputType? keyboardType,
   }) {
@@ -1126,42 +873,18 @@ class _SignupScreenState extends State<SignupScreen> {
       keyboardType: keyboardType,
       style: AppTypography.style(
         AppTextRole.input,
-        fontSize: 13,
+        fontSize: 14,
         color: kTextPrimary,
         height: 1.4,
         letterSpacing: 0,
       ),
-      decoration: InputDecoration(
+      decoration: _fieldDecoration(
+        label: label,
         hintText: hintText,
-        hintStyle: AppTypography.style(
-          AppTextRole.placeholder,
-          fontSize: 13,
-          color: Colors.black38,
-          height: 1.4,
-          letterSpacing: 0,
-        ),
-        prefixIcon: prefixIcon != null
-            ? Icon(prefixIcon, size: 20, color: kTextSecondary)
-            : null,
-        filled: true,
-        fillColor: Colors.white,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 14,
-          vertical: 12,
-        ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: kBorderLight),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: kBorderLight),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: kPrimary, width: 1.5),
-        ),
+        prefixText: prefixText,
       ),
     );
   }
 }
+
+const Color _kStrengthAmber = Color(0xFFB26B00);

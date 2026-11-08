@@ -1,7 +1,7 @@
 // Focused widget tests for the Verify Email screen (Day 13).
 //
 // The screen is rendered offline through a tiny GoRouter harness so that
-// "Back to login" navigation can be exercised without a real router, and the
+// "Back to sign in" navigation can be exercised without a real router, and the
 // resend button is verified as disabled when no email is present. The resend
 // action itself calls Supabase, which is not reachable in tests, so its
 // behavior is intentionally not exercised here.
@@ -75,7 +75,7 @@ void main() {
     expect(find.text('Verify your email'), findsOneWidget);
     expect(find.textContaining('a@b.com'), findsOneWidget);
     expect(find.text('Resend email'), findsOneWidget);
-    expect(find.text('Back to login'), findsOneWidget);
+    expect(find.text('Back to sign in'), findsOneWidget);
     final mascot = find.descendant(
       of: find.byType(MascotPoseView),
       matching: find.byType(Image),
@@ -251,8 +251,8 @@ void main() {
 
     // The back link sits below the fold on the default test viewport (the V1
     // hero takes the top band); scroll it into view before tapping.
-    await tester.ensureVisible(find.text('Back to login'));
-    await tester.tap(find.text('Back to login'));
+    await tester.ensureVisible(find.text('Back to sign in'));
+    await tester.tap(find.text('Back to sign in'));
     await tester.pumpAndSettle();
 
     expect(find.text('Welcome back'), findsOneWidget);

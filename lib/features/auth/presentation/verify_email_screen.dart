@@ -1,9 +1,8 @@
 // lib/features/auth/presentation/verify_email_screen.dart
 //
 // Shown after signup when Supabase email confirmation is enabled (the
-// signUp call returns no session). Rebuilt to match the Stitch design
-// system with Philippine context (Campus Firewall Advisory for UP, PUP,
-// UST, DLSU; recipient target card; 3,200+ CHED/DOST grant impact notice).
+// signUp call returns no session). White canvas, sentence-case copy, a
+// neutral "Sent to" row and a generic spam-folder tip.
 //
 // Preserves local validation, Supabase resend, and test suite contracts.
 
@@ -23,6 +22,7 @@ import 'package:scholaris/core/security/captcha_challenge.dart';
 import 'package:scholaris/shared/theme/app_motion.dart';
 import 'package:scholaris/shared/theme/app_theme.dart';
 import 'package:scholaris/shared/widgets/mascot_pose_view.dart';
+import 'package:scholaris/shared/widgets/scholaris_logo.dart';
 
 class VerifyEmailScreen extends StatefulWidget {
   const VerifyEmailScreen({
@@ -220,7 +220,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
     final hasEmail = email != null && email.isNotEmpty;
 
     return Scaffold(
-      backgroundColor: kSurfaceWarm,
+      backgroundColor: Colors.white,
       body: SafeArea(
         child: Column(
           children: [
@@ -243,41 +243,22 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                     },
                     tooltip: 'Go back',
                   ),
-                  const Spacer(),
-                  Text(
-                    'Scholaris',
-                    style: AppTypography.style(
-                      AppTextRole.label,
-                      fontSize: 17,
-                      color: kPrimary,
-                      letterSpacing: -0.5,
-                      height: 1.2,
+                  const SizedBox(width: 4),
+                  const Expanded(
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: ScholarisLogo(compact: true),
                     ),
                   ),
-                  const Spacer(),
                   IconButton(
                     icon: const Icon(
                       Icons.help_outline_rounded,
                       size: 22,
                       color: kTextSecondary,
                     ),
-                    tooltip: 'Help and Support',
+                    tooltip: 'Help and support',
                     onPressed: () => _showSupportSheet(context),
                   ),
-                  Container(
-                    width: 32,
-                    height: 32,
-                    decoration: const BoxDecoration(
-                      color: kPrimary,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.person_rounded,
-                      color: Colors.white,
-                      size: 18,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
                 ],
               ),
             ),
@@ -306,45 +287,6 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                         ),
                         const SizedBox(height: 16),
 
-                        // Category Pill Badge
-                        Center(
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: kSurfaceContainer,
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Container(
-                                  width: 7,
-                                  height: 7,
-                                  decoration: const BoxDecoration(
-                                    color: kPrimary,
-                                    shape: BoxShape.circle,
-                                  ),
-                                ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  'EMAIL VERIFICATION',
-                                  style: AppTypography.style(
-                                    AppTextRole.label,
-                                    fontSize: 11,
-                                    color: kPrimary,
-                                    letterSpacing: 0.8,
-                                    height: 1.2,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-
                         // Heading: Verify your email
                         Text(
                           widget.recovery
@@ -353,10 +295,10 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                           textAlign: TextAlign.center,
                           style: AppTypography.style(
                             AppTextRole.screenTitle,
-                            fontSize: 20,
-                            color: kPrimary,
-                            height: 1.2,
-                            letterSpacing: -0.15,
+                            fontSize: 24,
+                            color: kTextPrimary,
+                            height: 1.25,
+                            letterSpacing: -.3,
                           ),
                         ),
                         const SizedBox(height: 6),
@@ -367,43 +309,28 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                           textAlign: TextAlign.center,
                           style: AppTypography.style(
                             AppTextRole.subtitle,
-                            fontSize: 13,
+                            fontSize: 14,
                             color: kTextSecondary,
-                            height: 1.4,
+                            height: 1.45,
                             letterSpacing: 0,
                           ),
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 24),
 
-                        // Institutional Recipient Target Card
+                        // "Sent to" row: neutral inset, email wraps in full
                         Container(
-                          padding: const EdgeInsets.all(14),
+                          padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
                           decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: kBorderLight),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.03),
-                                blurRadius: 8,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
+                            color: kStudentSurfaceSubtle,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: kStudentDivider),
                           ),
                           child: Row(
                             children: [
-                              Container(
-                                width: 40,
-                                height: 40,
-                                decoration: const BoxDecoration(
-                                  color: kSurfaceContainerLow,
-                                  shape: BoxShape.circle,
-                                ),
-                                child: const Icon(
-                                  Icons.school_rounded,
-                                  color: kPrimary,
-                                  size: 22,
-                                ),
+                              const Icon(
+                                Icons.mail_outline_rounded,
+                                color: kTextSupporting,
+                                size: 20,
                               ),
                               const SizedBox(width: 12),
                               Expanded(
@@ -411,77 +338,62 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      'Recipient Target',
+                                      'Sent to',
                                       style: AppTypography.style(
                                         AppTextRole.label,
-                                        fontSize: 11,
-                                        color: kTextSecondary,
+                                        fontSize: 12,
+                                        color: kTextSupporting,
                                         height: 1.4,
                                         letterSpacing: 0,
                                       ),
                                     ),
+                                    const SizedBox(height: 2),
                                     Text(
                                       hasEmail
                                           ? email
                                           : 'No email address specified',
-                                      overflow: TextOverflow.ellipsis,
                                       style: AppTypography.style(
                                         AppTextRole.bodyEmphasis,
                                         fontSize: 13,
                                         color: kTextPrimary,
-                                        height: 1.2,
-                                        letterSpacing: -0.15,
+                                        height: 1.4,
+                                        letterSpacing: 0,
                                       ),
                                     ),
                                   ],
                                 ),
                               ),
                               if (hasEmail)
-                                InkWell(
-                                  onTap: () {
+                                TextButton.icon(
+                                  onPressed: () {
                                     if (Navigator.of(context).canPop()) {
                                       Navigator.of(context).pop();
                                     } else {
                                       context.go('/signup');
                                     }
                                   },
-                                  borderRadius: BorderRadius.circular(8),
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                      vertical: 5,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: kSurfaceContainer,
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        const Icon(
-                                          Icons.edit_outlined,
-                                          size: 14,
-                                          color: kPrimary,
-                                        ),
-                                        const SizedBox(width: 4),
-                                        Text(
-                                          'Edit',
-                                          style: AppTypography.style(
-                                            AppTextRole.button,
-                                            fontSize: 12,
-                                            color: kPrimary,
-                                            height: 1.4,
-                                            letterSpacing: 0,
-                                          ),
-                                        ),
-                                      ],
+                                  style: TextButton.styleFrom(
+                                    minimumSize: const Size(44, 44),
+                                    foregroundColor: kPrimary,
+                                  ),
+                                  icon: const Icon(
+                                    Icons.edit_outlined,
+                                    size: 16,
+                                  ),
+                                  label: Text(
+                                    'Edit',
+                                    style: AppTypography.style(
+                                      AppTextRole.button,
+                                      fontSize: 13,
+                                      height: 1.4,
+                                      letterSpacing: 0,
                                     ),
                                   ),
                                 ),
                             ],
                           ),
                         ),
-                        const SizedBox(height: 14),
+                        const SizedBox(height: 12),
 
                         // Impact Guarantee Notice
                         Text(
@@ -561,16 +473,21 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                                       size: 18,
                                     ),
                                     const SizedBox(width: 8),
-                                    Text(
-                                      _secondsLeft > 0
-                                          ? 'Resend in ${_secondsLeft}s'
-                                          : 'Resend email',
-                                      style: AppTypography.style(
-                                        AppTextRole.button,
-                                        fontSize: 15,
-                                        color: Colors.white,
-                                        height: 1.2,
-                                        letterSpacing: -0.15,
+                                    // Wraps at large text instead of
+                                    // overflowing the button.
+                                    Flexible(
+                                      child: Text(
+                                        _secondsLeft > 0
+                                            ? 'Resend in ${_secondsLeft}s'
+                                            : 'Resend email',
+                                        textAlign: TextAlign.center,
+                                        style: AppTypography.style(
+                                          AppTextRole.button,
+                                          fontSize: 15,
+                                          color: Colors.white,
+                                          height: 1.2,
+                                          letterSpacing: -0.15,
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -611,54 +528,48 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                         ],
                         const SizedBox(height: 16),
 
-                        // Campus Firewall Advisory Bento Card
+                        // Generic spam-folder tip (neutral inset)
                         Container(
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            color: kSurfaceContainerLow,
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: kSurfaceContainerHighest),
+                            color: kStudentSurfaceSubtle,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: kStudentDivider),
                           ),
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Container(
-                                width: 28,
-                                height: 28,
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFFAB928)
-                                      .withValues(alpha: 0.3),
-                                  shape: BoxShape.circle,
-                                ),
-                                child: const Icon(
+                              const Padding(
+                                padding: EdgeInsets.only(top: 1),
+                                child: Icon(
                                   Icons.info_outline_rounded,
-                                  size: 16,
-                                  color: Color(0xFF583F00),
+                                  size: 18,
+                                  color: kTextSupporting,
                                 ),
                               ),
-                              const SizedBox(width: 10),
+                              const SizedBox(width: 12),
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      'Campus Firewall Advisory (UP, PUP, UST, DLSU)',
+                                      'Code not arriving?',
                                       style: AppTypography.style(
                                         AppTextRole.cardTitle,
-                                        fontSize: 12,
+                                        fontSize: 13,
                                         color: kTextPrimary,
-                                        height: 1.2,
-                                        letterSpacing: -0.15,
+                                        height: 1.4,
+                                        letterSpacing: 0,
                                       ),
                                     ),
                                     const SizedBox(height: 2),
                                     Text(
-                                      'State universities and institutional mail servers frequently filter security links into Spam or quarantine folders. Please allow 1–2 minutes before requesting a resend.',
+                                      'Some school and work mail servers move automated emails to spam or quarantine. Check those folders and allow 1–2 minutes before requesting a resend.',
                                       style: AppTypography.style(
-                                        AppTextRole.body,
-                                        fontSize: 11,
+                                        AppTextRole.caption,
+                                        fontSize: 12,
                                         color: kTextSecondary,
-                                        height: 1.35,
+                                        height: 1.4,
                                         letterSpacing: 0,
                                       ),
                                     ),
@@ -668,32 +579,28 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                             ],
                           ),
                         ),
-                        const SizedBox(height: 20),
+                        const SizedBox(height: 24),
 
-                        // Back to login Link
+                        // Back to sign in link
                         Center(
-                          child: TextButton(
+                          child: TextButton.icon(
                             onPressed: () => context.go('/login'),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(
-                                  Icons.keyboard_backspace_rounded,
-                                  size: 16,
-                                  color: kPrimary,
-                                ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  'Back to login',
-                                  style: AppTypography.style(
-                                    AppTextRole.button,
-                                    fontSize: 13,
-                                    color: kPrimary,
-                                    height: 1.2,
-                                    letterSpacing: -0.15,
-                                  ),
-                                ),
-                              ],
+                            style: TextButton.styleFrom(
+                              minimumSize: const Size(44, 44),
+                              foregroundColor: kPrimary,
+                            ),
+                            icon: const Icon(
+                              Icons.keyboard_backspace_rounded,
+                              size: 16,
+                            ),
+                            label: Text(
+                              'Back to sign in',
+                              style: AppTypography.style(
+                                AppTextRole.button,
+                                fontSize: 13,
+                                height: 1.4,
+                                letterSpacing: 0,
+                              ),
                             ),
                           ),
                         ),
@@ -735,7 +642,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
               ),
               const SizedBox(height: 16),
               Text(
-                'Verification Help & Support',
+                'Verification help and support',
                 style: AppTypography.style(
                   AppTextRole.sectionTitle,
                   fontSize: 17,
@@ -758,8 +665,8 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
               const SizedBox(height: 16),
               _buildSupportOption(
                 icon: Icons.mark_email_unread_outlined,
-                title: 'Check Spam or Promotions folder',
-                description: 'State university email servers often route automated links to Spam or quarantine.',
+                title: 'Check your spam or promotions folder',
+                description: 'Some school and work mail servers route automated emails to spam or quarantine.',
               ),
               const SizedBox(height: 12),
               _buildSupportOption(
@@ -774,7 +681,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
               const SizedBox(height: 12),
               _buildSupportOption(
                 icon: Icons.support_agent_rounded,
-                title: 'Contact Scholaris Support',
+                title: 'Contact Scholaris support',
                 description: 'Email support@scholaris.ph • Operational Mon–Fri 8:00 AM – 5:00 PM PHT.',
                 onTap: () {
                   Navigator.of(ctx).pop();
@@ -807,9 +714,9 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: const Color(0xFFF9F9FF),
+          color: kStudentSurfaceSubtle,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: kSurfaceContainerHighest),
+          border: Border.all(color: kStudentDivider),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -842,7 +749,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                     description,
                     style: AppTypography.style(
                       AppTextRole.body,
-                      fontSize: 11,
+                      fontSize: 12,
                       color: kTextSecondary,
                       height: 1.4,
                       letterSpacing: 0,

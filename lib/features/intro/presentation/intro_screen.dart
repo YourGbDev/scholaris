@@ -74,7 +74,7 @@ class StudentWelcomeContent extends StatelessWidget {
                     MascotWelcomePair(height: artHeight),
                     const SizedBox(height: 32),
                     Text(
-                      'Your next chapter starts here.',
+                      'Your next chapter starts here',
                       textAlign: TextAlign.center,
                       style: AppTypography.style(
                         AppTextRole.screenTitle,
@@ -115,11 +115,11 @@ class StudentWelcomeContent extends StatelessWidget {
                           backgroundColor: kPrimary,
                           foregroundColor: Colors.white,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
+                            borderRadius: BorderRadius.circular(12),
                           ),
                         ),
                         child: Text(
-                          'Get Started',
+                          'Get started',
                           style: AppTypography.style(
                             AppTextRole.button,
                             fontSize: 13,
@@ -138,7 +138,7 @@ class StudentWelcomeContent extends StatelessWidget {
                           foregroundColor: kPrimary,
                         ),
                         child: Text(
-                          'Log in',
+                          'Sign in',
                           style: AppTypography.style(
                             AppTextRole.button,
                             fontSize: 13,

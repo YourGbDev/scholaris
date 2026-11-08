@@ -63,7 +63,7 @@ void main() {
         find.byKey(const ValueKey('lockout-active-banner')),
         findsOneWidget,
       );
-      expect(find.text('Account Temporarily Locked'), findsOneWidget);
+      expect(find.text('Account temporarily locked'), findsOneWidget);
     });
 
     testWidgets('LoginScreen at 360x800 with active lockout banner', (
@@ -89,7 +89,7 @@ void main() {
         find.byKey(const ValueKey('lockout-active-banner')),
         findsOneWidget,
       );
-      expect(find.text('Account Temporarily Locked'), findsOneWidget);
+      expect(find.text('Account temporarily locked'), findsOneWidget);
     });
 
     testWidgets('SignupScreen at 440x956 with live complexity checklist', (
@@ -106,7 +106,7 @@ void main() {
       await tester.enterText(pwdField, 'Scholaris2026!');
       await tester.pump(const Duration(milliseconds: 300));
 
-      expect(find.text('Password Complexity'), findsOneWidget);
+      expect(find.text('Password complexity'), findsOneWidget);
       expect(find.text('Strong'), findsOneWidget);
       expect(find.text('At least 8 characters'), findsOneWidget);
     });
@@ -125,7 +125,7 @@ void main() {
       await tester.enterText(pwdField, 'Scholaris2026!');
       await tester.pump(const Duration(milliseconds: 300));
 
-      expect(find.text('Password Complexity'), findsOneWidget);
+      expect(find.text('Password complexity'), findsOneWidget);
       expect(find.text('Strong'), findsOneWidget);
       expect(find.text('At least 8 characters'), findsOneWidget);
     });
@@ -144,7 +144,7 @@ void main() {
         await tester.enterText(pwdField, 'Pass123!');
         await tester.pump(const Duration(milliseconds: 300));
 
-        expect(find.text('SECURITY GUIDELINES'), findsOneWidget);
+        expect(find.text('Security guidelines'), findsOneWidget);
         expect(find.text('At least 8 characters long'), findsOneWidget);
 
         final confirmField = find.byType(TextFormField).at(1);
@@ -209,7 +209,7 @@ void main() {
         await tester.enterText(pwdField, 'Pass123!');
         await tester.pump(const Duration(milliseconds: 300));
 
-        expect(find.text('SECURITY GUIDELINES'), findsOneWidget);
+        expect(find.text('Security guidelines'), findsOneWidget);
         expect(find.text('At least 8 characters long'), findsOneWidget);
 
         final confirmField = find.byType(TextFormField).at(1);

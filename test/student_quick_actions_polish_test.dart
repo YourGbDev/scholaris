@@ -65,7 +65,7 @@ void main() {
       );
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
-      final titleContext = tester.element(find.text('Quick Actions'));
+      final titleContext = tester.element(find.text('Quick actions'));
       expect(
         DefaultTextStyle.of(titleContext).style.decoration,
         isNot(TextDecoration.underline),
@@ -78,12 +78,12 @@ void main() {
       expect(find.text('Ask Scholaris'), findsNothing);
       await tester.tap(find.byTooltip('Close quick actions'));
       await tester.pumpAndSettle();
-      expect(find.text('Quick Actions'), findsNothing);
+      expect(find.text('Quick actions'), findsNothing);
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
       await tester.tapAt(const Offset(4, 4));
       await tester.pumpAndSettle();
-      expect(find.text('Quick Actions'), findsNothing);
+      expect(find.text('Quick actions'), findsNothing);
     },
   );
 

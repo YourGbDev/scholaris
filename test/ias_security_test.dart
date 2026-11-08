@@ -313,8 +313,8 @@ void main() {
           find.byKey(const ValueKey('lockout-active-banner')),
           findsOneWidget,
         );
-        expect(find.text('Account Temporarily Locked'), findsOneWidget);
-        expect(find.text('Account Locked'), findsOneWidget);
+        expect(find.text('Account temporarily locked'), findsOneWidget);
+        expect(find.text('Account locked'), findsOneWidget);
 
         final button = tester.widget<ElevatedButton>(
           find.byType(ElevatedButton),
@@ -344,7 +344,7 @@ void main() {
           findsOneWidget,
         );
         expect(
-          find.textContaining('Security Notice: 1 failed login attempt'),
+          find.textContaining('1 failed login attempt'),
           findsOneWidget,
         );
       },
@@ -358,7 +358,12 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('Password Complexity'), findsOneWidget);
+        // The strength meter stays hidden until the student types.
+        expect(find.text('Password complexity'), findsNothing);
+        expect(
+          find.byKey(const ValueKey('signup-strength-meter')),
+          findsNothing,
+        );
         expect(find.text('At least 8 characters'), findsOneWidget);
         expect(find.text('Uppercase & lowercase letters'), findsOneWidget);
         expect(find.text('At least one number (0-9)'), findsOneWidget);
@@ -374,7 +379,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('SECURITY GUIDELINES'), findsOneWidget);
+        expect(find.text('Security guidelines'), findsOneWidget);
         expect(find.text('At least 8 characters long'), findsOneWidget);
         expect(find.text('Uppercase & lowercase letters'), findsOneWidget);
         expect(find.text('Includes at least one number (0-9)'), findsOneWidget);
@@ -593,7 +598,7 @@ void main() {
         expect(find.text('Passwords match'), findsOneWidget);
         expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
 
-        final updateBtn = find.widgetWithText(ElevatedButton, 'Reset Password');
+        final updateBtn = find.widgetWithText(ElevatedButton, 'Reset password');
         expect(updateBtn, findsOneWidget);
 
         await tester.ensureVisible(updateBtn);
@@ -631,7 +636,7 @@ void main() {
         await tester.enterText(textFields.at(1), 'Scholaris2026!#');
         await tester.pump();
 
-        final updateBtn = find.widgetWithText(ElevatedButton, 'Reset Password');
+        final updateBtn = find.widgetWithText(ElevatedButton, 'Reset password');
         await tester.ensureVisible(updateBtn);
         await tester.tap(updateBtn);
         await tester.pump();
@@ -678,7 +683,7 @@ void main() {
         await tester.enterText(textFields.at(1), 'Scholaris2026!#');
         await tester.pump();
 
-        final updateBtn = find.widgetWithText(ElevatedButton, 'Reset Password');
+        final updateBtn = find.widgetWithText(ElevatedButton, 'Reset password');
         await tester.ensureVisible(updateBtn);
         await tester.tap(updateBtn);
         await tester.pump();

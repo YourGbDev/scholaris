@@ -221,11 +221,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                           backgroundColor: kPrimary,
                           foregroundColor: Colors.white,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
+                            borderRadius: BorderRadius.circular(12),
                           ),
                         ),
                         child: Text(
-                          _page == _features.length ? 'Get Started' : 'Next',
+                          _page == _features.length ? 'Get started' : 'Next',
                           textAlign: TextAlign.center,
                           style: AppTypography.style(
                             AppTextRole.button,
@@ -301,17 +301,28 @@ class _FeaturePage extends StatelessWidget {
               ),
               if (pose == 'companion') ...[
                 const SizedBox(height: 20),
-                Text(
-                  'Coming soon',
-                  style: AppTypography.style(
-                    AppTextRole.badge,
-                    fontSize: 12,
-                    color: kPrimary,
-                    height: 1.4,
-                    letterSpacing: 0,
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: kStudentSurfaceSubtle,
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(color: kBorderLight, width: .75),
+                  ),
+                  child: Text(
+                    'Coming soon',
+                    style: AppTypography.style(
+                      AppTextRole.badge,
+                      fontSize: 12,
+                      color: kTextSupporting,
+                      height: 1.4,
+                      letterSpacing: 0,
+                    ),
                   ),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 8),
                 Text(
                   'Find scholarships, summarize requirements, and prepare drafts with AI. QR and document tools will join the conversation.',
                   textAlign: TextAlign.center,

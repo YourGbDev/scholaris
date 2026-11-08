@@ -46,12 +46,12 @@ void main() {
     tester,
   ) async {
     await pumpEntry(tester);
-    expect(find.text('Your next chapter starts here.'), findsOneWidget);
+    expect(find.text('Your next chapter starts here'), findsOneWidget);
     expect(
       find.byKey(const ValueKey('intro-get-started-button')),
       findsOneWidget,
     );
-    expect(find.text('Log in'), findsOneWidget);
+    expect(find.text('Sign in'), findsOneWidget);
     expect(find.text('GRANT ENGINE'), findsNothing);
   });
   testWidgets(
@@ -98,7 +98,7 @@ void main() {
     'skip and returning-user login persist completion before entering login',
     (tester) async {
       await pumpEntry(tester);
-      await tester.tap(find.text('Log in'));
+      await tester.tap(find.text('Sign in'));
       await tester.pumpAndSettle();
       expect(find.text('LOGIN STUB'), findsOneWidget);
       expect(

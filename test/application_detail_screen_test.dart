@@ -196,7 +196,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Under review'), findsWidgets);
-      expect(find.byType(ApplicationStatusChip), findsOneWidget);
+      // The detail status card names the status once; no trailing duplicate pill.
+      expect(find.byType(ApplicationStatusChip), findsNothing);
     });
   });
 
@@ -380,7 +381,7 @@ void main() {
 
       // Before: 1 pending, 1 approved.
       expect(find.text('2 Total'), findsOneWidget);
-      expect(find.text('1 Pending'), findsOneWidget);
+      expect(find.text('1 Submitted'), findsOneWidget);
 
       await tester.tap(find.text('DOST-SEI Undergraduate Scholarship'));
       await tester.pumpAndSettle();
@@ -396,7 +397,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('2 Total'), findsOneWidget);
-      expect(find.text('0 Pending'), findsOneWidget);
+      expect(find.text('0 Submitted'), findsOneWidget);
       expect(find.text('1 Approved'), findsOneWidget);
       expect(find.text('Withdrawn (1)'), findsOneWidget);
     });

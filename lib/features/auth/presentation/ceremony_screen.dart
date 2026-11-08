@@ -112,8 +112,8 @@ class _CeremonyScreenState extends State<CeremonyScreen> {
                       color: Colors.white.withValues(alpha: 0.95),
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
-                        color: const Color(0xFFD4AF37).withValues(alpha: 0.5),
-                        width: 1.5,
+                        color: kBorderLight,
+                        width: 1,
                       ),
                       boxShadow: [
                         BoxShadow(
@@ -133,12 +133,10 @@ class _CeremonyScreenState extends State<CeremonyScreen> {
                             style: AppTypography.style(
                               AppTextRole.screenTitle,
                               fontSize: 15,
-                              color: const Color(0xFF0F4D2E),
+                              color: kPrimary,
                               height: 1.25,
                               letterSpacing: 0,
                             ),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
                           ),
                         if (widget.subtitle != null) ...[
                           const SizedBox(height: 4),
@@ -147,12 +145,10 @@ class _CeremonyScreenState extends State<CeremonyScreen> {
                             style: AppTypography.style(
                               AppTextRole.subtitle,
                               fontSize: 12,
-                              color: const Color(0xFF404942),
+                              color: kTextSecondary,
                               height: 1.25,
                               letterSpacing: 0,
                             ),
-                            maxLines: 3,
-                            overflow: TextOverflow.ellipsis,
                           ),
                         ],
                       ],
@@ -178,7 +174,7 @@ class _CeremonyScreenState extends State<CeremonyScreen> {
                       key: const ValueKey('ceremony-close-btn'),
                       icon: const Icon(
                         Icons.close_rounded,
-                        color: Color(0xFF0F4D2E),
+                        color: kPrimary,
                       ),
                       tooltip: 'Close celebration',
                       onPressed: _onContinuePressed,

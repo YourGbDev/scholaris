@@ -282,8 +282,8 @@ void main() {
         final structuralTitles = tab == 'profile'
             ? [
                 'Verified Credentials',
-                'Documents & Quick Actions',
-                'Account & Settings',
+                'Documents & quick actions',
+                'Account & settings',
               ]
             : tab == 'discover'
             ? ['Browse all scholarships']
@@ -361,7 +361,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('student-nav-tracker')));
     await tester.pump();
     final banner = find.ancestor(
-      of: find.text('1 Action Needed'),
+      of: find.text('1 action needed'),
       matching: find.byType(StudentTabReveal),
     );
     expect(banner, findsOneWidget);
@@ -460,7 +460,7 @@ void main() {
       await tester.tap(find.text('Tracker'));
       await tester.pumpAndSettle();
 
-      expect(find.text('My Applications'), findsOneWidget);
+      expect(find.text('My applications'), findsOneWidget);
       expect(find.text('No applications yet'), findsOneWidget);
 
       // Dashboard still works after switching back — IndexedStack preserved.
@@ -657,7 +657,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('4 Total'), findsOneWidget);
-      expect(find.text('3 Pending'), findsOneWidget);
+      expect(find.text('3 Submitted'), findsOneWidget);
       expect(find.text('1 Approved'), findsOneWidget);
     });
 
@@ -691,7 +691,7 @@ void main() {
 
       // Summary reflects the full list, not just the filtered slice.
       expect(find.text('2 Total'), findsOneWidget);
-      expect(find.text('1 Pending'), findsOneWidget);
+      expect(find.text('1 Submitted'), findsOneWidget);
       expect(find.text('1 Approved'), findsOneWidget);
     });
   });

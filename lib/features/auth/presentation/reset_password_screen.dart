@@ -1,9 +1,8 @@
 // lib/features/auth/presentation/reset_password_screen.dart
 //
 // Set-new-password screen shown after the user opens a password-recovery link.
-// Rebuilt to match the Stitch design system ("CREDENTIAL UPDATE" chip,
-// verified account card, security guidelines checklist, password strength
-// gauge, match indicator, and device session revocation notice).
+// White canvas, sentence-case copy, a neutral verified-account row and
+// guideline panel, and a neutral -> amber -> green strength meter.
 //
 // Preserves local validation, Supabase update user, and test suite contracts.
 
@@ -14,6 +13,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:scholaris/core/security/password_validator.dart';
 import 'package:scholaris/shared/theme/app_motion.dart';
 import 'package:scholaris/shared/theme/app_theme.dart';
+import 'package:scholaris/shared/widgets/scholaris_logo.dart';
 import 'package:scholaris/shared/widgets/success_overlay.dart';
 
 class ResetPasswordScreen extends StatefulWidget {
@@ -74,7 +74,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
 
       await SuccessOverlay.show(
         context,
-        title: 'Password Reset Successfully',
+        title: 'Password reset',
         subtitle: 'Your new password is set. Please sign in with your new credentials.',
         pose: MascotPose.celebrating,
       );
@@ -104,7 +104,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
 
   String _friendlyError(AuthException error) {
     if (error.message.contains('Password should be')) {
-      return 'Password must be at least 6 characters.';
+      return 'Password must be at least 8 characters.';
     }
     return error.message;
   }
@@ -153,7 +153,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     final passwordsMatch = pwd.isNotEmpty && pwd == confirmPwd;
 
     return Scaffold(
-      backgroundColor: kSurfaceWarm,
+      backgroundColor: Colors.white,
       body: SafeArea(
         child: Column(
           children: [
@@ -178,46 +178,10 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                       }
                     },
                   ),
-                  const Spacer(),
-                  Flexible(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        'Scholaris',
-                        style: AppTypography.style(
-                          AppTextRole.label,
-                          fontSize: 17,
-                          color: kPrimary,
-                          letterSpacing: -0.5,
-                          height: 1.2,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const Spacer(),
-                  IconButton(
-                    icon: const Icon(
-                      Icons.help_outline_rounded,
-                      size: 22,
-                      color: kTextSecondary,
-                    ),
-                    tooltip: 'Help and Support',
-                    onPressed: () {},
-                  ),
-                  Container(
-                    width: 32,
-                    height: 32,
-                    decoration: const BoxDecoration(
-                      color: kPrimary,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.person_rounded,
-                      color: Colors.white,
-                      size: 18,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 4),
+                  // Dead help button and decorative avatar removed (hidden
+                  // dead features); the shared compact logo matches login.
+                  const Flexible(child: ScholarisLogo(compact: true)),
                 ],
               ),
             ),
@@ -235,60 +199,15 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          // Status Chip
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: kPrimaryLight,
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Container(
-                                    width: 7,
-                                    height: 7,
-                                    decoration: const BoxDecoration(
-                                      color: kPrimary,
-                                      shape: BoxShape.circle,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Flexible(
-                                    child: FittedBox(
-                                      fit: BoxFit.scaleDown,
-                                      child: Text(
-                                        'CREDENTIAL UPDATE',
-                                        style: AppTypography.style(
-                                          AppTextRole.label,
-                                          fontSize: 11,
-                                          color: kPrimary,
-                                          letterSpacing: 0.8,
-                                          height: 1.2,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-
-                          // Heading: Create New Password
+                          // Heading: Create new password
                           Text(
-                            'Create New Password',
+                            'Create new password',
                             style: AppTypography.style(
                               AppTextRole.screenTitle,
-                              fontSize: 20,
-                              color: kPrimary,
-                              height: 1.2,
-                              letterSpacing: -0.15,
+                              fontSize: 24,
+                              color: kTextPrimary,
+                              height: 1.25,
+                              letterSpacing: -.3,
                             ),
                           ),
                           const SizedBox(height: 6),
@@ -296,95 +215,69 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                             'Your identity has been verified via the security link. Please choose a strong new password for your Scholaris account.',
                             style: AppTypography.style(
                               AppTextRole.subtitle,
-                              fontSize: 13,
+                              fontSize: 14,
                               color: kTextSecondary,
-                              height: 1.4,
+                              height: 1.45,
                               letterSpacing: 0,
                             ),
                           ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: 24),
 
-                          // Verified Account Card
+                          // Verified account row (neutral; email wraps)
                           Container(
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
-                              color: kSurfaceContainerLow,
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(
-                                color: kSurfaceContainerHighest,
-                              ),
+                              color: kStudentSurfaceSubtle,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: kStudentDivider),
                             ),
                             child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Container(
-                                  width: 36,
-                                  height: 36,
-                                  decoration: const BoxDecoration(
-                                    color: kPrimaryLight,
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: const Icon(
+                                const Padding(
+                                  padding: EdgeInsets.only(top: 2),
+                                  child: Icon(
                                     Icons.verified_rounded,
                                     color: kPrimary,
                                     size: 20,
                                   ),
                                 ),
-                                const SizedBox(width: 10),
+                                const SizedBox(width: 12),
                                 Expanded(
                                   child: Column(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        'VERIFIED ACCOUNT',
+                                        'Verified account',
                                         style: AppTypography.style(
                                           AppTextRole.label,
-                                          fontSize: 10,
-                                          color: kTextSecondary,
-                                          letterSpacing: 0.5,
-                                          height: 1.2,
+                                          fontSize: 12,
+                                          color: kTextSupporting,
+                                          height: 1.4,
+                                          letterSpacing: 0,
                                         ),
                                       ),
+                                      const SizedBox(height: 2),
                                       Text(
                                         userEmail,
-                                        overflow: TextOverflow.ellipsis,
                                         style: AppTypography.style(
                                           AppTextRole.bodyEmphasis,
                                           fontSize: 13,
                                           color: kTextPrimary,
-                                          height: 1.2,
-                                          letterSpacing: -0.15,
+                                          height: 1.4,
+                                          letterSpacing: 0,
                                         ),
                                       ),
                                     ],
                                   ),
                                 ),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 2,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: kSurfaceContainer,
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  child: Text(
-                                    'Active',
-                                    style: AppTypography.style(
-                                      AppTextRole.badge,
-                                      fontSize: 11,
-                                      color: kNavyTrust,
-                                      height: 1.4,
-                                      letterSpacing: 0,
-                                    ),
-                                  ),
-                                ),
                               ],
                             ),
                           ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: 24),
 
-                          // Field 0: New Password
+                          // Field 0: New password
                           Wrap(
                             alignment: WrapAlignment.spaceBetween,
                             crossAxisAlignment: WrapCrossAlignment.center,
@@ -392,27 +285,28 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                             runSpacing: 4,
                             children: [
                               Text(
-                                'New Password',
+                                'New password',
                                 style: AppTypography.style(
                                   AppTextRole.label,
                                   fontSize: 13,
                                   color: kTextPrimary,
-                                  height: 1.2,
-                                  letterSpacing: -0.15,
-                                ),
-                              ),
-                              Text(
-                                _strengthLabel(strength),
-                                style: AppTypography.style(
-                                  AppTextRole.label,
-                                  fontSize: 11,
-                                  color: strength >= 2
-                                      ? kPrimary
-                                      : Colors.orange,
                                   height: 1.4,
                                   letterSpacing: 0,
                                 ),
                               ),
+                              if (pwd.isNotEmpty)
+                                Text(
+                                  _strengthLabel(strength),
+                                  style: AppTypography.style(
+                                    AppTextRole.label,
+                                    fontSize: 12,
+                                    color: strength >= 3
+                                        ? kPrimary
+                                        : _kStrengthAmber,
+                                    height: 1.4,
+                                    letterSpacing: 0,
+                                  ),
+                                ),
                             ],
                           ),
                           const SizedBox(height: 6),
@@ -439,69 +333,49 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                           ),
                           const SizedBox(height: 6),
 
-                          // Segmented Strength Meter
+                          // Segmented strength meter: neutral before input,
+                          // amber while weak/fair, green when strong.
                           Row(
                             children: [
-                              Expanded(
-                                child: Container(
-                                  height: 4,
-                                  decoration: BoxDecoration(
-                                    color: strength >= 1
-                                        ? (strength == 1
-                                              ? Colors.orange
-                                              : kPrimary)
-                                        : Colors.black12,
-                                    borderRadius: BorderRadius.circular(2),
+                              for (var i = 1; i <= 3; i++) ...[
+                                if (i > 1) const SizedBox(width: 4),
+                                Expanded(
+                                  child: Container(
+                                    height: 4,
+                                    decoration: BoxDecoration(
+                                      color: strength >= i
+                                          ? (strength >= 3
+                                                ? kPrimary
+                                                : _kStrengthAmber)
+                                          : kStudentDivider,
+                                      borderRadius: BorderRadius.circular(2),
+                                    ),
                                   ),
                                 ),
-                              ),
-                              const SizedBox(width: 4),
-                              Expanded(
-                                child: Container(
-                                  height: 4,
-                                  decoration: BoxDecoration(
-                                    color: strength >= 2
-                                        ? kPrimary
-                                        : Colors.black12,
-                                    borderRadius: BorderRadius.circular(2),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 4),
-                              Expanded(
-                                child: Container(
-                                  height: 4,
-                                  decoration: BoxDecoration(
-                                    color: strength >= 3
-                                        ? kPrimary
-                                        : Colors.black12,
-                                    borderRadius: BorderRadius.circular(2),
-                                  ),
-                                ),
-                              ),
+                              ],
                             ],
                           ),
-                          const SizedBox(height: 14),
+                          const SizedBox(height: 12),
 
-                          // Security Guidelines Checklist
+                          // Security guidelines checklist
                           Container(
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFF9F9FF),
+                              color: kStudentSurfaceSubtle,
                               borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: kBorderLight),
+                              border: Border.all(color: kStudentDivider),
                             ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'SECURITY GUIDELINES',
+                                  'Security guidelines',
                                   style: AppTypography.style(
                                     AppTextRole.sectionTitle,
-                                    fontSize: 10,
-                                    color: kTextSecondary,
-                                    letterSpacing: 0.5,
-                                    height: 1.2,
+                                    fontSize: 13,
+                                    color: kTextPrimary,
+                                    letterSpacing: 0,
+                                    height: 1.4,
                                   ),
                                 ),
                                 const SizedBox(height: 8),
@@ -527,9 +401,9 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                               ],
                             ),
                           ),
-                          const SizedBox(height: 14),
+                          const SizedBox(height: 24),
 
-                          // Field 1: Confirm New Password
+                          // Field 1: Confirm new password
                           Wrap(
                             alignment: WrapAlignment.spaceBetween,
                             crossAxisAlignment: WrapCrossAlignment.center,
@@ -537,13 +411,13 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                             runSpacing: 4,
                             children: [
                               Text(
-                                'Confirm New Password',
+                                'Confirm new password',
                                 style: AppTypography.style(
                                   AppTextRole.label,
                                   fontSize: 13,
                                   color: kTextPrimary,
-                                  height: 1.2,
-                                  letterSpacing: -0.15,
+                                  height: 1.4,
+                                  letterSpacing: 0,
                                 ),
                               ),
                               if (passwordsMatch)
@@ -557,17 +431,14 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                                     ),
                                     const SizedBox(width: 4),
                                     Flexible(
-                                      child: FittedBox(
-                                        fit: BoxFit.scaleDown,
-                                        child: Text(
-                                          'Passwords match',
-                                          style: AppTypography.style(
-                                            AppTextRole.caption,
-                                            fontSize: 11,
-                                            color: kPrimary,
-                                            height: 1.4,
-                                            letterSpacing: 0,
-                                          ),
+                                      child: Text(
+                                        'Passwords match',
+                                        style: AppTypography.style(
+                                          AppTextRole.caption,
+                                          fontSize: 12,
+                                          color: kPrimary,
+                                          height: 1.4,
+                                          letterSpacing: 0,
                                         ),
                                       ),
                                     ),
@@ -598,16 +469,23 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                               ),
                             ),
                           ),
-                          const SizedBox(height: 20),
+                          const SizedBox(height: 24),
 
-                          // Submit CTA Button: Reset Password
+                          // Submit CTA button: Reset password
                           ElevatedButton(
                             onPressed: _isLoading ? null : _onSubmit,
                             style: ElevatedButton.styleFrom(
                               backgroundColor: kPrimary,
                               foregroundColor: Colors.white,
-                              elevation: 2,
-                              padding: const EdgeInsets.symmetric(vertical: 14),
+                              disabledBackgroundColor: _isLoading
+                                  ? kPrimary
+                                  : null,
+                              elevation: 0,
+                              minimumSize: const Size(double.infinity, 48),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 20,
+                                vertical: 14,
+                              ),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12),
                               ),
@@ -621,36 +499,21 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                                       color: Colors.white,
                                     ),
                                   )
-                                : Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Flexible(
-                                        child: FittedBox(
-                                          fit: BoxFit.scaleDown,
-                                          child: Text(
-                                            'Reset Password',
-                                            style: AppTypography.style(
-                                              AppTextRole.button,
-                                              fontSize: 15,
-                                              color: Colors.white,
-                                              height: 1.2,
-                                              letterSpacing: -0.15,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                      const SizedBox(width: 6),
-                                      const Icon(
-                                        Icons.arrow_forward_rounded,
-                                        size: 18,
-                                      ),
-                                    ],
+                                : Text(
+                                    'Reset password',
+                                    textAlign: TextAlign.center,
+                                    style: AppTypography.style(
+                                      AppTextRole.button,
+                                      fontSize: 14,
+                                      color: Colors.white,
+                                      height: 1.4,
+                                      letterSpacing: 0,
+                                    ),
                                   ),
                           ),
                           const SizedBox(height: 12),
 
-                          // Cancel & Back to Login
+                          // Cancel and back to sign in
                           Center(
                             child: TextButton(
                               onPressed: () {
@@ -661,34 +524,42 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                                   Navigator.of(context).pop();
                                 }
                               },
+                              style: TextButton.styleFrom(
+                                minimumSize: const Size(44, 44),
+                                foregroundColor: kTextSecondary,
+                              ),
                               child: Text(
-                                'Cancel & Back to Login',
+                                'Cancel and back to sign in',
+                                textAlign: TextAlign.center,
                                 style: AppTypography.style(
                                   AppTextRole.button,
                                   fontSize: 13,
-                                  color: kNavyTrust,
-                                  height: 1.2,
-                                  letterSpacing: -0.15,
+                                  height: 1.4,
+                                  letterSpacing: 0,
                                 ),
                               ),
                             ),
                           ),
                           const SizedBox(height: 12),
 
-                          // Security Revocation Notice
+                          // Security revocation notice
                           Container(
-                            padding: const EdgeInsets.all(10),
+                            padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
-                              color: kSurfaceContainer.withValues(alpha: 0.6),
-                              borderRadius: BorderRadius.circular(10),
+                              color: kStudentSurfaceSubtle,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: kStudentDivider),
                             ),
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Icon(
-                                  Icons.security_update_good_rounded,
-                                  size: 16,
-                                  color: kNavyTrust,
+                                const Padding(
+                                  padding: EdgeInsets.only(top: 1),
+                                  child: Icon(
+                                    Icons.security_update_good_rounded,
+                                    size: 16,
+                                    color: kTextSupporting,
+                                  ),
                                 ),
                                 const SizedBox(width: 8),
                                 Expanded(
@@ -696,9 +567,9 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                                     'This action attempts to sign out active sessions on other devices for your security. Existing sessions remain valid until their token expires.',
                                     style: AppTypography.style(
                                       AppTextRole.caption,
-                                      fontSize: 11,
+                                      fontSize: 12,
                                       color: kTextSecondary,
-                                      height: 1.3,
+                                      height: 1.4,
                                       letterSpacing: 0,
                                     ),
                                   ),
@@ -726,13 +597,13 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
           width: 16,
           height: 16,
           decoration: BoxDecoration(
-            color: met ? kPrimaryLight : Colors.black12,
+            color: met ? kPrimaryLight : kStudentDivider,
             shape: BoxShape.circle,
           ),
           child: Icon(
             met ? Icons.check_rounded : Icons.remove_rounded,
             size: 11,
-            color: met ? kPrimary : Colors.black45,
+            color: met ? kPrimary : kTextSupporting,
           ),
         ),
         const SizedBox(width: 8),
@@ -784,7 +655,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
         hintStyle: AppTypography.style(
           AppTextRole.placeholder,
           fontSize: 13,
-          color: Colors.black38,
+          color: kTextSecondary,
           height: 1.4,
           letterSpacing: 0,
         ),
@@ -812,13 +683,15 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Colors.redAccent),
+          borderSide: const BorderSide(color: kError),
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Colors.redAccent, width: 1.5),
+          borderSide: const BorderSide(color: kError, width: 1.5),
         ),
       ),
     );
   }
 }
+
+const Color _kStrengthAmber = Color(0xFFB26B00);

@@ -54,7 +54,20 @@ class ApplicationDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       backgroundColor: kStudentCanvas,
-      appBar: AppBar(title: const Text('Application')),
+      appBar: AppBar(
+        // Deep links open this screen with nothing to pop back to, so the
+        // back button falls back to the tracker.
+        leading: BackButton(
+          onPressed: () {
+            if (Navigator.of(context).canPop()) {
+              Navigator.of(context).pop();
+            } else {
+              context.go('/tracker');
+            }
+          },
+        ),
+        title: const Text('Application'),
+      ),
       body: ResponsiveContainer(child: _buildBody(context, ref)),
     );
   }
@@ -166,7 +179,9 @@ class _DetailBodyState extends ConsumerState<_DetailBody> {
       builder: (dialogContext) => AlertDialog(
         backgroundColor: Colors.white,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(kRadiusCard),
+        ),
         title: const Text('Withdraw application?'),
         content: Text(
           'You are about to withdraw your application for '
@@ -216,13 +231,11 @@ class _DetailBodyState extends ConsumerState<_DetailBody> {
     } on Exception catch (e, st) {
       debugPrint('[WITHDRAW ERROR] $e\n$st');
       if (!mounted) return;
-      final errorStr = e.toString().toLowerCase();
-      final msg =
-          errorStr.contains('check constraint') ||
-              errorStr.contains('applications_status_check')
-          ? 'Database migration pending for withdrawal status.'
-          : 'Could not withdraw your application. Try again.';
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Couldn't withdraw right now. Try again later."),
+        ),
+      );
     } finally {
       if (mounted) setState(() => _withdrawing = false);
     }
@@ -291,8 +304,6 @@ class _DetailBodyState extends ConsumerState<_DetailBody> {
                               children: [
                                 Text(
                                   scholarship.title,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
                                   style: AppTypography.style(
                                     AppTextRole.screenTitle,
                                     fontSize: 17,
@@ -305,8 +316,6 @@ class _DetailBodyState extends ConsumerState<_DetailBody> {
                                 Text(
                                   scholarship.provider ??
                                       'Scholarship provider',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
                                   style: AppTypography.style(
                                     AppTextRole.subtitle,
                                     fontSize: 13,
@@ -349,64 +358,67 @@ class _DetailBodyState extends ConsumerState<_DetailBody> {
               ),
             ),
           ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 24),
         if (application.status == ApplicationStatus.rejected) ...[
           StaggeredListItem(
             index: 1,
             child: _RejectedConsolingBanner(
-              programName: scholarship?.title ?? 'Scholarship Program',
+              programName: scholarship?.title ?? 'Scholarship program',
               reason: application.notes,
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 24),
         ],
         if (application.status == ApplicationStatus.approved ||
             application.status == ApplicationStatus.awarded) ...[
           StaggeredListItem(
             index: 1,
             child: _DecisionLetterCard(
-              scholarshipTitle: scholarship?.title ?? 'Scholarship Program',
+              scholarshipTitle: scholarship?.title ?? 'Scholarship program',
               awarded: application.status == ApplicationStatus.awarded,
               onOpen: () => _openDecisionLetter(context),
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 24),
         ],
         StaggeredListItem(
           index: 2,
           child: _StatusSection(application: application),
         ),
         if (application.status == ApplicationStatus.approved ||
-            application.status == ApplicationStatus.awarded)
+            application.status == ApplicationStatus.awarded) ...[
+          const SizedBox(height: 24),
           StudentSupportReceipts(applicationId: application.id),
+        ],
         if (application.status == ApplicationStatus.draft &&
             scholarshipKnown) ...[
-          const SizedBox(height: 14),
+          const SizedBox(height: 24),
           StaggeredListItem(
             index: 3,
             child: _ContinueApplicationCard(onContinue: _openScholarship),
           ),
         ],
-        const SizedBox(height: 14),
+        const SizedBox(height: 24),
         StaggeredListItem(
           index: 4,
           child: _FactsCard(application: application, scholarship: scholarship),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 24),
         StaggeredListItem(
           index: 5,
           child: _SubmittedDocumentsCard(applicationId: application.id),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 24),
         StaggeredListItem(
           index: 6,
           child: _NotesCard(
             controller: _notesController,
+            readOnly: !application.status.isPending,
             saving: _savingNotes,
             onSave: _saveNotes,
           ),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 24),
         StaggeredListItem(
           index: 7,
           child: application.status.isPending
@@ -416,8 +428,10 @@ class _DetailBodyState extends ConsumerState<_DetailBody> {
                 )
               : _TerminalNote(application: application),
         ),
-        if (application.status != ApplicationStatus.draft)
+        if (application.status != ApplicationStatus.draft) ...[
+          const SizedBox(height: 24),
           StudentSupportConcerns(applicationId: application.id),
+        ],
       ],
     );
   }
@@ -487,7 +501,6 @@ class _StatusSection extends StatelessWidget {
               ],
             ),
           ),
-          ApplicationStatusChip(status: application.status),
         ],
       ),
     );
@@ -510,7 +523,7 @@ class _DecisionLetterCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: kSoftCardDecoration.copyWith(
-        border: Border.all(color: const Color(0xFFD4AF37), width: 1.5),
+        border: Border.all(color: kPrimary, width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -538,13 +551,13 @@ class _DecisionLetterCard extends StatelessWidget {
                       ),
                       child: Text(
                         awarded
-                            ? 'SCHOLARSHIP AWARDED'
-                            : 'APPLICATION APPROVED',
+                            ? 'Scholarship awarded'
+                            : 'Application approved',
                         style: AppTypography.style(
                           AppTextRole.badge,
-                          fontSize: 10,
+                          fontSize: 12,
                           color: const Color(0xFF0F4D2E),
-                          letterSpacing: 0.5,
+                          letterSpacing: 0,
                           height: 1.25,
                         ),
                       ),
@@ -554,8 +567,6 @@ class _DecisionLetterCard extends StatelessWidget {
                       awarded
                           ? 'Your scholarship has been awarded'
                           : 'Your application is approved',
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
                       style: AppTypography.style(
                         AppTextRole.cardTitle,
                         fontSize: 15,
@@ -580,33 +591,35 @@ class _DecisionLetterCard extends StatelessWidget {
               letterSpacing: 0,
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
           SizedBox(
             width: double.infinity,
-            height: 46,
             child: PressableScale(
               child: FilledButton.icon(
                 key: const ValueKey('view-decision-letter-btn'),
                 style: FilledButton.styleFrom(
                   backgroundColor: const Color(0xFF0F4D2E),
                   foregroundColor: Colors.white,
-                  elevation: 2,
+                  elevation: 0,
+                  minimumSize: const Size(44, 44),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
                 onPressed: onOpen,
                 icon: const Icon(Icons.description_outlined, size: 20),
-                label: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    awarded ? 'View Award Certificate' : 'View Approval Letter',
-                    style: AppTypography.style(
-                      AppTextRole.button,
-                      fontSize: 13,
-                      letterSpacing: 0.2,
-                      height: 1.25,
-                    ),
+                label: Text(
+                  awarded ? 'View award certificate' : 'View approval letter',
+                  textAlign: TextAlign.center,
+                  style: AppTypography.style(
+                    AppTextRole.button,
+                    fontSize: 13,
+                    letterSpacing: 0,
+                    height: 1.25,
                   ),
                 ),
               ),
@@ -632,7 +645,7 @@ class _RejectedConsolingBanner extends StatelessWidget {
       child: Column(
         children: [
           const MascotPoseView(pose: MascotPose.consoling, height: 120),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
           Text(
             '"Hindi ito ang katapusan."',
             textAlign: TextAlign.center,
@@ -660,17 +673,17 @@ class _RejectedConsolingBanner extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             decoration: BoxDecoration(
-              color: const Color(0xFFFFDAD6).withValues(alpha: 0.5),
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: kError.withValues(alpha: 0.2)),
+              color: kStudentSurfaceSubtle,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: kStudentDivider),
             ),
             child: Text(
-              '$programName — Not Selected',
+              '$programName — Not selected',
               textAlign: TextAlign.center,
               style: AppTypography.style(
                 AppTextRole.cardTitle,
                 fontSize: 13,
-                color: const Color(0xFFBA1A1A),
+                color: kOnSurface,
                 height: 1.2,
                 letterSpacing: -0.15,
               ),
@@ -736,7 +749,7 @@ class _FactsCard extends StatelessWidget {
     final facts = <(IconData, String)>[
       if (application.appliedAt != null)
         (Icons.send_rounded, 'Applied ${_formatDate(application.appliedAt!)}'),
-      if (scholarship != null)
+      if (scholarship != null && application.status.isPending)
         (Icons.event_rounded, deadlineLabel(scholarship!.deadline)),
       if (scholarship != null)
         (
@@ -830,9 +843,7 @@ class _SubmittedDocumentsCard extends ConsumerWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Attached Documents',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  'Attached documents',
                   style: AppTypography.style(
                     AppTextRole.sectionTitle,
                     fontSize: 14.5,
@@ -861,11 +872,11 @@ class _SubmittedDocumentsCard extends ConsumerWidget {
                   ),
                   style: TextButton.styleFrom(
                     foregroundColor: kPrimary,
+                    minimumSize: const Size(44, 44),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 8,
                       vertical: 2,
                     ),
-                    visualDensity: VisualDensity.compact,
                   ),
                 ),
               ),
@@ -947,21 +958,17 @@ class _SubmittedDocumentsCard extends ConsumerWidget {
                                     height: 1.2,
                                     letterSpacing: -0.15,
                                   ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
                                   '${docs[i].fileName}${docs[i].formattedSize.isNotEmpty ? ' • ${docs[i].formattedSize}' : ''}',
                                   style: AppTypography.style(
                                     AppTextRole.caption,
-                                    fontSize: 11.5,
+                                    fontSize: 12,
                                     color: const Color(0xFF707971),
                                     height: 1.4,
                                     letterSpacing: 0,
                                   ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
                                 ),
                               ],
                             ),
@@ -991,8 +998,10 @@ class _NotesCard extends StatelessWidget {
     required this.controller,
     required this.saving,
     required this.onSave,
+    this.readOnly = false,
   });
 
+  final bool readOnly;
   final TextEditingController controller;
   final bool saving;
   final VoidCallback onSave;
@@ -1017,7 +1026,9 @@ class _NotesCard extends StatelessWidget {
           ),
           const SizedBox(height: 3),
           Text(
-            'Notes shared with authorized organization reviewers.',
+            readOnly
+                ? 'Notes are read-only now that this application is closed.'
+                : 'Notes shared with authorized organization reviewers.',
             style: AppTypography.style(
               AppTextRole.caption,
               fontSize: 12,
@@ -1030,6 +1041,7 @@ class _NotesCard extends StatelessWidget {
           TextField(
             key: const ValueKey('application-notes-field'),
             controller: controller,
+            readOnly: readOnly,
             minLines: 3,
             maxLines: 6,
             textInputAction: TextInputAction.newline,
@@ -1041,7 +1053,9 @@ class _NotesCard extends StatelessWidget {
               letterSpacing: 0,
             ),
             decoration: InputDecoration(
-              hintText: 'Add notes about this application…',
+              hintText: readOnly
+                  ? 'No notes were added.'
+                  : 'Add notes about this application…',
               hintStyle: AppTypography.style(
                 AppTextRole.placeholder,
                 fontSize: 13.5,
@@ -1053,7 +1067,7 @@ class _NotesCard extends StatelessWidget {
               fillColor: kStudentSurfaceSubtle,
               contentPadding: const EdgeInsets.all(12),
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(12),
                 borderSide: const BorderSide(color: Color(0xFFE2E8E5)),
               ),
               enabledBorder: OutlineInputBorder(
@@ -1066,13 +1080,21 @@ class _NotesCard extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 12),
-          PressableScale(
-            child: PrimaryButton(
-              label: saving ? 'Saving…' : 'Save notes',
-              onPressed: saving ? null : onSave,
+          if (!readOnly) ...[
+            const SizedBox(height: 12),
+            PressableScale(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 44),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: PrimaryButton(
+                    label: saving ? 'Saving…' : 'Save notes',
+                    onPressed: saving ? null : onSave,
+                  ),
+                ),
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );
@@ -1089,20 +1111,16 @@ class _WithdrawCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: const Color(0xFFFFF0ED),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kError.withValues(alpha: 0.25)),
-      ),
+      decoration: kSoftCardDecoration,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             'Withdraw application',
             style: AppTypography.style(
-              AppTextRole.button,
+              AppTextRole.cardTitle,
               fontSize: 15,
-              color: kError,
+              color: kOnSurface,
               height: 1.2,
               letterSpacing: -0.15,
             ),
@@ -1135,10 +1153,11 @@ class _WithdrawCard extends StatelessWidget {
                     : const Icon(Icons.unsubscribe_rounded),
                 label: const Text('Withdraw application'),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: kError,
-                  side: const BorderSide(color: kError),
+                  foregroundColor: kOnSurface,
+                  minimumSize: const Size(44, 44),
+                  side: const BorderSide(color: kStudentDivider),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(12),
                   ),
                 ),
               ),
@@ -1173,12 +1192,12 @@ class _TerminalNote extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: kStudentSurfaceSubtle,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(kRadiusCard),
         border: Border.all(color: const Color(0xFFE2E8E5), width: 1.0),
       ),
       child: Row(
         children: [
-          const Icon(Icons.info_outline, color: kPrimary, size: 20),
+          const Icon(Icons.info_outline, color: kOnSurfaceVariant, size: 20),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
@@ -1186,7 +1205,7 @@ class _TerminalNote extends StatelessWidget {
               style: AppTypography.style(
                 AppTextRole.body,
                 fontSize: 13,
-                color: kPrimary,
+                color: kOnSurfaceVariant,
                 height: 1.4,
                 letterSpacing: 0,
               ),
@@ -1220,7 +1239,7 @@ class _ContinueApplicationCard extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Text(
-                'Draft In Progress',
+                'Draft in progress',
                 style: AppTypography.style(
                   AppTextRole.cardTitle,
                   fontSize: 15,
@@ -1251,6 +1270,7 @@ class _ContinueApplicationCard extends StatelessWidget {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: kPrimary,
                   foregroundColor: Colors.white,
+                  minimumSize: const Size(44, 44),
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -1259,7 +1279,7 @@ class _ContinueApplicationCard extends StatelessWidget {
                 onPressed: onContinue,
                 icon: const Icon(Icons.arrow_forward_rounded, size: 18),
                 label: Text(
-                  'Continue Application',
+                  'Continue application',
                   style: AppTypography.style(
                     AppTextRole.button,
                     fontSize: 13,

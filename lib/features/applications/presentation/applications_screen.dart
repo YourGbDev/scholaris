@@ -72,18 +72,18 @@ class ApplicationsScreen extends ConsumerWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'My Applications',
+                                'My applications',
                                 style: AppTypography.style(
                                   AppTextRole.label,
-                                  fontSize: 11,
+                                  fontSize: 12,
                                   color: kSecondary,
-                                  letterSpacing: 0.8,
+                                  letterSpacing: 0.2,
                                   height: 1.25,
                                 ),
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                'Application Tracker',
+                                'Application tracker',
                                 style: AppTypography.style(
                                   AppTextRole.screenTitle,
                                   fontSize: 20,
@@ -107,20 +107,6 @@ class ApplicationsScreen extends ConsumerWidget {
                           ),
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: const BoxDecoration(
-                          color: Color(0xFFF0F0F0),
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          Icons.analytics_outlined,
-                          size: 22,
-                          color: kPrimaryContainer,
-                        ),
-                      ),
                     ],
                   ),
                 ),
@@ -139,17 +125,17 @@ class ApplicationsScreen extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'My Applications',
+              'My applications',
               style: AppTypography.style(
                 AppTextRole.label,
-                fontSize: 11,
+                fontSize: 12,
                 color: kSecondary,
-                letterSpacing: 0.8,
+                letterSpacing: 0.2,
                 height: 1.25,
               ),
             ),
             Text(
-              'Application Tracker',
+              'Application tracker',
               style: AppTypography.style(
                 AppTextRole.screenTitle,
                 fontSize: 17,
@@ -216,6 +202,12 @@ class ApplicationsScreen extends ConsumerWidget {
         // Calculate total potential value: sum of estimated scholarship grant values
         double totalPotential = 0;
         for (final app in applications) {
+          // Only active applications count; withdrawn and rejected ones are
+          // history, not potential.
+          if (app.status == ApplicationStatus.withdrawn ||
+              app.status == ApplicationStatus.rejected) {
+            continue;
+          }
           final s = byId[app.scholarshipId];
           totalPotential += _scholarshipAmountValue(s);
         }
@@ -298,7 +290,7 @@ class ApplicationsScreen extends ConsumerWidget {
                     20,
                     0,
                     20,
-                    MediaQuery.of(context).padding.bottom + 80,
+                    MediaQuery.of(context).padding.bottom + 120,
                   ),
                   sliver: filtered.isEmpty
                       ? SliverToBoxAdapter(
@@ -445,11 +437,10 @@ class ApplicationsScreen extends ConsumerWidget {
                               ),
                               // ignore: deprecated_member_use
                               cacheExtent: 1500.0,
+                              // Clear the floating + button, even at 200% text.
                               padding: EdgeInsets.only(
                                 bottom:
-                                    MediaQuery.of(context).padding.bottom +
-                                    64 +
-                                    16,
+                                    MediaQuery.of(context).padding.bottom + 120,
                               ),
                               itemCount:
                                   filtered.length + (urgentApp != null ? 1 : 0),
@@ -529,7 +520,7 @@ class ApplicationsScreen extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: const [
           SizedBox(height: 4),
-          SkeletonBand(height: 104, borderRadius: 16),
+          SkeletonBand(height: 104, borderRadius: kRadiusCard),
           SizedBox(height: 10),
           Wrap(
             spacing: 6,
@@ -551,9 +542,9 @@ class ApplicationsScreen extends ConsumerWidget {
             ],
           ),
           SizedBox(height: 14),
-          SkeletonBand(height: 130, borderRadius: 16),
+          SkeletonBand(height: 130, borderRadius: kRadiusCard),
           SizedBox(height: 12),
-          SkeletonBand(height: 130, borderRadius: 16),
+          SkeletonBand(height: 130, borderRadius: kRadiusCard),
         ],
       ),
     );
@@ -650,11 +641,11 @@ class _PotentialAwardCard extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            'TOTAL POTENTIAL AWARDS',
+                            'Total potential awards',
                             style: AppTypography.style(
                               AppTextRole.label,
-                              fontSize: 10.5,
-                              letterSpacing: 0.8,
+                              fontSize: 12,
+                              letterSpacing: 0.2,
                               color: const Color(0xFFB3F1C6),
                               height: 1.25,
                             ),
@@ -680,7 +671,7 @@ class _PotentialAwardCard extends StatelessWidget {
                                 'applied value',
                                 style: AppTypography.style(
                                   AppTextRole.caption,
-                                  fontSize: 11,
+                                  fontSize: 12,
                                   color: const Color(0xFF98D4AB),
                                   height: 1.4,
                                   letterSpacing: 0,
@@ -708,7 +699,7 @@ class _PotentialAwardCard extends StatelessWidget {
                             width: 6,
                             height: 6,
                             decoration: const BoxDecoration(
-                              color: Color(0xFFFABC28), // Golden amber pulse
+                              color: Color(0xFFB3F1C6), // Neutral light dot
                               shape: BoxShape.circle,
                             ),
                           ),
@@ -717,7 +708,7 @@ class _PotentialAwardCard extends StatelessWidget {
                             '$activeCount Active',
                             style: AppTypography.style(
                               AppTextRole.metric,
-                              fontSize: 11.5,
+                              fontSize: 12,
                               color: Colors.white,
                               height: 1.25,
                               letterSpacing: 0,
@@ -730,10 +721,10 @@ class _PotentialAwardCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  '$approvedCount Approved • $underReviewCount Under Review',
+                  '$approvedCount Approved • $underReviewCount Under review',
                   style: AppTypography.style(
                     AppTextRole.caption,
-                    fontSize: 10.5,
+                    fontSize: 12,
                     color: const Color(0xFFB3F1C6),
                     height: 1.4,
                     letterSpacing: 0,
@@ -771,7 +762,7 @@ class _SummaryBar extends StatelessWidget {
         _SummaryPill(
           key: const ValueKey('application-summary-pending'),
           icon: Icons.schedule_rounded,
-          label: '$pending Pending',
+          label: '$pending Submitted',
         ),
         _SummaryPill(
           key: const ValueKey('application-summary-approved'),
@@ -807,7 +798,7 @@ class _SummaryPill extends StatelessWidget {
               label,
               style: AppTypography.style(
                 AppTextRole.label,
-                fontSize: 11,
+                fontSize: 12,
                 color: kScholarshipTagForeground,
                 height: 1.25,
                 letterSpacing: 0,
@@ -930,7 +921,7 @@ class _StatusFilterChip extends StatelessWidget {
                     '$label ($count)',
                     style: AppTypography.style(
                       AppTextRole.badge,
-                      fontSize: 11.5,
+                      fontSize: 12,
                       color: foreground,
                       height: 1.25,
                       letterSpacing: 0,
@@ -960,15 +951,15 @@ class _UrgentDeadlineBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final daysLeft = scholarship.deadline.difference(DateTime.now()).inDays;
     final timeLabel = daysLeft <= 1
-        ? 'Due in 24 Hours'
-        : 'Due in $daysLeft Days';
+        ? 'Due in 24 hours'
+        : 'Due in $daysLeft days';
 
     return PressableScale(
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: const Color(0xFFFFDAD6).withValues(alpha: 0.6),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(kRadiusCard),
           border: Border.all(
             color: const Color(0xFFBA1A1A).withValues(alpha: 0.3),
           ),
@@ -1006,24 +997,22 @@ class _UrgentDeadlineBanner extends StatelessWidget {
                     children: [
                       Flexible(
                         child: Text(
-                          timeLabel.toUpperCase(),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                          timeLabel,
                           style: AppTypography.style(
                             AppTextRole.label,
-                            fontSize: 10.5,
+                            fontSize: 12,
                             color: const Color(0xFFBA1A1A),
-                            letterSpacing: 0.6,
+                            letterSpacing: 0.2,
                             height: 1.25,
                           ),
                         ),
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        '1 Action Needed',
+                        '1 action needed',
                         style: AppTypography.style(
                           AppTextRole.cardTitle,
-                          fontSize: 11,
+                          fontSize: 12,
                           color: const Color(0xFF93000A),
                           height: 1.4,
                           letterSpacing: 0,
@@ -1054,28 +1043,31 @@ class _UrgentDeadlineBanner extends StatelessWidget {
                         ),
                       );
                     },
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          application.status == ApplicationStatus.draft
-                              ? 'Resume Draft'
-                              : 'View Submission',
-                          style: AppTypography.style(
-                            AppTextRole.button,
-                            fontSize: 12.5,
-                            color: const Color(0xFFBA1A1A),
-                            height: 1.25,
-                            letterSpacing: 0,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 44),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            application.status == ApplicationStatus.draft
+                                ? 'Resume draft'
+                                : 'View submission',
+                            style: AppTypography.style(
+                              AppTextRole.button,
+                              fontSize: 12.5,
+                              color: const Color(0xFFBA1A1A),
+                              height: 1.25,
+                              letterSpacing: 0,
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 4),
-                        const Icon(
-                          Icons.arrow_forward_rounded,
-                          size: 14,
-                          color: Color(0xFFBA1A1A),
-                        ),
-                      ],
+                          const SizedBox(width: 4),
+                          const Icon(
+                            Icons.arrow_forward_rounded,
+                            size: 14,
+                            color: Color(0xFFBA1A1A),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ],
@@ -1124,7 +1116,7 @@ class _ApplicationCard extends StatelessWidget {
               padding: const EdgeInsets.all(20),
               decoration: kSoftCardDecoration.copyWith(
                 border: isApproved
-                    ? Border.all(color: const Color(0xFFB3F1C6), width: .5)
+                    ? Border.all(color: kPrimary, width: 1)
                     : kCardBorderCrisp,
               ),
               child: Column(
@@ -1146,7 +1138,7 @@ class _ApplicationCard extends StatelessWidget {
                                 _formatDate(application.appliedAt!),
                                 style: AppTypography.style(
                                   AppTextRole.caption,
-                                  fontSize: 11.5,
+                                  fontSize: 12,
                                   color: const Color(0xFF404942),
                                   height: 1.4,
                                   letterSpacing: 0,
@@ -1172,12 +1164,12 @@ class _ApplicationCard extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            'Per Annum',
+                            'Per annum',
                             style: AppTypography.style(
                               AppTextRole.caption,
-                              fontSize: 9.5,
+                              fontSize: 12,
                               color: kOnSurfaceVariant,
-                              letterSpacing: 0.3,
+                              letterSpacing: 0,
                               height: 1.25,
                             ),
                           ),
@@ -1190,8 +1182,6 @@ class _ApplicationCard extends StatelessWidget {
                   // Scholarship Title
                   Text(
                     scholarship?.title ?? 'Scholarship unavailable',
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
                     style: AppTypography.style(
                       AppTextRole.cardTitle,
                       fontSize: 15,
@@ -1221,7 +1211,7 @@ class _ApplicationCard extends StatelessWidget {
                               '#REC-${application.id.substring(0, application.id.length.clamp(0, 6)).toUpperCase()}',
                           style: AppTypography.style(
                             AppTextRole.caption,
-                            fontSize: 11.5,
+                            fontSize: 12,
                             color: kSecondary,
                             height: 1.25,
                             letterSpacing: 0,
@@ -1229,8 +1219,6 @@ class _ApplicationCard extends StatelessWidget {
                         ),
                       ],
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                   ),
 
                   const SizedBox(height: 12),
@@ -1254,92 +1242,48 @@ class _ApplicationCard extends StatelessWidget {
     );
   }
 
-  /// Under Review Card Section with 4-step Progress Timeline
   Widget _buildUnderReviewSection(BuildContext context) {
     return Column(
       children: [
         _ApplicationTimelineStepper(status: application.status),
-        const SizedBox(height: 10),
-        Row(
-          children: [
-            Expanded(
-              child: SizedBox(
-                height: 36,
-                child: FilledButton.tonal(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFFF0F0F0),
-                    foregroundColor: const Color(0xFF161C27),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                  ),
-                  onPressed: () => _openApplicationDetail(context),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(
-                        Icons.description_outlined,
-                        size: 15,
-                        color: kSecondary,
-                      ),
-                      const SizedBox(width: 4),
-                      Flexible(
-                        child: Text(
-                          'View Submission PDF',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTypography.style(
-                            AppTextRole.button,
-                            fontSize: 11,
-                            height: 1.25,
-                            letterSpacing: 0,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+        const SizedBox(height: 12),
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton.tonal(
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFFF0F0F0),
+              foregroundColor: const Color(0xFF161C27),
+              minimumSize: const Size(44, 44),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
               ),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             ),
-            const SizedBox(width: 8),
-            SizedBox(
-              height: 36,
-              child: OutlinedButton(
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFF404942),
-                  side: const BorderSide(color: Color(0xFFE2E8E5)),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
+            onPressed: () => _openApplicationDetail(context),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(
+                  Icons.description_outlined,
+                  size: 16,
+                  color: kSecondary,
+                ),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    'View submission PDF',
+                    textAlign: TextAlign.center,
+                    style: AppTypography.style(
+                      AppTextRole.button,
+                      fontSize: 12,
+                      height: 1.25,
+                      letterSpacing: 0,
+                    ),
                   ),
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
                 ),
-                onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Contacting DOST Scholarship Liaison...'),
-                    ),
-                  );
-                },
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.support_agent_rounded, size: 15),
-                    const SizedBox(width: 4),
-                    Text(
-                      'Liaison',
-                      style: AppTypography.style(
-                        AppTextRole.button,
-                        fontSize: 11,
-                        height: 1.25,
-                        letterSpacing: 0,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              ],
             ),
-          ],
+          ),
         ),
       ],
     );
@@ -1370,12 +1314,12 @@ class _ApplicationCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'NEXT STEP MANDATORY',
+                      'Next step required',
                       style: AppTypography.style(
                         AppTextRole.badge,
-                        fontSize: 9.5,
+                        fontSize: 12,
                         color: const Color(0xFF583F00),
-                        letterSpacing: 0.5,
+                        letterSpacing: 0,
                         height: 1.25,
                       ),
                     ),
@@ -1383,7 +1327,7 @@ class _ApplicationCard extends StatelessWidget {
                       'Accept award package before Nov 15, 2026',
                       style: AppTypography.style(
                         AppTextRole.caption,
-                        fontSize: 11.5,
+                        fontSize: 12,
                         color: const Color(0xFF161C27),
                         height: 1.4,
                         letterSpacing: 0,
@@ -1398,28 +1342,27 @@ class _ApplicationCard extends StatelessWidget {
         const SizedBox(height: 10),
         SizedBox(
           width: double.infinity,
-          height: 44,
           child: FilledButton.icon(
             key: const ValueKey('accept-award-package-btn'),
             style: FilledButton.styleFrom(
               backgroundColor: const Color(0xFF0F4D2E),
               foregroundColor: Colors.white,
+              minimumSize: const Size(44, 44),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(12),
               ),
             ),
             onPressed: () => _openApplicationDetail(context),
             icon: const Icon(Icons.celebration_rounded, size: 18),
-            label: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                'Accept & Sign Award Package',
-                style: AppTypography.style(
-                  AppTextRole.button,
-                  fontSize: 13,
-                  height: 1.25,
-                  letterSpacing: 0,
-                ),
+            label: Text(
+              'Accept & sign award package',
+              textAlign: TextAlign.center,
+              style: AppTypography.style(
+                AppTextRole.button,
+                fontSize: 13,
+                height: 1.25,
+                letterSpacing: 0,
               ),
             ),
           ),
@@ -1444,7 +1387,7 @@ class _ApplicationCard extends StatelessWidget {
             'Review your draft and attached documents.',
             style: AppTypography.style(
               AppTextRole.body,
-              fontSize: 11.5,
+              fontSize: 12,
               color: const Color(0xFF161C27),
               height: 1.4,
               letterSpacing: 0,
@@ -1470,11 +1413,9 @@ class _ApplicationCard extends StatelessWidget {
                       scholarship != null
                           ? deadlineLabel(scholarship!.deadline)
                           : 'Deadline unavailable',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                       style: AppTypography.style(
                         AppTextRole.caption,
-                        fontSize: 11.5,
+                        fontSize: 12,
                         color: const Color(0xFFBA1A1A),
                         height: 1.25,
                         letterSpacing: 0,
@@ -1489,8 +1430,9 @@ class _ApplicationCard extends StatelessWidget {
               style: FilledButton.styleFrom(
                 backgroundColor: const Color(0xFFF0F0F0),
                 foregroundColor: const Color(0xFF161C27),
+                minimumSize: const Size(44, 44),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(12),
                 ),
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12,
@@ -1517,6 +1459,8 @@ class _ApplicationCard extends StatelessWidget {
 
   /// Default / Submitted / Withdrawn / Rejected Section
   Widget _buildDefaultSection(BuildContext context, bool scholarshipKnown) {
+    // Deadlines only matter while the application is still in flight.
+    final showDeadline = scholarshipKnown && application.status.isPending;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1524,7 +1468,7 @@ class _ApplicationCard extends StatelessWidget {
           spacing: 8,
           runSpacing: 6,
           children: [
-            if (scholarshipKnown)
+            if (showDeadline)
               _MetaChip(
                 icon: Icons.event_rounded,
                 label: deadlineLabel(scholarship!.deadline),
@@ -1543,11 +1487,9 @@ class _ApplicationCard extends StatelessWidget {
             Expanded(
               child: Text(
                 'Review rounds commence in 8 days',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
                 style: AppTypography.style(
                   AppTextRole.caption,
-                  fontSize: 11.5,
+                  fontSize: 12,
                   color: kOnSurfaceVariant,
                   height: 1.4,
                   letterSpacing: 0,
@@ -1557,26 +1499,29 @@ class _ApplicationCard extends StatelessWidget {
             const SizedBox(width: 8),
             InkWell(
               onTap: () => _openApplicationDetail(context),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    'View Packet',
-                    style: AppTypography.style(
-                      AppTextRole.button,
-                      fontSize: 12,
-                      color: kSecondary,
-                      height: 1.25,
-                      letterSpacing: 0,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 44),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'View packet',
+                      style: AppTypography.style(
+                        AppTextRole.button,
+                        fontSize: 12,
+                        color: kSecondary,
+                        height: 1.25,
+                        letterSpacing: 0,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 4),
-                  const Icon(
-                    Icons.open_in_new_rounded,
-                    size: 14,
-                    color: kSecondary,
-                  ),
-                ],
+                    const SizedBox(width: 4),
+                    const Icon(
+                      Icons.open_in_new_rounded,
+                      size: 14,
+                      color: kSecondary,
+                    ),
+                  ],
+                ),
               ),
             ),
           ],
@@ -1659,6 +1604,9 @@ class _ApplicationTimelineStepper extends StatelessWidget {
   Widget build(BuildContext context) {
     final currentIndex = _currentStepIndex();
     const steps = ['Draft', 'Submitted', 'Review', 'Decision'];
+    // At enlarged text a step label no longer fits its 52px column without
+    // splitting mid-word, so the steps wrap as icon + label pairs instead.
+    final stackSteps = MediaQuery.textScalerOf(context).scale(12) > 15;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -1668,27 +1616,42 @@ class _ApplicationTimelineStepper extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Row(
-            children: [
-              for (int i = 0; i < steps.length; i++) ...[
-                if (i > 0)
-                  Expanded(
-                    child: Container(
-                      height: 2.5,
-                      margin: const EdgeInsets.only(bottom: 16),
-                      color: i <= currentIndex
-                          ? kPrimary
-                          : const Color(0xFFC0C9C0),
-                    ),
+          if (stackSteps)
+            Wrap(
+              spacing: 14,
+              runSpacing: 8,
+              children: [
+                for (int i = 0; i < steps.length; i++)
+                  _StepNode(
+                    label: steps[i],
+                    isCompleted: i < currentIndex,
+                    isActive: i == currentIndex,
+                    horizontal: true,
                   ),
-                _StepNode(
-                  label: steps[i],
-                  isCompleted: i < currentIndex,
-                  isActive: i == currentIndex,
-                ),
               ],
-            ],
-          ),
+            )
+          else
+            Row(
+              children: [
+                for (int i = 0; i < steps.length; i++) ...[
+                  if (i > 0)
+                    Expanded(
+                      child: Container(
+                        height: 2.5,
+                        margin: const EdgeInsets.only(bottom: 16),
+                        color: i <= currentIndex
+                            ? kPrimary
+                            : const Color(0xFFC0C9C0),
+                      ),
+                    ),
+                  _StepNode(
+                    label: steps[i],
+                    isCompleted: i < currentIndex,
+                    isActive: i == currentIndex,
+                  ),
+                ],
+              ],
+            ),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -1709,11 +1672,9 @@ class _ApplicationTimelineStepper extends StatelessWidget {
                   Flexible(
                     child: Text(
                       _microStatusText(),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                       style: AppTypography.style(
                         AppTextRole.caption,
-                        fontSize: 11,
+                        fontSize: 12,
                         color: const Color(0xFF404942),
                         height: 1.4,
                         letterSpacing: 0,
@@ -1724,11 +1685,11 @@ class _ApplicationTimelineStepper extends StatelessWidget {
               ),
               Text(
                 status == ApplicationStatus.underReview
-                    ? 'Est. Decision: Oct 20'
+                    ? 'Est. decision: Oct 20'
                     : 'Step ${currentIndex + 1} of 4',
                 style: AppTypography.style(
                   AppTextRole.caption,
-                  fontSize: 11,
+                  fontSize: 12,
                   color: const Color(0xFF161C27),
                   height: 1.25,
                   letterSpacing: 0,
@@ -1747,8 +1708,10 @@ class _StepNode extends StatelessWidget {
     required this.label,
     required this.isCompleted,
     required this.isActive,
+    this.horizontal = false,
   });
 
+  final bool horizontal;
   final String label;
   final bool isCompleted;
   final bool isActive;
@@ -1783,6 +1746,39 @@ class _StepNode extends StatelessWidget {
       );
     }
 
+    if (horizontal) {
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 24,
+            height: 24,
+            decoration: BoxDecoration(
+              color: circleColor,
+              shape: BoxShape.circle,
+            ),
+            alignment: Alignment.center,
+            child: child,
+          ),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              label,
+              style: AppTypography.style(
+                AppTextRole.label,
+                fontSize: 12,
+                color: isActive
+                    ? const Color(0xFF161C27)
+                    : const Color(0xFF707971),
+                height: 1.25,
+                letterSpacing: 0,
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+
     return SizedBox(
       width: 52,
       child: Column(
@@ -1810,12 +1806,10 @@ class _StepNode extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             '$label\u200B',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
             style: AppTypography.style(
               AppTextRole.label,
-              fontSize: 10.5,
+              fontSize: 12,
               color: isActive
                   ? const Color(0xFF161C27)
                   : const Color(0xFF707971),
@@ -1853,7 +1847,7 @@ class _MetaChip extends StatelessWidget {
               label,
               style: AppTypography.style(
                 AppTextRole.label,
-                fontSize: 11,
+                fontSize: 12,
                 color: kScholarshipTagForeground,
                 height: 1.4,
                 letterSpacing: 0,
@@ -1976,7 +1970,7 @@ class _EmptyApplicationsState extends ConsumerWidget {
                     ),
                     const SizedBox(width: 6),
                     Text(
-                      '$count Grants eligible for your profile',
+                      '$count grants eligible for your profile',
                       style: AppTypography.style(
                         AppTextRole.badge,
                         fontSize: 12,
@@ -2084,12 +2078,12 @@ class _EmptyApplicationsState extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'DOCUMENT PREPARATION',
+                        'Document preparation',
                         style: AppTypography.style(
                           AppTextRole.label,
-                          fontSize: 10.5,
+                          fontSize: 12,
                           color: const Color(0xFF436084),
-                          letterSpacing: 0.6,
+                          letterSpacing: 0,
                           height: 1.25,
                         ),
                       ),
@@ -2129,7 +2123,7 @@ class _EmptyApplicationsState extends ConsumerWidget {
             alignment: WrapAlignment.spaceBetween,
             children: [
               Text(
-                'Suggested For You',
+                'Suggested for you',
                 style: AppTypography.style(
                   AppTextRole.sectionTitle,
                   fontSize: 15,
@@ -2213,10 +2207,10 @@ class _EmptyApplicationsState extends ConsumerWidget {
                           ),
                           const SizedBox(width: 5),
                           Text(
-                            '98% Fit',
+                            '98% fit',
                             style: AppTypography.style(
                               AppTextRole.badge,
-                              fontSize: 11,
+                              fontSize: 12,
                               color: const Color(0xFF0F4D2E),
                               height: 1.25,
                               letterSpacing: 0,
@@ -2270,7 +2264,7 @@ class _EmptyApplicationsState extends ConsumerWidget {
                             'Closes in 6 days',
                             style: AppTypography.style(
                               AppTextRole.badge,
-                              fontSize: 11.5,
+                              fontSize: 12,
                               color: const Color(0xFFBA1A1A),
                               height: 1.25,
                               letterSpacing: 0,
@@ -2295,7 +2289,7 @@ class _EmptyApplicationsState extends ConsumerWidget {
                         ref.read(homeTabIndexProvider.notifier).selectTab(1);
                       },
                       child: Text(
-                        'Draft Application',
+                        'Draft application',
                         style: AppTypography.style(
                           AppTextRole.button,
                           fontSize: 12,

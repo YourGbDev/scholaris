@@ -278,42 +278,35 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: const Color(0xFFFFF0F0),
+          color: kStudentSurfaceSubtle,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFFFB4AB), width: 1.5),
+          border: Border.all(color: kStudentDivider),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              padding: const EdgeInsets.all(6),
-              decoration: BoxDecoration(
-                color: const Color(0xFFBA1A1A).withValues(alpha: 0.12),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.lock_clock_rounded,
-                color: Color(0xFFBA1A1A),
-                size: 20,
-              ),
+            const Padding(
+              padding: EdgeInsets.only(top: 1),
+              child: Icon(Icons.lock_clock_rounded, color: kError, size: 20),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      Expanded(
-                        child: Text(
-                          'Account Temporarily Locked',
-                          style: AppTypography.style(
-                            AppTextRole.cardTitle,
-                            fontSize: 13,
-                            color: const Color(0xFFBA1A1A),
-                            height: 1.4,
-                            letterSpacing: 0,
-                          ),
+                      Text(
+                        'Account temporarily locked',
+                        style: AppTypography.style(
+                          AppTextRole.cardTitle,
+                          fontSize: 13,
+                          color: kTextPrimary,
+                          height: 1.4,
+                          letterSpacing: 0,
                         ),
                       ),
                       Container(
@@ -322,15 +315,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFBA1A1A),
+                          color: Colors.white,
                           borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: kBorderLight),
                         ),
                         child: Text(
                           timeStr,
                           style: AppTypography.style(
                             AppTextRole.metric,
-                            fontSize: 11,
-                            color: Colors.white,
+                            fontSize: 12,
+                            color: kTextPrimary,
                             height: 1.4,
                             letterSpacing: 0,
                           ),
@@ -340,12 +334,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Due to ${status.failedAttempts} consecutive failed attempts, sign-in is disabled. Please wait for the timer to expire or reset your password.',
+                    'After ${status.failedAttempts} failed attempts in a row, sign-in is paused. Wait for the timer to finish or reset your password.',
                     style: AppTypography.style(
-                      AppTextRole.body,
-                      fontSize: 11,
-                      color: const Color(0xFF410002),
-                      height: 1.35,
+                      AppTextRole.caption,
+                      fontSize: 13,
+                      color: kTextSecondary,
+                      height: 1.4,
                       letterSpacing: 0,
                     ),
                   ),
@@ -360,11 +354,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     // Unlocked, but has failed attempts
     final String warningText;
     if (status.failedAttempts >= 3) {
-      warningText = 'Security Notice: Account previously locked. 1 more failed attempt will trigger an extended account lockout.';
+      warningText = 'Account previously locked. 1 more failed attempt will trigger an extended account lockout.';
     } else {
       final remainingAttempts = 3 - status.failedAttempts;
       warningText =
-          'Security Notice: ${status.failedAttempts} failed login attempt${status.failedAttempts == 1 ? '' : 's'}. $remainingAttempts attempt${remainingAttempts == 1 ? '' : 's'} remaining before temporary account lockout.';
+          '${status.failedAttempts} failed login attempt${status.failedAttempts == 1 ? '' : 's'}. $remainingAttempts attempt${remainingAttempts == 1 ? '' : 's'} remaining before temporary account lockout.';
     }
 
     return Container(
@@ -390,9 +384,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
               warningText,
               style: AppTypography.style(
                 AppTextRole.caption,
-                fontSize: 11,
+                fontSize: 13,
                 color: const Color(0xFF5D4037),
-                height: 1.35,
+                height: 1.4,
                 letterSpacing: 0,
               ),
             ),
@@ -639,45 +633,61 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                                       ),
                                     ),
                                   ),
-                                  Row(
-                                    children: [
-                                      Checkbox(
-                                        key: const ValueKey(
-                                          'remember-me-checkbox',
-                                        ),
-                                        value: _rememberMe,
-                                        activeColor: kPrimary,
-                                        onChanged: (val) => setState(
-                                          () => _rememberMe = val ?? true,
-                                        ),
+                                  MergeSemantics(
+                                    child: InkWell(
+                                      borderRadius: BorderRadius.circular(8),
+                                      onTap: () => setState(
+                                        () => _rememberMe = !_rememberMe,
                                       ),
-                                      Expanded(
-                                        child: InkWell(
-                                          onTap: () => setState(
-                                            () => _rememberMe = !_rememberMe,
-                                          ),
-                                          child: Container(
-                                            constraints: const BoxConstraints(
-                                              minHeight: 44,
-                                            ),
-                                            alignment: Alignment.centerLeft,
-                                            padding: const EdgeInsets.symmetric(
-                                              vertical: 12,
-                                            ),
-                                            child: Text(
-                                              'Remember me for 30 days',
-                                              style: AppTypography.style(
-                                                AppTextRole.label,
-                                                fontSize: 13,
-                                                color: kTextSecondary,
-                                                height: 1.4,
-                                                letterSpacing: 0,
+                                      child: ConstrainedBox(
+                                        constraints: const BoxConstraints(
+                                          minHeight: 44,
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            SizedBox(
+                                              width: 24,
+                                              height: 24,
+                                              child: Checkbox(
+                                                key: const ValueKey(
+                                                  'remember-me-checkbox',
+                                                ),
+                                                value: _rememberMe,
+                                                activeColor: kPrimary,
+                                                materialTapTargetSize:
+                                                    MaterialTapTargetSize
+                                                        .shrinkWrap,
+                                                visualDensity:
+                                                    VisualDensity.compact,
+                                                onChanged: (val) => setState(
+                                                  () =>
+                                                      _rememberMe = val ?? true,
+                                                ),
                                               ),
                                             ),
-                                          ),
+                                            const SizedBox(width: 12),
+                                            Expanded(
+                                              child: Padding(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                      vertical: 12,
+                                                    ),
+                                                child: Text(
+                                                  'Remember me for 30 days',
+                                                  style: AppTypography.style(
+                                                    AppTextRole.label,
+                                                    fontSize: 13,
+                                                    color: kTextSecondary,
+                                                    height: 1.4,
+                                                    letterSpacing: 0,
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ],
                                         ),
                                       ),
-                                    ],
+                                    ),
                                   ),
                                   const SizedBox(height: 12),
                                   ElevatedButton(
@@ -721,7 +731,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                                           )
                                         : Text(
                                             locked
-                                                ? 'Account Locked'
+                                                ? 'Account locked'
                                                 : 'Sign in',
                                             textAlign: TextAlign.center,
                                             style: AppTypography.style(

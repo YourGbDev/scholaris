@@ -253,19 +253,19 @@ void main() {
       await tester.pumpWidget(_wrap(scholarship: _scholarship(), startApplication: true, full: true));
       await tester.pumpAndSettle();
       expect(find.byType(Dialog), findsNothing);
-      expect(find.text('Scholarship capacity reached'), findsOneWidget);
+      expect(find.text('This scholarship is full'), findsOneWidget);
     });
     testWidgets('quick apply does not bypass school restrictions', (tester) async {
       await tester.pumpWidget(_wrap(scholarship: _scholarship(), startApplication: true, eligibleSchools: ['other-school']));
       await tester.pumpAndSettle();
       expect(find.byType(Dialog), findsNothing);
-      expect(find.text('Profile update required'), findsOneWidget);
+      expect(find.text('Add your school'), findsOneWidget);
     });
     testWidgets('quick apply stops if school eligibility cannot be checked', (tester) async {
       await tester.pumpWidget(_wrap(scholarship: _scholarship(), startApplication: true, eligibleSchools: null));
       await tester.pumpAndSettle();
       expect(find.byType(Dialog), findsNothing);
-      expect(find.text('Unable to check application options'), findsOneWidget);
+      expect(find.text('We could not check your options'), findsOneWidget);
       expect(find.text('Try again'), findsOneWidget);
     });
     testWidgets('eligible student sees the enabled Apply action',
@@ -275,7 +275,7 @@ void main() {
 
       final button = tester.widget<ElevatedButton>(find.byType(ElevatedButton));
       expect(button.onPressed, isNotNull);
-      expect(find.text('Start Application'), findsOneWidget);
+      expect(find.text('Start application'), findsOneWidget);
       expect(find.text('Application submitted'), findsNothing);
     });
 
@@ -294,7 +294,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Application submitted'), findsOneWidget);
-      expect(find.text('Start Application'), findsNothing);
+      expect(find.text('Start application'), findsNothing);
       expect(find.text('Application receipt'), findsOneWidget);
       await tester.scrollUntilVisible(find.text('Attachments'), 150, scrollable: find.byType(Scrollable).first);
       await tester.pumpAndSettle();
@@ -315,7 +315,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Start Application'));
+      await tester.tap(find.text('Start application'));
       await tester.pumpAndSettle();
 
       expect(find.text('Apply to this scholarship?'), findsOneWidget);
@@ -332,13 +332,13 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Start Application'));
+      await tester.tap(find.text('Start application'));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('apply-cancel')));
       await tester.pumpAndSettle();
 
       expect(find.text('Apply to this scholarship?'), findsNothing);
-      expect(find.text('Start Application'), findsOneWidget);
+      expect(find.text('Start application'), findsOneWidget);
       expect(find.text('Application submitted'), findsNothing);
       expect(await applications.fetchApplications('user-a'), isEmpty);
     });
@@ -352,14 +352,14 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Start Application'));
+      await tester.tap(find.text('Start application'));
       await tester.pumpAndSettle();
       await _checkAffirmationsAndConfirm(tester);
       await tester.pumpAndSettle();
 
       expect(find.text('Application submitted!'), findsOneWidget);
       expect(find.text('Application submitted'), findsOneWidget);
-      expect(find.text('Start Application'), findsNothing);
+      expect(find.text('Start application'), findsNothing);
 
       final rows = await applications.fetchApplications('user-a');
       expect(rows, hasLength(1));
@@ -378,7 +378,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Start Application'));
+      await tester.tap(find.text('Start application'));
       await tester.pumpAndSettle();
       await _checkAffirmationsAndConfirm(tester);
       await tester.pump();
@@ -406,7 +406,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // No Apply affordance at all — the closed state replaces it.
-      expect(find.text('Start Application'), findsNothing);
+      expect(find.text('Start application'), findsNothing);
       expect(find.text('Applications closed'), findsOneWidget);
       // Never labelled "Closing soon" (regression: Closing soon — Closed).
       expect(find.textContaining('Closing soon'), findsNothing);
@@ -425,7 +425,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Start Application'), findsNothing);
+      expect(find.text('Start application'), findsNothing);
       expect(find.text('Not accepting applications'), findsOneWidget);
 
       await tester.tap(
@@ -447,7 +447,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Start Application'), findsNothing);
+      expect(find.text('Start application'), findsNothing);
       expect(find.text("Why you can't apply"), findsOneWidget);
       // Deterministic, value-bearing explanation — not just "Not eligible".
       expect(
@@ -476,7 +476,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Start Application'), findsNothing);
+      expect(find.text('Start application'), findsNothing);
       expect(find.text('Finish your profile to apply'), findsOneWidget);
       // Must NOT be misrepresented as "not eligible" even though the profile's
       // values would fail the scholarship's requirements.
@@ -514,7 +514,7 @@ void main() {
       // The applied state replaces the Apply affordance, so there is no way to
       // submit a second application from the UI.
       expect(find.text('Application submitted'), findsOneWidget);
-      expect(find.text('Start Application'), findsNothing);
+      expect(find.text('Start application'), findsNothing);
       expect(await applications.fetchApplications('user-a'), hasLength(1));
     });
   });
@@ -529,7 +529,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Start Application'));
+      await tester.tap(find.text('Start application'));
       await tester.pumpAndSettle();
       await _checkAffirmationsAndConfirm(tester);
       await tester.pumpAndSettle();
@@ -539,7 +539,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Application submitted'), findsNothing);
-      expect(find.text('Start Application'), findsOneWidget);
+      expect(find.text('Start application'), findsOneWidget);
       expect(await failing.fetchApplications('user-a'), isEmpty);
     });
   });
@@ -554,9 +554,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Start Application'), findsOneWidget);
+      expect(find.text('Start application'), findsOneWidget);
 
-      await tester.tap(find.text('Start Application'));
+      await tester.tap(find.text('Start application'));
       await tester.pumpAndSettle();
 
       expect(find.text('You must be signed in to apply.'), findsOneWidget);
@@ -580,14 +580,14 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Start Application'), findsOneWidget);
+      expect(find.text('Start application'), findsOneWidget);
 
       await tester.tap(find.byIcon(Icons.bookmark_border_rounded));
       await tester.pumpAndSettle();
       expect(await bookmarks.fetchScholarshipIds('user-a'), [_scholarship().id]);
 
       // Applying still works after bookmarking.
-      await tester.tap(find.text('Start Application'));
+      await tester.tap(find.text('Start application'));
       await tester.pumpAndSettle();
       await _checkAffirmationsAndConfirm(tester);
       await tester.pumpAndSettle();
@@ -619,11 +619,11 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.scrollUntilVisible(
-        find.text('Start Application'),
+        find.text('Start application'),
         200,
         scrollable: find.byType(Scrollable).first,
       );
-      expect(find.text('Start Application'), findsOneWidget);
+      expect(find.text('Start application'), findsOneWidget);
       expect(find.text('DOST-SEI Undergraduate Scholarship'), findsOneWidget);
 
       await tester.scrollUntilVisible(

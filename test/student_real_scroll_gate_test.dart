@@ -70,14 +70,14 @@ void main() {
         expect(find.text('Open one scholarship'), findsOneWidget);
         expect(tester.takeException(), isNull);
         if (find
-            .bySemanticsLabel('Guide action: View Details')
+            .bySemanticsLabel('Guide action: View details')
             .evaluate()
             .isEmpty) {
           for (
             var i = 0;
             i < 16 &&
                 find
-                    .bySemanticsLabel('Guide action: View Details')
+                    .bySemanticsLabel('Guide action: View details')
                     .evaluate()
                     .isEmpty;
             i++
@@ -92,7 +92,7 @@ void main() {
             await tester.pumpAndSettle();
           }
         }
-        await tester.tap(find.bySemanticsLabel('Guide action: View Details'));
+        await tester.tap(find.bySemanticsLabel('Guide action: View details'));
         await tester.pumpAndSettle();
         expect(find.text('Review the scholarship'), findsOneWidget);
         expect(tester.takeException(), isNull);
@@ -168,7 +168,7 @@ void main() {
     await tester.tapAt(cardRect.topLeft + const Offset(30, 30));
     await tester.pumpAndSettle();
     expect(find.text('Open one scholarship'), findsOneWidget);
-    expect(find.bySemanticsLabel('Guide action: View Details'), findsOneWidget);
+    expect(find.bySemanticsLabel('Guide action: View details'), findsOneWidget);
     expect(find.byType(DiscoverScreen), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

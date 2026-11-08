@@ -220,7 +220,7 @@ void main() {
   });
 
   group('Entry point from Profile tab', () {
-    testWidgets('Profile tab exposes a My Applications entry', (tester) async {
+    testWidgets('Profile tab exposes a My applications entry', (tester) async {
       tester.view.physicalSize = const Size(800, 1200);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
@@ -231,7 +231,7 @@ void main() {
       await tester.tap(find.text('Profile'));
       await tester.pump(const Duration(milliseconds: 500));
 
-      expect(find.text('My Applications'), findsOneWidget);
+      expect(find.text('My applications'), findsOneWidget);
     });
 
     testWidgets('tapping My Applications opens the tracking screen',
@@ -246,9 +246,9 @@ void main() {
       await tester.tap(find.text('Profile'));
       await tester.pump(const Duration(milliseconds: 500));
 
-      await tester.ensureVisible(find.text('My Applications'));
+      await tester.ensureVisible(find.text('My applications'));
       await tester.pump(const Duration(milliseconds: 300));
-      await tester.tap(find.text('My Applications'));
+      await tester.tap(find.text('My applications'));
       // Route pushes need one pump to start the transition and another to
       // complete it; a single pump(500) leaves the pushed screen mid-flight.
       await tester.pump();
@@ -259,7 +259,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byType(AppBar),
-          matching: find.text('My Applications'),
+          matching: find.text('My applications'),
         ),
         findsOneWidget,
       );
@@ -292,7 +292,7 @@ void main() {
         find.descendant(of: find.byType(StudentBottomNav), matching: find.text('Tracker')),
       );
       await tester.pump(const Duration(milliseconds: 500));
-      expect(find.text('My Applications'), findsOneWidget);
+      expect(find.text('My applications'), findsOneWidget);
     });
   });
 

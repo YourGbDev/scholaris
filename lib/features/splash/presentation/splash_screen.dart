@@ -11,15 +11,15 @@
 // motion) via [splashCompletedProvider], so the animation plays before the
 // existing redirect proceeds. No auth decisions are made here.
 //
-// Timeline (one sequence controller; ms milestones within a 2.8s timeline —
-// the 2.5s choreography plus the 300ms exit fade):
-//   0–400      background fades in (white base → kBackground)
-//   300–800    cap scales 0→1 + fades in (Curves.easeOutCubic)
-//   700–1200   "Scholaris" fades + rises in
-//   1000–1500  tagline fades in
-//   1500→      cap floats ±4px (2500ms easeInOut, repeat reverse — the same
+// Timeline (one sequence controller; ms milestones within a 1.4s timeline —
+// the 1.2s choreography plus the 200ms exit fade; trimmed from 2.8s):
+//   0–200      background fades in (white base → kBackground)
+//   100–450    cap scales 0→1 + fades in (Curves.easeOutCubic)
+//   300–650    "Scholaris" fades + rises in
+//   500–850    tagline fades in
+//   850→       cap floats ±4px (2500ms easeInOut, repeat reverse — the same
 //              float the onboarding illustrations use)
-//   2500–2800  content fades out → router proceeds to the next route
+//   1200–1400  content fades out → router proceeds to the next route
 //
 // Reduced motion: the sequence jumps straight to its settled end state and
 // the hold is released immediately (minimal/no delay). The float never runs.
@@ -33,18 +33,19 @@ import 'package:scholaris/shared/widgets/entrance.dart';
 
 // --- Timeline tokens --------------------------------------------------------
 
-/// Sequence length: the 2.5s choreography plus the 300ms exit fade.
-const int _kTotalMs = 2800;
+/// Sequence length: the 1.2s choreography plus the 200ms exit fade (trimmed
+/// from 2.8s, owner-approved November 9, 2026).
+const int _kTotalMs = 1400;
 
-const int _kBackgroundEndMs = 400;
-const int _kCapBeginMs = 300;
-const int _kCapEndMs = 800;
-const int _kTitleBeginMs = 700;
-const int _kTitleEndMs = 1200;
-const int _kTaglineBeginMs = 1000;
-const int _kTaglineEndMs = 1500;
-const int _kFloatStartMs = 1500;
-const int _kExitBeginMs = 2500;
+const int _kBackgroundEndMs = 200;
+const int _kCapBeginMs = 100;
+const int _kCapEndMs = 450;
+const int _kTitleBeginMs = 300;
+const int _kTitleEndMs = 650;
+const int _kTaglineBeginMs = 500;
+const int _kTaglineEndMs = 850;
+const int _kFloatStartMs = 850;
+const int _kExitBeginMs = 1200;
 
 /// Float amplitude — matches the onboarding illustration float (±4px, 8px
 /// peak-to-peak).
@@ -187,7 +188,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     super.dispose();
   }
 
-  /// Starts the endless float once the choreography reaches its 1.5s mark.
+  /// Starts the endless float once the tagline has settled.
   void _maybeStartFloat() {
     if (_floatStarted) return;
     if (_sequence.value * _kTotalMs >= _kFloatStartMs) {

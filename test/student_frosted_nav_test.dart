@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:scholaris/shared/theme/app_theme.dart' show kOnSurface;
 import 'package:scholaris/features/home/presentation/home_screen.dart';
 import 'package:scholaris/features/home/presentation/widgets/student_selection_indicator.dart';
 import 'package:scholaris/features/home/presentation/widgets/liquid_glass_pill.dart';
@@ -88,7 +89,7 @@ void main() {
       final plus = tester.widget<Icon>(find.byIcon(Icons.add_rounded));
       expect(plus.size, 21);
       expect(plus.shadows, isNull);
-      expect(plus.color, const Color(0xFF1C1C1E));
+      expect(plus.color, kOnSurface);
       final selection = tester.widget<DecoratedBox>(
         find.byKey(const ValueKey('student-nav-moving-indicator')),
       );
@@ -170,7 +171,7 @@ void main() {
       );
       await tester.pumpWidget(host(0));
       await tester.pumpWidget(host(1));
-      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pump(const Duration(milliseconds: 100));
       double magnification() => tester
           .widgetList<Transform>(
             find.ancestor(
@@ -180,7 +181,7 @@ void main() {
           )
           .map((w) => w.transform.entry(0, 0))
           .reduce((a, b) => a > b ? a : b);
-      expect(magnification(), closeTo(1.06, .001));
+      expect(magnification(), closeTo(1.03, .001));
       await tester.pumpAndSettle();
       expect(magnification(), 1);
       await tester.pumpWidget(host(0, reduced: true));

@@ -11,6 +11,7 @@ import '../../../../shared/theme/app_theme.dart';
 import '../../../scholarships/models/scholarship.dart';
 import '../../../scholarships/presentation/scholarship_detail_screen.dart';
 import '../../../applications/presentation/submit_application_review_dialog.dart';
+import '../student_chat_guide.dart' show chatCompanionName;
 import 'student_action_sheet.dart';
 import 'student_guide_greeting.dart';
 import '../../../../shared/widgets/mascot_pose_view.dart';
@@ -73,7 +74,7 @@ class _StudentApplicationGuideState extends State<StudentApplicationGuide>
   static const _stops = [
     _Stop(
       'Welcome',
-      'It’s me, Ari! Let me show you around Scholaris. We’ll explore scholarships and try an application demo. Nothing is uploaded or sent.',
+      'It’s me, {guide}! Let me show you around Scholaris. We’ll explore scholarships and try an application demo. Nothing is uploaded or sent.',
     ),
     _Stop(
       'View saved scholarships',
@@ -107,9 +108,9 @@ class _StudentApplicationGuideState extends State<StudentApplicationGuide>
     ),
     _Stop(
       'Open one scholarship',
-      'Tap View Details on this scholarship. We’ll review this one together.',
+      'Tap View details on this scholarship. We’ll review this one together.',
       anchor: 'discover-details',
-      action: 'View Details',
+      action: 'View details',
     ),
     _Stop(
       'Review the scholarship',
@@ -125,9 +126,9 @@ class _StudentApplicationGuideState extends State<StudentApplicationGuide>
     ),
     _Stop(
       'Ready to apply?',
-      'After reviewing the requirements, tap Start Application. This tour only demonstrates the process.',
+      'After reviewing the requirements, tap Start application. This tour only demonstrates the process.',
       anchor: 'apply',
-      action: 'Start Application',
+      action: 'Start application',
     ),
     _Stop(
       'Review & submit demo',
@@ -151,7 +152,7 @@ class _StudentApplicationGuideState extends State<StudentApplicationGuide>
       'Tracker shows your real applications. A submitted application is still awaiting review; it does not mean approval. This demo has not added an application.',
     ),
     _Stop(
-      'Your Profile',
+      'Your profile',
       'Tap Profile to find the information used for scholarship matching.',
       anchor: 'nav-3',
       action: 'Profile',
@@ -179,11 +180,11 @@ class _StudentApplicationGuideState extends State<StudentApplicationGuide>
       'Your shortcuts',
       'Tap the plus button to see quick actions.',
       anchor: 'nav-4',
-      action: 'Quick Actions',
+      action: 'Quick actions',
     ),
     _Stop(
       'Chat, scan or upload',
-      'Chat opens Ari’s chat screen. Scan QR code opens a scholarship link; Upload document opens your document tools. AI replies are coming soon.',
+      'Chat opens {chat}’s chat screen. Scan QR code opens a scholarship link; Upload document opens your document tools. AI replies are coming soon.',
     ),
     _Stop(
       'You’re ready to explore',
@@ -211,8 +212,9 @@ class _StudentApplicationGuideState extends State<StudentApplicationGuide>
   ScrollController? _observed;
   late final AnimationController _cue;
   _Stop get _stop => _stops[_step];
-  String get _tip =>
-      _stop.tip.replaceAll('Ari', getMascotName(gender: widget.gender));
+  String get _tip => _stop.tip
+      .replaceAll('{guide}', getMascotName(gender: widget.gender))
+      .replaceAll('{chat}', chatCompanionName(widget.gender));
   bool get _reduced => MediaQuery.disableAnimationsOf(context);
   bool get _canScroll => _stop.scroll || _step == 7;
   bool get _mascot => _step == 0 || _step == 5 || _step == 12;
@@ -980,7 +982,7 @@ class _StudentApplicationGuideState extends State<StudentApplicationGuide>
                 child: ConstrainedBox(
                   constraints: BoxConstraints(maxHeight: height),
                   child: SingleChildScrollView(
-                    padding: const EdgeInsets.all(18),
+                    padding: const EdgeInsets.all(24),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
@@ -999,16 +1001,16 @@ class _StudentApplicationGuideState extends State<StudentApplicationGuide>
                             ),
                           ),
                         ),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 12),
                         Text(
                           _step == 7 &&
                                   target == null &&
                                   widget.discoverCard != null
-                              ? 'Swipe up to find View Details, then tap that button to review this scholarship.'
+                              ? 'Swipe up to find View details, then tap that button to review this scholarship.'
                               : _tip,
                           style: AppTypography.style(
                             AppTextRole.body,
-                            fontSize: 15,
+                            fontSize: 14,
                             height: 1.4,
                             color: kTextSupporting,
                             letterSpacing: 0,
@@ -1016,7 +1018,7 @@ class _StudentApplicationGuideState extends State<StudentApplicationGuide>
                         ),
                         if (_step == 7 &&
                             widget.exampleScholarship == null) ...[
-                          const SizedBox(height: 10),
+                          const SizedBox(height: 12),
                           Text(
                             'No scholarship is available right now. Skip the guide and try again when listings load.',
                             style: AppTypography.style(
@@ -1052,7 +1054,7 @@ class _StudentApplicationGuideState extends State<StudentApplicationGuide>
                 ),
               ),
               if (above) _pointer(target!, true),
-              const SizedBox(height: 14),
+              const SizedBox(height: 12),
               Semantics(
                 button: true,
                 enabled: !_stop.scroll || _ready,
@@ -1076,8 +1078,8 @@ class _StudentApplicationGuideState extends State<StudentApplicationGuide>
                           : 'Tap anywhere to continue',
                       textAlign: TextAlign.center,
                       style: AppTypography.style(
-                        AppTextRole.button,
-                        fontSize: 15,
+                        AppTextRole.bodyEmphasis,
+                        fontSize: 14,
                         height: 1.3,
                         color: Colors.white,
                         letterSpacing: 0,
@@ -1141,7 +1143,9 @@ class _SpotlightPainter extends CustomPainter {
       canvas.drawRRect(
         RRect.fromRectAndRadius(
           pulseTarget.inflate(4 + pulse * 3),
-          const Radius.circular(16),
+          Radius.circular(
+            (action != null ? kRadiusCard : 16.0) + 4 + pulse * 3,
+          ),
         ),
         Paint()
           ..color = const Color(0xFFE8E8E8)

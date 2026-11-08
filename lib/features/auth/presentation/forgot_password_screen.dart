@@ -1,8 +1,7 @@
 // lib/features/auth/presentation/forgot_password_screen.dart
 //
-// Requests a password-reset email against Supabase. Rebuilt to match the
-// Stitch design system with Philippine context ("Account Recovery" pill,
-// lock_reset shield illustration, RA 10173 compliance, mobile recovery tip).
+// Requests a password-reset email against Supabase. White canvas,
+// left-aligned like login, with a white outlined email field.
 //
 // Preserves local validation, Supabase password reset, and test suite contracts.
 
@@ -102,385 +101,200 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
   );
 
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: kSurfaceWarm,
+      backgroundColor: Colors.white,
       body: SafeArea(
         child: Column(
           children: [
-            // Top Navigation Bar
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: Row(
-                children: [
-                  IconButton(
-                    icon: const Icon(
-                      Icons.arrow_back_rounded,
-                      color: kTextPrimary,
-                    ),
-                    onPressed: () {
-                      if (Navigator.of(context).canPop()) {
-                        Navigator.of(context).pop();
-                      } else {
-                        context.go('/login');
-                      }
-                    },
-                    tooltip: 'Go back',
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 480),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
                   ),
-                  const SizedBox(width: 4),
-                  const ScholarisLogo(compact: true),
-                  const Spacer(),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: kSurfaceCard,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: kBorderLight),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.help_outline_rounded,
-                          size: 16,
-                          color: kTextSecondary,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          'Help',
-                          style: AppTypography.style(
-                            AppTextRole.button,
-                            fontSize: 12,
-                            color: kTextSecondary,
-                            height: 1.4,
-                            letterSpacing: 0,
-                          ),
-                        ),
-                      ],
-                    ),
+                  child: Row(
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.arrow_back_rounded, size: 20),
+                        onPressed: () {
+                          if (Navigator.of(context).canPop()) {
+                            Navigator.of(context).pop();
+                          } else {
+                            context.go('/login');
+                          }
+                        },
+                        tooltip: 'Go back',
+                      ),
+                      const SizedBox(width: 4),
+                      const Flexible(child: ScholarisLogo(compact: true)),
+                    ],
                   ),
-                ],
+                ),
               ),
             ),
-
-            // Scrollable Content
             Expanded(
               child: SingleChildScrollView(
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
                 physics: const AppleBouncingScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+                padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
                 child: Center(
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 420),
+                    constraints: const BoxConstraints(maxWidth: 440),
                     child: Form(
                       key: _formKey,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          const SizedBox(height: 8),
-
-                          // Abstract Security Shield Illustration
-                          Center(
-                            child: Stack(
-                              alignment: Alignment.center,
-                              children: [
-                                Container(
-                                  width: 96,
-                                  height: 96,
-                                  decoration: BoxDecoration(
-                                    color: kPrimary.withValues(alpha: 0.06),
-                                    shape: BoxShape.circle,
-                                  ),
-                                ),
-                                Container(
-                                  width: 72,
-                                  height: 72,
-                                  decoration: BoxDecoration(
-                                    color: kPrimaryLight.withValues(alpha: 0.4),
-                                    shape: BoxShape.circle,
-                                  ),
-                                ),
-                                Container(
-                                  width: 52,
-                                  height: 52,
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    shape: BoxShape.circle,
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.black.withValues(
-                                          alpha: 0.08,
-                                        ),
-                                        blurRadius: 10,
-                                        offset: const Offset(0, 3),
-                                      ),
-                                    ],
-                                  ),
-                                  child: const Icon(
-                                    Icons.lock_reset_rounded,
-                                    color: kPrimary,
-                                    size: 28,
-                                  ),
-                                ),
-                              ],
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: Container(
+                              width: 48,
+                              height: 48,
+                              decoration: BoxDecoration(
+                                color: kStudentSurfaceSubtle,
+                                shape: BoxShape.circle,
+                                border: Border.all(color: kStudentDivider),
+                              ),
+                              child: const Icon(
+                                Icons.lock_reset_rounded,
+                                color: kTextPrimary,
+                                size: 24,
+                              ),
                             ),
                           ),
                           const SizedBox(height: 16),
-
-                          // Account Recovery Pill
-                          Center(
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: kSurfaceContainer,
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Container(
-                                    width: 7,
-                                    height: 7,
-                                    decoration: const BoxDecoration(
-                                      color: kPrimary,
-                                      shape: BoxShape.circle,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Text(
-                                    'ACCOUNT RECOVERY',
-                                    style: AppTypography.style(
-                                      AppTextRole.badge,
-                                      fontSize: 11,
-                                      color: kPrimary,
-                                      letterSpacing: 0.8,
-                                      height: 1.2,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-
-                          // Heading: Forgot Password?
                           Text(
-                            'Forgot Password?',
-                            textAlign: TextAlign.center,
+                            'Forgot password?',
                             style: AppTypography.style(
                               AppTextRole.screenTitle,
-                              fontSize: 20,
-                              color: kPrimary,
-                              height: 1.2,
-                              letterSpacing: -0.15,
+                              fontSize: 24,
+                              color: kTextPrimary,
+                              height: 1.25,
+                              letterSpacing: -.3,
                             ),
                           ),
                           const SizedBox(height: 6),
                           Text(
                             'Enter the email associated with your Scholaris account. We\'ll send you a one-time code to recover your access.',
-                            textAlign: TextAlign.center,
                             style: AppTypography.style(
                               AppTextRole.subtitle,
-                              fontSize: 13,
+                              fontSize: 14,
                               color: kTextSecondary,
-                              height: 1.4,
+                              height: 1.45,
                               letterSpacing: 0,
                             ),
                           ),
-                          const SizedBox(height: 24),
-
-                          // Registered Email Card
-                          Container(
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(16),
-                              border: Border.all(color: kBorderLight),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.03),
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ],
+                          const SizedBox(height: 28),
+                          TextFormField(
+                            controller: _emailController,
+                            keyboardType: TextInputType.emailAddress,
+                            textInputAction: TextInputAction.done,
+                            autofillHints: const [AutofillHints.email],
+                            autocorrect: false,
+                            onFieldSubmitted: (_) => _onSubmit(),
+                            style: AppTypography.style(
+                              AppTextRole.input,
+                              fontSize: 14,
+                              color: kTextPrimary,
+                              height: 1.4,
+                              letterSpacing: 0,
                             ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text(
-                                      'Email',
-                                      style: AppTypography.style(
-                                        AppTextRole.label,
-                                        fontSize: 13,
-                                        color: kTextPrimary,
-                                        height: 1.2,
-                                        letterSpacing: -0.15,
-                                      ),
-                                    ),
-                                    Text(
-                                      'School or personal',
-                                      style: AppTypography.style(
-                                        AppTextRole.caption,
-                                        fontSize: 11,
-                                        color: kTextSecondary,
-                                        height: 1.4,
-                                        letterSpacing: 0,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 8),
-                                TextFormField(
-                                  controller: _emailController,
-                                  keyboardType: TextInputType.emailAddress,
-                                  textInputAction: TextInputAction.done,
-                                  onFieldSubmitted: (_) => _onSubmit(),
-                                  style: AppTypography.style(
-                                    AppTextRole.input,
-                                    fontSize: 13,
-                                    color: kTextPrimary,
-                                    height: 1.4,
-                                    letterSpacing: 0,
-                                  ),
-                                  validator: _validateEmail,
-                                  decoration: InputDecoration(
-                                    hintText: 'e.g. maya.santos@up.edu.ph',
-                                    hintStyle: AppTypography.style(
-                                      AppTextRole.placeholder,
-                                      fontSize: 13,
-                                      color: Colors.black38,
-                                      height: 1.4,
-                                      letterSpacing: 0,
-                                    ),
-                                    prefixIcon: const Icon(
-                                      Icons.alternate_email_rounded,
-                                      size: 20,
-                                      color: kTextSecondary,
-                                    ),
-                                    filled: true,
-                                    fillColor: const Color(0xFFF9F9FF),
-                                    contentPadding: const EdgeInsets.symmetric(
-                                      horizontal: 14,
-                                      vertical: 12,
-                                    ),
-                                    border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                      borderSide: BorderSide(
-                                        color: kBorderLight,
-                                      ),
-                                    ),
-                                    enabledBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                      borderSide: BorderSide(
-                                        color: kBorderLight,
-                                      ),
-                                    ),
-                                    focusedBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                      borderSide: const BorderSide(
-                                        color: kPrimary,
-                                        width: 1.5,
-                                      ),
-                                    ),
-                                    errorBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                      borderSide: const BorderSide(
-                                        color: Colors.redAccent,
-                                      ),
-                                    ),
-                                    focusedErrorBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                      borderSide: const BorderSide(
-                                        color: Colors.redAccent,
-                                        width: 1.5,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-
-                          // Mobile Recovery Guidance Bento Box
-                          Container(
-                            padding: const EdgeInsets.all(14),
-                            decoration: BoxDecoration(
-                              color: kSurfaceContainerLow,
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(
-                                color: kSurfaceContainerHighest,
+                            validator: _validateEmail,
+                            decoration: InputDecoration(
+                              labelText: 'Email',
+                              floatingLabelBehavior:
+                                  FloatingLabelBehavior.always,
+                              labelStyle: AppTypography.style(
+                                AppTextRole.label,
+                                fontSize: 14,
+                                color: kTextPrimary,
+                                height: 1.4,
+                                letterSpacing: 0,
                               ),
-                            ),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Container(
-                                  width: 32,
-                                  height: 32,
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFFB6D4FE),
-                                    borderRadius: BorderRadius.circular(16),
-                                  ),
-                                  child: const Icon(
-                                    Icons.lightbulb_outline_rounded,
-                                    size: 18,
-                                    color: Color(0xFF1B3A5C),
-                                  ),
+                              hintText: 'e.g. maya.santos@up.edu.ph',
+                              hintStyle: AppTypography.style(
+                                AppTextRole.placeholder,
+                                fontSize: 14,
+                                color: kTextSecondary,
+                                height: 1.4,
+                                letterSpacing: 0,
+                              ),
+                              helperText: 'School or personal email',
+                              helperMaxLines: 3,
+                              helperStyle: AppTypography.style(
+                                AppTextRole.caption,
+                                fontSize: 12,
+                                color: kTextSupporting,
+                                height: 1.4,
+                                letterSpacing: 0,
+                              ),
+                              filled: true,
+                              fillColor: Colors.white,
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 18,
+                              ),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: const BorderSide(
+                                  color: Color(0xFFCDD5CF),
                                 ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        'Need recovery via mobile?',
-                                        style: AppTypography.style(
-                                          AppTextRole.bodyEmphasis,
-                                          fontSize: 12,
-                                          color: kTextPrimary,
-                                          height: 1.2,
-                                          letterSpacing: -0.15,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                        'You can also receive an SMS OTP if two-factor SMS authentication was configured on your account.',
-                                        style: AppTypography.style(
-                                          AppTextRole.body,
-                                          fontSize: 11,
-                                          color: kTextSecondary,
-                                          height: 1.35,
-                                          letterSpacing: 0,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: const BorderSide(
+                                  color: Color(0xFFCDD5CF),
                                 ),
-                              ],
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: const BorderSide(
+                                  color: kPrimary,
+                                  width: 1.5,
+                                ),
+                              ),
+                              errorBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: const BorderSide(color: kError),
+                              ),
+                              focusedErrorBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: const BorderSide(
+                                  color: kError,
+                                  width: 1.5,
+                                ),
+                              ),
+                              errorStyle: AppTypography.style(
+                                AppTextRole.caption,
+                                fontSize: 12,
+                                color: kError,
+                                height: 1.4,
+                                letterSpacing: 0,
+                              ),
+                              errorMaxLines: 3,
                             ),
                           ),
-                          const SizedBox(height: 20),
-
-                          // Primary Action Button: Send reset code
+                          const SizedBox(height: 24),
                           ElevatedButton(
                             onPressed: _isLoading ? null : _onSubmit,
                             style: ElevatedButton.styleFrom(
                               backgroundColor: kPrimary,
                               foregroundColor: Colors.white,
-                              elevation: 2,
-                              padding: const EdgeInsets.symmetric(vertical: 14),
+                              disabledBackgroundColor: _isLoading
+                                  ? kPrimary
+                                  : null,
+                              elevation: 0,
+                              minimumSize: const Size(double.infinity, 48),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 20,
+                                vertical: 14,
+                              ),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12),
                               ),
@@ -494,25 +308,16 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                                       color: Colors.white,
                                     ),
                                   )
-                                : Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Text(
-                                        'Send reset code',
-                                        style: AppTypography.style(
-                                          AppTextRole.button,
-                                          fontSize: 15,
-                                          color: Colors.white,
-                                          height: 1.2,
-                                          letterSpacing: -0.15,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 6),
-                                      const Icon(
-                                        Icons.arrow_forward_rounded,
-                                        size: 18,
-                                      ),
-                                    ],
+                                : Text(
+                                    'Send reset code',
+                                    textAlign: TextAlign.center,
+                                    style: AppTypography.style(
+                                      AppTextRole.button,
+                                      fontSize: 14,
+                                      color: Colors.white,
+                                      height: 1.4,
+                                      letterSpacing: 0,
+                                    ),
                                   ),
                           ),
 
@@ -521,27 +326,26 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                             Container(
                               padding: const EdgeInsets.all(12),
                               decoration: BoxDecoration(
-                                color: kPrimaryLight.withValues(alpha: 0.3),
+                                color: kStudentSurfaceSubtle,
                                 borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: kPrimary.withValues(alpha: 0.2),
-                                ),
+                                border: Border.all(color: kStudentDivider),
                               ),
                               child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   const Icon(
                                     Icons.mark_email_read_rounded,
                                     color: kPrimary,
                                     size: 20,
                                   ),
-                                  const SizedBox(width: 8),
+                                  const SizedBox(width: 12),
                                   Expanded(
                                     child: Text(
                                       'Recovery code requested. Please check your inbox and spam folder.',
                                       style: AppTypography.style(
                                         AppTextRole.caption,
-                                        fontSize: 12,
-                                        color: kPrimary,
+                                        fontSize: 13,
+                                        color: kTextPrimary,
                                         height: 1.4,
                                         letterSpacing: 0,
                                       ),
@@ -552,14 +356,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                             ),
                           ],
 
-                          const SizedBox(height: 20),
-
-                          // Remembered your password? Log in
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
+                          const SizedBox(height: 16),
+                          Wrap(
+                            alignment: WrapAlignment.center,
+                            crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
                               Text(
-                                'Remember your password? ',
+                                'Remember your password?',
                                 style: AppTypography.style(
                                   AppTextRole.body,
                                   fontSize: 13,
@@ -571,20 +374,16 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                               TextButton(
                                 onPressed: () => context.go('/login'),
                                 style: TextButton.styleFrom(
-                                  padding: EdgeInsets.zero,
-                                  minimumSize: Size.zero,
-                                  tapTargetSize:
-                                      MaterialTapTargetSize.shrinkWrap,
+                                  minimumSize: const Size(44, 44),
+                                  foregroundColor: kPrimary,
                                 ),
                                 child: Text(
-                                  'Log in',
+                                  'Sign in',
                                   style: AppTypography.style(
                                     AppTextRole.button,
                                     fontSize: 13,
-                                    color: kPrimary,
-                                    decoration: TextDecoration.underline,
-                                    height: 1.2,
-                                    letterSpacing: -0.15,
+                                    height: 1.4,
+                                    letterSpacing: 0,
                                   ),
                                 ),
                               ),
@@ -592,7 +391,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                           ),
                           const SizedBox(height: 24),
 
-                          // Trust Badge
+                          // Trust note (neutral; wraps rather than ellipsizing)
                           Center(
                             child: Container(
                               padding: const EdgeInsets.symmetric(
@@ -600,26 +399,30 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                                 vertical: 6,
                               ),
                               decoration: BoxDecoration(
-                                color: kSurfaceContainer,
+                                color: kStudentSurfaceSubtle,
                                 borderRadius: BorderRadius.circular(12),
+                                border: Border.all(color: kStudentDivider),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Icon(
-                                    Icons.shield_outlined,
-                                    size: 14,
-                                    color: kNavyTrust,
+                                  const Padding(
+                                    padding: EdgeInsets.only(top: 2),
+                                    child: Icon(
+                                      Icons.shield_outlined,
+                                      size: 14,
+                                      color: kTextSupporting,
+                                    ),
                                   ),
                                   const SizedBox(width: 6),
                                   Flexible(
                                     child: Text(
-                                      '256-bit encrypted • RA 10173 Compliant',
-                                      overflow: TextOverflow.ellipsis,
+                                      '256-bit encrypted • RA 10173 compliant',
                                       style: AppTypography.style(
                                         AppTextRole.caption,
-                                        fontSize: 11,
-                                        color: kNavyTrust,
+                                        fontSize: 12,
+                                        color: kTextSupporting,
                                         height: 1.4,
                                         letterSpacing: 0,
                                       ),

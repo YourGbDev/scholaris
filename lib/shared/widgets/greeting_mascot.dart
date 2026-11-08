@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -7,17 +6,17 @@ import 'package:flutter/material.dart';
 
 import 'mascot_pose_view.dart';
 
-/// One greeting followed by three seconds of complete stillness.
+/// One greeting wave, then complete stillness (owner-approved November 9:
+/// the companion waves once when Home first appears and then rests).
 class MascotGreetingFrame {
   const MascotGreetingFrame(this.wave, this.tilt);
   final double wave;
   final double tilt;
   static const movement = Duration(milliseconds: 2800);
-  static const rest = Duration(seconds: 3);
 
   factory MascotGreetingFrame.at(Duration elapsed) {
-    final t = (elapsed.inMicroseconds % 5800000) / 1000000;
-    if (t >= 2.8) return const MascotGreetingFrame(0, 0);
+    final t = elapsed.inMicroseconds / 1000000;
+    if (t < 0 || t >= 2.8) return const MascotGreetingFrame(0, 0);
     final envelope = _smooth(.15, .5, t) * (1 - _smooth(2.1, 2.8, t));
     return MascotGreetingFrame(
       math.sin((t - .15) * math.pi * 2.1) * .095 * envelope,
@@ -88,12 +87,14 @@ class GreetingMascotPortrait extends StatefulWidget {
 class _GreetingMascotPortraitState extends State<GreetingMascotPortrait>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   late final AnimationController _controller;
-  Timer? _pause;
   ImageStream? _stream;
   ImageStreamListener? _listener;
   ui.Image? _image;
   bool _enabled = false;
   bool _foreground = true;
+  // Set once the single wave has finished; tab switches and returning from
+  // the background never replay it for this Home.
+  bool _waved = false;
   String? _asset;
 
   @override
@@ -103,11 +104,7 @@ class _GreetingMascotPortraitState extends State<GreetingMascotPortrait>
     _controller =
         AnimationController(vsync: this, duration: MascotGreetingFrame.movement)
           ..addStatusListener((status) {
-            if (status == AnimationStatus.completed && _enabled) {
-              _pause = Timer(MascotGreetingFrame.rest, () {
-                if (mounted && _enabled) _controller.forward(from: 0);
-              });
-            }
+            if (status == AnimationStatus.completed) _waved = true;
           });
   }
 
@@ -152,7 +149,8 @@ class _GreetingMascotPortraitState extends State<GreetingMascotPortrait>
         !MediaQuery.disableAnimationsOf(context);
     if (_enabled == enabled) return;
     _enabled = enabled;
-    _pause?.cancel();
+    if (_waved) return;
+    // An interrupted wave starts over the next time Home is visible.
     _controller.stop();
     _controller.value = 0;
     if (enabled) _controller.forward();
@@ -167,7 +165,6 @@ class _GreetingMascotPortraitState extends State<GreetingMascotPortrait>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _pause?.cancel();
     if (_listener != null) _stream?.removeListener(_listener!);
     _controller.dispose();
     _image?.dispose();

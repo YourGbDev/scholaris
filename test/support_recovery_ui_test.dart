@@ -98,9 +98,10 @@ void main() {
         await tester.tap(find.text('Submit private report'));
         await tester.pumpAndSettle();
         expect(
-          find.textContaining('Payment not received · open'),
+          find.text('Payment not received'),
           findsOneWidget,
         );
+        expect(find.text('Open'), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );

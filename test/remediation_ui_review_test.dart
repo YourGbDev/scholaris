@@ -90,11 +90,11 @@ void main() {
       await tester.pumpAndSettle();
 
       // Verify all 5 notification preferences render
-      expect(find.text('Deadline Approaching Alerts'), findsOneWidget);
-      expect(find.text('New Scholarship Matches'), findsOneWidget);
-      expect(find.text('Application Status Updates'), findsOneWidget);
-      expect(find.text('Weekly Grant Digest'), findsOneWidget);
-      expect(find.text('Email Notifications'), findsOneWidget);
+      expect(find.text('Deadline approaching alerts'), findsOneWidget);
+      expect(find.text('New scholarship matches'), findsOneWidget);
+      expect(find.text('Application status updates'), findsOneWidget);
+      expect(find.text('Weekly grant digest'), findsOneWidget);
+      expect(find.text('Email notifications'), findsOneWidget);
 
       final switches = find.byType(Switch);
       expect(switches, findsNWidgets(5));

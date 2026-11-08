@@ -92,14 +92,14 @@ class ProfileTabScreen extends ConsumerWidget {
               SkeletonBand(width: 32, height: 32, borderRadius: 16),
             ],
           ),
-          SizedBox(height: 14),
+          SizedBox(height: 24),
           SkeletonBand(width: 150, height: 28, borderRadius: 6),
-          SizedBox(height: 14),
-          SkeletonBand(height: 140, borderRadius: 16),
-          SizedBox(height: 14),
-          SkeletonBand(height: 120, borderRadius: 16),
-          SizedBox(height: 18),
-          SkeletonBand(height: 160, borderRadius: 16),
+          SizedBox(height: 12),
+          SkeletonBand(height: 140, borderRadius: kRadiusCard),
+          SizedBox(height: 12),
+          SkeletonBand(height: 120, borderRadius: kRadiusCard),
+          SizedBox(height: 24),
+          SkeletonBand(height: 160, borderRadius: kRadiusCard),
         ],
       ),
     );
@@ -128,7 +128,7 @@ class ProfileTabScreen extends ConsumerWidget {
             immediate: true,
             child: _buildTopBar(context),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 24),
 
           // Section Title & Settings Button
           StudentTabReveal(
@@ -136,7 +136,7 @@ class ProfileTabScreen extends ConsumerWidget {
             immediate: true,
             child: _buildHeader(context),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
 
           // Profile Hero Card
           StudentTabReveal(
@@ -144,7 +144,7 @@ class ProfileTabScreen extends ConsumerWidget {
             structural: true,
             child: _buildHeroCard(context, ref, profile),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
 
           // Matching Power Milestone Card
           StudentTabReveal(
@@ -156,11 +156,11 @@ class ProfileTabScreen extends ConsumerWidget {
 
           // Verified Credentials Section (3 Stitch Cards)
           _buildVerifiedCredentials(context, profile),
-          const SizedBox(height: 20),
+          const SizedBox(height: 24),
 
           // Documents & Quick Actions Section
           _buildDocumentsAndQuickActions(context),
-          const SizedBox(height: 20),
+          const SizedBox(height: 24),
 
           // Account & Settings Section
           _buildAccountSection(context),
@@ -179,12 +179,6 @@ class ProfileTabScreen extends ConsumerWidget {
           color: kTextSecondary,
           constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
           onPressed: () => showStudentNotificationsSheet(context),
-        ),
-        const SizedBox(width: 8),
-        const CircleAvatar(
-          radius: 14,
-          backgroundColor: kPrimary,
-          child: Icon(Icons.person, size: 16, color: Colors.white),
         ),
       ],
     );
@@ -218,7 +212,7 @@ class ProfileTabScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'My Profile',
+                  'My profile',
                   style: AppTypography.style(
                     AppTextRole.screenTitle,
                     fontSize: 20,
@@ -240,24 +234,6 @@ class ProfileTabScreen extends ConsumerWidget {
                 ),
               ],
             ),
-          ),
-        ),
-        IconButton(
-          tooltip: 'Account Settings',
-          onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => const AccountSettingsScreen(),
-            ),
-          ),
-          style: IconButton.styleFrom(
-            backgroundColor: kStudentSurfaceSubtle,
-            padding: const EdgeInsets.all(10),
-            shape: const CircleBorder(),
-          ),
-          icon: const Icon(
-            Icons.settings_outlined,
-            size: 20,
-            color: kOnSurfaceVariant,
           ),
         ),
       ],
@@ -369,7 +345,7 @@ class ProfileTabScreen extends ConsumerWidget {
             ),
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
 
         // Card 1: Academic Information
         StudentTabReveal(
@@ -405,7 +381,7 @@ class ProfileTabScreen extends ConsumerWidget {
 
   Widget _buildAcademicCard(BuildContext context, StudentProfile profile) {
     return _buildDetailsCard(
-      title: 'Academic Information',
+      title: 'Academic information',
       icon: Icons.school_outlined,
       onEdit: () => context.go('/profile-setup/academic'),
       children: [
@@ -419,7 +395,7 @@ class ProfileTabScreen extends ConsumerWidget {
               : '',
         ),
         _buildGridItem(
-          label: 'Course / Degree Program',
+          label: 'Course / degree program',
           value: profile.course.trim().isNotEmpty
               ? profile.course
               : 'Not provided',
@@ -433,7 +409,7 @@ class ProfileTabScreen extends ConsumerWidget {
           subtitle: '',
         ),
         _buildGridItem(
-          label: 'School or University',
+          label: 'School or university',
           value: profile.school?.trim().isNotEmpty == true
               ? profile.school!
               : 'Not provided',
@@ -449,13 +425,13 @@ class ProfileTabScreen extends ConsumerWidget {
       profile.province,
     ].whereType<String>().where((value) => value.trim().isNotEmpty).join(', ');
     return _buildDetailsCard(
-      title: 'Location & Residency',
+      title: 'Location & residency',
       icon: Icons.location_on_outlined,
       onEdit: () => context.go('/profile-setup/financial'),
       children: [
         _buildGridItem(
-          label: 'City / Municipality & Province',
-          value: address.isNotEmpty ? address : 'Not provided',
+          label: 'City / municipality & province',
+          value: address.isNotEmpty ? address : 'Not added (optional)',
           subtitle: '',
         ),
         _buildGridItem(
@@ -475,7 +451,7 @@ class ProfileTabScreen extends ConsumerWidget {
       if (profile.hasDisability) 'Person with Disability (PWD)',
     ].join(', ');
     return _buildDetailsCard(
-      title: 'Financial Background',
+      title: 'Financial background',
       icon: Icons.account_balance_outlined,
       onEdit: () => context.go('/profile-setup/financial'),
       children: [
@@ -543,7 +519,7 @@ class ProfileTabScreen extends ConsumerWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 2),
             child: Text(
-              'Documents & Quick Actions',
+              'Documents & quick actions',
               style: AppTypography.style(
                 AppTextRole.sectionTitle,
                 fontSize: 17,
@@ -554,13 +530,13 @@ class ProfileTabScreen extends ConsumerWidget {
             ),
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
 
         _buildComingSoonRow(
           Icons.card_membership_outlined,
           'Scholaris Passport',
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
         _buildComingSoonRow(Icons.sync_rounded, 'University transcript sync'),
       ],
     );
@@ -571,7 +547,11 @@ class ProfileTabScreen extends ConsumerWidget {
       enabled: false,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: kSoftCardDecoration,
+        // Quiet inset row, not a full content card.
+        decoration: BoxDecoration(
+          color: kStudentSurfaceSubtle,
+          borderRadius: BorderRadius.circular(kRadiusInput),
+        ),
         child: Row(
           children: [
             Icon(icon, size: 20, color: kTextSecondary),
@@ -619,7 +599,7 @@ class ProfileTabScreen extends ConsumerWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 2),
             child: Text(
-              'Account & Settings',
+              'Account & settings',
               style: AppTypography.style(
                 AppTextRole.sectionTitle,
                 fontSize: 17,
@@ -630,7 +610,7 @@ class ProfileTabScreen extends ConsumerWidget {
             ),
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
 
         // My Applications Navigation Card
         StudentTabReveal(
@@ -638,7 +618,7 @@ class ProfileTabScreen extends ConsumerWidget {
           child: _buildNavCard(
             context: context,
             icon: Icons.send_outlined,
-            title: 'My Applications',
+            title: 'My applications',
             subtitle: 'Track your applications and their status',
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
@@ -647,7 +627,7 @@ class ProfileTabScreen extends ConsumerWidget {
             ),
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
 
         // Account Settings Navigation Card
         StudentTabReveal(
@@ -655,7 +635,7 @@ class ProfileTabScreen extends ConsumerWidget {
           child: _buildNavCard(
             context: context,
             icon: Icons.manage_accounts_outlined,
-            title: 'Account Settings',
+            title: 'Account settings',
             subtitle: 'Email, verification and password',
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
@@ -664,7 +644,7 @@ class ProfileTabScreen extends ConsumerWidget {
             ),
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 12),
 
         // Action Buttons
         StudentTabReveal(
@@ -693,13 +673,14 @@ class ProfileTabScreen extends ConsumerWidget {
             ),
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
         StudentTabReveal(
           order: 6,
-          child: PressableScale(
-            child: OutlinedButton.icon(
+          child: Center(
+            child: TextButton.icon(
               key: const ValueKey('profile-logout-button'),
               onPressed: () async {
+                // Red appears only on the confirm action inside the dialog.
                 final confirmed = await showLogoutConfirmationDialog(context);
                 if (confirmed) {
                   try {
@@ -717,13 +698,10 @@ class ProfileTabScreen extends ConsumerWidget {
                   letterSpacing: 0,
                 ),
               ),
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size.fromHeight(48),
-                foregroundColor: kError,
-                side: const BorderSide(color: kError, width: 1.5),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
+              style: TextButton.styleFrom(
+                foregroundColor: kTextSecondary,
+                minimumSize: const Size(44, 44),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
               ),
             ),
           ),
@@ -883,16 +861,13 @@ class ProfileTabScreen extends ConsumerWidget {
 
   String _incomeLabel(StudentProfile profile) {
     if (profile.monthlyFamilyIncome == null) {
-      return 'Income Undisclosed';
+      return 'Income undisclosed';
     }
     final amount = profile.monthlyFamilyIncome!;
     final formatted = amount >= 1000
         ? '${(amount / 1000).toStringAsFixed(amount >= 10000 ? 0 : 1)}k'
         : amount.toStringAsFixed(0);
-    final bracket = amount < 25000
-        ? 'Low Income'
-        : (amount <= 70000 ? 'Lower-Middle' : 'Middle-to-High');
-    return '₱$formatted / month ($bracket)';
+    return '₱$formatted / month';
   }
 
   String _ordinal(int n) => switch (n) {

@@ -60,7 +60,7 @@ void main() {
       );
 
       // 3. Headline & subtext
-      expect(find.text('Your next chapter starts here.'), findsOneWidget);
+      expect(find.text('Your next chapter starts here'), findsOneWidget);
       expect(
         find.text(
           'Find scholarships, understand your options, and take your next step with Scholaris.',
@@ -73,13 +73,13 @@ void main() {
         find.byKey(const ValueKey('intro-get-started-button')),
         findsOneWidget,
       );
-      expect(find.text('Get Started'), findsOneWidget);
+      expect(find.text('Get started'), findsOneWidget);
       expect(find.byIcon(Icons.arrow_forward_rounded), findsNothing);
       expect(
         find.byKey(const ValueKey('intro-sign-in-button')),
         findsOneWidget,
       );
-      expect(find.text('Log in'), findsOneWidget);
+      expect(find.text('Sign in'), findsOneWidget);
 
       // 5. Explicitly NO dot indicators, NO skip button
       expect(find.text('Skip'), findsNothing);

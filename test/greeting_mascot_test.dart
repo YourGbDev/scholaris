@@ -23,22 +23,18 @@ void main() {
     expect(pair.height, lessThanOrEqualTo(260));
     expect(tester.takeException(), isNull);
   });
-  test('greeting repeats only after a full three second rest', () {
+  test('greeting waves once and then stays at rest', () {
     expect(
       MascotGreetingFrame.at(const Duration(milliseconds: 700)).wave,
       isNot(0),
     );
-    for (final milliseconds in [2800, 3500, 5799]) {
+    for (final milliseconds in [2800, 3500, 5799, 6500, 60000]) {
       final frame = MascotGreetingFrame.at(
         Duration(milliseconds: milliseconds),
       );
       expect(frame.wave, 0);
       expect(frame.tilt, 0);
     }
-    expect(
-      MascotGreetingFrame.at(const Duration(milliseconds: 6500)).wave,
-      MascotGreetingFrame.at(const Duration(milliseconds: 700)).wave,
-    );
   });
 
   test('both rigs keep shoulder and hair beside wrist stationary', () {
@@ -87,24 +83,43 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('real controller rests for three seconds before restarting', (
-    tester,
-  ) async {
+  testWidgets('real controller waves once, then stays still', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: GreetingMascotPortrait(gender: 'male', height: 150),
       ),
     );
     await tester.pump(); // Establish the ticker's first frame before measuring.
+    expect(tester.binding.transientCallbackCount, greaterThan(0));
     await tester.pump(
       MascotGreetingFrame.movement + const Duration(milliseconds: 1),
     );
     expect(tester.binding.transientCallbackCount, 0);
-    await tester.pump(const Duration(milliseconds: 2999));
+    await tester.pump(const Duration(seconds: 10));
     expect(tester.binding.transientCallbackCount, 0);
-    await tester.pump(const Duration(milliseconds: 1));
-    expect(tester.binding.transientCallbackCount, greaterThan(0));
     await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('returning to Home after the wave does not replay it', (
+    tester,
+  ) async {
+    Widget portrait({required bool active}) => MaterialApp(
+      home: TickerMode(
+        enabled: active,
+        child: const GreetingMascotPortrait(gender: 'female', height: 140),
+      ),
+    );
+    await tester.pumpWidget(portrait(active: true));
+    await tester.pump();
+    await tester.pump(
+      MascotGreetingFrame.movement + const Duration(milliseconds: 1),
+    );
+    expect(tester.binding.transientCallbackCount, 0);
+    await tester.pumpWidget(portrait(active: false));
+    await tester.pumpWidget(portrait(active: true));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(tester.binding.transientCallbackCount, 0);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('backgrounding cancels movement until resumed', (tester) async {

@@ -128,7 +128,7 @@ void main() {
         expect(find.textContaining('officially been awarded'), findsNothing);
 
         // Return to the application
-        await tester.pageBack();
+        await tester.tap(find.byTooltip('Back').last);
         await tester.pumpAndSettle();
 
         // Returned back to ApplicationDetailScreen

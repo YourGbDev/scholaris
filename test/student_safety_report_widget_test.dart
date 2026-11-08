@@ -264,9 +264,9 @@ void main() {
 
     expect(find.text('Your safety reports'), findsOneWidget);
     expect(find.text('STEM Merit Grant'), findsOneWidget);
-    expect(find.text('UNDER REVIEW'), findsOneWidget);
+    expect(find.text('Under review'), findsOneWidget);
     expect(find.text('Future Leaders Award'), findsOneWidget);
-    expect(find.text('RESOLVED'), findsOneWidget);
+    expect(find.text('Resolved'), findsOneWidget);
     expect(
       find.text('Update from safety team: Provider notified and listing updated.'),
       findsOneWidget,
@@ -313,14 +313,14 @@ void main() {
     expect(fakeRepo.submitCalls, 1);
     expect(fakeRepo.attachCalls, 1);
     expect(
-      find.text('Report recorded, but evidence upload failed. Tap "Retry Evidence Upload" to complete attaching files.'),
+      find.text('Report recorded, but evidence upload failed. Tap "Retry upload" to finish attaching files.'),
       findsOneWidget,
     );
-    expect(find.text('Retry Evidence Upload'), findsOneWidget);
+    expect(find.text('Retry upload'), findsOneWidget);
 
     // Clear failure condition and retry
     fakeRepo.failOnFiles.clear();
-    await tester.tap(find.text('Retry Evidence Upload'));
+    await tester.tap(find.text('Retry upload'));
     await tester.pumpAndSettle();
 
     // Submit report was NOT called again (preserved persistedReportId, zero duplicate report errors)
@@ -366,14 +366,14 @@ void main() {
     expect(fakeRepo.submitCalls, 1);
     expect(fakeRepo.attachedFiles, ['doc1.png']); // First succeeded
     expect(
-      find.text('Report recorded, but evidence upload failed. Tap "Retry Evidence Upload" to complete attaching files.'),
+      find.text('Report recorded, but evidence upload failed. Tap "Retry upload" to finish attaching files.'),
       findsOneWidget,
     );
-    expect(find.text('Retry Evidence Upload'), findsOneWidget);
+    expect(find.text('Retry upload'), findsOneWidget);
 
     // Retry after failure resolved
     fakeRepo.failOnFiles.clear();
-    await tester.tap(find.text('Retry Evidence Upload'));
+    await tester.tap(find.text('Retry upload'));
     await tester.pumpAndSettle();
 
     // Submit report was NOT called again
@@ -421,13 +421,13 @@ void main() {
     expect(fakeRepo.attachCalls, 2);
     expect(fakeRepo.attachedFiles, ['receipt.png']); // First receipt succeeded, second failed
     expect(
-      find.text('Report recorded, but evidence upload failed. Tap "Retry Evidence Upload" to complete attaching files.'),
+      find.text('Report recorded, but evidence upload failed. Tap "Retry upload" to finish attaching files.'),
       findsOneWidget,
     );
 
     // Clear failure condition and retry
     fakeRepo.failOnKeys.clear();
-    await tester.tap(find.text('Retry Evidence Upload'));
+    await tester.tap(find.text('Retry upload'));
     await tester.pumpAndSettle();
 
     // Submit report was not called again; only att_2 was retried
@@ -494,7 +494,7 @@ void main() {
 
     expect(fakeRepo.submitCalls, 1);
     expect(
-      find.text('Report recorded, but evidence upload failed. Tap "Retry Evidence Upload" to complete attaching files.'),
+      find.text('Report recorded, but evidence upload failed. Tap "Retry upload" to finish attaching files.'),
       findsOneWidget,
     );
 
@@ -547,12 +547,12 @@ void main() {
     expect(fakeRepo.submitCalls, 1);
     expect(fakeRepo.ambiguousThrownCount, 1);
     expect(
-      find.text('Report recorded, but evidence upload failed. Tap "Retry Evidence Upload" to complete attaching files.'),
+      find.text('Report recorded, but evidence upload failed. Tap "Retry upload" to finish attaching files.'),
       findsOneWidget,
     );
 
     // Tap Retry Evidence Upload -> reconciles existing committed record
-    await tester.tap(find.text('Retry Evidence Upload'));
+    await tester.tap(find.text('Retry upload'));
     await tester.pumpAndSettle();
 
     expect(fakeRepo.submitCalls, 1);

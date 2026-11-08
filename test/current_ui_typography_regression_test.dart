@@ -23,7 +23,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Your next chapter starts here.'), findsOneWidget);
+      expect(find.text('Your next chapter starts here'), findsOneWidget);
       expect(
         find.byKey(const ValueKey('intro-get-started-button')),
         findsOneWidget,
@@ -62,7 +62,7 @@ void main() {
       final title = tester.widget<Text>(find.text('Precision Scholarship'));
       final amount = tester.widget<Text>(
         find.byWidgetPredicate(
-          (w) => w is Text && w.data?.contains('Monthly Stipend') == true,
+          (w) => w is Text && w.data?.contains('monthly stipend') == true,
         ),
       );
       expect(title.style!.fontWeight, FontWeight.w600);

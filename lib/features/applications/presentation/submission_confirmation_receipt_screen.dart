@@ -50,7 +50,7 @@ class _SubmissionConfirmationReceiptScreenState
     setState(() => _copied = true);
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('Receipt Identifier copied to clipboard!'),
+        content: Text('Receipt identifier copied.'),
         duration: Duration(seconds: 2),
       ),
     );
@@ -129,12 +129,12 @@ class _SubmissionConfirmationReceiptScreenState
                     ),
                   ),
                   Text(
-                    'SCHOLARSHIP DETAIL & ELIGIBILITY',
+                    'Submission receipt',
                     style: AppTypography.style(
                       AppTextRole.label,
-                      fontSize: 9,
+                      fontSize: 12,
                       color: kOnSurfaceVariant,
-                      letterSpacing: 0.5,
+                      letterSpacing: 0,
                       height: 1.25,
                     ),
                   ),
@@ -143,26 +143,6 @@ class _SubmissionConfirmationReceiptScreenState
             ),
           ],
         ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.share_outlined, size: 20, color: kOnSurface),
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Receipt link copied for sharing.'),
-                ),
-              );
-            },
-          ),
-          IconButton(
-            icon: const Icon(
-              Icons.bookmark_border_rounded,
-              size: 20,
-              color: kOnSurface,
-            ),
-            onPressed: () {},
-          ),
-        ],
       ),
       body: ResponsiveContainer(
         child: ListView(
@@ -171,7 +151,7 @@ class _SubmissionConfirmationReceiptScreenState
           children: [
             // SECTION 1: Celebratory Hero Banner
             StaggeredListItem(index: 0, child: _buildCelebratoryHeroBanner()),
-            const SizedBox(height: 16),
+            const SizedBox(height: 24),
 
             // SECTION 2: Official Digital Tracking Receipt Card
             StaggeredListItem(
@@ -181,11 +161,11 @@ class _SubmissionConfirmationReceiptScreenState
                 userSchool: userSchool,
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 24),
 
             // SECTION 3: Review Timeline Milestones (Evaluation Roadmap)
             StaggeredListItem(index: 2, child: _buildEvaluationRoadmapCard()),
-            const SizedBox(height: 20),
+            const SizedBox(height: 24),
 
             // SECTION 4: Action Navigation Controls
             StaggeredListItem(index: 3, child: _buildActionControls()),
@@ -204,7 +184,7 @@ class _SubmissionConfirmationReceiptScreenState
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
         ),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(kRadiusCard),
         boxShadow: const [
           BoxShadow(
             color: Color(0x290F4D2E),
@@ -258,12 +238,12 @@ class _SubmissionConfirmationReceiptScreenState
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  'PACKET SECURED & SEALED',
+                  'Packet secured and sealed',
                   style: AppTypography.style(
                     AppTextRole.badge,
-                    fontSize: 11,
+                    fontSize: 12,
                     color: const Color(0xFFB3F1C6),
-                    letterSpacing: 0.5,
+                    letterSpacing: 0,
                     height: 1.25,
                   ),
                 ),
@@ -276,7 +256,7 @@ class _SubmissionConfirmationReceiptScreenState
 
           // Headline
           Text(
-            'Application Successfully Submitted!',
+            'Application successfully submitted!',
             textAlign: TextAlign.center,
             style: AppTypography.style(
               AppTextRole.screenTitle,
@@ -290,7 +270,7 @@ class _SubmissionConfirmationReceiptScreenState
 
           // Subtitle
           Text(
-            'Your packet is officially logged and queued for the ${widget.scholarship.provider ?? "DOST-SEI (Department of Science and Technology)"} review panel.',
+            'Your packet is officially logged and queued for the ${widget.scholarship.provider ?? "the provider"} review panel.',
             textAlign: TextAlign.center,
             style: AppTypography.style(
               AppTextRole.subtitle,
@@ -315,7 +295,7 @@ class _SubmissionConfirmationReceiptScreenState
                 const Icon(
                   Icons.schedule_rounded,
                   size: 14,
-                  color: Color(0xFFFFDEA3),
+                  color: Color(0xFFE6EDE8),
                 ),
                 const SizedBox(width: 6),
                 Text(
@@ -333,7 +313,7 @@ class _SubmissionConfirmationReceiptScreenState
                   style: AppTypography.style(
                     AppTextRole.badge,
                     fontSize: 12,
-                    color: const Color(0xFFFFDEA3),
+                    color: const Color(0xFFE6EDE8),
                     height: 1.25,
                     letterSpacing: 0,
                   ),
@@ -354,7 +334,7 @@ class _SubmissionConfirmationReceiptScreenState
               'Application submitted',
               style: AppTypography.style(
                 AppTextRole.caption,
-                fontSize: 11,
+                fontSize: 12,
                 color: const Color(0xFFB3F1C6),
                 height: 1.4,
                 letterSpacing: 0,
@@ -401,17 +381,17 @@ class _SubmissionConfirmationReceiptScreenState
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'INSTITUTIONAL DOSSIER',
+                        'Institutional dossier',
                         style: AppTypography.style(
                           AppTextRole.label,
-                          fontSize: 9,
+                          fontSize: 12,
                           color: kOnSurfaceVariant,
                           letterSpacing: 0.5,
                           height: 1.25,
                         ),
                       ),
                       Text(
-                        'Digital Submission Token',
+                        'Digital submission token',
                         style: AppTypography.style(
                           AppTextRole.cardTitle,
                           fontSize: 15,
@@ -431,10 +411,10 @@ class _SubmissionConfirmationReceiptScreenState
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
-                  'VALID',
+                  'Valid',
                   style: AppTypography.style(
                     AppTextRole.badge,
-                    fontSize: 10,
+                    fontSize: 12,
                     color: kOnPrimaryFixedVariant,
                     height: 1.25,
                     letterSpacing: 0,
@@ -459,10 +439,10 @@ class _SubmissionConfirmationReceiptScreenState
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Reference Identifier',
+                        'Reference identifier',
                         style: AppTypography.style(
                           AppTextRole.label,
-                          fontSize: 10,
+                          fontSize: 12,
                           color: kOnSurfaceVariant,
                           height: 1.4,
                           letterSpacing: 0,
@@ -493,7 +473,7 @@ class _SubmissionConfirmationReceiptScreenState
                     widget.receiptId!.trim().isNotEmpty)
                   PressableScale(
                     child: IconButton(
-                      tooltip: 'Copy Tracking ID',
+                      tooltip: 'Copy tracking ID',
                       icon: Icon(
                         _copied
                             ? Icons.done_rounded
@@ -511,24 +491,24 @@ class _SubmissionConfirmationReceiptScreenState
 
           // Details Grid
           _receiptRow(
-            label: 'Grant Opportunity',
+            label: 'Grant opportunity',
             value: widget.scholarship.title,
             valueRole: AppTextRole.cardTitle,
           ),
           const Divider(height: 14),
           _receiptRow(
-            label: 'Endowment Value',
+            label: 'Endowment value',
             value:
-                '${_grantValue(widget.scholarship)} / year + Monthly Stipend',
-            subvalue: '(4-Yr Renewable)',
+                '${_grantValue(widget.scholarship)} / year + monthly stipend',
+            subvalue: '(4-year renewable)',
             valueColor: kPrimaryContainer,
             valueRole: AppTextRole.metric,
           ),
           const Divider(height: 14),
           _receiptRow(
-            label: 'Review Committee',
+            label: 'Review committee',
             value:
-                '${widget.scholarship.provider ?? "DOST-SEI"} Screening Board',
+                '${widget.scholarship.provider ?? "Provider"} screening board',
             subvalue: '#PH-84-192',
           ),
           const Divider(height: 14),
@@ -555,12 +535,12 @@ class _SubmissionConfirmationReceiptScreenState
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'VERIFIED ATTACHMENTS (4 OF 4)',
+                      'Verified attachments (4 of 4)',
                       style: AppTypography.style(
                         AppTextRole.label,
-                        fontSize: 10,
+                        fontSize: 12,
                         color: kOnSurfaceVariant,
-                        letterSpacing: 0.5,
+                        letterSpacing: 0,
                         height: 1.25,
                       ),
                     ),
@@ -574,7 +554,7 @@ class _SubmissionConfirmationReceiptScreenState
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    Expanded(child: _attachmentBullet('Research Essay.pdf')),
+                    Expanded(child: _attachmentBullet('Research essay.pdf')),
                     Expanded(
                       child: _attachmentBullet('UP Diliman TCG/Transcript'),
                     ),
@@ -584,10 +564,14 @@ class _SubmissionConfirmationReceiptScreenState
                 Row(
                   children: [
                     Expanded(
-                      child: _attachmentBullet('2 Rec Letters (Faculty)'),
+                      child: _attachmentBullet(
+                        '2 recommendation letters (faculty)',
+                      ),
                     ),
                     Expanded(
-                      child: _attachmentBullet('PSA Birth Cert & BIR ITR'),
+                      child: _attachmentBullet(
+                        'PSA birth certificate and BIR ITR',
+                      ),
                     ),
                   ],
                 ),
@@ -613,11 +597,9 @@ class _SubmissionConfirmationReceiptScreenState
                     Flexible(
                       child: Text(
                         'SHA-256: e3b0c44298fc1c...8b456',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: AppTypography.style(
                           AppTextRole.caption,
-                          fontSize: 10,
+                          fontSize: 12,
                           color: kOnSurfaceVariant,
                           height: 1.4,
                           letterSpacing: 0,
@@ -628,97 +610,14 @@ class _SubmissionConfirmationReceiptScreenState
                 ),
               ),
               const SizedBox(width: 8),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  'Scholaris Vault Sealed',
-                  style: AppTypography.style(
-                    AppTextRole.badge,
-                    fontSize: 11,
-                    color: kPrimaryContainer,
-                    height: 1.25,
-                    letterSpacing: 0,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-
-          // Quick Action Export Buttons (Export PDF & Sync Calendar)
-          Row(
-            children: [
-              Expanded(
-                child: PressableScale(
-                  child: OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      side: const BorderSide(color: Color(0xFFE2E8F3)),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                    ),
-                    onPressed: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Exporting official receipt PDF...'),
-                        ),
-                      );
-                    },
-                    icon: const Icon(
-                      Icons.download_rounded,
-                      size: 16,
-                      color: kPrimaryContainer,
-                    ),
-                    label: Text(
-                      'Export PDF',
-                      style: AppTypography.style(
-                        AppTextRole.button,
-                        fontSize: 12,
-                        color: kOnSurface,
-                        height: 1.25,
-                        letterSpacing: 0,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: PressableScale(
-                  child: OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      side: const BorderSide(color: Color(0xFFE2E8F3)),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                    ),
-                    onPressed: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text(
-                            'Application dates synced with calendar.',
-                          ),
-                        ),
-                      );
-                    },
-                    icon: const Icon(
-                      Icons.calendar_month_outlined,
-                      size: 16,
-                      color: kSecondary,
-                    ),
-                    label: Text(
-                      'Sync Calendar',
-                      style: AppTypography.style(
-                        AppTextRole.button,
-                        fontSize: 12,
-                        color: kOnSurface,
-                        height: 1.25,
-                        letterSpacing: 0,
-                      ),
-                    ),
-                  ),
+              Text(
+                'Scholaris vault sealed',
+                style: AppTypography.style(
+                  AppTextRole.badge,
+                  fontSize: 12,
+                  color: kPrimaryContainer,
+                  height: 1.25,
+                  letterSpacing: 0,
                 ),
               ),
             ],
@@ -771,7 +670,7 @@ class _SubmissionConfirmationReceiptScreenState
                   textAlign: TextAlign.end,
                   style: AppTypography.style(
                     AppTextRole.caption,
-                    fontSize: 10,
+                    fontSize: 12,
                     color: kOnSurfaceVariant,
                     height: 1.4,
                     letterSpacing: 0,
@@ -800,11 +699,9 @@ class _SubmissionConfirmationReceiptScreenState
         Flexible(
           child: Text(
             label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
             style: AppTypography.style(
               AppTextRole.label,
-              fontSize: 11,
+              fontSize: 12,
               color: kOnSurface,
               height: 1.4,
               letterSpacing: 0,
@@ -835,7 +732,7 @@ class _SubmissionConfirmationReceiptScreenState
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    'Evaluation Roadmap',
+                    'Evaluation roadmap',
                     style: AppTypography.style(
                       AppTextRole.cardTitle,
                       fontSize: 15,
@@ -856,7 +753,7 @@ class _SubmissionConfirmationReceiptScreenState
                   'Stage 1 of 4',
                   style: AppTypography.style(
                     AppTextRole.badge,
-                    fontSize: 10,
+                    fontSize: 12,
                     color: kOnSurfaceVariant,
                     height: 1.25,
                     letterSpacing: 0,
@@ -872,7 +769,7 @@ class _SubmissionConfirmationReceiptScreenState
             icon: Icons.check_rounded,
             iconBg: kPrimaryContainer,
             iconColor: Colors.white,
-            title: 'Packet Received & Authenticated',
+            title: 'Packet received and authenticated',
             tag: 'Today',
             tagBg: kPrimaryFixed,
             tagColor: kOnPrimaryFixedVariant,
@@ -883,7 +780,7 @@ class _SubmissionConfirmationReceiptScreenState
             icon: Icons.sync_rounded,
             iconBg: kSecondary,
             iconColor: Colors.white,
-            title: 'Compliance & Priority S&T Audit',
+            title: 'Compliance and priority S&T audit',
             tag: 'Active',
             tagBg: kSecondaryFixed,
             tagColor: kOnSecondaryFixedVariant,
@@ -893,7 +790,7 @@ class _SubmissionConfirmationReceiptScreenState
             icon: Icons.circle_outlined,
             iconBg: kSurfaceContainerHighest,
             iconColor: kOutline,
-            title: 'DOST Technical Committee Review',
+            title: 'DOST technical committee review',
             caption: 'Oct 16 - Nov 05 • Deliberation and scoring of essays',
             opacity: 0.7,
           ),
@@ -901,7 +798,7 @@ class _SubmissionConfirmationReceiptScreenState
             icon: Icons.circle_outlined,
             iconBg: kSurfaceContainerHighest,
             iconColor: kOutline,
-            title: 'Final Award Allocation & Notice of Award (NOA)',
+            title: 'Final award allocation and notice of award (NOA)',
             tag: 'Target',
             tagBg: kSurfaceContainer,
             tagColor: kOnSurfaceVariant,
@@ -939,10 +836,10 @@ class _SubmissionConfirmationReceiptScreenState
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Dispatch Guarantees',
+                        'Dispatch guarantees',
                         style: AppTypography.style(
                           AppTextRole.cardTitle,
-                          fontSize: 10,
+                          fontSize: 12,
                           color: kOnSurfaceVariant,
                           height: 1.25,
                           letterSpacing: 0,
@@ -952,7 +849,7 @@ class _SubmissionConfirmationReceiptScreenState
                         'Copy emailed to applicant & SMS notice to +63 917 **** 421',
                         style: AppTypography.style(
                           AppTextRole.caption,
-                          fontSize: 11,
+                          fontSize: 12,
                           color: kOnSurface,
                           height: 1.4,
                           letterSpacing: 0,
@@ -1040,7 +937,7 @@ class _SubmissionConfirmationReceiptScreenState
                               tag,
                               style: AppTypography.style(
                                 AppTextRole.badge,
-                                fontSize: 9,
+                                fontSize: 12,
                                 color: tagColor ?? kOnSurfaceVariant,
                                 height: 1.25,
                                 letterSpacing: 0,
@@ -1054,7 +951,7 @@ class _SubmissionConfirmationReceiptScreenState
                       caption,
                       style: AppTypography.style(
                         AppTextRole.caption,
-                        fontSize: 11,
+                        fontSize: 12,
                         color: kOnSurfaceVariant,
                         height: 1.35,
                         letterSpacing: 0,
@@ -1076,21 +973,21 @@ class _SubmissionConfirmationReceiptScreenState
       children: [
         SizedBox(
           width: double.infinity,
-          height: 48,
           child: PressableScale(
             child: ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
                 backgroundColor: kPrimaryContainer,
                 foregroundColor: Colors.white,
+                minimumSize: const Size(44, 48),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
-                elevation: 2,
+                elevation: 0,
               ),
               onPressed: _navigateToTracker,
               icon: const Icon(Icons.track_changes_rounded, size: 18),
               label: Text(
-                'Monitor in Application Tracker',
+                'View in tracker',
                 style: AppTypography.style(
                   AppTextRole.button,
                   fontSize: 13,
@@ -1101,22 +998,22 @@ class _SubmissionConfirmationReceiptScreenState
             ),
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
         SizedBox(
           width: double.infinity,
-          height: 48,
           child: PressableScale(
             child: FilledButton.tonal(
               style: FilledButton.styleFrom(
                 backgroundColor: kSurfaceContainer,
                 foregroundColor: kSecondary,
+                minimumSize: const Size(44, 48),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),
               onPressed: _navigateToDashboard,
               child: Text(
-                'Return to Student Dashboard',
+                'Back to home',
                 style: AppTypography.style(
                   AppTextRole.button,
                   fontSize: 13,

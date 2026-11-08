@@ -8,9 +8,13 @@ import 'package:scholaris/features/home/presentation/widgets/student_tab_entranc
 // - Sticky header with Scholaris logo, notifications, and account settings
 // - Personalized greeting with student name & daily opportunities counter
 // - Contextual application progress or a compact introduction to matches
-// - 3 Quick-Stat tactile tiles: Saved, In Progress, Action Needed
+// - 3 Quick-Stat tactile tiles: Saved, In progress, Closing soon / Up to date
 // - Recommended for you section with scholarship cards and a See all action
-// - "Pro-Tip for Applicants" bento box with gold lightbulb badge and statistical insight
+// - A quiet "Pro tip" inset row
+//
+// Owner-approved November 9 visual pass: 24px between blocks and 12px inside
+// a block, calm charcoal section titles, sentence case, and one meaning per
+// color (green = actions/success, red = deadline urgency, decorative = gray).
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -168,7 +172,7 @@ class _StudentDashboardScreenState
                     matchesFailed: matchesAsync.hasError,
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 24),
                 if (activeApp != null) ...[
                   _wrapSection(
                     index: 2,
@@ -182,7 +186,7 @@ class _StudentDashboardScreenState
                   index: 4,
                   child: _buildQuickStatGrid(context, ref, info, summaryReady),
                 ),
-                const SizedBox(height: 28),
+                const SizedBox(height: 24),
 
                 // 4b. Deadline Alert & Urgency Sections (when closing soon)
                 if (info.closingSoonCount > 0) ...[
@@ -194,7 +198,7 @@ class _StudentDashboardScreenState
                     appliedIds,
                     profile,
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 24),
                 ],
 
                 // 5. Top Recommended For You Section
@@ -207,9 +211,9 @@ class _StudentDashboardScreenState
                   bookmarkIds,
                   appliedIds,
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 24),
 
-                // 6. Pro-Tip for Applicants Bento Box
+                // 6. Pro tip inset row
                 _wrapSection(index: 5, child: _buildProTipBentoBox()),
               ],
             ),
@@ -297,8 +301,8 @@ class _StudentDashboardScreenState
       iconColor = const Color(0xFF0F4D2E);
       bgColor = const Color(0xFFB3F1C6);
       title = app.status == ApplicationStatus.awarded
-          ? 'Scholarship Awarded!'
-          : 'Application Approved';
+          ? 'Scholarship awarded!'
+          : 'Application approved';
       subtitle = app.status == ApplicationStatus.awarded
           ? 'View your award details in the tracker.'
           : 'View your approval letter and contact your provider for next steps.';
@@ -306,13 +310,13 @@ class _StudentDashboardScreenState
       icon = Icons.hourglass_top_rounded;
       iconColor = const Color(0xFF5D4200);
       bgColor = const Color(0xFFFFDEA3);
-      title = 'Application Under Review';
+      title = 'Application under review';
       subtitle = 'A provider is currently evaluating your application.';
     } else {
       icon = Icons.mark_email_read_rounded;
       iconColor = const Color(0xFF001C38);
       bgColor = const Color(0xFFD2E4FF);
-      title = 'Application Submitted';
+      title = 'Application submitted';
       subtitle = 'Track your application.';
     }
 
@@ -401,11 +405,11 @@ class _StudentDashboardScreenState
         Text(
           dateStr,
           style: AppTypography.style(
-            AppTextRole.label,
-            fontSize: 11,
+            AppTextRole.caption,
+            fontSize: 13,
             height: 1.3,
             color: kTextSupporting,
-            letterSpacing: .6,
+            letterSpacing: 0,
           ),
         ),
         const SizedBox(height: 12),
@@ -497,27 +501,27 @@ class _StudentDashboardScreenState
 
   String _formatDate(DateTime now) {
     const days = [
-      'MONDAY',
-      'TUESDAY',
-      'WEDNESDAY',
-      'THURSDAY',
-      'FRIDAY',
-      'SATURDAY',
-      'SUNDAY',
+      'Monday',
+      'Tuesday',
+      'Wednesday',
+      'Thursday',
+      'Friday',
+      'Saturday',
+      'Sunday',
     ];
     const months = [
-      'JANUARY',
-      'FEBRUARY',
-      'MARCH',
-      'APRIL',
-      'MAY',
-      'JUNE',
-      'JULY',
-      'AUGUST',
-      'SEPTEMBER',
-      'OCTOBER',
-      'NOVEMBER',
-      'DECEMBER',
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
     ];
     final dayName = days[now.weekday - 1];
     final monthName = months[now.month - 1];
@@ -603,6 +607,7 @@ class _StudentDashboardScreenState
     bool summaryReady,
   ) {
     final urgentCount = info.closingSoonCount;
+    final upToDate = summaryReady && urgentCount == 0;
 
     final tiles = <Widget>[
       // Tile 1: Saved
@@ -612,8 +617,8 @@ class _StudentDashboardScreenState
           itemKey: const ValueKey('stat-chip-saved'),
           countKey: const ValueKey('stat-count-saved'),
           icon: Icons.bookmark_rounded,
-          iconBg: const Color(0xFFE4EEE6),
-          iconColor: kPrimary,
+          iconBg: kStudentSurfaceSubtle,
+          iconColor: kTextSupporting,
           count: summaryReady ? '${info.savedCount}' : '—',
           label: 'Saved',
           onTap: () {
@@ -623,33 +628,33 @@ class _StudentDashboardScreenState
         ),
       ),
 
-      // Tile 2: In Progress
+      // Tile 2: In progress
       SizedBox(
         key: widget.progressGuideKey,
         child: _StatCard(
           itemKey: const ValueKey('stat-chip-applied'),
           countKey: const ValueKey('stat-count-applied'),
           icon: Icons.pending_actions_rounded,
-          iconBg: const Color(0xFFE4EEE6),
-          iconColor: kPrimary,
+          iconBg: kStudentSurfaceSubtle,
+          iconColor: kTextSupporting,
           count: summaryReady ? '${info.appliedCount}' : '—',
-          label: 'In Progress',
+          label: 'In progress',
           onTap: () {
             ref.read(homeTabIndexProvider.notifier).selectTab(2);
           },
         ),
       ),
 
-      // Tile 3: Action Needed
+      // Tile 3: Closing soon (red = deadline urgency) or Up to date (neutral)
       SizedBox(
         child: _StatCard(
           itemKey: const ValueKey('stat-chip-urgent'),
           countKey: const ValueKey('stat-count-closing-soon'),
-          icon: Icons.notification_important_rounded,
+          icon: upToDate ? Icons.check_rounded : Icons.hourglass_top_rounded,
           iconBg: urgentCount > 0
-              ? const Color(0xFFFEF3D6)
-              : const Color(0xFFE4EEE6),
-          iconColor: urgentCount > 0 ? const Color(0xFFD97706) : kPrimary,
+              ? kDeadlineUrgentSurface
+              : kStudentSurfaceSubtle,
+          iconColor: urgentCount > 0 ? kDeadlineUrgentInk : kTextSupporting,
           count: !summaryReady
               ? '—'
               : urgentCount > 0
@@ -674,7 +679,7 @@ class _StudentDashboardScreenState
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               for (var i = 0; i < tiles.length; i++) ...[
-                if (i > 0) const SizedBox(height: 8),
+                if (i > 0) const SizedBox(height: 12),
                 tiles[i],
               ],
             ],
@@ -683,7 +688,7 @@ class _StudentDashboardScreenState
         return Row(
           children: [
             for (var i = 0; i < tiles.length; i++) ...[
-              if (i > 0) const SizedBox(width: 10),
+              if (i > 0) const SizedBox(width: 12),
               Expanded(child: tiles[i]),
             ],
           ],
@@ -708,63 +713,37 @@ class _StudentDashboardScreenState
         StudentTabReveal(
           order: 1,
           structural: true,
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final heading = Text(
-                'Recommended for you',
-                key: widget.recommendationsGuideKey,
-                style: AppTypography.style(
-                  AppTextRole.screenTitle,
-                  fontSize: 17,
-                  height: 1.25,
-                  color: kTextPrimary,
-                  letterSpacing: -0.15,
-                ),
-              );
-              final action = TextButton(
-                onPressed: () =>
-                    ref.read(homeTabIndexProvider.notifier).selectTab(1),
-                style: TextButton.styleFrom(
-                  minimumSize: const Size(44, 44),
-                  foregroundColor: kPrimary,
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      totalCount > 0 ? 'See all ($totalCount)' : 'See all',
-                      style: AppTypography.style(
-                        AppTextRole.button,
-                        fontSize: 13,
-                        height: 1.4,
-                        letterSpacing: 0,
-                      ),
-                    ),
-                    const Icon(Icons.chevron_right_rounded, size: 16),
-                  ],
-                ),
-              );
-              if (MediaQuery.textScalerOf(context).scale(18) > 26) {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    heading,
-                    Align(alignment: Alignment.centerRight, child: action),
-                  ],
-                );
-              }
-              return Row(
+          child: _buildSectionHeader(
+            context,
+            title: 'Recommended for you',
+            titleKey: widget.recommendationsGuideKey,
+            action: TextButton(
+              onPressed: () =>
+                  ref.read(homeTabIndexProvider.notifier).selectTab(1),
+              style: TextButton.styleFrom(
+                minimumSize: const Size(44, 44),
+                foregroundColor: kPrimary,
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Expanded(child: heading),
-                  const SizedBox(width: 12),
-                  action,
+                  Text(
+                    totalCount > 0 ? 'See all ($totalCount)' : 'See all',
+                    style: AppTypography.style(
+                      AppTextRole.button,
+                      fontSize: 13,
+                      height: 1.4,
+                      letterSpacing: 0,
+                    ),
+                  ),
+                  const Icon(Icons.chevron_right_rounded, size: 16),
                 ],
-              );
-            },
+              ),
+            ),
           ),
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: _sectionHeaderGap(context)),
         matchesAsync.when(
           loading: () =>
               StudentTabReveal(order: 3, child: _buildDashboardSkeleton()),
@@ -781,11 +760,7 @@ class _StudentDashboardScreenState
                 order: 3,
                 child: Container(
                   padding: const EdgeInsets.all(24),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFE2E8E5)),
-                  ),
+                  decoration: kSoftCardDecoration,
                   child: Center(
                     child: Text(
                       'Complete your profile to discover matched scholarships.',
@@ -793,7 +768,7 @@ class _StudentDashboardScreenState
                       style: AppTypography.style(
                         AppTextRole.body,
                         fontSize: 13,
-                        color: const Color(0xFF404942),
+                        color: kTextSecondary,
                         height: 1.4,
                         letterSpacing: 0,
                       ),
@@ -889,34 +864,16 @@ class _StudentDashboardScreenState
       key: const ValueKey('closing-soon-section'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // Calm title; the red deadline chips inside carry the urgency.
         StudentTabReveal(
           order: 2,
           structural: true,
-          child: Row(
-            children: [
-              const Icon(
-                Icons.hourglass_top_rounded,
-                size: 18,
-                color: Color(0xFFBA1A1A),
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  'Closing Soon (${info.closingSoonCount})',
-                  style: AppTypography.style(
-                    AppTextRole.sectionTitle,
-                    fontSize: 16,
-                    color: const Color(0xFFC62828),
-                    letterSpacing: 0,
-                    height: 1.4,
-                  ),
-                ),
-              ),
-            ],
+          child: _buildSectionHeader(
+            context,
+            title: 'Closing soon (${info.closingSoonCount})',
           ),
         ),
-
-        const SizedBox(height: 10),
+        SizedBox(height: _sectionHeaderGap(context)),
         ListView.separated(
           shrinkWrap: true,
           padding: EdgeInsets.zero,
@@ -945,20 +902,65 @@ class _StudentDashboardScreenState
     );
   }
 
-  // --- 6. Pro-Tip for Applicants Bento Box ---
+  /// One header treatment for every Home section: a calm charcoal title in a
+  /// 44px row, so each title sits the same distance above its first card
+  /// whether or not it carries an action.
+  Widget _buildSectionHeader(
+    BuildContext context, {
+    required String title,
+    Key? titleKey,
+    Widget? action,
+  }) {
+    final heading = Text(
+      title,
+      key: titleKey,
+      style: AppTypography.style(
+        AppTextRole.sectionTitle,
+        fontSize: 17,
+        height: 1.25,
+        color: kTextPrimary,
+        letterSpacing: -0.15,
+      ),
+    );
+    if (action == null) {
+      return ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 44),
+        child: Align(alignment: Alignment.centerLeft, child: heading),
+      );
+    }
+    if (MediaQuery.textScalerOf(context).scale(18) > 26) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          heading,
+          Align(alignment: Alignment.centerRight, child: action),
+        ],
+      );
+    }
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 44),
+      child: Row(
+        children: [
+          Expanded(child: heading),
+          const SizedBox(width: 12),
+          action,
+        ],
+      ),
+    );
+  }
+
+  /// The 44px header row already leaves ~12px under the title at normal text
+  /// size; enlarged titles fill that row, so they get explicit breathing room.
+  double _sectionHeaderGap(BuildContext context) =>
+      MediaQuery.textScalerOf(context).scale(17) > 24 ? 8 : 0;
+
+  // --- 6. Pro tip inset row ---
   Widget _buildProTipBentoBox() {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFFF0F0F0),
+        color: kStudentSurfaceSubtle,
         borderRadius: BorderRadius.circular(kRadiusCard),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -967,14 +969,14 @@ class _StudentDashboardScreenState
             width: 34,
             height: 34,
             decoration: const BoxDecoration(
-              color: Color(0xFFFFDEA3), // tertiary-fixed
+              color: Colors.white,
               shape: BoxShape.circle,
             ),
             child: const Center(
               child: Icon(
-                Icons.lightbulb_rounded,
+                Icons.lightbulb_outline_rounded,
                 size: 18,
-                color: Color(0xFF583F00), // tertiary-container
+                color: kTextSecondary,
               ),
             ),
           ),
@@ -984,42 +986,26 @@ class _StudentDashboardScreenState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Pro-Tip for Applicants',
+                  'Pro tip',
                   style: AppTypography.style(
                     AppTextRole.cardTitle,
                     fontSize: 13,
-                    color: const Color(0xFF161C27),
+                    color: kTextPrimary,
                     height: 1.4,
                     letterSpacing: 0,
                   ),
                 ),
                 const SizedBox(height: 3),
-                RichText(
-                  text: TextSpan(
-                    style: AppTypography.style(
-                      AppTextRole.caption,
-                      fontSize: 12,
-                      color: const Color(0xFF404942),
-                      height: 1.45,
-                      letterSpacing: 0,
-                    ),
-                    children: [
-                      const TextSpan(
-                        text: 'Scholarships that require personal essays receive ',
-                      ),
-                      TextSpan(
-                        text: '40% fewer applicants',
-                        style: AppTypography.style(
-                          AppTextRole.bodyEmphasis,
-                          color: const Color(0xFF0F4D2E),
-                          height: 1.4,
-                          letterSpacing: 0,
-                        ),
-                      ),
-                      const TextSpan(
-                        text: ', doubling your acceptance likelihood.',
-                      ),
-                    ],
+                // Plain Text (not RichText) so the tip follows system text size.
+                Text(
+                  'Scholarships that ask for an essay often get fewer '
+                  'applicants. A thoughtful essay is worth the extra time.',
+                  style: AppTypography.style(
+                    AppTextRole.caption,
+                    fontSize: 12,
+                    color: kTextSecondary,
+                    height: 1.45,
+                    letterSpacing: 0,
                   ),
                 ),
               ],
@@ -1086,14 +1072,10 @@ class _StatCard extends StatelessWidget {
                       width: 24,
                       height: 24,
                       decoration: BoxDecoration(
-                        color: isUrgent ? const Color(0xFFFEF3D6) : iconBg,
+                        color: iconBg,
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(
-                        icon,
-                        size: 14,
-                        color: isUrgent ? const Color(0xFFD97706) : iconColor,
-                      ),
+                      child: Icon(icon, size: 14, color: iconColor),
                     ),
                     const SizedBox(width: 6),
                     Flexible(
@@ -1104,7 +1086,7 @@ class _StatCard extends StatelessWidget {
                           AppTextRole.metric,
                           fontSize: 16,
                           letterSpacing: -.2,
-                          color: const Color(0xFF0F172A),
+                          color: kTextPrimary,
                           height: 1.4,
                         ),
                       ),
@@ -1134,7 +1116,7 @@ class _StatCard extends StatelessWidget {
                     AppTextRole.label,
                     fontSize: 13,
                     letterSpacing: -.1,
-                    color: isUrgent ? const Color(0xFF8A5B00) : kTextSupporting,
+                    color: isUrgent ? kDeadlineUrgentInk : kTextSupporting,
                     height: 1.4,
                   ),
                 ),

@@ -151,7 +151,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // 1. Verify "Start Application" button is visible and tap it
-        final startButton = find.widgetWithText(ElevatedButton, 'Start Application');
+        final startButton = find.widgetWithText(ElevatedButton, 'Start application');
         expect(startButton, findsOneWidget);
         await tester.tap(startButton);
         await tester.pumpAndSettle();

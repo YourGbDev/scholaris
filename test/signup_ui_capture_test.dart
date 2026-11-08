@@ -82,7 +82,7 @@ void main() {
           }
           // Check the lower controls remain reachable at enlarged text.
           await tester.ensureVisible(
-            find.text(verification ? 'Back to login' : 'Sign up'),
+            find.text(verification ? 'Back to sign in' : 'Sign up'),
           );
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);

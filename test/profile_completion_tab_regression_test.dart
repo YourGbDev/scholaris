@@ -98,10 +98,10 @@ void main() {
 
         // Verify we are on Step 3 (Financial Information)
         expect(find.text('Step 3 of 3'), findsOneWidget);
-        expect(find.text('Complete Profile'), findsOneWidget);
+        expect(find.text('Complete profile'), findsOneWidget);
 
         // 2. Complete setup through the real completion path
-        final completeButton = find.text('Complete Profile');
+        final completeButton = find.text('Complete profile');
         await tester.ensureVisible(completeButton);
         await tester.pumpAndSettle();
         await tester.tap(completeButton);

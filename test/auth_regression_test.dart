@@ -66,10 +66,10 @@ void main() {
       );
 
       expect(find.text('Create your account'), findsOneWidget);
-      expect(find.text('Full Name'), findsOneWidget);
+      expect(find.text('Full name'), findsOneWidget);
       expect(find.text('Email'), findsOneWidget);
       expect(find.text('Password'), findsOneWidget);
-      expect(find.text('Confirm Password'), findsOneWidget);
+      expect(find.text('Confirm password'), findsOneWidget);
     });
 
     testWidgets('validates required fields locally', (tester) async {
@@ -115,7 +115,7 @@ void main() {
         ProviderScope(child: const MaterialApp(home: SignupScreen())),
       );
 
-      expect(find.text('Log in'), findsOneWidget);
+      expect(find.text('Sign in'), findsOneWidget);
     });
   });
 }

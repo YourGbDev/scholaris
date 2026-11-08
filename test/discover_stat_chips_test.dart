@@ -161,7 +161,7 @@ void main() {
       final alertBanner =
           find.byKey(const ValueKey('hero-application-alert-banner'));
       expect(alertBanner, findsOneWidget);
-      expect(find.text('Application Under Review'), findsOneWidget);
+      expect(find.text('Application under review'), findsOneWidget);
 
       await tester.tap(alertBanner);
       await tester.pump(const Duration(milliseconds: 500));

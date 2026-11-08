@@ -25,7 +25,7 @@ Future<void> showStudentActionSheet(
     barrierColor: Colors.transparent,
     transitionDuration: isReducedMotion(context)
         ? Duration.zero
-        : const Duration(milliseconds: 160),
+        : const Duration(milliseconds: 180),
     pageBuilder: (menuContext, _, _) => SafeArea(
       child: LayoutBuilder(
         builder: (context, constraints) => Align(
@@ -54,8 +54,21 @@ Future<void> showStudentActionSheet(
         ),
       ),
     ),
-    transitionBuilder: (_, animation, _, child) =>
-        FadeTransition(opacity: animation, child: child),
+    transitionBuilder: (_, animation, _, child) {
+      final eased = CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeOut,
+        reverseCurve: Curves.easeOut,
+      );
+      return FadeTransition(
+        opacity: eased,
+        child: ScaleTransition(
+          alignment: Alignment.bottomRight,
+          scale: Tween<double>(begin: 0.96, end: 1).animate(eased),
+          child: child,
+        ),
+      );
+    },
   );
   if (!context.mounted || action == null) return;
   HapticFeedback.lightImpact();
@@ -80,7 +93,10 @@ class StudentActionSheet extends StatelessWidget {
     color: Colors.white,
     elevation: 8,
     shadowColor: const Color(0x20000000),
-    borderRadius: BorderRadius.circular(20),
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(20),
+      side: kHairlineBorderSide,
+    ),
     clipBehavior: Clip.antiAlias,
     child: Padding(
       padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
@@ -93,11 +109,11 @@ class StudentActionSheet extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    'Quick Actions',
+                    'Quick actions',
                     style: AppTypography.style(
                       AppTextRole.sectionTitle,
                       fontSize: 13,
-                      color: const Color(0xFF59635D),
+                      color: kTextSupporting,
                       height: 1.4,
                       letterSpacing: 0,
                     ),
@@ -124,7 +140,7 @@ class StudentActionSheet extends StatelessWidget {
                   ),
                   const Padding(
                     padding: EdgeInsets.symmetric(horizontal: 16),
-                    child: Divider(height: 1, color: Color(0xFFF0F0F0)),
+                    child: Divider(height: 1, color: kStudentDivider),
                   ),
                   _action(
                     context,
@@ -134,7 +150,7 @@ class StudentActionSheet extends StatelessWidget {
                   ),
                   const Padding(
                     padding: EdgeInsets.symmetric(horizontal: 16),
-                    child: Divider(height: 1, color: Color(0xFFF0F0F0)),
+                    child: Divider(height: 1, color: kStudentDivider),
                   ),
                   _action(
                     context,

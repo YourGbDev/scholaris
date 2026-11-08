@@ -69,7 +69,13 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
     final state = ref.watch(discoveryFilterProvider);
 
     final matchesList = filteredMatches.valueOrNull ?? const <Scholarship>[];
-    final totalOpportunities = matchesList.length;
+    // Null while loading (or on error) so the chip never shows a false 0.
+    final int? totalOpportunities = filteredMatches.hasValue
+        ? matchesList.length
+        : null;
+    final browseList = filteredBrowse.valueOrNull ?? const <Scholarship>[];
+    final hasBrowse = browseList.isNotEmpty;
+    final showHelperCard = matchesList.isNotEmpty || hasBrowse;
 
     return Scaffold(
       backgroundColor: kStudentCanvas,
@@ -155,26 +161,30 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                     state,
                   ),
                 ),
-                const SizedBox(height: 24),
 
-                // 7. Deduplicated Browse Section
-                _buildBrowseSection(
-                  context,
-                  ref,
-                  filteredBrowse,
-                  bookmarkIds,
-                  appliedIds,
-                ),
-                const SizedBox(height: 28),
-
-                // 8. Editorial End-of-Feed Helper Card
-                KeyedSubtree(
-                  key: widget.endGuideKey,
-                  child: StudentTabReveal(
-                    order: 6,
-                    child: _buildEditorialHelperCard(context),
+                // 7. Deduplicated Browse Section (spacing only when present)
+                if (hasBrowse || filteredBrowse.hasError) ...[
+                  const SizedBox(height: 24),
+                  _buildBrowseSection(
+                    context,
+                    ref,
+                    filteredBrowse,
+                    bookmarkIds,
+                    appliedIds,
                   ),
-                ),
+                ],
+
+                // 8. End-of-feed helper card (hidden when nothing to show)
+                if (showHelperCard) ...[
+                  const SizedBox(height: 24),
+                  KeyedSubtree(
+                    key: widget.endGuideKey,
+                    child: StudentTabReveal(
+                      order: 6,
+                      child: _buildEditorialHelperCard(context),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
@@ -256,7 +266,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
     BuildContext context,
     WidgetRef ref,
     DiscoveryFilterState state,
-    int totalMatches,
+    int? totalMatches,
   ) {
     final notifier = ref.read(discoveryFilterProvider.notifier);
 
@@ -266,36 +276,23 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
       clipBehavior: Clip.none,
       child: Row(
         children: [
-          // All Matches Chip
+          // All matches chip (count hidden while loading)
           _StitchCarouselChip(
-            label: 'All Matches ($totalMatches)',
+            label: totalMatches == null
+                ? 'All matches'
+                : 'All matches ($totalMatches)',
             isActive: !state.isActive,
             onTap: () => notifier.reset(),
           ),
           const SizedBox(width: 8),
 
-          // Deadline < 14 Days Chip
+          // Deadline < 14 days chip
           _StitchCarouselChip(
-            label: 'Deadline < 14 Days',
+            label: 'Deadline < 14 days',
             icon: Icons.schedule_rounded,
-            isUrgent: true,
             isActive: state.closingSoonOnly,
             onTap: () {
               notifier.setClosingSoonOnly(!state.closingSoonOnly);
-            },
-          ),
-          const SizedBox(width: 8),
-
-          // No Essay Required Chip
-          _StitchCarouselChip(
-            label: 'No Essay Required',
-            isActive: state.query == 'No Essay',
-            onTap: () {
-              if (state.query == 'No Essay') {
-                notifier.setQuery('');
-              } else {
-                notifier.setQuery('No Essay');
-              }
             },
           ),
           const SizedBox(width: 8),
@@ -310,9 +307,9 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
           ),
           const SizedBox(width: 8),
 
-          // Need-Based Chip
+          // Need-based chip
           _StitchCarouselChip(
-            label: 'Need-Based',
+            label: 'Need-based',
             isActive: state.incomeBracket == 'low',
             onTap: () {
               if (state.incomeBracket == 'low') {
@@ -415,7 +412,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
       Text(
         'Matched for you',
         style: AppTypography.style(
-          AppTextRole.screenTitle,
+          AppTextRole.sectionTitle,
           fontSize: 17,
           height: 1.25,
           color: kTextPrimary,
@@ -653,79 +650,63 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
           Container(
             width: 48,
             height: 48,
-            decoration: const BoxDecoration(
-              color: Color(0xFFB6D4FE), // secondary-container
+            decoration: BoxDecoration(
+              color: kStudentSurfaceSubtle,
               shape: BoxShape.circle,
+              border: Border.all(color: kStudentDivider),
             ),
             child: const Center(
               child: Icon(
-                Icons.hub_rounded,
+                Icons.filter_list_rounded,
                 size: 24,
-                color: Color(0xFF001C38),
+                color: kTextSecondary,
               ),
             ),
           ),
           const SizedBox(height: 12),
           Text(
-            'Looking for more niche grants?',
+            'Adjust your filters to see more',
             textAlign: TextAlign.center,
             style: AppTypography.style(
               AppTextRole.cardTitle,
               fontSize: 17,
-              color: const Color(0xFF161C27),
+              color: kTextPrimary,
               height: 1.4,
               letterSpacing: 0,
             ),
           ),
-          const SizedBox(height: 6),
-          Text(
-            'Connect your local community college, regional foundation, or alumni affinity groups to unlock hyper-local aid.',
-            textAlign: TextAlign.center,
-            style: AppTypography.style(
-              AppTextRole.caption,
-              fontSize: 13,
-              color: const Color(0xFF404942),
-              height: 1.4,
-              letterSpacing: 0,
-            ),
-          ),
-          const SizedBox(height: 16),
-          PressableScale(
-            child: ElevatedButton(
-              onPressed: () => showDiscoveryFilterSheet(context),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(
-                  0xFF436084,
-                ), // secondary Slate Navy
-                foregroundColor: Colors.white,
-                elevation: 0,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
+          const SizedBox(height: 12),
+          OutlinedButton(
+            onPressed: () => showDiscoveryFilterSheet(context),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: kTextPrimary,
+              minimumSize: const Size(44, 44),
+              elevation: 0,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              side: const BorderSide(color: kBorderLight),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
               ),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.manage_search_rounded, size: 18),
-                    const SizedBox(width: 8),
-                    Text(
-                      'Update Eligibility Filters',
-                      style: AppTypography.style(
-                        AppTextRole.button,
-                        fontSize: 13,
-                        height: 1.4,
-                        letterSpacing: 0,
-                      ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.manage_search_rounded, size: 18),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    'Update filters',
+                    textAlign: TextAlign.center,
+                    style: AppTypography.style(
+                      AppTextRole.button,
+                      fontSize: 13,
+                      color: kTextPrimary,
+                      height: 1.4,
+                      letterSpacing: 0,
                     ),
-                  ],
+                  ),
                 ),
-              ),
+              ],
             ),
           ),
         ],
@@ -736,7 +717,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
   Widget _buildNoResultsEmptyState(BuildContext context, WidgetRef ref) {
     return Center(
       child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+        margin: const EdgeInsets.symmetric(vertical: 20),
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
         decoration: kSoftCardDecoration,
         child: Column(
@@ -809,14 +790,12 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SectionHeader(title: 'Your Matches', count: 0),
-          const SizedBox(height: 12),
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: const Color(0xFFF0F0F0),
+              color: kStudentSurfaceSubtle,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: kSurfaceContainerHighest),
+              border: Border.all(color: kStudentDivider),
             ),
             child: Row(
               children: [
@@ -848,8 +827,6 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SectionHeader(title: 'Your Matches', count: 0),
-        const SizedBox(height: 12),
         Container(
           padding: const EdgeInsets.all(20),
           decoration: kSoftCardDecoration,
@@ -1038,18 +1015,14 @@ class _FilterButton extends ConsumerWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
-                    Icons.tune_rounded,
-                    color: Color(0xFF436084),
-                    size: 20,
-                  ),
+                  const Icon(Icons.tune_rounded, color: kTextPrimary, size: 20),
                   const SizedBox(width: 5),
                   Text(
                     'Filter',
                     style: AppTypography.style(
                       AppTextRole.button,
                       fontSize: 15,
-                      color: const Color(0xFF436084),
+                      color: kTextPrimary,
                       height: 1.4,
                       letterSpacing: 0,
                     ),
@@ -1092,32 +1065,27 @@ class _StitchCarouselChip extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.isActive = false,
-    this.isUrgent = false,
     this.icon,
   });
 
   final String label;
   final VoidCallback onTap;
   final bool isActive;
-  final bool isUrgent;
   final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
-    Color bg;
-    Color fg;
-    Border? border;
+    final Color bg;
+    final Color fg;
+    final Border? border;
 
     if (isActive) {
       bg = const Color(0xFF0F4D2E); // primary-container
       fg = Colors.white;
-    } else if (isUrgent) {
-      bg = const Color(0xFFFFF0EE);
-      fg = const Color(0xFFC62828);
-      border = Border.all(color: const Color(0x33FF6F59), width: 0.75);
+      border = null;
     } else {
       bg = Colors.white;
-      fg = const Color(0xFF0F172A);
+      fg = kTextPrimary;
       border = kCardBorderCrisp;
     }
 
@@ -1126,33 +1094,43 @@ class _StitchCarouselChip extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(20),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-            decoration: BoxDecoration(
-              color: bg,
-              borderRadius: BorderRadius.circular(20),
-              border: border,
-              boxShadow: isActive || isUrgent ? null : kCardElevationCrisp,
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (icon != null) ...[
-                  Icon(icon, size: 14, color: fg),
-                  const SizedBox(width: 4),
-                ],
-                Text(
-                  label,
-                  style: AppTypography.style(
-                    AppTextRole.label,
-                    fontSize: 12,
-                    color: fg,
-                    height: 1.4,
-                    letterSpacing: 0,
-                  ),
+          borderRadius: BorderRadius.circular(22),
+          // 44px hit area; the visible pill keeps its original size.
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 44),
+            child: Align(
+              widthFactor: 1,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 7,
                 ),
-              ],
+                decoration: BoxDecoration(
+                  color: bg,
+                  borderRadius: BorderRadius.circular(20),
+                  border: border,
+                  boxShadow: isActive ? null : kCardElevationCrisp,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (icon != null) ...[
+                      Icon(icon, size: 14, color: fg),
+                      const SizedBox(width: 4),
+                    ],
+                    Text(
+                      label,
+                      style: AppTypography.style(
+                        AppTextRole.label,
+                        fontSize: 12,
+                        color: fg,
+                        height: 1.4,
+                        letterSpacing: 0,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
         ),
@@ -1204,8 +1182,8 @@ class _ActiveFilterChip extends StatelessWidget {
                 onTap: onRemove,
                 borderRadius: BorderRadius.circular(20),
                 child: const SizedBox(
-                  width: 36,
-                  height: 36,
+                  width: 44,
+                  height: 44,
                   child: Center(
                     child: Icon(
                       Icons.close,

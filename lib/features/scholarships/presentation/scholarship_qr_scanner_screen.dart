@@ -11,6 +11,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../../shared/theme/app_motion.dart';
+import '../../../shared/theme/app_theme.dart';
 
 class ScholarshipQrScannerScreen extends StatefulWidget {
   const ScholarshipQrScannerScreen({super.key});
@@ -89,7 +90,7 @@ class _ScholarshipQrScannerScreenState
       // Handle invalid/unrecognized payload with clear inline error state
       setState(() {
         _errorMessage =
-            'Unrecognized QR Code. Expected format: scholaris://scholarships/{id}.\nPayload: "$trimmed"';
+            "This QR isn't a Scholaris scholarship. Try another code.";
       });
     }
   }
@@ -159,7 +160,7 @@ class _ScholarshipQrScannerScreenState
                     const SizedBox(width: 4),
                     Expanded(
                       child: Text(
-                        'Scan Scholarship QR',
+                        'Scan scholarship QR',
                         style: AppTypography.style(
                           AppTextRole.screenTitle,
                           fontSize: 16.5,
@@ -175,15 +176,24 @@ class _ScholarshipQrScannerScreenState
                           valueListenable: _controller,
                           builder: (context, state, _) {
                             final isOn = state.torchState == TorchState.on;
-                            return Icon(
-                              isOn
-                                  ? Icons.flash_on_rounded
-                                  : Icons.flash_off_rounded,
-                              color: isOn ? Colors.amber : Colors.white,
+                            return Container(
+                              padding: const EdgeInsets.all(6),
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: isOn
+                                    ? Colors.white.withValues(alpha: 0.28)
+                                    : Colors.transparent,
+                              ),
+                              child: Icon(
+                                isOn
+                                    ? Icons.flash_on_rounded
+                                    : Icons.flash_off_rounded,
+                                color: Colors.white,
+                              ),
                             );
                           },
                         ),
-                        tooltip: 'Toggle Flashlight',
+                        tooltip: 'Toggle flashlight',
                         onPressed: () {
                           HapticFeedback.lightImpact();
                           _controller.toggleTorch();
@@ -196,7 +206,7 @@ class _ScholarshipQrScannerScreenState
                           Icons.flip_camera_ios_rounded,
                           color: Colors.white,
                         ),
-                        tooltip: 'Switch Camera',
+                        tooltip: 'Switch camera',
                         onPressed: () {
                           HapticFeedback.lightImpact();
                           _controller.switchCamera();
@@ -227,8 +237,7 @@ class _ScholarshipQrScannerScreenState
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFBA1A1A)
-                              .withValues(alpha: 0.92),
+                          color: kError.withValues(alpha: 0.92),
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(color: Colors.white24),
                         ),
@@ -246,7 +255,7 @@ class _ScholarshipQrScannerScreenState
                                 const SizedBox(width: 8),
                                 Expanded(
                                   child: Text(
-                                    'Invalid QR Payload',
+                                    'Invalid code',
                                     style: AppTypography.style(
                                       AppTextRole.sectionTitle,
                                       fontSize: 13,
@@ -274,10 +283,11 @@ class _ScholarshipQrScannerScreenState
                               child: ElevatedButton.icon(
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: Colors.white,
-                                  foregroundColor: const Color(0xFFBA1A1A),
+                                  foregroundColor: kError,
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(8),
                                   ),
+                                  minimumSize: const Size(44, 44),
                                   padding: const EdgeInsets.symmetric(
                                     vertical: 8,
                                   ),
@@ -287,7 +297,7 @@ class _ScholarshipQrScannerScreenState
                                   Icons.refresh_rounded,
                                   size: 16,
                                 ),
-                                label: const Text('Scan Again'),
+                                label: const Text('Scan again'),
                               ),
                             ),
                           ],
@@ -306,19 +316,7 @@ class _ScholarshipQrScannerScreenState
                           letterSpacing: 0,
                         ),
                       ),
-                      const SizedBox(height: 6),
-                      Text(
-                        'Format: scholaris://scholarships/{id}',
-                        textAlign: TextAlign.center,
-                        style: AppTypography.style(
-                          AppTextRole.caption,
-                          fontSize: 11,
-                          color: const Color(0xFFB3F1C6),
-                          height: 1.25,
-                          letterSpacing: 0,
-                        ),
-                      ),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 12),
                     ],
 
                     // Manual Code Input Trigger (Accessibility & Testing)
@@ -341,7 +339,7 @@ class _ScholarshipQrScannerScreenState
                         },
                         icon: const Icon(Icons.keyboard_alt_outlined, size: 16),
                         label: Text(
-                          'Enter Code or URL Manually',
+                          'Enter code or link',
                           style: AppTypography.style(
                             AppTextRole.button,
                             fontSize: 12,
@@ -369,16 +367,13 @@ class _ScholarshipQrScannerScreenState
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(24),
           border: Border.all(
-            color: _errorMessage != null
-                ? Colors.redAccent
-                : const Color(0xFFB3F1C6),
+            color: _errorMessage != null ? kError : const Color(0xFFB3F1C6),
             width: 2.5,
           ),
           boxShadow: [
             BoxShadow(
-              color:
-                  (_errorMessage != null ? Colors.red : const Color(0xFF0F4D2E))
-                      .withValues(alpha: 0.35),
+              color: (_errorMessage != null ? kError : const Color(0xFF0F4D2E))
+                  .withValues(alpha: 0.35),
               blurRadius: 20,
               spreadRadius: 2,
             ),
@@ -463,7 +458,7 @@ class _ScholarshipQrScannerScreenState
             ),
             const SizedBox(height: 12),
             Text(
-              'Camera Unavailable',
+              'Camera unavailable',
               style: AppTypography.style(
                 AppTextRole.sectionTitle,
                 fontSize: 17,
@@ -474,7 +469,7 @@ class _ScholarshipQrScannerScreenState
             ),
             const SizedBox(height: 6),
             Text(
-              'Camera hardware or permission is not active. You can still enter or paste a scholarship code directly.',
+              'The camera is off or not allowed. You can still enter a scholarship code or link.',
               textAlign: TextAlign.center,
               style: AppTypography.style(
                 AppTextRole.body,
@@ -500,7 +495,7 @@ class _ScholarshipQrScannerScreenState
                 ),
                 onPressed: _showManualInputDialog,
                 icon: const Icon(Icons.edit_note_rounded, size: 18),
-                label: const Text('Enter Code Manually'),
+                label: const Text('Enter code or link'),
               ),
             ),
           ],
@@ -518,7 +513,7 @@ class _ScholarshipQrScannerScreenState
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text(
-          'Enter Scholarship Code',
+          'Enter code or link',
           style: AppTypography.style(
             AppTextRole.sectionTitle,
             fontSize: 17,
@@ -531,7 +526,7 @@ class _ScholarshipQrScannerScreenState
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Paste a QR payload or enter the scholarship ID directly:',
+              'Paste a scholarship code or link.',
               style: AppTypography.style(
                 AppTextRole.body,
                 fontSize: 13,
@@ -544,7 +539,7 @@ class _ScholarshipQrScannerScreenState
             TextField(
               controller: _manualInputController,
               decoration: InputDecoration(
-                hintText: 'scholaris://scholarships/{id}',
+                hintText: 'Scholarship code or link',
                 hintStyle: AppTypography.style(
                   AppTextRole.placeholder,
                   fontSize: 12.5,

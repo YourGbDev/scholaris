@@ -24,6 +24,11 @@ import 'package:scholaris/features/scholarships/providers/scholarships_provider.
 import 'package:scholaris/shared/theme/app_motion.dart';
 import 'package:scholaris/shared/theme/app_theme.dart';
 
+const Color _kSubmittedBlue = Color(0xFF0058BC);
+const Color _kSubmittedBlueSoft = Color(0xFFE8F0FC);
+const Color _kWaitingAmber = Color(0xFF8A5300);
+const Color _kWaitingAmberSoft = Color(0xFFFEF7E6);
+
 Future<void> showStudentNotificationsSheet(BuildContext context) {
   HapticFeedback.lightImpact();
   ProviderScope.containerOf(
@@ -106,7 +111,7 @@ class StudentNotificationsSheet extends ConsumerWidget {
           subtitle: row['message'] as String,
           icon: Icons.notifications_active_outlined,
           iconColor: kPrimary,
-          iconBgColor: const Color(0xFFDCF3E5),
+          iconBgColor: kStudentDivider,
           badgeText: row['is_read'] == true ? 'Read' : 'New',
           onTap: () async {
             try {
@@ -145,7 +150,7 @@ class StudentNotificationsSheet extends ConsumerWidget {
           subtitle: 'Tap to retry.',
           icon: Icons.refresh,
           iconColor: kPrimary,
-          iconBgColor: const Color(0xFFDCF3E5),
+          iconBgColor: kStudentDivider,
           onTap: () => ref.invalidate(studentNotificationsProvider),
         ),
       );
@@ -181,47 +186,44 @@ class StudentNotificationsSheet extends ConsumerWidget {
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        'Notifications',
-                        style: AppTypography.style(
-                          AppTextRole.sectionTitle,
-                          fontSize: 18,
-                          color: const Color(0xFF161C27),
-                          height: 1.25,
-                          letterSpacing: -0.15,
+                child: Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  runSpacing: 4,
+                  children: [
+                    Text(
+                      'Notifications',
+                      style: AppTypography.style(
+                        AppTextRole.sectionTitle,
+                        fontSize: 18,
+                        color: kOnSurface,
+                        height: 1.25,
+                        letterSpacing: -0.15,
+                      ),
+                    ),
+                    if (items.isNotEmpty) ...[
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: kPrimarySoft,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          '${items.length} active',
+                          style: AppTypography.style(
+                            AppTextRole.badge,
+                            fontSize: 11,
+                            color: kPrimary,
+                            height: 1.25,
+                            letterSpacing: 0,
+                          ),
                         ),
                       ),
-                      if (items.isNotEmpty) ...[
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFDCF3E5),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Text(
-                            '${items.length} Active',
-                            style: AppTypography.style(
-                              AppTextRole.badge,
-                              fontSize: 11,
-                              color: kPrimary,
-                              height: 1.25,
-                              letterSpacing: 0,
-                            ),
-                          ),
-                        ),
-                      ],
                     ],
-                  ),
+                  ],
                 ),
               ),
               PressableScale(
@@ -236,7 +238,7 @@ class StudentNotificationsSheet extends ConsumerWidget {
                     color: Color(0xFF707971),
                     size: 20,
                   ),
-                  tooltip: 'Notification Preferences',
+                  tooltip: 'Notification preferences',
                   onPressed: () {
                     HapticFeedback.lightImpact();
                     Navigator.of(context).pop();
@@ -250,13 +252,13 @@ class StudentNotificationsSheet extends ConsumerWidget {
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
 
           // Content Area
           if (savedNotifications.isLoading)
             const Padding(
-              padding: EdgeInsets.all(20),
-              child: CircularProgressIndicator(),
+              padding: EdgeInsets.all(24),
+              child: Center(child: CircularProgressIndicator()),
             )
           else if (items.isEmpty)
             _buildEmptyState(context)
@@ -267,7 +269,7 @@ class StudentNotificationsSheet extends ConsumerWidget {
                 physics: const AppleBouncingScrollPhysics(),
                 itemCount: items.length,
                 separatorBuilder: (context, index) =>
-                    const SizedBox(height: 10),
+                    const Divider(height: 1, color: kStudentDivider),
                 itemBuilder: (ctx, index) {
                   final item = items[index];
                   return _buildNotificationCard(item);
@@ -296,16 +298,16 @@ class StudentNotificationsSheet extends ConsumerWidget {
         list.add(
           StudentNotificationItem(
             id: 'profile_incomplete',
-            title: 'Complete Your Academic Profile',
+            title: 'Complete your academic profile',
             subtitle: isGpaMissing && isSchoolMissing
                 ? 'Add your current GWA & institution to unlock high-fit scholarships.'
                 : (isGpaMissing
-                      ? 'Declare your current GWA to calculate accurate match probabilities.'
+                      ? 'Add your GWA to improve matches'
                       : 'Add your school/university to find campus-specific grants.'),
             icon: Icons.person_outline_rounded,
-            iconColor: const Color(0xFF0058BC),
-            iconBgColor: const Color(0xFFF0F0F0),
-            badgeText: 'Action Required',
+            iconColor: kPrimary,
+            iconBgColor: kStudentDivider,
+            badgeText: 'Action required',
             onTap: () {
               HapticFeedback.lightImpact();
               Navigator.of(context).pop();
@@ -328,7 +330,7 @@ class StudentNotificationsSheet extends ConsumerWidget {
         (s) => s?.id == app.scholarshipId,
         orElse: () => null,
       );
-      final schTitle = sch?.title ?? 'Grant Application';
+      final schTitle = sch?.title ?? 'Grant application';
 
       switch (app.status) {
         case ApplicationStatus.approved:
@@ -337,9 +339,9 @@ class StudentNotificationsSheet extends ConsumerWidget {
           list.add(
             StudentNotificationItem(
               id: 'app_approved_${app.id}',
-              title: isAwarded ? 'Grant Awarded!' : 'Application Approved!',
+              title: isAwarded ? 'Grant awarded' : 'Application approved',
               subtitle:
-                  'Congratulations! Your submission for $schTitle has been ${isAwarded ? "awarded" : "approved"}. Tap to view award package & celebrate!',
+                  'Congratulations! Your submission for $schTitle has been ${isAwarded ? "awarded" : "approved"}. Tap to view award package.',
               icon: Icons.celebration_rounded,
               iconColor: const Color(0xFF0F4D2E),
               iconBgColor: const Color(0xFFDCF3E5),
@@ -355,12 +357,12 @@ class StudentNotificationsSheet extends ConsumerWidget {
           list.add(
             StudentNotificationItem(
               id: 'app_submitted_${app.id}',
-              title: 'Application Under Review',
+              title: 'Application submitted',
               subtitle:
                   '$schTitle • Dossier is queued for provider evaluation.',
-              icon: Icons.hourglass_top_rounded,
-              iconColor: const Color(0xFF623A00),
-              iconBgColor: const Color(0xFFFEF7E6),
+              icon: Icons.send_rounded,
+              iconColor: _kSubmittedBlue,
+              iconBgColor: _kSubmittedBlueSoft,
               badgeText: 'Submitted',
               onTap: () {
                 HapticFeedback.lightImpact();
@@ -373,13 +375,12 @@ class StudentNotificationsSheet extends ConsumerWidget {
           list.add(
             StudentNotificationItem(
               id: 'app_evaluating_${app.id}',
-              title: 'Evaluation In Progress',
-              subtitle:
-                  '$schTitle • Committee is currently scoring candidate qualifications.',
-              icon: Icons.pending_actions_rounded,
-              iconColor: const Color(0xFF0058BC),
-              iconBgColor: const Color(0xFFF0F0F0),
-              badgeText: 'In Review',
+              title: 'Application under review',
+              subtitle: '$schTitle • Under review by the provider.',
+              icon: Icons.hourglass_top_rounded,
+              iconColor: _kWaitingAmber,
+              iconBgColor: _kWaitingAmberSoft,
+              badgeText: 'Under review',
               onTap: () {
                 HapticFeedback.lightImpact();
                 Navigator.of(context).pop();
@@ -391,13 +392,13 @@ class StudentNotificationsSheet extends ConsumerWidget {
           list.add(
             StudentNotificationItem(
               id: 'app_declined_${app.id}',
-              title: 'Application Decision',
+              title: 'Application decision',
               subtitle:
                   '$schTitle • Review completed. Tap to view provider remarks and alternatives.',
               icon: Icons.info_outline_rounded,
-              iconColor: const Color(0xFFBA1A1A),
-              iconBgColor: const Color(0xFFFFEDEC),
-              badgeText: 'Completed',
+              iconColor: kTextSupporting,
+              iconBgColor: kStudentDivider,
+              badgeText: 'Not selected',
               onTap: () {
                 HapticFeedback.lightImpact();
                 Navigator.of(context).pop();
@@ -416,98 +417,94 @@ class StudentNotificationsSheet extends ConsumerWidget {
   }
 
   Widget _buildNotificationCard(StudentNotificationItem item) {
-    return PressableScale(
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: item.onTap,
-          borderRadius: BorderRadius.circular(kRadiusCard),
-          child: Container(
-            padding: const EdgeInsets.all(14),
-            decoration: kSoftCardDecoration,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: 38,
-                  height: 38,
-                  decoration: BoxDecoration(
-                    color: item.iconBgColor,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Icon(item.icon, color: item.iconColor, size: 20),
+    return Material(
+      color: kStudentSurfaceSubtle,
+      child: InkWell(
+        onTap: item.onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: item.iconBgColor,
+                  borderRadius: BorderRadius.circular(10),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 4,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          Text(
-                            item.title,
-                            style: AppTypography.style(
-                              AppTextRole.cardTitle,
-                              fontSize: 13.5,
-                              color: const Color(0xFF161C27),
-                              height: 1.25,
-                              letterSpacing: 0,
+                child: Icon(item.icon, color: item.iconColor, size: 20),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          item.title,
+                          style: AppTypography.style(
+                            AppTextRole.cardTitle,
+                            fontSize: 13.5,
+                            color: kOnSurface,
+                            height: 1.25,
+                            letterSpacing: 0,
+                          ),
+                        ),
+                        if (item.badgeText != null) ...[
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 1.5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: item.iconBgColor,
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              item.badgeText!,
+                              style: AppTypography.style(
+                                AppTextRole.badge,
+                                fontSize: 10,
+                                color: item.iconColor,
+                                height: 1.25,
+                                letterSpacing: 0,
+                              ),
                             ),
                           ),
-                          if (item.badgeText != null) ...[
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                                vertical: 1.5,
-                              ),
-                              decoration: BoxDecoration(
-                                color: item.iconBgColor,
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: Text(
-                                item.badgeText!,
-                                style: AppTypography.style(
-                                  AppTextRole.badge,
-                                  fontSize: 10,
-                                  color: item.iconColor,
-                                  height: 1.25,
-                                  letterSpacing: 0,
-                                ),
-                              ),
-                            ),
-                          ],
                         ],
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      item.subtitle,
+                      style: AppTypography.style(
+                        AppTextRole.subtitle,
+                        fontSize: 12,
+                        color: kTextSupporting,
+                        height: 1.35,
+                        letterSpacing: 0,
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        item.subtitle,
-                        style: AppTypography.style(
-                          AppTextRole.subtitle,
-                          fontSize: 12,
-                          color: const Color(0xFF707971),
-                          height: 1.35,
-                          letterSpacing: 0,
-                        ),
-                      ),
-                    ],
+                    ),
+                  ],
+                ),
+              ),
+              if (item.onTap != null) ...[
+                const SizedBox(width: 8),
+                const Padding(
+                  padding: EdgeInsets.only(top: 10),
+                  child: Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    size: 13,
+                    color: kTextSupporting,
                   ),
                 ),
-                if (item.onTap != null) ...[
-                  const SizedBox(width: 8),
-                  const Padding(
-                    padding: EdgeInsets.only(top: 10),
-                    child: Icon(
-                      Icons.arrow_forward_ios_rounded,
-                      size: 13,
-                      color: Color(0xFF9CA3AF),
-                    ),
-                  ),
-                ],
               ],
-            ),
+            ],
           ),
         ),
       ),
@@ -524,7 +521,7 @@ class StudentNotificationsSheet extends ConsumerWidget {
             width: 58,
             height: 58,
             decoration: BoxDecoration(
-              color: const Color(0xFFDCF3E5),
+              color: kStudentDivider,
               borderRadius: BorderRadius.circular(18),
             ),
             child: const Icon(
@@ -533,13 +530,13 @@ class StudentNotificationsSheet extends ConsumerWidget {
               size: 28,
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           Text(
-            "You're All Caught Up",
+            "You're all caught up",
             style: AppTypography.style(
               AppTextRole.sectionTitle,
               fontSize: 16.5,
-              color: const Color(0xFF161C27),
+              color: kOnSurface,
               height: 1.25,
               letterSpacing: -0.15,
             ),
@@ -551,45 +548,42 @@ class StudentNotificationsSheet extends ConsumerWidget {
             style: AppTypography.style(
               AppTextRole.body,
               fontSize: 12.5,
-              color: const Color(0xFF707971),
+              color: kTextSupporting,
               height: 1.45,
               letterSpacing: 0,
             ),
           ),
           const SizedBox(height: 20),
           PressableScale(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: kPrimary,
-                  side: const BorderSide(color: Color(0xFFB3F1C6), width: 1.2),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 18,
-                    vertical: 10,
-                  ),
+            child: OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                foregroundColor: kPrimary,
+                side: const BorderSide(color: Color(0xFFB3F1C6), width: 1.2),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
                 ),
-                onPressed: () {
-                  HapticFeedback.lightImpact();
-                  Navigator.of(context).pop();
-                  Navigator.of(context).push(
-                    ScholarisPageRoute(
-                      builder: (_) => const AccountSettingsScreen(),
-                    ),
-                  );
-                },
-                icon: const Icon(Icons.settings_outlined, size: 16),
-                label: Text(
-                  'Notification Preferences',
-                  style: AppTypography.style(
-                    AppTextRole.button,
-                    fontSize: 12.5,
-                    height: 1.25,
-                    letterSpacing: 0,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 10,
+                ),
+              ),
+              onPressed: () {
+                HapticFeedback.lightImpact();
+                Navigator.of(context).pop();
+                Navigator.of(context).push(
+                  ScholarisPageRoute(
+                    builder: (_) => const AccountSettingsScreen(),
                   ),
+                );
+              },
+              icon: const Icon(Icons.settings_outlined, size: 16),
+              label: Text(
+                'Notification preferences',
+                style: AppTypography.style(
+                  AppTextRole.button,
+                  fontSize: 12.5,
+                  height: 1.25,
+                  letterSpacing: 0,
                 ),
               ),
             ),

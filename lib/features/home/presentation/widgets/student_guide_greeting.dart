@@ -43,7 +43,7 @@ class StudentGuideGreeting extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                const ColoredBox(color: Color(0x66000000)),
+                const ColoredBox(color: Color(0xB3000000)),
                 Positioned(
                   left: -24,
                   bottom: 0,
@@ -93,7 +93,7 @@ class StudentGuideGreeting extends StatelessWidget {
                                     .clamp(80, 500),
                           ),
                           child: SingleChildScrollView(
-                            padding: const EdgeInsets.all(18),
+                            padding: const EdgeInsets.all(24),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               mainAxisSize: MainAxisSize.min,
@@ -117,14 +117,14 @@ class StudentGuideGreeting extends StatelessWidget {
                                   message,
                                   style: AppTypography.style(
                                     AppTextRole.body,
-                                    fontSize: 13,
+                                    fontSize: 14,
                                     height: 1.4,
                                     color: kTextSupporting,
                                     letterSpacing: 0,
                                   ),
                                 ),
                                 if (explicitContinue) ...[
-                                  const SizedBox(height: 18),
+                                  const SizedBox(height: 12),
                                   Wrap(
                                     spacing: 12,
                                     runSpacing: 8,
@@ -175,8 +175,8 @@ class StudentGuideGreeting extends StatelessWidget {
                               'Tap anywhere to continue',
                               textAlign: TextAlign.center,
                               style: AppTypography.style(
-                                AppTextRole.caption,
-                                fontSize: 13,
+                                AppTextRole.bodyEmphasis,
+                                fontSize: 14,
                                 height: 1.3,
                                 color: Colors.white,
                                 letterSpacing: 0,

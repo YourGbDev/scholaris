@@ -193,7 +193,7 @@ void main() {
             w is Text &&
             (w.data == 'Your matching profile' ||
                 w.data == 'Academic standing & grant eligibility' ||
-                w.data == 'My Profile')),
+                w.data == 'My profile')),
         findsAtLeastNWidgets(1),
       );
     });
@@ -215,7 +215,7 @@ void main() {
       expect(find.text('CHED Merit Scholarship (MSRS)'), findsOneWidget);
       // Feed cards show fit and a clear route to the full details.
       expect(find.text('Profile match'), findsWidgets);
-      expect(find.text('View Details'), findsWidgets);
+      expect(find.text('View details'), findsWidgets);
     });
 
     testWidgets('matches exclude scholarships below the GPA minimum',

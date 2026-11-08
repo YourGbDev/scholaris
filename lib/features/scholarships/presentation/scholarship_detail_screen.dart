@@ -160,43 +160,23 @@ class _ScholarshipDetailScreenState
                 }
               },
         ),
-        title: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 28,
-                height: 28,
-                decoration: BoxDecoration(
-                  color: kPrimaryContainer,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: const Center(
-                  child: Icon(
-                    Icons.school_rounded,
-                    color: Colors.white,
-                    size: 18,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                'Scholaris',
-                style: AppTypography.style(
-                  AppTextRole.label,
-                  fontSize: 17,
-                  letterSpacing: -0.5,
-                  color: const Color(0xFF0F172A),
-                  height: 1.2,
-                ),
-              ),
-            ],
+        title: Container(
+          width: 28,
+          height: 28,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: kPrimaryContainer,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: const Icon(
+            Icons.school_rounded,
+            color: Colors.white,
+            size: 18,
           ),
         ),
         actions: [
           IconButton(
-            tooltip: 'View QR Code',
+            tooltip: 'View QR code',
             onPressed: widget.tour != null
                 ? null
                 : () {
@@ -219,11 +199,16 @@ class _ScholarshipDetailScreenState
             tooltip: 'Share scholarship',
             onPressed: widget.tour != null
                 ? null
-                : () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Scholarship link copied to clipboard.'),
+                : () async {
+                    await Clipboard.setData(
+                      ClipboardData(
+                        text:
+                            'https://scholaris.app/scholarship/${widget.scholarshipId}',
                       ),
+                    );
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Link copied')),
                     );
                   },
             icon: const Icon(Icons.share_outlined, size: 22, color: kOnSurface),
@@ -247,7 +232,13 @@ class _ScholarshipDetailScreenState
               excluding: widget.tour != null,
               child: StudentSafetyReportButton(
                 scholarshipId: widget.scholarshipId,
-                scholarshipTitle: widget.initial?.title ?? 'Scholarship',
+                scholarshipTitle:
+                    widget.initial?.title ??
+                    ref
+                        .watch(scholarshipByIdProvider(widget.scholarshipId))
+                        .valueOrNull
+                        ?.title ??
+                    'Scholarship',
                 isIconOnly: true,
               ),
             ),
@@ -370,7 +361,7 @@ class _DetailContent extends ConsumerWidget {
             onScrollToChecklist: onScrollToChecklist,
             startApplication: true,
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 24),
         ],
         // 1. Hero Card
         StaggeredListItem(
@@ -382,21 +373,21 @@ class _DetailContent extends ConsumerWidget {
             daysLeft: daysLeft,
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 24),
 
         // Capacity Status Card
         StaggeredListItem(
           index: 1,
           child: _CapacityStatusCard(scholarship: scholarship),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 24),
 
         // School Eligibility Guidance Card (disclosing self-declared status)
         StaggeredListItem(
           index: 2,
           child: _SchoolEligibilityGuidanceCard(scholarship: scholarship),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 24),
 
         // 2. Application Readiness & CTA / Banner
         if (!startApplication)
@@ -408,7 +399,7 @@ class _DetailContent extends ConsumerWidget {
               tour: tour,
             ),
           ),
-        if (!startApplication) const SizedBox(height: 14),
+        if (!startApplication) const SizedBox(height: 24),
 
         // 3. Matched criteria
         if (reasons.isNotEmpty) ...[
@@ -419,7 +410,7 @@ class _DetailContent extends ConsumerWidget {
               child: _MatchDetailsCard(reasons: reasons),
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 24),
         ],
 
         // 4. Award Overview & Impact
@@ -427,14 +418,14 @@ class _DetailContent extends ConsumerWidget {
           index: 5,
           child: _AwardOverviewCard(scholarship: scholarship),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 24),
 
         // 5. Eligibility Section
         StaggeredListItem(
           index: 6,
           child: _EligibilityCard(scholarship: scholarship),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 24),
 
         // 6. Application Materials & Requirements
         StaggeredListItem(
@@ -454,14 +445,14 @@ class _DetailContent extends ConsumerWidget {
             ),
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 24),
 
         // 7. Verified Institutional Provider Trust Card
         StaggeredListItem(
           index: 8,
           child: _ProviderTrustCard(scholarship: scholarship),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 24),
         Builder(
           builder: (context) => OutlinedButton.icon(
             key: tour?.backToTopKey,
@@ -512,7 +503,7 @@ class _HeroCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final providerName = scholarship.provider ?? 'Scholarship Provider';
+    final providerName = scholarship.provider ?? 'Scholarship provider';
     final codeTag = _programCodeTag(scholarship);
 
     return Container(
@@ -528,60 +519,55 @@ class _HeroCard extends ConsumerWidget {
                 width: 32,
                 height: 32,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFB6D4FE),
+                  color: kStudentSurfaceSubtle,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: const Icon(
                   Icons.account_balance_rounded,
-                  color: Color(0xFF3F5B7F),
+                  color: kTextSecondary,
                   size: 18,
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
+                // Wrap keeps the provider name whole at large text: the code
+                // pill drops to its own line instead of squeezing the name.
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Flexible(
+                    Text(
+                      providerName,
+                      style: AppTypography.style(
+                        AppTextRole.label,
+                        fontSize: 13,
+                        color: kTextSecondary,
+                        height: 1.25,
+                        letterSpacing: 0,
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 7,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: kSurfaceContainer,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
                       child: Text(
-                        providerName,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        codeTag,
                         style: AppTypography.style(
-                          AppTextRole.label,
-                          fontSize: 13,
-                          color: kSecondary,
+                          AppTextRole.badge,
+                          fontSize: 12,
+                          letterSpacing: 0.2,
+                          color: kOnSurfaceVariant,
                           height: 1.25,
-                          letterSpacing: 0,
                         ),
                       ),
                     ),
                   ],
-                ),
-              ),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 7,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: kSurfaceContainer,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  child: Text(
-                    codeTag,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.style(
-                      AppTextRole.badge,
-                      fontSize: 10,
-                      letterSpacing: 0.5,
-                      color: kOnSurfaceVariant,
-                      height: 1.25,
-                    ),
-                  ),
                 ),
               ),
             ],
@@ -606,17 +592,14 @@ class _HeroCard extends ConsumerWidget {
             crossAxisAlignment: WrapCrossAlignment.center,
             spacing: 6,
             children: [
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  _grantValue(scholarship),
-                  style: AppTypography.style(
-                    AppTextRole.metric,
-                    fontSize: 20,
-                    color: kPrimaryContainer,
-                    height: 1.25,
-                    letterSpacing: -0.3,
-                  ),
+              Text(
+                _grantValue(scholarship),
+                style: AppTypography.style(
+                  AppTextRole.metric,
+                  fontSize: 20,
+                  color: kOnSurface,
+                  height: 1.25,
+                  letterSpacing: -0.3,
                 ),
               ),
               Text(
@@ -642,19 +625,19 @@ class _HeroCard extends ConsumerWidget {
             spacing: 6,
             runSpacing: 6,
             children: [
-              const _HeroPill(label: 'Merit-Based'),
+              const _HeroPill(label: 'Merit-based'),
               const _HeroPill(label: 'Undergraduate'),
               _HeroPill(
                 label:
                     (scholarship.requiredCourses == null ||
                         scholarship.requiredCourses!.isEmpty)
-                    ? 'All Majors'
-                    : 'Priority S&T Track',
+                    ? 'All majors'
+                    : 'Priority S&T track',
               ),
               _HeroPill(
                 label: scholarship.forPwd == true
-                    ? 'PWD Priority'
-                    : 'Filipino Citizen',
+                    ? 'PWD priority'
+                    : 'Filipino citizen',
               ),
             ],
           ),
@@ -680,7 +663,7 @@ class _HeroCard extends ConsumerWidget {
             ),
             const SizedBox(width: 8),
             Text(
-              'Deadline Passed • Closed',
+              'Deadline passed',
               style: AppTypography.style(
                 AppTextRole.badge,
                 fontSize: 12,
@@ -716,9 +699,7 @@ class _HeroCard extends ConsumerWidget {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                'Capacity Reached • All ${capacity.totalSlots} slots occupied',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+                'Capacity reached: all ${capacity.totalSlots} slots taken',
                 style: AppTypography.style(
                   AppTextRole.badge,
                   fontSize: 12,
@@ -750,9 +731,7 @@ class _HeroCard extends ConsumerWidget {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                'Due in $daysLeft Days • Closing soon — ${deadlineLabel(scholarship.deadline)}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+                deadlineLabel(scholarship.deadline),
                 style: AppTypography.style(
                   AppTextRole.badge,
                   fontSize: 12,
@@ -770,11 +749,10 @@ class _HeroCard extends ConsumerWidget {
     final String slotInfo;
     if (capacity != null) {
       if (capacity.isUncapped) {
-        slotInfo =
-            ' · Uncapped capacity • ${capacity.occupiedSlots} scholar approved';
+        slotInfo = ' · No slot limit · ${capacity.occupiedSlots} approved';
       } else {
         slotInfo =
-            ' · ${capacity.remainingSlots} of ${capacity.totalSlots} slots remaining';
+            ' · ${capacity.remainingSlots} of ${capacity.totalSlots} slots left';
       }
     } else if (scholarship.slots != null) {
       slotInfo =
@@ -796,8 +774,6 @@ class _HeroCard extends ConsumerWidget {
           Expanded(
             child: Text(
               '${deadlineLabel(scholarship.deadline)}$slotInfo',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
               style: AppTypography.style(
                 AppTextRole.badge,
                 fontSize: 12,
@@ -899,12 +875,12 @@ class _CapacityStatusCard extends ConsumerWidget {
                         ? Icons.group_off_rounded
                         : Icons.people_outline_rounded,
                     size: 18,
-                    color: isFull ? const Color(0xFFC62828) : kPrimary,
+                    color: isFull ? const Color(0xFFC62828) : kTextSecondary,
                   ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Slot Capacity & Seat Accounting',
+                      'Available slots',
                       style: AppTypography.style(
                         AppTextRole.sectionTitle,
                         fontSize: 13,
@@ -922,29 +898,21 @@ class _CapacityStatusCard extends ConsumerWidget {
                     decoration: BoxDecoration(
                       color: isFull
                           ? const Color(0xFFFFEBEE)
-                          : isUncapped
-                          ? const Color(0xFFE8F5E9)
-                          : (rem <= 3
-                                ? const Color(0xFFFFF3E0)
-                                : const Color(0xFFE8F5E9)),
+                          : kStudentSurfaceSubtle,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
                       isFull
-                          ? 'Capacity Reached'
+                          ? 'No slots left'
                           : isUncapped
-                          ? 'Uncapped'
-                          : '$rem Seats Open',
+                          ? 'No slot limit'
+                          : '$rem slots open',
                       style: AppTypography.style(
                         AppTextRole.badge,
                         fontSize: 11,
                         color: isFull
                             ? const Color(0xFFC62828)
-                            : isUncapped
-                            ? const Color(0xFF2E7D32)
-                            : (rem <= 3
-                                  ? const Color(0xFFE65100)
-                                  : const Color(0xFF2E7D32)),
+                            : kTextSecondary,
                         height: 1.4,
                         letterSpacing: 0,
                       ),
@@ -955,22 +923,22 @@ class _CapacityStatusCard extends ConsumerWidget {
               const SizedBox(height: 8),
               if (isUncapped)
                 Text(
-                  'Uncapped capacity • $occupied scholar${occupied == 1 ? '' : 's'} approved',
+                  'No slot limit · $occupied approved',
                   style: AppTypography.style(
                     AppTextRole.caption,
                     fontSize: 12,
-                    color: Colors.black87,
+                    color: kTextSecondary,
                     height: 1.4,
                     letterSpacing: 0,
                   ),
                 )
               else ...[
                 Text(
-                  '$tot total • $occupied occupied • $rem remaining',
+                  '$tot total · $occupied taken · $rem left',
                   style: AppTypography.style(
                     AppTextRole.caption,
                     fontSize: 12,
-                    color: Colors.black87,
+                    color: kTextSecondary,
                     height: 1.4,
                     letterSpacing: 0,
                   ),
@@ -983,7 +951,7 @@ class _CapacityStatusCard extends ConsumerWidget {
                     minHeight: 6,
                     backgroundColor: const Color(0xFFEEEEEE),
                     valueColor: AlwaysStoppedAnimation<Color>(
-                      isFull ? const Color(0xFFC62828) : kPrimary,
+                      isFull ? const Color(0xFFC62828) : kTextSecondary,
                     ),
                   ),
                 ),
@@ -1027,19 +995,19 @@ class _SchoolEligibilityGuidanceCard extends ConsumerWidget {
                 width: 32,
                 height: 32,
                 decoration: BoxDecoration(
-                  color: kPrimary.withValues(alpha: 0.1),
+                  color: kStudentSurfaceSubtle,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: const Icon(
                   Icons.account_balance_outlined,
                   size: 18,
-                  color: kPrimary,
+                  color: kTextSecondary,
                 ),
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'Student-Declared Enrolled Institution',
+                  'Your school',
                   style: AppTypography.style(
                     AppTextRole.sectionTitle,
                     fontSize: 15,
@@ -1075,25 +1043,25 @@ class _SchoolEligibilityGuidanceCard extends ConsumerWidget {
                     vertical: 8,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE8F5E9),
+                    color: kStudentSurfaceSubtle,
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: const Color(0xFFA5D6A7)),
+                    border: Border.all(color: kStudentDivider),
                   ),
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.check_circle_outline_rounded,
                         size: 16,
-                        color: Color(0xFF2E7D32),
+                        color: kTextSecondary,
                       ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'Open to all accredited Philippine universities & colleges',
+                          'Open to students at any accredited Philippine school',
                           style: AppTypography.style(
                             AppTextRole.caption,
                             fontSize: 12,
-                            color: const Color(0xFF1B5E20),
+                            color: kOnSurface,
                             height: 1.4,
                             letterSpacing: 0,
                           ),
@@ -1131,7 +1099,7 @@ class _SchoolEligibilityGuidanceCard extends ConsumerWidget {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'Profile update required: Please select your institution in your profile to verify partner eligibility.',
+                          'Add your school to your profile so we can check partner eligibility.',
                           style: AppTypography.style(
                             AppTextRole.body,
                             fontSize: 12,
@@ -1152,7 +1120,7 @@ class _SchoolEligibilityGuidanceCard extends ConsumerWidget {
                     (s) => s.id == studentSchoolId,
                     orElse: () => School(
                       id: studentSchoolId,
-                      name: studentSchoolText ?? 'Declared Institution',
+                      name: studentSchoolText ?? 'Your school',
                       normalizedName: '',
                     ),
                   )
@@ -1165,25 +1133,25 @@ class _SchoolEligibilityGuidanceCard extends ConsumerWidget {
                     vertical: 8,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE8F5E9),
+                    color: kStudentSurfaceSubtle,
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: const Color(0xFFA5D6A7)),
+                    border: Border.all(color: kStudentDivider),
                   ),
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.verified_outlined,
                         size: 16,
-                        color: Color(0xFF2E7D32),
+                        color: kTextSecondary,
                       ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'Eligible based on declared profile (Matches: $matchedSchoolName)',
+                          'Your school, $matchedSchoolName, is eligible.',
                           style: AppTypography.style(
                             AppTextRole.body,
                             fontSize: 12,
-                            color: const Color(0xFF1B5E20),
+                            color: kOnSurface,
                             height: 1.4,
                             letterSpacing: 0,
                           ),
@@ -1211,28 +1179,28 @@ class _SchoolEligibilityGuidanceCard extends ConsumerWidget {
                   vertical: 8,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFFF8E1),
+                  color: kStudentSurfaceSubtle,
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: const Color(0xFFFFE082)),
+                  border: Border.all(color: kStudentDivider),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.warning_amber_rounded,
                           size: 16,
-                          color: Color(0xFFE65100),
+                          color: kTextSecondary,
                         ),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'Ineligible based on profile: Restricted to partner institutions.',
+                            'This scholarship is limited to partner schools, and yours is not on the list.',
                             style: AppTypography.style(
                               AppTextRole.body,
                               fontSize: 12,
-                              color: const Color(0xFFBF360C),
+                              color: kOnSurface,
                               height: 1.4,
                               letterSpacing: 0,
                             ),
@@ -1243,11 +1211,11 @@ class _SchoolEligibilityGuidanceCard extends ConsumerWidget {
                     if (partnerSummary.isNotEmpty) ...[
                       const SizedBox(height: 4),
                       Text(
-                        'Partner institutions: $partnerSummary',
+                        'Partner schools: $partnerSummary',
                         style: AppTypography.style(
                           AppTextRole.caption,
                           fontSize: 11,
-                          color: const Color(0xFF795548),
+                          color: kOnSurface,
                           height: 1.4,
                           letterSpacing: 0,
                         ),
@@ -1284,7 +1252,7 @@ class _SchoolEligibilityGuidanceCard extends ConsumerWidget {
                       AppTextRole.caption,
                       fontSize: 11,
                       height: 1.4,
-                      color: Colors.black87,
+                      color: kTextSecondary,
                       letterSpacing: 0,
                     ),
                   ),
@@ -1477,7 +1445,7 @@ class _EligibilityCard extends ConsumerWidget {
                     return _EligibilityChip(
                       icon: Icons.account_balance_outlined,
                       label:
-                          'Restricted to ${ids.length} Partner School${ids.length == 1 ? '' : 's'}',
+                          'Limited to ${ids.length} partner school${ids.length == 1 ? '' : 's'}',
                     );
                   }
                   return const _EligibilityChip(
@@ -1565,9 +1533,7 @@ class _ApplicationMaterialsCardState
             children: [
               Flexible(
                 child: Text(
-                  'Application Requirements',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  'Requirements',
                   style: AppTypography.style(
                     AppTextRole.sectionTitle,
                     fontSize: 15,
@@ -1578,25 +1544,22 @@ class _ApplicationMaterialsCardState
                 ),
               ),
               const SizedBox(width: 8),
-              FittedBox(
-                fit: BoxFit.scaleDown,
+              Flexible(
                 child: Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 8,
                     vertical: 3,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: kStudentSurfaceSubtle,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
-                    '$readyCount of 3 Ready',
+                    '$readyCount of 3 ready',
                     style: AppTypography.style(
                       AppTextRole.badge,
                       fontSize: 12,
-                      color: readyCount == 3
-                          ? const Color(0xFF145131)
-                          : kSecondary,
+                      color: kTextSecondary,
                       height: 1.25,
                       letterSpacing: 0,
                     ),
@@ -1631,7 +1594,7 @@ class _ApplicationMaterialsCardState
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              '1. Personal Narrative Statement',
+                              '1. Personal statement',
                               style: AppTypography.style(
                                 AppTextRole.cardTitle,
                                 fontSize: 13,
@@ -1699,8 +1662,7 @@ class _ApplicationMaterialsCardState
                           letterSpacing: 0,
                         ),
                         decoration: InputDecoration(
-                          hintText:
-                              'Type your essay / personal statement here...',
+                          hintText: 'Write your personal statement here',
                           hintStyle: AppTypography.style(
                             AppTextRole.placeholder,
                             fontSize: 12,
@@ -1729,9 +1691,7 @@ class _ApplicationMaterialsCardState
                             style: AppTypography.style(
                               AppTextRole.label,
                               fontSize: 11,
-                              color: wordCount > 750
-                                  ? kError
-                                  : kPrimaryContainer,
+                              color: wordCount > 750 ? kError : kTextSecondary,
                               height: 1.25,
                               letterSpacing: 0,
                             ),
@@ -1745,7 +1705,7 @@ class _ApplicationMaterialsCardState
                                   horizontal: 12,
                                   vertical: 4,
                                 ),
-                                minimumSize: const Size(60, 30),
+                                minimumSize: const Size(60, 44),
                               ),
                               onPressed: () {
                                 ref
@@ -1757,7 +1717,7 @@ class _ApplicationMaterialsCardState
                                 setState(() => _isEditingEssay = false);
                               },
                               child: Text(
-                                'Save Statement',
+                                'Save statement',
                                 style: AppTypography.style(
                                   AppTextRole.button,
                                   fontSize: 11,
@@ -1781,16 +1741,12 @@ class _ApplicationMaterialsCardState
                       children: [
                         Flexible(
                           child: Text(
-                            hasEssay
-                                ? '$wordCount words composed'
-                                : 'Not added',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                            hasEssay ? '$wordCount words' : 'Not added',
                             style: AppTypography.style(
                               AppTextRole.badge,
                               fontSize: 11,
                               color: hasEssay
-                                  ? kPrimaryContainer
+                                  ? kTextSecondary
                                   : const Color(0xFF707971),
                               height: 1.25,
                               letterSpacing: 0,
@@ -1801,28 +1757,31 @@ class _ApplicationMaterialsCardState
                         PressableScale(
                           child: InkWell(
                             onTap: () => setState(() => _isEditingEssay = true),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  hasEssay
-                                      ? 'Edit Statement'
-                                      : 'Write Statement',
-                                  style: AppTypography.style(
-                                    AppTextRole.button,
-                                    fontSize: 12,
-                                    color: kSecondary,
-                                    height: 1.25,
-                                    letterSpacing: 0,
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(minHeight: 44),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    hasEssay
+                                        ? 'Edit statement'
+                                        : 'Write statement',
+                                    style: AppTypography.style(
+                                      AppTextRole.button,
+                                      fontSize: 12,
+                                      color: kSecondary,
+                                      height: 1.25,
+                                      letterSpacing: 0,
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(width: 2),
-                                const Icon(
-                                  Icons.edit_note_rounded,
-                                  size: 16,
-                                  color: kSecondary,
-                                ),
-                              ],
+                                  const SizedBox(width: 2),
+                                  const Icon(
+                                    Icons.edit_note_rounded,
+                                    size: 16,
+                                    color: kSecondary,
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ),
@@ -1847,7 +1806,7 @@ class _ApplicationMaterialsCardState
                 const Icon(
                   Icons.school_outlined,
                   size: 18,
-                  color: kPrimaryContainer,
+                  color: kTextSecondary,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -1855,7 +1814,7 @@ class _ApplicationMaterialsCardState
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '2. Official Transcript of Records (TCG)',
+                        '2. Transcript of records',
                         style: AppTypography.style(
                           AppTextRole.cardTitle,
                           fontSize: 13,
@@ -1867,13 +1826,13 @@ class _ApplicationMaterialsCardState
                       const SizedBox(height: 2),
                       Text(
                         hasTranscript
-                            ? 'GPA ${profile.gpa.toStringAsFixed(2)} • ${profile.school ?? ""}'
-                            : 'No academic transcript on file in profile',
+                            ? 'GPA ${profile.gpa.toStringAsFixed(2)} · ${profile.school ?? ""}'
+                            : 'No transcript details in your profile',
                         style: AppTypography.style(
                           AppTextRole.caption,
                           fontSize: 11,
                           color: hasTranscript
-                              ? kPrimaryContainer
+                              ? kTextSecondary
                               : const Color(0xFF707971),
                           height: 1.4,
                           letterSpacing: 0,
@@ -1933,7 +1892,7 @@ class _ApplicationMaterialsCardState
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              '3. Faculty Recommendation',
+                              '3. Faculty recommendation',
                               style: AppTypography.style(
                                 AppTextRole.cardTitle,
                                 fontSize: 13,
@@ -1956,7 +1915,7 @@ class _ApplicationMaterialsCardState
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
-                        hasRec ? '${recommenders.length} Linked' : 'Not added',
+                        hasRec ? '${recommenders.length} added' : 'Not added',
                         style: AppTypography.style(
                           AppTextRole.badge,
                           fontSize: 12,
@@ -1984,7 +1943,7 @@ class _ApplicationMaterialsCardState
                               const Icon(
                                 Icons.check_circle_outline_rounded,
                                 size: 14,
-                                color: kPrimaryContainer,
+                                color: kTextSecondary,
                               ),
                               const SizedBox(width: 6),
                               Expanded(
@@ -2001,8 +1960,8 @@ class _ApplicationMaterialsCardState
                               ),
                               IconButton(
                                 constraints: const BoxConstraints(
-                                  minWidth: 24,
-                                  minHeight: 24,
+                                  minWidth: 44,
+                                  minHeight: 44,
                                 ),
                                 padding: EdgeInsets.zero,
                                 icon: const Icon(
@@ -2030,7 +1989,7 @@ class _ApplicationMaterialsCardState
                             children: [
                               Expanded(
                                 child: SizedBox(
-                                  height: 32,
+                                  height: 44,
                                   child: TextField(
                                     controller: _recEmailController,
                                     style: AppTypography.style(
@@ -2040,8 +1999,7 @@ class _ApplicationMaterialsCardState
                                       letterSpacing: 0,
                                     ),
                                     decoration: InputDecoration(
-                                      hintText:
-                                          'Faculty email (e.g. prof@univ.edu)',
+                                      hintText: 'Faculty email, such as prof@univ.edu',
                                       hintStyle: AppTypography.style(
                                         AppTextRole.placeholder,
                                         fontSize: 11,
@@ -2121,7 +2079,7 @@ class _ApplicationMaterialsCardState
                                     const SizedBox(width: 4),
                                     Flexible(
                                       child: Text(
-                                        'Add Recommender Email',
+                                        'Add recommender email',
                                         style: AppTypography.style(
                                           AppTextRole.button,
                                           fontSize: 11.5,
@@ -2181,7 +2139,7 @@ class _ProviderTrustCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  scholarship.provider ?? 'Scholarship Provider',
+                  scholarship.provider ?? 'Scholarship provider',
                   style: AppTypography.style(
                     AppTextRole.body,
                     fontSize: 12,
@@ -2554,8 +2512,8 @@ class _ApplySectionState extends ConsumerState<_ApplySection> {
           capacity.valueOrNull == null) {
         return _ReadinessNotice(
           icon: Icons.info_outline_rounded,
-          title: 'Unable to check application options',
-          message: 'We could not check your eligibility or available slots. Please try again.',
+          title: 'We could not check your options',
+          message: 'We could not check your eligibility or open slots.',
           actionLabel: 'Try again',
           onAction: () {
             ref.invalidate(applicationsProvider);
@@ -2662,8 +2620,8 @@ class _ApplySectionState extends ConsumerState<_ApplySection> {
         if (isSchoolLegacyUnlinked) {
           return _ReadinessNotice(
             icon: Icons.school_outlined,
-            title: 'Profile update required',
-            message: 'This grant is restricted to partner institutions. Please update your profile to select your school.',
+            title: 'Add your school',
+            message: 'This scholarship is limited to partner schools. Add your school to your profile to continue.',
             actionLabel: 'Update profile',
             onAction: () => context.go('/profile-setup/personal'),
           );
@@ -2672,14 +2630,14 @@ class _ApplySectionState extends ConsumerState<_ApplySection> {
           return const _ReadinessNotice(
             icon: Icons.school_outlined,
             title: "Why you can't apply",
-            message: 'Ineligible based on profile: Restricted to partner institutions.',
+            message: 'This scholarship is limited to partner schools, and yours is not on the list.',
           );
         }
         if (isCapacityReached) {
           return const _ReadinessNotice(
             icon: Icons.group_off_rounded,
-            title: 'Scholarship capacity reached',
-            message: 'All allocated slots for this scholarship have been filled by approved scholars.',
+            title: 'This scholarship is full',
+            message: 'All slots for this scholarship have been filled.',
           );
         }
         return _applyButtonRow(onPressed: _apply);
@@ -2688,14 +2646,14 @@ class _ApplySectionState extends ConsumerState<_ApplySection> {
         return const _ReadinessNotice(
           icon: Icons.event_busy_rounded,
           title: 'Applications closed',
-          message: 'The deadline for this scholarship has passed. You can no longer apply.',
+          message: 'The deadline has passed, so you can no longer apply.',
         );
 
       case ApplicationReadinessState.inactive:
         return const _ReadinessNotice(
           icon: Icons.pause_circle_outline_rounded,
           title: 'Not accepting applications',
-          message: 'This scholarship is currently inactive. Explore other scholarships instead.',
+          message: 'This scholarship is not open right now. Try other scholarships instead.',
         );
 
       case ApplicationReadinessState.notEligible:
@@ -2720,128 +2678,137 @@ class _ApplySectionState extends ConsumerState<_ApplySection> {
     }
   }
 
-  /// Stitch fixed bottom action bar dual pairing:
-  /// Left: [Eligibility Breakdown] (secondary container)
-  /// Right: [Start Application ->] (primary container)
+  /// Action pair: [Eligibility breakdown] and [Start application]. The two
+  /// stack vertically at large text sizes.
   Widget _applyButtonRow({required VoidCallback? onPressed}) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        children: [
-          // Secondary Action: Eligibility Breakdown
-          Expanded(
-            child: SizedBox(
-              height: 48,
-              child: PressableScale(
-                child: FilledButton.tonal(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: kSurfaceContainer,
-                    foregroundColor: kOnSurface,
-                    elevation: 0,
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+    final stacked = MediaQuery.textScalerOf(context).scale(13) > 17;
+
+    final breakdown = ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 48),
+      child: PressableScale(
+        child: FilledButton.tonal(
+          style: FilledButton.styleFrom(
+            backgroundColor: kSurfaceContainer,
+            foregroundColor: kOnSurface,
+            elevation: 0,
+            minimumSize: const Size(0, 48),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+          onPressed: widget.onScrollToChecklist,
+          child: Text(
+            'Eligibility breakdown',
+            textAlign: TextAlign.center,
+            style: AppTypography.style(
+              AppTextRole.button,
+              fontSize: 13,
+              color: kOnSurface,
+              height: 1.25,
+              letterSpacing: 0,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final primary = ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 48),
+      child: Semantics(
+        button: true,
+        label: 'Apply to this scholarship',
+        child: PressableScale(
+          child: ElevatedButton(
+            key: widget.tour?.applyKey ?? const ValueKey('apply-now'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: kPrimaryContainer,
+              foregroundColor: Colors.white,
+              elevation: 2,
+              minimumSize: const Size(0, 48),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            onPressed: _isApplying ? null : onPressed,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (_isApplying) ...[
+                  const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
                     ),
                   ),
-                  onPressed: widget.onScrollToChecklist,
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
+                  const SizedBox(width: 8),
+                  Flexible(
                     child: Text(
-                      'Eligibility Breakdown',
+                      'Applying',
+                      textAlign: TextAlign.center,
                       style: AppTypography.style(
                         AppTextRole.button,
                         fontSize: 13,
-                        color: kOnSurface,
+                        color: Colors.white,
                         height: 1.25,
                         letterSpacing: 0,
                       ),
                     ),
                   ),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 10),
-
-          // Primary Action: Start Application (ElevatedButton)
-          Expanded(
-            child: SizedBox(
-              height: 48,
-              child: Semantics(
-                button: true,
-                label: 'Apply to this scholarship',
-                child: PressableScale(
-                  child: ElevatedButton(
-                    key: widget.tour?.applyKey ?? const ValueKey('apply-now'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: kPrimaryContainer,
-                      foregroundColor: Colors.white,
-                      elevation: 2,
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    onPressed: _isApplying ? null : onPressed,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          if (_isApplying) ...[
-                            const SizedBox(
-                              width: 16,
-                              height: 16,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              'Applying...',
-                              style: AppTypography.style(
-                                AppTextRole.button,
-                                fontSize: 13,
-                                color: Colors.white,
-                                height: 1.25,
-                                letterSpacing: 0,
-                              ),
-                            ),
-                          ] else ...[
-                            Text(
-                              'Start Application',
-                              style: AppTypography.style(
-                                AppTextRole.button,
-                                fontSize: 13,
-                                color: Colors.white,
-                                height: 1.25,
-                                letterSpacing: 0,
-                              ),
-                            ),
-                            const SizedBox(width: 4),
-                            const Icon(
-                              Icons.arrow_forward_rounded,
-                              size: 16,
-                              color: Colors.white,
-                            ),
-                          ],
-                        ],
+                ] else ...[
+                  Flexible(
+                    child: Text(
+                      'Start application',
+                      textAlign: TextAlign.center,
+                      style: AppTypography.style(
+                        AppTextRole.button,
+                        fontSize: 13,
+                        color: Colors.white,
+                        height: 1.25,
+                        letterSpacing: 0,
                       ),
                     ),
                   ),
-                ),
-              ),
+                  const SizedBox(width: 4),
+                  const Icon(
+                    Icons.arrow_forward_rounded,
+                    size: 16,
+                    color: Colors.white,
+                  ),
+                ],
+              ],
             ),
           ),
-        ],
+        ),
       ),
+    );
+
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: stacked
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [primary, const SizedBox(height: 12), breakdown],
+            )
+          : IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: breakdown),
+                  const SizedBox(width: 12),
+                  Expanded(child: primary),
+                ],
+              ),
+            ),
     );
   }
 }
 
-/// Draft Application Banner: Displays draft status and "Continue Application" CTA.
+/// Draft banner: shows draft status and a "Continue application" action.
 class _DraftBanner extends StatelessWidget {
   const _DraftBanner({required this.scholarship, required this.onContinue});
 
@@ -2856,12 +2823,16 @@ class _DraftBanner extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 4,
             children: [
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: kSurfaceContainer,
+                  color: kStudentSurfaceSubtle,
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Row(
@@ -2870,23 +2841,24 @@ class _DraftBanner extends StatelessWidget {
                     const Icon(
                       Icons.edit_note_rounded,
                       size: 14,
-                      color: kSecondary,
+                      color: kTextSecondary,
                     ),
                     const SizedBox(width: 4),
-                    Text(
-                      'DRAFT IN PROGRESS',
-                      style: AppTypography.style(
-                        AppTextRole.label,
-                        fontSize: 10,
-                        color: kSecondary,
-                        letterSpacing: 0.5,
-                        height: 1.25,
+                    Flexible(
+                      child: Text(
+                        'Draft in progress',
+                        style: AppTypography.style(
+                          AppTextRole.label,
+                          fontSize: 11,
+                          color: kTextSecondary,
+                          letterSpacing: 0,
+                          height: 1.25,
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
-              const Spacer(),
               Text(
                 'Not submitted',
                 style: AppTypography.style(
@@ -2912,7 +2884,7 @@ class _DraftBanner extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'Complete your 4-part application packet and submit before the deadline.',
+            'Finish your application and submit it before the deadline.',
             style: AppTypography.style(
               AppTextRole.caption,
               fontSize: 12,
@@ -2921,7 +2893,7 @@ class _DraftBanner extends StatelessWidget {
               letterSpacing: 0,
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
           SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
@@ -2929,6 +2901,7 @@ class _DraftBanner extends StatelessWidget {
               style: ElevatedButton.styleFrom(
                 backgroundColor: kPrimaryContainer,
                 foregroundColor: Colors.white,
+                minimumSize: const Size(0, 48),
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
@@ -2938,7 +2911,7 @@ class _DraftBanner extends StatelessWidget {
               onPressed: onContinue,
               icon: const Icon(Icons.arrow_forward_rounded, size: 18),
               label: Text(
-                'Continue Application',
+                'Continue application',
                 style: AppTypography.style(
                   AppTextRole.button,
                   fontSize: 13,
@@ -2975,6 +2948,14 @@ class _AppliedBanner extends ConsumerWidget {
     final submittedLabel = submittedAt == null
         ? 'Not available'
         : '${localizations.formatMediumDate(submittedAt)} at ${localizations.formatTimeOfDay(TimeOfDay.fromDateTime(submittedAt))}';
+    final statusLabel = application == null
+        ? 'Status unavailable'
+        : ApplicationStatusUi.of(application.status).label;
+    final statusLine = submittedAt == null
+        ? statusLabel
+        : statusLabel == 'Submitted'
+        ? 'Submitted $submittedLabel'
+        : '$statusLabel · Submitted $submittedLabel';
     return Semantics(
       liveRegion: true,
       label: 'Application $savedStatus',
@@ -3000,7 +2981,7 @@ class _AppliedBanner extends ConsumerWidget {
               style: AppTypography.style(
                 AppTextRole.cardTitle,
                 fontSize: 13,
-                color: kPrimaryContainer,
+                color: kOnSurface,
                 height: 1.4,
                 letterSpacing: 0,
               ),
@@ -3044,7 +3025,7 @@ class _AppliedBanner extends ConsumerWidget {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Copy Tracking ID',
+                  tooltip: 'Copy tracking ID',
                   icon: const Icon(
                     Icons.content_copy_rounded,
                     size: 18,
@@ -3058,9 +3039,7 @@ class _AppliedBanner extends ConsumerWidget {
                           );
                           if (!context.mounted) return;
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Receipt ID copied to clipboard.'),
-                            ),
+                            const SnackBar(content: Text('Tracking ID copied')),
                           );
                         },
                 ),
@@ -3092,22 +3071,9 @@ class _AppliedBanner extends ConsumerWidget {
             const Divider(height: 1, color: kStudentDivider),
             const SizedBox(height: 12),
             Text(
-              'Submitted: $submittedLabel',
+              statusLine,
               style: AppTypography.style(
                 AppTextRole.caption,
-                fontSize: 12,
-                color: kTextSecondary,
-                height: 1.4,
-                letterSpacing: 0,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              application == null
-                  ? 'Status unavailable'
-                  : ApplicationStatusUi.of(application.status).label,
-              style: AppTypography.style(
-                AppTextRole.badge,
                 fontSize: 12,
                 color: kTextSecondary,
                 height: 1.4,
@@ -3117,11 +3083,17 @@ class _AppliedBanner extends ConsumerWidget {
             const SizedBox(height: 16),
             SizedBox(
               width: double.infinity,
-              child: OutlinedButton.icon(
+              child: FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  backgroundColor: kPrimaryContainer,
+                  foregroundColor: Colors.white,
+                  minimumSize: const Size(0, 48),
+                ),
                 onPressed: () => context.go('/applications'),
                 icon: const Icon(Icons.track_changes_rounded, size: 18),
                 label: Text(
-                  'Monitor in Application Tracker',
+                  'Open application tracker',
+                  textAlign: TextAlign.center,
                   style: AppTypography.style(
                     AppTextRole.button,
                     fontSize: 13,
@@ -3131,14 +3103,19 @@ class _AppliedBanner extends ConsumerWidget {
                 ),
               ),
             ),
+            const SizedBox(height: 4),
             Center(
-              child: TextButton.icon(
+              child: TextButton(
+                style: TextButton.styleFrom(
+                  foregroundColor: kTextSecondary,
+                  minimumSize: const Size(44, 44),
+                ),
                 onPressed: application == null
                     ? null
                     : () => context.push('/application/${application.id}'),
-                icon: const Icon(Icons.receipt_long_rounded, size: 16),
-                label: Text(
-                  'View Application Status',
+                child: Text(
+                  'View application status',
+                  textAlign: TextAlign.center,
                   style: AppTypography.style(
                     AppTextRole.button,
                     fontSize: 12,
@@ -3197,7 +3174,7 @@ class _ReadinessNotice extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(icon, size: 22, color: kPrimaryContainer),
+              Icon(icon, size: 22, color: kTextSecondary),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
@@ -3205,7 +3182,7 @@ class _ReadinessNotice extends StatelessWidget {
                   style: AppTypography.style(
                     AppTextRole.cardTitle,
                     fontSize: 15,
-                    color: kPrimaryContainer,
+                    color: kOnSurface,
                     height: 1.25,
                     letterSpacing: 0,
                   ),
@@ -3234,11 +3211,21 @@ class _ReadinessNotice extends StatelessWidget {
           ],
           if (actionLabel != null && onAction != null) ...[
             const SizedBox(height: 12),
-            OutlinedButton.icon(
-              onPressed: onAction,
-              icon: const Icon(Icons.edit_outlined),
-              label: Text(actionLabel!),
-            ),
+            if (actionLabel == 'Try again')
+              TextButton(
+                style: TextButton.styleFrom(
+                  foregroundColor: kTextSecondary,
+                  minimumSize: const Size(44, 44),
+                ),
+                onPressed: onAction,
+                child: Text(actionLabel!),
+              )
+            else
+              OutlinedButton.icon(
+                onPressed: onAction,
+                icon: const Icon(Icons.edit_outlined),
+                label: Text(actionLabel!),
+              ),
           ],
         ],
       ),
@@ -3280,8 +3267,6 @@ class _ReadinessReason extends StatelessWidget {
             Flexible(
               child: Text(
                 label,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
                 style: AppTypography.style(
                   AppTextRole.label,
                   fontSize: 11.5,
@@ -3320,8 +3305,6 @@ class _EligibilityChip extends StatelessWidget {
           Flexible(
             child: Text(
               label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
               style: AppTypography.style(
                 AppTextRole.label,
                 fontSize: 13,
@@ -3339,9 +3322,9 @@ class _EligibilityChip extends StatelessWidget {
 
 String _yearLevelsLabel(List<int>? levels) {
   if (levels == null || levels.isEmpty) return 'Any year';
-  if (levels.length == 5) return '1–5';
-  if (levels.length == 1) return '${levels.first} only';
-  return levels.map((l) => '$l').join(', ');
+  if (levels.length == 5) return 'Years 1–5';
+  if (levels.length == 1) return 'Year ${levels.first} only';
+  return 'Years ${levels.map((l) => '$l').join(', ')}';
 }
 
 String _incomeBracketLabel(double? maxMonthlyIncome) {
@@ -3357,6 +3340,6 @@ String _grantSubtext(Scholarship scholarship) {
   final freq = scholarship.formattedFrequency;
   final cov = scholarship.coverage.trim().isNotEmpty
       ? scholarship.coverage
-      : 'Full educational grant & book support';
-  return '$freq • $cov';
+      : 'Full educational grant and book support';
+  return '$freq · $cov';
 }

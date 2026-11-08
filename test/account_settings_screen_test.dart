@@ -113,6 +113,16 @@ Future<void> _pump(WidgetTester tester, _Harness h) async {
   await tester.pumpAndSettle();
 }
 
+/// The change-password form is collapsed by default; expand it first.
+Future<void> _pumpWithPasswordForm(WidgetTester tester, _Harness h) async {
+  await _pump(tester, h);
+  final toggle = find.byKey(const ValueKey('settings-change-password-toggle'));
+  await tester.ensureVisible(toggle);
+  await tester.pumpAndSettle();
+  await tester.tap(toggle);
+  await tester.pumpAndSettle();
+}
+
 Finder _field(String label) => find.widgetWithText(TextFormField, label);
 
 TextFormField _fieldWidget(WidgetTester tester, String label) =>
@@ -148,7 +158,7 @@ void main() {
       await _pump(tester, h);
 
       expect(find.text('a@b.com'), findsOneWidget);
-      expect(find.text('Account'), findsOneWidget);
+      expect(find.text('Account & security'), findsOneWidget);
       expect(find.text('Change password'), findsOneWidget);
     });
 
@@ -296,10 +306,10 @@ void main() {
         (tester) async {
       final h = _Harness();
       addTearDown(h.dispose);
-      await _pump(tester, h);
-      await tester.enterText(_field('Current Password'), 'old-password');
-      await tester.enterText(_field('New Password'), 'onlylowercase');
-      await tester.enterText(_field('Confirm New Password'), 'onlylowercase');
+      await _pumpWithPasswordForm(tester, h);
+      await tester.enterText(_field('Current password'), 'old-password');
+      await tester.enterText(_field('New password'), 'onlylowercase');
+      await tester.enterText(_field('Confirm new password'), 'onlylowercase');
       await _tapUpdatePassword(tester);
       await tester.pumpAndSettle();
       expect(find.text('Password must include uppercase, lowercase, number, and special character.'), findsOneWidget);
@@ -310,7 +320,7 @@ void main() {
       final h = _Harness();
       addTearDown(h.dispose);
 
-      await _pump(tester, h);
+      await _pumpWithPasswordForm(tester, h);
       await _tapUpdatePassword(tester);
       await tester.pumpAndSettle();
 
@@ -325,14 +335,14 @@ void main() {
       final h = _Harness();
       addTearDown(h.dispose);
 
-      await _pump(tester, h);
+      await _pumpWithPasswordForm(tester, h);
       await tester.enterText(
-        _field('Current Password'),
+        _field('Current password'),
         'old-password',
       );
-      await tester.enterText(_field('New Password'), 'new-password-1');
+      await tester.enterText(_field('New password'), 'new-password-1');
       await tester.enterText(
-        _field('Confirm New Password'),
+        _field('Confirm new password'),
         'different',
       );
       await _tapUpdatePassword(tester);
@@ -346,10 +356,10 @@ void main() {
       final h = _Harness();
       addTearDown(h.dispose);
 
-      await _pump(tester, h);
-      await tester.enterText(_field('Current Password'), 'old');
-      await tester.enterText(_field('New Password'), 'short');
-      await tester.enterText(_field('Confirm New Password'), 'short');
+      await _pumpWithPasswordForm(tester, h);
+      await tester.enterText(_field('Current password'), 'old');
+      await tester.enterText(_field('New password'), 'short');
+      await tester.enterText(_field('Confirm new password'), 'short');
       await _tapUpdatePassword(tester);
       await tester.pumpAndSettle();
 
@@ -365,10 +375,10 @@ void main() {
       final h = _Harness();
       addTearDown(h.dispose);
 
-      await _pump(tester, h);
-      await tester.enterText(_field('Current Password'), 'same-pass-1');
-      await tester.enterText(_field('New Password'), 'same-pass-1');
-      await tester.enterText(_field('Confirm New Password'), 'same-pass-1');
+      await _pumpWithPasswordForm(tester, h);
+      await tester.enterText(_field('Current password'), 'same-pass-1');
+      await tester.enterText(_field('New password'), 'same-pass-1');
+      await tester.enterText(_field('Confirm new password'), 'same-pass-1');
       await _tapUpdatePassword(tester);
       await tester.pumpAndSettle();
 
@@ -386,10 +396,10 @@ void main() {
       final h = _Harness();
       addTearDown(h.dispose);
 
-      await _pump(tester, h);
-      await tester.enterText(_field('Current Password'), 'old-pass');
-      await tester.enterText(_field('New Password'), 'NewPassword1!');
-      await tester.enterText(_field('Confirm New Password'),
+      await _pumpWithPasswordForm(tester, h);
+      await tester.enterText(_field('Current password'), 'old-pass');
+      await tester.enterText(_field('New password'), 'NewPassword1!');
+      await tester.enterText(_field('Confirm new password'),
           'NewPassword1!');
       await _tapUpdatePassword(tester);
       await tester.pumpAndSettle();
@@ -404,15 +414,15 @@ void main() {
       final h = _Harness();
       addTearDown(h.dispose);
 
-      await _pump(tester, h);
-      await tester.enterText(_field('Current Password'), 'old-pass');
-      await tester.enterText(_field('New Password'), 'NewPassword1!');
-      await tester.enterText(_field('Confirm New Password'), 'NewPassword1!');
+      await _pumpWithPasswordForm(tester, h);
+      await tester.enterText(_field('Current password'), 'old-pass');
+      await tester.enterText(_field('New password'), 'NewPassword1!');
+      await tester.enterText(_field('Confirm new password'), 'NewPassword1!');
       await _tapUpdatePassword(tester);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      expect(find.text('Password Changed Successfully'), findsOneWidget);
+      expect(find.text('Password changed successfully'), findsOneWidget);
       expect(
         find.text('Your account credentials have been updated securely.'),
         findsOneWidget,
@@ -424,18 +434,18 @@ void main() {
       final h = _Harness();
       addTearDown(h.dispose);
 
-      await _pump(tester, h);
-      await tester.enterText(_field('Current Password'), 'old-pass');
-      await tester.enterText(_field('New Password'), 'NewPassword1!');
-      await tester.enterText(_field('Confirm New Password'),
+      await _pumpWithPasswordForm(tester, h);
+      await tester.enterText(_field('Current password'), 'old-pass');
+      await tester.enterText(_field('New password'), 'NewPassword1!');
+      await tester.enterText(_field('Confirm new password'),
           'NewPassword1!');
       await _tapUpdatePassword(tester);
       await tester.pumpAndSettle();
 
-      expect(_fieldWidget(tester, 'Current Password').controller!.text,
+      expect(_fieldWidget(tester, 'Current password').controller!.text,
           isEmpty);
-      expect(_fieldWidget(tester, 'New Password').controller!.text, isEmpty);
-      expect(_fieldWidget(tester, 'Confirm New Password').controller!.text,
+      expect(_fieldWidget(tester, 'New password').controller!.text, isEmpty);
+      expect(_fieldWidget(tester, 'Confirm new password').controller!.text,
           isEmpty);
     });
 
@@ -446,10 +456,10 @@ void main() {
       h.dataSource.reauthenticateError =
           const AuthException('Invalid login credentials');
 
-      await _pump(tester, h);
-      await tester.enterText(_field('Current Password'), 'wrong-pass');
-      await tester.enterText(_field('New Password'), 'NewPassword1!');
-      await tester.enterText(_field('Confirm New Password'),
+      await _pumpWithPasswordForm(tester, h);
+      await tester.enterText(_field('Current password'), 'wrong-pass');
+      await tester.enterText(_field('New password'), 'NewPassword1!');
+      await tester.enterText(_field('Confirm new password'),
           'NewPassword1!');
       await _tapUpdatePassword(tester);
       await tester.pumpAndSettle();
@@ -459,7 +469,7 @@ void main() {
       // Update never happened; only reauth was attempted.
       expect(h.dataSource.calls, ['reauthenticate']);
       // Fields kept so the user can retry (current password editable).
-      expect(_fieldWidget(tester, 'Current Password').controller!.text,
+      expect(_fieldWidget(tester, 'Current password').controller!.text,
           'wrong-pass');
     });
 
@@ -469,10 +479,10 @@ void main() {
       addTearDown(h.dispose);
       h.dataSource.reauthenticateError = const AuthException('network down');
 
-      await _pump(tester, h);
-      await tester.enterText(_field('Current Password'), 'old-pass');
-      await tester.enterText(_field('New Password'), 'NewPassword1!');
-      await tester.enterText(_field('Confirm New Password'),
+      await _pumpWithPasswordForm(tester, h);
+      await tester.enterText(_field('Current password'), 'old-pass');
+      await tester.enterText(_field('New password'), 'NewPassword1!');
+      await tester.enterText(_field('Confirm new password'),
           'NewPassword1!');
       await _tapUpdatePassword(tester);
       await tester.pumpAndSettle();
@@ -492,10 +502,10 @@ void main() {
         'Password should be at least 6 characters',
       );
 
-      await _pump(tester, h);
-      await tester.enterText(_field('Current Password'), 'old-pass');
-      await tester.enterText(_field('New Password'), 'NewPassword1!');
-      await tester.enterText(_field('Confirm New Password'),
+      await _pumpWithPasswordForm(tester, h);
+      await tester.enterText(_field('Current password'), 'old-pass');
+      await tester.enterText(_field('New password'), 'NewPassword1!');
+      await tester.enterText(_field('Confirm new password'),
           'NewPassword1!');
       await _tapUpdatePassword(tester);
       await tester.pumpAndSettle();
@@ -519,10 +529,10 @@ void main() {
       addTearDown(h.dispose);
       h.dataSource.reauthenticateGate = Completer<void>();
 
-      await _pump(tester, h);
-      await tester.enterText(_field('Current Password'), 'old-pass');
-      await tester.enterText(_field('New Password'), 'NewPassword1!');
-      await tester.enterText(_field('Confirm New Password'),
+      await _pumpWithPasswordForm(tester, h);
+      await tester.enterText(_field('Current password'), 'old-pass');
+      await tester.enterText(_field('New password'), 'NewPassword1!');
+      await tester.enterText(_field('Confirm new password'),
           'NewPassword1!');
       await _tapUpdatePassword(tester);
       await tester.pump();
@@ -545,10 +555,10 @@ void main() {
       addTearDown(h.dispose);
       final sessionBefore = h.container.read(authSessionProvider);
 
-      await _pump(tester, h);
-      await tester.enterText(_field('Current Password'), 'old-pass');
-      await tester.enterText(_field('New Password'), 'NewPassword1!');
-      await tester.enterText(_field('Confirm New Password'), 'NewPassword1!');
+      await _pumpWithPasswordForm(tester, h);
+      await tester.enterText(_field('Current password'), 'old-pass');
+      await tester.enterText(_field('New password'), 'NewPassword1!');
+      await tester.enterText(_field('Confirm new password'), 'NewPassword1!');
       await _tapUpdatePassword(tester);
       await tester.pumpAndSettle();
 
@@ -566,10 +576,10 @@ void main() {
       final h = _Harness(revocationSucceeds: false);
       addTearDown(h.dispose);
 
-      await _pump(tester, h);
-      await tester.enterText(_field('Current Password'), 'old-pass');
-      await tester.enterText(_field('New Password'), 'NewPassword1!');
-      await tester.enterText(_field('Confirm New Password'), 'NewPassword1!');
+      await _pumpWithPasswordForm(tester, h);
+      await tester.enterText(_field('Current password'), 'old-pass');
+      await tester.enterText(_field('New password'), 'NewPassword1!');
+      await tester.enterText(_field('Confirm new password'), 'NewPassword1!');
       await _tapUpdatePassword(tester);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 2000));

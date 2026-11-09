@@ -11,6 +11,8 @@ import 'fake_support_concerns.dart';
 import 'package:scholaris/features/provider/repositories/support_repository.dart';
 
 import 'fake_support_repository.dart';
+import 'fake_verification_repository.dart';
+import 'package:scholaris/features/applications/repositories/verification_repository.dart';
 
 // Local UI review only. Fictional fixtures; no Supabase connection.
 import 'package:flutter/material.dart';
@@ -156,6 +158,21 @@ Widget _buildScope({
     overrides: [
       applicationDocumentsProvider.overrideWith(
         () => _PreviewApplicationDocuments(fakeAppDs, fixtures.documents),
+      ),
+      verificationRepositoryProvider.overrideWithValue(
+        PreviewVerificationRepository(
+          actorName: individual
+              ? fixtures.personName
+              : fixtures.roster
+                        .where((m) => m.role == 'org_admin')
+                        .firstOrNull
+                        ?.fullName ??
+                    fixtures.orgName,
+          userOf: (id) async => (await fakeAppDs.fetchAllApplications())
+              .where((a) => a['id'] == id)
+              .firstOrNull?['user_id'] as String?,
+          seeds: fixtures.verifications,
+        ),
       ),
       // Offline: fictional endorsed rubric rows instead of a Supabase query.
       endorsedEvaluationProvider.overrideWith((ref, id) async {

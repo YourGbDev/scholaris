@@ -14,6 +14,8 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../applications/models/application.dart';
 import '../../../applications/models/application_document.dart';
+import '../../../applications/models/application_verification.dart';
+import '../../../applications/repositories/verification_repository.dart';
 import '../../../applications/providers/application_document_provider.dart';
 import '../../../applications/providers/applications_provider.dart';
 import '../../../applications/repositories/application_document_repository.dart';
@@ -572,7 +574,18 @@ class _ApplicationBodyState extends ConsumerState<_ApplicationBody> {
     final app = widget.app;
     final p = widget.profile;
     final s = widget.scholarship;
-    final individual = ref.watch(providerSubRoleProvider).isIndividualBenefactor;
+    final identity = ref.watch(providerSubRoleProvider);
+    final individual = identity.isIndividualBenefactor;
+    // Reviewers verify evidence before a decision; finance cannot. The
+    // database enforces the same rule (set_application_verification, 0041).
+    final canVerify =
+        (identity.isEvaluator || identity.isOrgAdmin || individual) &&
+        (app.status == ApplicationStatus.submitted ||
+            app.status == ApplicationStatus.underReview);
+    final verifications =
+        ref.watch(applicationVerificationsProvider(app.id)).valueOrNull ??
+        const <ApplicationVerification>[];
+    final incomeCheck = verifications.income;
     final location = [p?.cityMunicipality, p?.province, (p?.region.isEmpty ?? true) ? null : p!.region]
         .whereType<String>()
         .where((e) => e.trim().isNotEmpty)
@@ -684,7 +697,10 @@ class _ApplicationBodyState extends ConsumerState<_ApplicationBody> {
                       label: 'Monthly family income',
                       value: p?.monthlyFamilyIncome == null ? '—' : wsPeso(p!.monthlyFamilyIncome!),
                       available: p?.monthlyFamilyIncome != null,
-                      caption: p?.monthlyFamilyIncome == null ? 'Not disclosed' : 'Declared',
+                      caption: p?.monthlyFamilyIncome == null
+                          ? 'Not disclosed'
+                          : (incomeCheck == null ? 'Declared' : 'Verified'),
+                      captionTone: incomeCheck == null ? WsTone.neutral : WsTone.success,
                     ),
                     WsMetric(
                       label: 'Submitted',
@@ -695,6 +711,14 @@ class _ApplicationBodyState extends ConsumerState<_ApplicationBody> {
                   ],
                 ),
               ),
+              if (p?.monthlyFamilyIncome != null) ...[
+                const SizedBox(height: 12),
+                _IncomeVerification(
+                  applicationId: app.id,
+                  verification: incomeCheck,
+                  canVerify: canVerify,
+                ),
+              ],
               const SizedBox(height: 24),
               _JumpNav(sections: sections, onJump: _jump),
               if (widget.inlinePanel != null) ...[
@@ -743,7 +767,11 @@ class _ApplicationBodyState extends ConsumerState<_ApplicationBody> {
               const SizedBox(height: 48),
               KeyedSubtree(
                 key: _keys['Documents'],
-                child: _Documents(applicationId: app.id),
+                child: _Documents(
+                  applicationId: app.id,
+                  canVerify: canVerify,
+                  verifications: verifications,
+                ),
               ),
             ],
           ),
@@ -887,8 +915,14 @@ extension on String {
 }
 
 class _Documents extends ConsumerWidget {
-  const _Documents({required this.applicationId});
+  const _Documents({
+    required this.applicationId,
+    required this.canVerify,
+    required this.verifications,
+  });
   final String applicationId;
+  final bool canVerify;
+  final List<ApplicationVerification> verifications;
 
   Future<void> _open(BuildContext context, WidgetRef ref, ApplicationDocument doc) async {
     final url = await ref
@@ -908,7 +942,9 @@ class _Documents extends ConsumerWidget {
       children: [
         _BodyHead(
           title: 'Documents',
-          meta: docs.valueOrNull == null ? null : wsPlural(docs.valueOrNull!.length, 'file'),
+          meta: docs.valueOrNull == null
+              ? null
+              : _documentsMeta(docs.valueOrNull!),
         ),
         const SizedBox(height: 12),
         docs.when(
@@ -928,7 +964,10 @@ class _Documents extends ConsumerWidget {
                 )
               : LayoutBuilder(
                   builder: (context, c) {
-                    final two = c.maxWidth >= 520;
+                    // With verify controls, two columns would truncate the
+                    // file names a reviewer is checking, so keep one column
+                    // unless there is room for both.
+                    final two = c.maxWidth >= (canVerify ? 900 : 520);
                     final tileWidth = two ? (c.maxWidth - 8) / 2 : c.maxWidth;
                     return Wrap(
                       spacing: 8,
@@ -937,7 +976,12 @@ class _Documents extends ConsumerWidget {
                         for (final d in list)
                           SizedBox(
                             width: tileWidth,
-                            child: _DocTile(doc: d, onOpen: () => _open(context, ref, d)),
+                            child: _DocTile(
+                              doc: d,
+                              onOpen: () => _open(context, ref, d),
+                              verification: verifications.forDocument(d.id),
+                              canVerify: canVerify,
+                            ),
                           ),
                       ],
                     );
@@ -947,12 +991,193 @@ class _Documents extends ConsumerWidget {
       ],
     );
   }
+
+  /// "4 files" or, once any are checked, "2 of 4 verified".
+  String _documentsMeta(List<ApplicationDocument> docs) {
+    final verified = docs.where((d) => verifications.forDocument(d.id) != null).length;
+    if (docs.isEmpty || verified == 0) return wsPlural(docs.length, 'file');
+    return '$verified of ${docs.length} verified';
+  }
+}
+
+/// Verify controls move under their text when type is enlarged (130%+).
+bool _stacked(BuildContext context) =>
+    MediaQuery.textScalerOf(context).scale(10) > 13;
+
+/// "Verified by Marco · Nov 10".
+String _verifiedLine(ApplicationVerification v) {
+  final name = (v.verifierName ?? '').trim();
+  final who = name.isEmpty ? 'a reviewer' : wsFirstName(name);
+  return 'Verified by $who · ${wsShortDate(v.verifiedAt)}';
+}
+
+/// Declared family income with its verification state and control.
+class _IncomeVerification extends StatelessWidget {
+  const _IncomeVerification({
+    required this.applicationId,
+    required this.verification,
+    required this.canVerify,
+  });
+  final String applicationId;
+  final ApplicationVerification? verification;
+  final bool canVerify;
+
+  @override
+  Widget build(BuildContext context) {
+    final v = verification;
+    return Container(
+      key: const ValueKey('ws-income-verification'),
+      padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+      decoration: BoxDecoration(
+        color: context.adapt(v == null ? WsColors.n50 : WsColors.brand50),
+        borderRadius: BorderRadius.circular(WsRadius.panel),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            v == null ? Icons.shield_outlined : Icons.verified_outlined,
+            size: 18,
+            color: context.adapt(v == null ? WsColors.n500 : WsColors.brand600),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  v == null ? 'Declared income is self-reported' : 'Income verified',
+                  style: WsText.rowTitle(context.adapt(v == null ? WsColors.n900 : WsColors.brand700)).copyWith(fontSize: 13),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  v != null
+                      ? '${_verifiedLine(v)}, against the proof of income on file.'
+                      : canVerify
+                      ? 'Check it against the proof of income in Documents, then mark it verified.'
+                      : 'Not verified by a reviewer yet.',
+                  style: WsText.small(context.adapt(WsColors.n600)).copyWith(fontSize: 12.5),
+                ),
+                if (canVerify && _stacked(context)) ...[
+                  const SizedBox(height: 8),
+                  _VerifyControl(
+                    applicationId: applicationId,
+                    kind: VerificationKind.income,
+                    verification: v,
+                    itemLabel: 'declared income',
+                  ),
+                ],
+              ],
+            ),
+          ),
+          if (canVerify && !_stacked(context)) ...[
+            const SizedBox(width: 12),
+            _VerifyControl(
+              applicationId: applicationId,
+              kind: VerificationKind.income,
+              verification: v,
+              itemLabel: 'declared income',
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// "Mark verified" / "Undo" for one item. Marking is immediate (and
+/// reversible); undoing asks first so a stray tap can't erase a check.
+class _VerifyControl extends ConsumerStatefulWidget {
+  const _VerifyControl({
+    required this.applicationId,
+    required this.kind,
+    required this.verification,
+    required this.itemLabel,
+    this.documentId,
+    this.compact = false,
+  });
+  final String applicationId;
+  final VerificationKind kind;
+  final String? documentId;
+  final ApplicationVerification? verification;
+  final String itemLabel;
+
+  /// Narrow document tiles say "Verify" instead of "Mark verified".
+  final bool compact;
+
+  @override
+  ConsumerState<_VerifyControl> createState() => _VerifyControlState();
+}
+
+class _VerifyControlState extends ConsumerState<_VerifyControl> {
+  bool _busy = false;
+
+  Future<void> _toggle() async {
+    final verify = widget.verification == null;
+    if (!verify) {
+      final ok = await showWsConfirm(
+        context,
+        title: 'Remove verification?',
+        message:
+            'The ${widget.itemLabel} goes back to unverified. The earlier check stays in the record.',
+        confirmLabel: 'Remove',
+      );
+      if (!ok || !mounted) return;
+    }
+    setState(() => _busy = true);
+    try {
+      await ref.read(verificationRepositoryProvider).setVerified(
+        applicationId: widget.applicationId,
+        kind: widget.kind,
+        documentId: widget.documentId,
+        verified: verify,
+      );
+      ref.invalidate(applicationVerificationsProvider(widget.applicationId));
+      if (mounted) {
+        showWsToast(
+          context,
+          verify
+              ? '${widget.itemLabel[0].toUpperCase()}${widget.itemLabel.substring(1)} marked verified.'
+              : 'Verification removed.',
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        showWsToast(context, 'Could not save the verification. Try again.', error: true);
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => WsButton(
+    label: widget.verification == null
+        ? (widget.compact ? 'Verify' : 'Mark verified')
+        : 'Undo',
+    small: true,
+    icon: widget.verification == null ? Icons.check_rounded : null,
+    variant: widget.verification == null
+        ? WsButtonVariant.secondary
+        : WsButtonVariant.ghost,
+    busy: _busy,
+    tooltip: widget.verification == null
+        ? 'Record that you checked the ${widget.itemLabel}'
+        : 'Remove your verification',
+    onPressed: _toggle,
+  );
 }
 
 class _DocTile extends StatelessWidget {
-  const _DocTile({required this.doc, required this.onOpen});
+  const _DocTile({
+    required this.doc,
+    required this.onOpen,
+    required this.verification,
+    required this.canVerify,
+  });
   final ApplicationDocument doc;
   final VoidCallback onOpen;
+  final ApplicationVerification? verification;
+  final bool canVerify;
 
   @override
   Widget build(BuildContext context) => Material(
@@ -973,8 +1198,15 @@ class _DocTile extends StatelessWidget {
             Container(
               width: 32,
               height: 32,
-              decoration: BoxDecoration(color: context.adapt(WsColors.n100), borderRadius: BorderRadius.circular(8)),
-              child: Icon(Icons.description_outlined, size: 16, color: context.adapt(WsColors.n500)),
+              decoration: BoxDecoration(
+                color: context.adapt(verification == null ? WsColors.n100 : WsColors.brand50),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Icon(
+                verification == null ? Icons.description_outlined : Icons.verified_outlined,
+                size: 16,
+                color: context.adapt(verification == null ? WsColors.n500 : WsColors.brand600),
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -988,9 +1220,40 @@ class _DocTile extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: WsText.small(context.adapt(WsColors.n500)).copyWith(fontSize: 12),
                   ),
+                  if (verification != null)
+                    Text(
+                      _verifiedLine(verification!),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: WsText.small(context.adapt(WsColors.brand700)).copyWith(fontSize: 12),
+                    ),
+                  // Enlarged text: the control drops below instead of
+                  // squeezing the file name.
+                  if (canVerify && _stacked(context)) ...[
+                    const SizedBox(height: 8),
+                    _VerifyControl(
+                      applicationId: doc.applicationId,
+                      kind: VerificationKind.document,
+                      documentId: doc.id,
+                      verification: verification,
+                      itemLabel: 'document',
+                      compact: true,
+                    ),
+                  ],
                 ],
               ),
             ),
+            if (canVerify && !_stacked(context)) ...[
+              const SizedBox(width: 8),
+              _VerifyControl(
+                applicationId: doc.applicationId,
+                kind: VerificationKind.document,
+                documentId: doc.id,
+                verification: verification,
+                itemLabel: 'document',
+                compact: true,
+              ),
+            ],
             const SizedBox(width: 8),
             Tooltip(
               message: 'Open document',

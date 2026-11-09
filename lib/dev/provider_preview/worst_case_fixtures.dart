@@ -14,6 +14,9 @@
 
 import 'package:scholaris/features/provider/models/organization_activity_log.dart';
 import 'package:scholaris/features/provider/models/organization_team_member.dart';
+import 'package:scholaris/features/applications/models/application_verification.dart';
+
+import 'fake_verification_repository.dart' show PreviewVerificationSeed;
 
 enum PreviewData {
   demo,
@@ -52,7 +55,12 @@ class PreviewFixtures {
     this.personGender,
     this.documents = const {},
     this.evaluations = const {},
+    this.verifications = const {},
   });
+
+  /// Fictional reviewer verifications per applicant user id (income and/or
+  /// a document by its index in [documents]).
+  final Map<String, List<PreviewVerificationSeed>> verifications;
 
   /// Fictional endorsed rubric rows per applicant user id
   /// (`application_evaluations` shape: score_academic, ..., notes).
@@ -314,6 +322,13 @@ PreviewFixtures _showcase(DateTime now) {
         'notes':
             'Led a barangay flood-mapping project; strong recommendation from his adviser.',
       },
+    },
+    // Marco checked Paolo's income and transcript when he endorsed him.
+    verifications: {
+      people[2].$1: [
+        (kind: VerificationKind.income, documentIndex: null, name: 'Marco Dela Rosa', daysAgo: 3),
+        (kind: VerificationKind.document, documentIndex: 0, name: 'Marco Dela Rosa', daysAgo: 3),
+      ],
     },
   );
 }

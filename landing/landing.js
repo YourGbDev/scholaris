@@ -151,18 +151,18 @@
     }
     buttons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
     film.pause();
-    const source = individual ? 'assets/provider-concept-v2.mp4' : 'assets/org-provider-concept.mp4';
+    const source = individual ? 'assets/provider-workspace-individual.mp4' : 'assets/provider-workspace-organization.mp4';
     if (film.querySelector('source').getAttribute('src') !== source) {
       film.querySelector('source').src = source;
-      film.poster = individual ? 'assets/provider-poster.png' : 'assets/org-provider-poster.png';
-      film.querySelector('track').src = individual ? 'assets/provider-concept-v2.vtt' : 'assets/org-provider-concept.vtt';
-      film.setAttribute('aria-label', individual ? 'Individual provider concept: scholarship setup, applicant review, application approval' : 'Organization workspace concept: scholarship programs, team review, application decisions');
+      film.poster = individual ? 'assets/provider-workspace-individual-poster.jpg' : 'assets/provider-workspace-organization-poster.jpg';
+      film.querySelector('track').src = individual ? 'assets/provider-workspace-individual.vtt' : 'assets/provider-workspace-organization.vtt';
+      film.setAttribute('aria-label', individual ? 'Individual provider workspace preview: programs and waiting applications, applicant review, application approval' : 'Organization workspace preview: review priorities, team endorsement, application decision');
       if (!reducedMotion.matches) film.style.opacity = '0';
       film.load();
     }
     document.querySelector('[data-provider-heading]').textContent = individual ? 'A scholarship with a personal purpose.' : 'A shared workspace for a bigger purpose.';
     document.querySelector('[data-provider-description]').textContent = individual ? 'Turn your wish to help into an opportunity. Set the support you can offer, review students’ stories and documents, and give applicants a clear next step.' : 'Bring your scholarship team together. Organize programs, review applications, and keep decisions and student updates in one shared workspace.';
-    document.querySelector('[data-provider-caption]').textContent = individual ? 'Individual provider preview · Concept UI · Fictional demonstration data' : 'Organization workspace preview · Concept UI · Fictional demonstration data';
+    document.querySelector('[data-provider-caption]').textContent = individual ? 'Individual provider workspace · Product preview · Fictional demonstration data' : 'Organization workspace · Product preview · Fictional demonstration data';
     if (!reducedMotion.matches) {
       const description = section.querySelector('.provider-description');
       description.getAnimations().forEach(animation => animation.cancel());

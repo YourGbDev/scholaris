@@ -49,6 +49,10 @@ class StudentNavIcon extends StatelessWidget {
     StudentNavGlyph.add => HugeIcons.strokeRoundedAdd01,
   };
 
+  /// Add 01 is just two short strokes, so at the shared stroke width it reads
+  /// lighter than the busier tab glyphs. Give it extra weight to match.
+  static const double addStrokeBoost = .6;
+
   @override
   Widget build(BuildContext context) => SizedBox.square(
     dimension: size,
@@ -56,7 +60,9 @@ class StudentNavIcon extends StatelessWidget {
       icon: _data(glyph),
       color: color,
       size: size,
-      strokeWidth: strokeWidth,
+      strokeWidth: glyph == StudentNavGlyph.add
+          ? strokeWidth + addStrokeBoost
+          : strokeWidth,
     ),
   );
 }

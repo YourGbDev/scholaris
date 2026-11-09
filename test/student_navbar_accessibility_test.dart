@@ -171,8 +171,8 @@ void main() {
             of: liquidGlassInStack,
             matching: find.byType(BackdropFilter),
           ),
-          findsOneWidget,
-          reason: 'The single static capsule retains its core blur.',
+          findsNothing,
+          reason: 'Nov 9: the capsule is a solid surface; no blur in any mode.',
         );
       },
     );
@@ -326,7 +326,7 @@ void main() {
                 final standardClearance = computeStudentContentClearance(
                   context,
                 );
-                expect(standardClearance, equals(88.0));
+                expect(standardClearance, equals(84.0));
                 return const SizedBox();
               },
             ),
@@ -424,7 +424,7 @@ void main() {
           find.byKey(const ValueKey('student-nav-quick-action')),
         ) as RenderBox;
         // Nov 9: Add is the fifth equal cell of the connected capsule.
-        expect(plusBox.size.height, equals(62.0));
+        expect(plusBox.size.height, equals(58.0));
         expect(plusBox.size.width, greaterThanOrEqualTo(44.0));
         final capsule = tester.getRect(
           find.descendant(

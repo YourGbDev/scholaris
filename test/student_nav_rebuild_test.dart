@@ -62,7 +62,7 @@ void main() {
 
     // Also verify nav overlay bounds and height equality
     final sizedBox58Finder = find.byWidgetPredicate(
-      (w) => w is SizedBox && w.height == 62.0 && w.width == null,
+      (w) => w is SizedBox && w.height == 58.0 && w.width == null,
     );
     final outerSizedBoxBox = tester.renderObject(sizedBox58Finder.first) as RenderBox;
 
@@ -84,10 +84,10 @@ void main() {
     print('  - Capsule bounds: $pillRect');
     print('  - Add cell bounds: $addRect');
 
-    expect(outerSizedBoxBox.size.height, equals(62.0),
-        reason: 'Outer SizedBox must render at height 62.0.');
-    expect(pillRenderBox.size.height, equals(62.0),
-        reason: 'Capsule must render at full 62.0 height.');
+    expect(outerSizedBoxBox.size.height, equals(58.0),
+        reason: 'Outer SizedBox must render at height 58.0.');
+    expect(pillRenderBox.size.height, equals(58.0),
+        reason: 'Capsule must render at full 58.0 height.');
     expect(pillRect.contains(addRect.center), isTrue,
         reason: 'Add cell sits inside the capsule.');
     expect(addRect.right, closeTo(pillRect.right, .1),

@@ -31,7 +31,7 @@ void main() {
   });
 
   testWidgets(
-    'dock and Add cell share one milky Gaussian glass capsule with a single rim',
+    'dock and Add cell share one solid capsule with a single gray outline',
     (tester) async {
       await tester.pumpWidget(
         MaterialApp(
@@ -55,31 +55,28 @@ void main() {
         expect(glass.tintOpacity, kStudentNavDockGlassTintOpacity);
         expect(glass.tintOpacity, .92);
       }
-      final filters = find.descendant(
-        of: find.byType(LiquidGlassPill),
-        matching: find.byType(BackdropFilter),
+      // Nov 9: solid surface, no blur; one visible 1.2px gray outline.
+      expect(
+        find.descendant(
+          of: find.byType(LiquidGlassPill),
+          matching: find.byType(BackdropFilter),
+        ),
+        findsNothing,
       );
-      expect(filters, findsOneWidget);
-      for (final filter in filters.evaluate()) {
-        expect(
-          find.ancestor(
-            of: find.byWidget(filter.widget),
-            matching: find.byType(BackdropFilter),
-          ),
-          findsNothing,
-          reason: 'Rim and core must not compound Gaussian blur.',
-        );
-      }
-      // The single rim (neutral edge + specular inner rim) is one painter.
-      final rims = tester
-          .widgetList<CustomPaint>(
+      final surface = tester
+          .widgetList<DecoratedBox>(
             find.descendant(
               of: find.byType(LiquidGlassPill),
-              matching: find.byType(CustomPaint),
+              matching: find.byType(DecoratedBox),
             ),
           )
-          .where((p) => p.foregroundPainter != null);
-      expect(rims, hasLength(1));
+          .first
+          .decoration as BoxDecoration;
+      expect(surface.color, LiquidGlassPill.lightFill);
+      expect(surface.boxShadow, isNull);
+      final edge = (surface.border! as Border).top;
+      expect(edge.color, LiquidGlassPill.lightEdge);
+      expect(edge.width, 1.2);
       // Add is a cell inside the capsule's bounds, not a second glass surface.
       final capsule = tester.getRect(find.byType(LiquidGlassPill));
       final addRect = tester.getRect(

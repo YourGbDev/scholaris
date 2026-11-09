@@ -86,6 +86,13 @@ const double kStudentNavGlassTintOpacity = 0.44;
 const double kStudentNavGlassBlur = 6.5;
 // Larger surface reads as thicker material (Nov 9 liquid-glass refresh).
 const double kStudentNavDockGlassBlur = 16;
+
+/// Smoother dock collapse (Nov 9): an iOS-style deceleration so the capsule
+/// glides into the compact pill instead of snapping, kept short enough not to
+/// lag behind a quick flick. AnimatedContainer retargets from the current
+/// width, so a reversed scroll stays continuous.
+const Duration kStudentDockCollapseDuration = Duration(milliseconds: 340);
+const Curve kStudentDockCollapseCurve = Cubic(.32, .72, 0, 1);
 const double kStudentNavDockGlassTintOpacity = .92;
 const List<BoxShadow> kStudentNavDockGlassShadow = [
   BoxShadow(color: Color(0x14000000), blurRadius: 24, offset: Offset(0, 8)),
@@ -227,7 +234,8 @@ double computeStudentDockHeight(
   }
 
   if (!isStudentNavAccessible(textScaler, screenWidth: screenWidth)) {
-    return 62.0;
+    // Compact like a native tab bar (Nov 9): 58pt tall.
+    return 58.0;
   }
 
   final scaledFontSize = textScaler.scale(kStudentNavBaseFontSize);
@@ -738,7 +746,13 @@ class StudentBottomNav extends StatelessWidget {
   );
 
   Widget _buildDock(BuildContext context, double screenWidth) {
+    // The dock row keeps its original margins, so the collapsed pill lands in
+    // the same spot as before. Only the expanded capsule is narrower (Nov 9),
+    // centred inside that row, so the five items sit closer together.
     final horizontalPad = screenWidth < 360 ? 8.0 : 16.0;
+    final compactPad = screenWidth < 360
+        ? 8.0
+        : (screenWidth < 390 ? 16.0 : 24.0);
     // Elegant floating island elevation above the safe area / home indicator
     final bottomPad = studentDockBottomInset(
       MediaQuery.paddingOf(context).bottom,
@@ -770,10 +784,16 @@ class StudentBottomNav extends StatelessWidget {
       440.0 - (horizontalPad * 2),
     );
     // One connected capsule: four tabs plus the Add action (Nov 9).
-    final expandedPillWidth = math.max(0.0, availableRowWidth);
+    final expandedPillWidth = math.max(
+      0.0,
+      math.min(
+        availableRowWidth,
+        math.min(screenWidth - compactPad * 2, 400.0 - compactPad * 2),
+      ),
+    );
     final Duration animDuration = isReducedMotion(context)
         ? Duration.zero
-        : const Duration(milliseconds: 250);
+        : kStudentDockCollapseDuration;
 
     final Widget navDockContent;
     if (!isAccessible) {
@@ -803,7 +823,9 @@ class StudentBottomNav extends StatelessWidget {
           final cellWidth = expandedPillWidth / 5;
           final labels = ['Home', 'Discover', 'Tracker', 'Profile'];
           final keys = ['home', 'discover', 'tracker', 'profile'];
-          final fading = (1 - progress * 2).clamp(0.0, 1.0);
+          // Other items fade over the first 60% with an ease, not a hard cut.
+          final fading =
+              1 - Curves.easeOut.transform((progress / .6).clamp(0.0, 1.0));
           return Stack(
             key: const ValueKey('student-nav-expanded-row'),
             clipBehavior: Clip.none,
@@ -1035,15 +1057,24 @@ class StudentBottomNav extends StatelessWidget {
       // the active tab's compact pill anchored at the left.
       dockBody = LayoutBuilder(
         builder: (context, constraints) {
-          final maxPillWidth = math.max(0.0, constraints.maxWidth);
+          final maxPillWidth = math.max(
+            0.0,
+            math.min(constraints.maxWidth, expandedPillWidth),
+          );
           final pillWidth = effectiveCollapsed ? 56.0 : maxPillWidth;
+          // Centred when expanded; slides back to the row's left edge (the
+          // original collapsed position) as it shrinks.
+          final leftInset = effectiveCollapsed
+              ? 0.0
+              : math.max(0.0, (constraints.maxWidth - maxPillWidth) / 2);
           return SizedBox(
             height: dockHeight,
             child: Align(
               alignment: Alignment.centerLeft,
               child: AnimatedContainer(
                 duration: animDuration,
-                curve: Curves.easeOutCubic,
+                curve: kStudentDockCollapseCurve,
+                margin: EdgeInsets.only(left: leftInset),
                 width: pillWidth,
                 height: effectiveCollapsed ? 56 : dockHeight,
                 child: navDock,
@@ -1275,7 +1306,7 @@ class _StudentNavItemState extends State<_StudentNavItem>
       textScaler: MediaQuery.textScalerOf(context),
     )..layout();
     final centerOffset =
-        (labelMetrics.height + (widget.isAccessible ? 1 : 3.5)) / 2;
+        (labelMetrics.height + (widget.isAccessible ? 1 : 2)) / 2;
     labelMetrics.dispose();
 
     return FocusableActionDetector(
@@ -1367,7 +1398,7 @@ class _StudentNavItemState extends State<_StudentNavItem>
                               ),
                             ),
                           ),
-                          SizedBox(height: widget.isAccessible ? 1.0 : 3.5),
+                          SizedBox(height: widget.isAccessible ? 1.0 : 2.0),
                           Opacity(
                             opacity: (1 - widget.collapseProgress * 2).clamp(
                               0.0,

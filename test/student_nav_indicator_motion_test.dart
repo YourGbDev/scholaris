@@ -172,7 +172,7 @@ void main() {
     },
   );
   testWidgets(
-    'selected icon travels left during collapse, Add stays anchored then fades out, reversal is continuous',
+    'selected icon travels left during collapse, Add rides with the capsule then fades out, reversal is continuous',
     (tester) async {
       var restores = 0;
       Widget host(bool collapsed) => MaterialApp(
@@ -205,7 +205,12 @@ void main() {
       expect(icon, findsOneWidget);
       final mid = tester.getCenter(icon).dx;
       expect(mid, lessThan(start));
-      expect(tester.getCenter(plus), plusStart);
+      // Add rides along with the capsule as it slides back to the original
+      // left anchor (at most the 24pt difference in margins); it never jumps.
+      final plusMid = tester.getCenter(plus);
+      expect(plusMid.dy, plusStart.dy);
+      expect(plusMid.dx, lessThanOrEqualTo(plusStart.dx));
+      expect(plusMid.dx, greaterThanOrEqualTo(plusStart.dx - 24));
       // The Add cell is not tappable while the capsule collapses.
       expect(
         tester

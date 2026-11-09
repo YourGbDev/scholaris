@@ -25,6 +25,7 @@ import 'package:scholaris/features/profile/models/student_profile.dart';
 import 'package:scholaris/features/profile/repositories/profile_repository.dart';
 import 'package:scholaris/features/scholarships/repositories/scholarship_repository.dart';
 import 'package:scholaris/shared/theme/app_theme.dart';
+import 'package:scholaris/shared/theme/app_typography.dart';
 import 'package:scholaris/shared/widgets/scholarship_card.dart';
 
 import 'helpers/fake_application_data_source.dart';
@@ -116,7 +117,22 @@ Widget _app(ThemeMode mode, {int tab = 0}) {
               padding: const EdgeInsets.only(top: 59, bottom: 34),
               viewPadding: const EdgeInsets.only(top: 59, bottom: 34),
             ),
-            child: child!,
+            // Captures only: a mock iPhone status bar so the 59pt top inset
+            // reads as it does on a device instead of as empty space.
+            child: _dir.isEmpty
+                ? child!
+                : Stack(
+                    children: [
+                      child!,
+                      const Positioned(
+                        left: 0,
+                        right: 0,
+                        top: 0,
+                        height: 54,
+                        child: _MockStatusBar(),
+                      ),
+                    ],
+                  ),
           ),
           home: const HomeScreen(),
         );
@@ -208,5 +224,63 @@ void main() {
       await _render(tester, mode, tab: 1, name: 'discover-${mode.name}');
       expect(tester.takeException(), isNull);
     });
+  }
+}
+
+/// Capture-only stand-in for the iPhone status bar and Dynamic Island.
+class _MockStatusBar extends StatelessWidget {
+  const _MockStatusBar();
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = Theme.of(context).brightness == Brightness.dark
+        ? Colors.white
+        : Colors.black;
+    return IgnorePointer(
+      child: Material(
+        type: MaterialType.transparency,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(44, 14, 32, 0),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  '9:41',
+                  style: AppTypography.style(
+                    AppTextRole.tabBar,
+                    fontSize: 17,
+                    color: ink,
+                  ),
+                ),
+              ),
+              const Spacer(),
+              Container(
+                width: 124,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: Colors.black,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+              ),
+              const Spacer(),
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Row(
+                  children: [
+                    Icon(Icons.signal_cellular_alt, size: 18, color: ink),
+                    const SizedBox(width: 5),
+                    Icon(Icons.wifi, size: 18, color: ink),
+                    const SizedBox(width: 5),
+                    Icon(Icons.battery_full, size: 20, color: ink),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }

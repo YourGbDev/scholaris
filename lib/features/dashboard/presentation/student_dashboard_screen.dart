@@ -17,6 +17,7 @@ import 'package:scholaris/features/home/presentation/widgets/student_tab_entranc
 // color (green = actions/success, red = deadline urgency, decorative = gray).
 
 import 'package:flutter/material.dart';
+import 'package:hugeicons/hugeicons.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -253,12 +254,13 @@ class _StudentDashboardScreenState
                 onLongPress: () => showTypographyDiagnostics(context),
                 child: Text(
                   'Scholaris',
+                  // Restored to the pre-Nov 4 20pt wordmark (owner, Nov 9).
                   style: AppTypography.style(
                     AppTextRole.screenTitle,
-                    fontSize: 18,
-                    height: 1.25,
+                    fontSize: 20,
+                    height: 1.2,
                     color: context.colors.textPrimary,
-                    letterSpacing: -0.15,
+                    letterSpacing: -0.4,
                   ),
                 ),
               ),
@@ -620,7 +622,7 @@ class _StudentDashboardScreenState
         child: _StatCard(
           itemKey: const ValueKey('stat-chip-saved'),
           countKey: const ValueKey('stat-count-saved'),
-          icon: Icons.bookmark_rounded,
+          icon: HugeIcons.strokeRoundedBookmark02,
           iconBg: context.colors.surfaceSubtle,
           iconColor: context.colors.textSupporting,
           count: summaryReady ? '${info.savedCount}' : '—',
@@ -638,7 +640,7 @@ class _StudentDashboardScreenState
         child: _StatCard(
           itemKey: const ValueKey('stat-chip-applied'),
           countKey: const ValueKey('stat-count-applied'),
-          icon: Icons.pending_actions_rounded,
+          icon: HugeIcons.strokeRoundedProgress,
           iconBg: context.colors.surfaceSubtle,
           iconColor: context.colors.textSupporting,
           count: summaryReady ? '${info.appliedCount}' : '—',
@@ -654,7 +656,9 @@ class _StudentDashboardScreenState
         child: _StatCard(
           itemKey: const ValueKey('stat-chip-urgent'),
           countKey: const ValueKey('stat-count-closing-soon'),
-          icon: upToDate ? Icons.check_rounded : Icons.hourglass_top_rounded,
+          icon: upToDate
+              ? HugeIcons.strokeRoundedCheckmarkCircle02
+              : HugeIcons.strokeRoundedHourglass,
           iconBg: urgentCount > 0
               ? context.colors.urgentSurface
               : context.colors.surfaceSubtle,
@@ -1037,7 +1041,8 @@ class _StatCard extends StatelessWidget {
 
   final Key? itemKey;
   final Key? countKey;
-  final IconData icon;
+  /// Hugeicons stroke-rounded data (same set as the tab bar, Nov 9).
+  final List<List<dynamic>> icon;
   final Color iconBg;
   final Color iconColor;
   final String count;
@@ -1079,7 +1084,14 @@ class _StatCard extends StatelessWidget {
                         color: iconBg,
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(icon, size: 14, color: iconColor),
+                      child: Center(
+                        child: HugeIcon(
+                          icon: icon,
+                          size: 15,
+                          strokeWidth: 1.8,
+                          color: iconColor,
+                        ),
+                      ),
                     ),
                     const SizedBox(width: 6),
                     Flexible(

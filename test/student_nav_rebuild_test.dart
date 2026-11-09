@@ -4,11 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scholaris/shared/theme/app_theme.dart' show kOnSurface;
+import 'package:scholaris/shared/theme/app_theme.dart' show kTextPrimary;
+import 'package:scholaris/features/home/presentation/widgets/student_nav_icon.dart';
 import 'package:scholaris/features/home/presentation/home_screen.dart';
 
 void main() {
-  testWidgets('Student Nav Rebuild: Full-height viewport, extendBody, and LiquidGlass + button',
+  testWidgets('Student Nav Rebuild: Full-height viewport, extendBody, and LiquidGlass capsule with Add cell',
       (WidgetTester tester) async {
     const screenWidth = 440.0;
     const screenHeight = 956.0;
@@ -69,69 +70,69 @@ void main() {
       of: find.byType(StudentBottomNav),
       matching: find.byType(LiquidGlassPill),
     );
-    expect(navFinder, findsNWidgets(2),
-        reason: 'Both the 4-tab pill and the detached "+" button must be LiquidGlass widgets.');
+    expect(navFinder, findsOneWidget,
+        reason: 'Nov 9: one connected LiquidGlass capsule holds the four tabs and the Add cell.');
 
     final pillRenderBox = tester.renderObject(navFinder.first) as RenderBox;
     final pillOffset = pillRenderBox.localToGlobal(Offset.zero);
 
-    final plusRenderBox = tester.renderObject(navFinder.at(1)) as RenderBox;
-    final plusOffset = plusRenderBox.localToGlobal(Offset.zero);
+    final addRect = tester.getRect(find.byKey(const ValueKey('student-nav-quick-action')));
+    final pillRect = pillOffset & pillRenderBox.size;
 
-    print('\n[NAV OVERLAY BOUNDS]');
-    print('  - Outer SizedBox(height: 58) size: ${outerSizedBoxBox.size}');
-    print('  - 4-Tab Pill bounds: Offset(${pillOffset.dx}, ${pillOffset.dy}) | Size: ${pillRenderBox.size}');
-    print('  - "+" Circle bounds: Offset(${plusOffset.dx}, ${plusOffset.dy}) | Size: ${plusRenderBox.size}');
+    print('[NAV OVERLAY BOUNDS]');
+    print('  - Outer SizedBox(height: 62) size: ${outerSizedBoxBox.size}');
+    print('  - Capsule bounds: $pillRect');
+    print('  - Add cell bounds: $addRect');
 
     expect(outerSizedBoxBox.size.height, equals(62.0),
         reason: 'Outer SizedBox must render at height 62.0.');
     expect(pillRenderBox.size.height, equals(62.0),
-        reason: '4-Tab pill must render at full 62.0 height.');
-    expect(plusRenderBox.size.height, equals(62.0),
-        reason: '"+" circle must render at full 62.0 height.');
-    expect(pillOffset.dy, equals(plusOffset.dy),
-        reason: 'Pill and "+" button must vertically align with identical dy offsets.');
+        reason: 'Capsule must render at full 62.0 height.');
+    expect(pillRect.contains(addRect.center), isTrue,
+        reason: 'Add cell sits inside the capsule.');
+    expect(addRect.right, closeTo(pillRect.right, .1),
+        reason: 'Add cell is anchored at the right end of the capsule.');
 
-    // 3. Assert the "+" button widget tree contains no Container with a solid non-transparent Color
-    print('\n[ASSERTION 3] Checking "+" Button Widget Tree for Solid Containers');
-    final addIconFinder = find.byIcon(Icons.add_rounded);
+    // 3. Assert the Add cell uses the shared nav icon with high-contrast ink
+    print('[ASSERTION 3] Checking Add cell icon and glass surface');
+    final addIconFinder = find.descendant(
+      of: find.byKey(const ValueKey('student-nav-quick-action')),
+      matching: find.byType(StudentNavIcon),
+    );
     expect(addIconFinder, findsOneWidget);
 
-    final plusIconWidget = tester.widget<Icon>(addIconFinder);
-    print('  - "+" Icon color: ${plusIconWidget.color}');
-    expect(plusIconWidget.color, equals(kOnSurface),
-        reason: '"+" icon uses the requested near-black ink.');
+    final addIconWidget = tester.widget<StudentNavIcon>(addIconFinder);
+    print('  - Add icon color: ${addIconWidget.color}');
+    expect(addIconWidget.glyph, StudentNavGlyph.add);
+    expect(addIconWidget.color, equals(kTextPrimary),
+        reason: 'Add icon uses the same unselected ink as the tabs.');
 
-    // Trace ancestors of the "+" icon up to the LiquidGlass widget
-    final plusLiquidGlass = tester.widget<LiquidGlassPill>(navFinder.at(1));
-    print('  - "+" LiquidGlass core blur: ${plusLiquidGlass.coreBlur}');
-    print('  - "+" LiquidGlass tintOpacity: ${plusLiquidGlass.tintOpacity}');
+    final glass = tester.widget<LiquidGlassPill>(navFinder);
+    print('  - Capsule core blur: ${glass.coreBlur}');
+    print('  - Capsule tintOpacity: ${glass.tintOpacity}');
 
-    expect(plusLiquidGlass.coreBlur, 6.5);
-    expect(plusLiquidGlass.tintOpacity, .82);
+    expect(glass.coreBlur, 16);
+    expect(glass.tintOpacity, .92);
 
-    // Verify no solid opaque Container inside the "+" button tree
-    final plusSubtreeContainers = tester.widgetList<Container>(
+    // Verify no solid opaque Container inside the capsule tree
+    final capsuleContainers = tester.widgetList<Container>(
       find.descendant(
-        of: navFinder.at(1),
+        of: navFinder,
         matching: find.byType(Container),
       ),
     );
 
-    for (final container in plusSubtreeContainers) {
+    for (final container in capsuleContainers) {
       if (container.color != null) {
-        print('  - Checking container color: ${container.color} (alpha: ${container.color!.a})');
         expect(container.color!.a, lessThan(1.0),
-            reason: 'No container in "+" button may have a solid opaque color.');
+            reason: 'No container in the glass capsule may have a solid opaque color.');
       }
       final decoration = container.decoration;
       if (decoration is BoxDecoration && decoration.color != null) {
-        print('  - Checking decoration color: ${decoration.color} (alpha: ${decoration.color!.a})');
         expect(decoration.color!.a, lessThan(1.0),
-            reason: 'No BoxDecoration in "+" button may have a solid opaque color.');
+            reason: 'No BoxDecoration in the glass capsule may have a solid opaque color.');
       }
     }
-    print('  - Verified: Zero solid non-transparent Containers found in "+" button tree.');
 
     print('\n======================================================');
     print('  All student navigation rebuild assertions passed.');

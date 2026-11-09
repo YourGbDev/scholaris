@@ -47,13 +47,14 @@ void main() {
     }
   });
 
-  test('all fifteen roles use the crisp semantic weights (max 600)', () {
+  test('every role uses the approved semantic weights (title-led, Nov 9)', () {
     final expected = <AppTextRole, FontWeight>{
-      AppTextRole.display: FontWeight.w600,
-      AppTextRole.screenTitle: FontWeight.w600,
+      AppTextRole.display: FontWeight.w700,
+      AppTextRole.screenTitle: FontWeight.w700,
       AppTextRole.metric: FontWeight.w600,
       AppTextRole.sectionTitle: FontWeight.w600,
-      AppTextRole.cardTitle: FontWeight.w600,
+      AppTextRole.cardTitle: FontWeight.w700,
+      AppTextRole.tabBar: FontWeight.w600,
       AppTextRole.button: FontWeight.w500,
       AppTextRole.bodyEmphasis: FontWeight.w500,
       AppTextRole.label: FontWeight.w500,

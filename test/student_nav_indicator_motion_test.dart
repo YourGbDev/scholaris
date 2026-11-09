@@ -1,9 +1,9 @@
 import 'package:scholaris/shared/theme/app_theme.dart';
 import 'package:scholaris/features/home/presentation/widgets/liquid_glass_pill.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:scholaris/features/home/presentation/home_screen.dart';
+import 'package:scholaris/features/home/presentation/widgets/student_nav_icon.dart';
 
 void main() {
   testWidgets(
@@ -24,7 +24,8 @@ void main() {
       );
       await tester.pumpWidget(host(0));
       Color ink() => tester.widget<Text>(find.text('Discover')).style!.color!;
-      const inactive = kTextSupporting;
+      // Nov 9: unselected ink is high-contrast textPrimary, not supporting gray.
+      const inactive = kTextPrimary;
       await tester.pumpWidget(host(1));
       await tester.pump(const Duration(milliseconds: 70));
       final midway = ink();
@@ -141,9 +142,9 @@ void main() {
       expect(indicator, findsOneWidget);
       final fill =
           (tester.widget<DecoratedBox>(indicator).decoration as BoxDecoration)
-              .gradient! as LinearGradient;
-      expect(fill.colors, [const Color(0xFFF0F2F1), const Color(0xFFE4E8E5)],
-        reason: 'Selection keeps a quiet neutral surface behind the active icon.');
+              .color;
+      expect(fill, const Color(0xFFE8EBEA),
+        reason: 'Selection is a solid neutral gray pill behind the active icon.');
       final first = tester.getTopLeft(indicator).dx;
       final restingWidth = tester.getSize(indicator).width;
       await tester.pumpWidget(host(3));
@@ -171,7 +172,7 @@ void main() {
     },
   );
   testWidgets(
-    'selected icon travels left during collapse, plus stays anchored, reversal is continuous',
+    'selected icon travels left during collapse, Add stays anchored then fades out, reversal is continuous',
     (tester) async {
       var restores = 0;
       Widget host(bool collapsed) => MaterialApp(
@@ -189,8 +190,14 @@ void main() {
         ),
       );
       await tester.pumpWidget(host(false));
-      final icon = find.byIcon(CupertinoIcons.doc_text_fill);
-      final plus = find.byIcon(Icons.add_rounded);
+      final icon = find.descendant(
+        of: find.byKey(const ValueKey('student-nav-tracker')),
+        matching: find.byType(StudentNavIcon),
+      );
+      final plus = find.descendant(
+        of: find.byKey(const ValueKey('student-nav-quick-action')),
+        matching: find.byType(StudentNavIcon),
+      );
       final start = tester.getCenter(icon).dx;
       final plusStart = tester.getCenter(plus);
       await tester.pumpWidget(host(true));
@@ -199,6 +206,20 @@ void main() {
       final mid = tester.getCenter(icon).dx;
       expect(mid, lessThan(start));
       expect(tester.getCenter(plus), plusStart);
+      // The Add cell is not tappable while the capsule collapses.
+      expect(
+        tester
+            .widget<IgnorePointer>(
+              find
+                  .ancestor(
+                    of: find.byKey(const ValueKey('student-nav-quick-action')),
+                    matching: find.byType(IgnorePointer),
+                  )
+                  .first,
+            )
+            .ignoring,
+        isTrue,
+      );
       await tester.tapAt(tester.getCenter(icon));
       expect(restores, 1);
       await tester.pumpWidget(host(false));
@@ -207,13 +228,8 @@ void main() {
       expect(tester.getCenter(icon).dx, closeTo(start, .1));
       await tester.pumpWidget(host(true));
       await tester.pumpAndSettle();
-      expect(
-        tester
-            .getSize(find.byKey(const ValueKey('student-nav-quick-action')))
-            .width,
-        56,
-      );
-      expect(tester.getCenter(plus), plusStart);
+      // Fully collapsed: only the 56px compact control remains; Add is gone.
+      expect(find.byKey(const ValueKey('student-nav-quick-action')), findsNothing);
       final compact = find.byKey(const ValueKey('student-nav-compact-control'));
       expect(tester.getSize(compact).width, greaterThanOrEqualTo(44));
       final opaqueDiscs = find.descendant(

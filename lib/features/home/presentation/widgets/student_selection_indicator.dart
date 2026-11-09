@@ -5,6 +5,12 @@ import 'package:flutter/material.dart';
 
 const kStudentSelectionDuration = Duration(milliseconds: 420);
 
+/// Solid neutral pill behind the selected tab (Nov 9). Also the knock-out
+/// color for the filled selected icon drawn on top of it.
+Color studentNavSelectionFill(BuildContext context) => context.colors.isDark
+    ? const Color(0xFF38383D)
+    : const Color(0xFFE8EBEA);
+
 /// One retained lens with a leading edge and a lagging trailing edge.
 class StudentSelectionIndicator extends StatefulWidget {
   const StudentSelectionIndicator({
@@ -96,13 +102,10 @@ class _IndicatorState extends State<StudentSelectionIndicator>
               height: bounds.maxHeight - 10 + bulge,
               child: DecoratedBox(
                 key: const ValueKey('student-nav-moving-indicator'),
+                // Nov 9: a solid neutral gray pill behind the selected tab;
+                // the icon and label on it turn brand green.
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [context.adapt(Color(0xFFF0F2F1)), context.adapt(Color(0xFFE4E8E5))],
-                  ),
-                  border: Border.all(color: context.adapt(Color(0x18747775)), width: .5),
+                  color: studentNavSelectionFill(context),
                   borderRadius: BorderRadius.circular(999),
                 ),
               ),

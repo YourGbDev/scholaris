@@ -67,7 +67,8 @@ void main() {
         expect(homeText.style?.color, equals(kStudentNavSelectedGreen));
 
         final discoverText = tester.widget<Text>(find.text('Discover'));
-        expect(discoverText.style?.color, equals(kTextSupporting));
+        // Nov 9: unselected ink is high-contrast textPrimary.
+        expect(discoverText.style?.color, equals(kTextPrimary));
 
         // Switch to Discover (Tab 1)
         await tester.tap(find.byKey(const ValueKey('student-nav-discover')));
@@ -80,7 +81,7 @@ void main() {
         );
 
         final homeTextUnselected = tester.widget<Text>(find.text('Home'));
-        expect(homeTextUnselected.style?.color, equals(kTextSupporting));
+        expect(homeTextUnselected.style?.color, equals(kTextPrimary));
 
         // Switch to Tracker (Tab 2)
         await tester.tap(find.byKey(const ValueKey('student-nav-tracker')));
@@ -170,8 +171,8 @@ void main() {
             of: liquidGlassInStack,
             matching: find.byType(BackdropFilter),
           ),
-          findsNWidgets(4),
-          reason: 'Each static surface retains both rim and core blur.',
+          findsOneWidget,
+          reason: 'The single static capsule retains its core blur.',
         );
       },
     );
@@ -385,7 +386,7 @@ void main() {
     );
 
     testWidgets(
-      '6. Touch targets meet minimum 44x44 pt requirements and outer dock is 58px',
+      '6. Touch targets meet minimum 44x44 pt requirements and the Add cell fills the 62px capsule height',
       (WidgetTester tester) async {
         tester.view.physicalSize = const Size(440, 956);
         tester.view.devicePixelRatio = 1.0;
@@ -422,8 +423,23 @@ void main() {
         final plusBox = tester.renderObject(
           find.byKey(const ValueKey('student-nav-quick-action')),
         ) as RenderBox;
+        // Nov 9: Add is the fifth equal cell of the connected capsule.
         expect(plusBox.size.height, equals(62.0));
-        expect(plusBox.size.width, equals(62.0));
+        expect(plusBox.size.width, greaterThanOrEqualTo(44.0));
+        final capsule = tester.getRect(
+          find.descendant(
+            of: find.byType(StudentBottomNav),
+            matching: find.byType(LiquidGlassPill),
+          ),
+        );
+        final addRect = tester.getRect(
+          find.byKey(const ValueKey('student-nav-quick-action')),
+        );
+        expect(addRect.right, closeTo(capsule.right, .1));
+        expect(
+          addRect.width,
+          closeTo(tester.getSize(find.byKey(const ValueKey('student-nav-home'))).width, .1),
+        );
       },
     );
 
@@ -532,13 +548,14 @@ void main() {
               'Pressing Enter on focused Profile tab must switch to index 3.',
         );
 
-        // 5. Tab key moves focus to '+' Quick Action button
+        // 5. Tab key moves focus to the Add cell
         await tester.sendKeyEvent(LogicalKeyboardKey.tab);
         await tester.pump();
 
-        // Verify Quick Action has visible circular focus ring (Scholaris green #0F4D2E, 2.5px width)
+        // Verify the Add cell shows the same visible focus ring as the tabs
+        // (Scholaris green #0F4D2E, 2.0px width).
         final quickActionDecoratedBoxFinder = find.descendant(
-          of: find.bySemanticsLabel('Quick actions'),
+          of: find.byKey(const ValueKey('student-nav-quick-action')),
           matching: find.byType(DecoratedBox),
         );
         expect(quickActionDecoratedBoxFinder, findsWidgets);
@@ -548,8 +565,6 @@ void main() {
                     .firstWhere(
                       (box) =>
                           box.decoration is BoxDecoration &&
-                          (box.decoration as BoxDecoration).shape ==
-                              BoxShape.circle &&
                           (box.decoration as BoxDecoration).border != null,
                     )
                     .decoration
@@ -558,7 +573,7 @@ void main() {
           quickActionDecoration.border?.top.color,
           equals(const Color(0xFF0F4D2E)),
         );
-        expect(quickActionDecoration.border?.top.width, equals(2.5));
+        expect(quickActionDecoration.border?.top.width, equals(2.0));
 
         // Press Enter to activate Quick Action button
         await tester.sendKeyEvent(LogicalKeyboardKey.enter);

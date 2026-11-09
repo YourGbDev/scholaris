@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scholaris/shared/theme/app_theme.dart' show kOnSurface;
 import 'package:scholaris/features/home/presentation/home_screen.dart';
+import 'package:scholaris/features/home/presentation/widgets/student_nav_icon.dart';
 import 'package:scholaris/features/home/presentation/widgets/student_selection_indicator.dart';
 import 'package:scholaris/features/home/presentation/widgets/liquid_glass_pill.dart';
 
@@ -14,24 +14,24 @@ void main() {
     ));
     await tester.pumpWidget(host(false));
     final home = find.byKey(const ValueKey('student-nav-home'));
-    final initialIcon = find.descendant(of: home, matching: find.byType(Icon)).first;
-    expect(tester.widget<Icon>(initialIcon).size, 20.5);
-    expect(tester.widget<Icon>(initialIcon).color, const Color(0xFF1F6338));
+    final initialIcon = find.descendant(of: home, matching: find.byType(StudentNavIcon)).first;
+    expect(tester.widget<StudentNavIcon>(initialIcon).size, 22);
+    expect(tester.widget<StudentNavIcon>(initialIcon).color, const Color(0xFF1F6338));
     await tester.pumpWidget(host(true));
     await tester.pump(const Duration(milliseconds: 220));
     final movingHome = find.byKey(const ValueKey('student-nav-home'));
-    final movingIcon = find.descendant(of: movingHome, matching: find.byType(Icon)).first;
+    final movingIcon = find.descendant(of: movingHome, matching: find.byType(StudentNavIcon)).first;
     expect(tester.getCenter(movingIcon).dy, closeTo(tester.getCenter(movingHome).dy, .1));
     await tester.pumpAndSettle();
     final compact = find.byKey(const ValueKey('student-nav-compact-control'));
     expect(tester.getSize(compact), const Size(56, 56));
-    final icon = find.descendant(of: compact, matching: find.byType(Icon)).first;
+    final icon = find.descendant(of: compact, matching: find.byType(StudentNavIcon)).first;
     expect(tester.getCenter(icon), tester.getCenter(compact));
-    expect(tester.widget<Icon>(icon).color, kStudentNavSelectedGreen);
+    expect(tester.widget<StudentNavIcon>(icon).color, kStudentNavSelectedGreen);
   });
 
   testWidgets(
-    'dock and plus diffuse text with the same milky Gaussian glass and single rim',
+    'dock and Add cell share one milky Gaussian glass capsule with a single rim',
     (tester) async {
       await tester.pumpWidget(
         MaterialApp(
@@ -47,16 +47,19 @@ void main() {
       final surfaces = tester
           .widgetList<LiquidGlassPill>(find.byType(LiquidGlassPill))
           .toList();
-      expect(surfaces, hasLength(2));
+      // Nov 9: one connected capsule holds the four tabs and the Add cell.
+      expect(surfaces, hasLength(1));
       for (final glass in surfaces) {
-        expect(glass.coreBlur, 6.5);
-        expect(glass.tintOpacity, .82);
+        expect(glass.coreBlur, kStudentNavDockGlassBlur);
+        expect(glass.coreBlur, 16);
+        expect(glass.tintOpacity, kStudentNavDockGlassTintOpacity);
+        expect(glass.tintOpacity, .92);
       }
       final filters = find.descendant(
         of: find.byType(LiquidGlassPill),
         matching: find.byType(BackdropFilter),
       );
-      expect(filters, findsNWidgets(4));
+      expect(filters, findsOneWidget);
       for (final filter in filters.evaluate()) {
         expect(
           find.ancestor(
@@ -67,36 +70,44 @@ void main() {
           reason: 'Rim and core must not compound Gaussian blur.',
         );
       }
-      final outlines = tester
-          .widgetList<DecoratedBox>(
+      // The single rim (neutral edge + specular inner rim) is one painter.
+      final rims = tester
+          .widgetList<CustomPaint>(
             find.descendant(
               of: find.byType(LiquidGlassPill),
-              matching: find.byType(DecoratedBox),
+              matching: find.byType(CustomPaint),
             ),
           )
-          .map((w) => w.decoration)
-          .whereType<BoxDecoration>()
-          .where((d) => d.border != null);
-      expect(outlines, hasLength(2));
-      for (final outline in outlines) {
-        expect(outline.border!.top.width, .75);
-        expect(outline.border!.top.color, const Color(0xFFD4DAD7));
-      }
+          .where((p) => p.foregroundPainter != null);
+      expect(rims, hasLength(1));
+      // Add is a cell inside the capsule's bounds, not a second glass surface.
+      final capsule = tester.getRect(find.byType(LiquidGlassPill));
+      final addRect = tester.getRect(
+        find.byKey(const ValueKey('student-nav-quick-action')),
+      );
+      expect(addRect.right, closeTo(capsule.right, .1));
+      expect(capsule.contains(addRect.center), isTrue);
       final label = tester.widget<Text>(find.text('Home'));
       expect(label.style!.fontSize, 10.5);
-      expect(label.style!.fontWeight, FontWeight.w500);
+      expect(label.style!.fontWeight, FontWeight.w600);
       expect(label.style!.letterSpacing, -.1);
-      final plus = tester.widget<Icon>(find.byIcon(Icons.add_rounded));
-      expect(plus.size, 21);
-      expect(plus.shadows, isNull);
-      expect(plus.color, kOnSurface);
+      final plus = tester.widget<StudentNavIcon>(
+        find.descendant(
+          of: find.byKey(const ValueKey('student-nav-quick-action')),
+          matching: find.byType(StudentNavIcon),
+        ),
+      );
+      expect(plus.glyph, StudentNavGlyph.add);
+      expect(plus.size, 22);
+      // Unselected ink is textPrimary (light value).
+      expect(plus.color, const Color(0xFF111827));
       final selection = tester.widget<DecoratedBox>(
         find.byKey(const ValueKey('student-nav-moving-indicator')),
       );
       final lens = selection.decoration as BoxDecoration;
-      expect(lens.gradient, isA<LinearGradient>());
-      expect(lens.color, isNull);
-      expect(lens.border, isNotNull);
+      expect(lens.gradient, isNull);
+      expect(lens.color, const Color(0xFFE8EBEA));
+      expect(lens.border, isNull);
       expect(lens.borderRadius, BorderRadius.circular(999));
     },
   );

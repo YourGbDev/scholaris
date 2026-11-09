@@ -61,10 +61,10 @@ void main() {
   );
   test('all Material text slots have the approved semantic hierarchy', () {
     final text = scholarisTheme().textTheme;
-    expect(text.displayMedium!.fontWeight, FontWeight.w600);
-    expect(text.displaySmall!.fontWeight, FontWeight.w600);
-    expect(text.titleLarge!.fontWeight, FontWeight.w600);
-    expect(text.titleSmall!.fontWeight, FontWeight.w600);
+    expect(text.displayMedium!.fontWeight, FontWeight.w700);
+    expect(text.displaySmall!.fontWeight, FontWeight.w700);
+    expect(text.titleLarge!.fontWeight, FontWeight.w700);
+    expect(text.titleSmall!.fontWeight, FontWeight.w700);
     expect(text.labelSmall!.fontWeight, FontWeight.w500);
     expect(text.bodyMedium!.fontWeight, FontWeight.w400);
     expect(text.bodyMedium!.fontSize, 13);

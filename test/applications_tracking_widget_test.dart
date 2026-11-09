@@ -542,7 +542,7 @@ void main() {
       final title = tester.widget<Text>(
         find.text('DOST-SEI Undergraduate Scholarship').first,
       );
-      expect(title.style?.fontWeight, FontWeight.w600);
+      expect(title.style?.fontWeight, FontWeight.w700);
       expect(title.style?.fontSize, 15);
       expect(title.style?.letterSpacing, -.2);
     });

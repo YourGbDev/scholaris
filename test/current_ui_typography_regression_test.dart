@@ -65,7 +65,7 @@ void main() {
           (w) => w is Text && w.data?.contains('monthly stipend') == true,
         ),
       );
-      expect(title.style!.fontWeight, FontWeight.w600);
+      expect(title.style!.fontWeight, FontWeight.w700);
       expect(title.style!.fontSize, 13);
       expect(amount.style!.fontWeight, FontWeight.w600);
       expect(amount.style!.fontSize, 13);

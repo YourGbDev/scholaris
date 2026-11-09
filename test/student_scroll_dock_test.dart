@@ -1,4 +1,5 @@
-import 'package:flutter/cupertino.dart' show CupertinoIcons;
+import 'package:scholaris/features/home/presentation/widgets/student_nav_icon.dart';
+import 'package:scholaris/features/home/presentation/widgets/liquid_glass_pill.dart';
 // test/student_scroll_dock_test.dart
 //
 // Verification & Regression Suite for Student Scroll-Collapsible Navigation Dock
@@ -12,7 +13,7 @@ import 'package:flutter/cupertino.dart' show CupertinoIcons;
 // 5. Scroll to top (pixels <= 12.0) restores all 4 tabs.
 // 6. Tab change restores all 4 tabs and updates compact active tab icon/label.
 // 7. Horizontal scroll does not trigger collapse.
-// 8. Quick action '+' button remains at right in both collapsed and expanded states.
+// 8. Add cell is anchored at the right end of the capsule when expanded and fades out when collapsed.
 // 9. Content clearance is 100% constant and stable between states.
 // 10. Keyboard focus / traversal restores all 4 tabs.
 // 11. accessibleNavigation: true completely disables collapse.
@@ -21,8 +22,8 @@ import 'package:flutter/cupertino.dart' show CupertinoIcons;
 // 14. Programmatic scroll rejection: animateTo() or jumpTo() does not trigger dock collapse.
 // 15. Inactive tab isolation: scrolling inactive tab in IndexedStack does not trigger collapse or expansion on active tab.
 // 16. Small-increment upward accumulation: multiple small upward scrolls accumulate in signed accumulator and expand dock once reaching 16px threshold.
-// 17. Nav focus lock: when any expanded tab or '+' has keyboard focus, concurrent downward scroll does not collapse dock.
-// 18. Quick action tap from collapsed: tapping '+' while dock is collapsed expands dock and opens action sheet.
+// 17. Nav focus lock: when any expanded tab or the Add cell has keyboard focus, concurrent downward scroll does not collapse dock.
+// 18. Quick action from collapsed: tapping the compact control expands the dock, then tapping Add opens the action sheet.
 // 19. PointerScrollEvent (wheel) >= 24px collapses dock.
 // 20. PointerScrollEvent (wheel) <= -16px expands dock.
 // 21. Multi-notch small wheel accumulation: 3x 10px accumulates across pulses and collapses dock.
@@ -66,12 +67,14 @@ void main() {
       expect(find.byKey(const ValueKey('student-nav-compact-control')), findsOneWidget);
       expect(find.byKey(const ValueKey('student-nav-expanded-row')), findsNothing);
 
-      // Verify compact control displays active tab icon (CupertinoIcons.house_alt) without visible text
+      // Verify compact control displays the active tab glyph (home) without visible text
       final compactFinder = find.byKey(const ValueKey('student-nav-compact-control'));
-      expect(find.descendant(
+      final homeIcon = find.descendant(
         of: compactFinder,
-        matching: find.byIcon(CupertinoIcons.house_alt_fill),
-      ), findsOneWidget);
+        matching: find.byType(StudentNavIcon),
+      );
+      expect(homeIcon, findsOneWidget);
+      expect(tester.widget<StudentNavIcon>(homeIcon).glyph, StudentNavGlyph.home);
       expect(find.descendant(
         of: compactFinder,
         matching: find.byType(Text),
@@ -238,10 +241,15 @@ void main() {
 
       // Compact control now reflects Discover icon without visible text
       final compactFinder = find.byKey(const ValueKey('student-nav-compact-control'));
-      expect(find.descendant(
+      final discoverIcon = find.descendant(
         of: compactFinder,
-        matching: find.byIcon(CupertinoIcons.compass_fill),
-      ), findsOneWidget);
+        matching: find.byType(StudentNavIcon),
+      );
+      expect(discoverIcon, findsOneWidget);
+      expect(
+        tester.widget<StudentNavIcon>(discoverIcon).glyph,
+        StudentNavGlyph.discover,
+      );
       expect(find.descendant(
         of: compactFinder,
         matching: find.byType(Text),
@@ -290,7 +298,7 @@ void main() {
       expect(find.byKey(const ValueKey('student-nav-compact-control')), findsNothing);
     });
 
-    testWidgets('8. Quick action "+" button remains at right in both collapsed and expanded states',
+    testWidgets('8. Add cell is anchored at the right end of the capsule when expanded and fades out when collapsed',
         (WidgetTester tester) async {
       tester.view.physicalSize = const Size(360, 800);
       tester.view.devicePixelRatio = 1.0;
@@ -306,21 +314,33 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
 
-      final plusFinder = find.byKey(const ValueKey('student-nav-quick-action'));
-      expect(plusFinder, findsOneWidget);
+      final addFinder = find.byKey(const ValueKey('student-nav-quick-action'));
+      expect(addFinder, findsOneWidget);
 
-      final expandedPlusRect = tester.getRect(plusFinder);
+      final capsuleFinder = find.descendant(
+        of: find.byType(StudentBottomNav),
+        matching: find.byType(LiquidGlassPill),
+      );
+      final expandedCapsule = tester.getRect(capsuleFinder);
+      final expandedAddRect = tester.getRect(addFinder);
+
+      // Expanded: Add is the fifth cell, anchored at the capsule's right end.
+      expect(expandedAddRect.right, closeTo(expandedCapsule.right, .1));
+      expect(expandedAddRect.height, closeTo(expandedCapsule.height, .1));
+      expect(expandedAddRect.width, closeTo(expandedCapsule.width / 5, .1));
 
       // Collapse dock
       await tester.drag(find.byType(Scrollable).first, const Offset(0, -80));
       await tester.pumpAndSettle();
 
-      final collapsedPlusRect = tester.getRect(plusFinder);
-
-      // The visible circle shrinks inside its fixed right-hand touch slot.
-      expect(collapsedPlusRect.center, equals(expandedPlusRect.center));
-      expect(collapsedPlusRect.width, equals(56));
-      expect(collapsedPlusRect.height, equals(56));
+      // Collapsed: the capsule shrinks to the 56px compact control at the left
+      // and the Add cell is removed (not tappable / not semantic).
+      expect(addFinder, findsNothing);
+      final compact = tester.getRect(
+        find.byKey(const ValueKey('student-nav-compact-control')),
+      );
+      expect(compact.size, const Size(56, 56));
+      expect(compact.left, closeTo(expandedCapsule.left, .1));
     });
 
     testWidgets('9. Content clearance is 100% constant and stable between states',
@@ -645,7 +665,7 @@ void main() {
       expect(find.byKey(const ValueKey('student-nav-compact-control')), findsNothing);
     });
 
-    testWidgets('17. Nav focus lock: when any tab or "+" has keyboard focus, downward scroll does not collapse dock',
+    testWidgets('17. Nav focus lock: when any tab or the Add cell has keyboard focus, downward scroll does not collapse dock',
         (WidgetTester tester) async {
       tester.view.physicalSize = const Size(360, 800);
       tester.view.devicePixelRatio = 1.0;
@@ -663,11 +683,11 @@ void main() {
 
       expect(find.byKey(const ValueKey('student-nav-expanded-row')), findsOneWidget);
 
-      // Focus '+' button
+      // Focus the Add cell
       final plusFinder = find.byKey(const ValueKey('student-nav-quick-action'));
       expect(plusFinder, findsOneWidget);
       final plusDetector = tester.widget<FocusableActionDetector>(
-        find.ancestor(of: plusFinder, matching: find.byType(FocusableActionDetector)).first,
+        find.descendant(of: plusFinder, matching: find.byType(FocusableActionDetector)).first,
       );
       plusDetector.onFocusChange?.call(true);
       await tester.pumpAndSettle();
@@ -681,7 +701,7 @@ void main() {
       expect(find.byKey(const ValueKey('student-nav-compact-control')), findsNothing);
     });
 
-    testWidgets('18. Quick action tap from collapsed: tapping "+" while collapsed expands dock and opens sheet',
+    testWidgets('18. Quick action from collapsed: tapping the compact control expands the dock, then tapping Add opens the sheet',
         (WidgetTester tester) async {
       tester.view.physicalSize = const Size(360, 800);
       tester.view.devicePixelRatio = 1.0;
@@ -702,13 +722,19 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('student-nav-compact-control')), findsOneWidget);
 
-      // Tap '+' button while collapsed
-      await tester.tap(find.byKey(const ValueKey('student-nav-quick-action')));
-      await tester.pumpAndSettle();
+      // Add is not reachable while collapsed
+      expect(find.byKey(const ValueKey('student-nav-quick-action')), findsNothing);
 
-      // Dock expands
+      // Tap the compact control: dock expands
+      await tester.tap(find.byKey(const ValueKey('student-nav-compact-control')));
+      await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('student-nav-expanded-row')), findsOneWidget);
       expect(find.byKey(const ValueKey('student-nav-compact-control')), findsNothing);
+      expect(find.byType(StudentActionSheet), findsNothing);
+
+      // Tap the Add cell: sheet opens
+      await tester.tap(find.byKey(const ValueKey('student-nav-quick-action')));
+      await tester.pumpAndSettle();
 
       // Action sheet opens
       expect(find.byType(StudentActionSheet), findsOneWidget);

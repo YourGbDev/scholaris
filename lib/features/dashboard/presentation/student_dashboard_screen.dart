@@ -160,7 +160,9 @@ class _StudentDashboardScreenState
               children: [
                 // 1. Sticky Header
                 _wrapSection(index: 0, child: _buildHeader(context)),
-                const SizedBox(height: 16),
+                // Nov 9: Home spacing tightened so the first scholarship card
+                // (with its actions) sits fully above the lowered dock.
+                const SizedBox(height: 12),
 
                 // 2. Date & Dynamic Tagalog Greeting
                 _wrapSection(
@@ -173,7 +175,7 @@ class _StudentDashboardScreenState
                     matchesFailed: matchesAsync.hasError,
                   ),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 16),
                 if (activeApp != null) ...[
                   _wrapSection(
                     index: 2,
@@ -187,7 +189,8 @@ class _StudentDashboardScreenState
                   index: 4,
                   child: _buildQuickStatGrid(context, ref, info, summaryReady),
                 ),
-                const SizedBox(height: 24),
+                // The 44px section-header row adds its own air above titles.
+                const SizedBox(height: 12),
 
                 // 4b. Deadline Alert & Urgency Sections (when closing soon)
                 if (info.closingSoonScholarships.isNotEmpty) ...[
@@ -465,15 +468,15 @@ class _StudentDashboardScreenState
               key: const ValueKey('student-home-companion'),
               width: portraitWidth,
               height: getMascotName(gender: profile?.gender) == 'Ari'
-                  ? 148
-                  : 158,
+                  ? 132
+                  : 140,
               child: profile == null
                   ? null
                   : GreetingMascotPortrait(
                       gender: profile.gender,
                       height: getMascotName(gender: profile.gender) == 'Ari'
-                          ? 148
-                          : 158,
+                          ? 132
+                          : 140,
                     ),
             );
             if (stacked) {

@@ -30,12 +30,13 @@ void main() {
         ),
       );
       final standard = rendered('diagnostic-standard-screenTitle').text as TextSpan;
-      // System Bold Text is an accessibility exception: Flutter bolds to w700.
-      expect(standard.style!.fontWeight, bold ? FontWeight.w700 : FontWeight.w600);
+      // Screen titles are bold (w700) by default since Nov 9; System Bold Text
+      // (Flutter bolds to w700) therefore leaves them at w700.
+      expect(standard.style!.fontWeight, FontWeight.w700);
       final control = tester.widget<RichText>(
         find.byKey(const ValueKey('diagnostic-direct-screenTitle')),
       );
-      expect((control.text as TextSpan).style!.fontWeight, FontWeight.w600);
+      expect((control.text as TextSpan).style!.fontWeight, FontWeight.w700);
       expect(control.textScaler.scale(16), 19.2);
       expect(
         MediaQuery.boldTextOf(

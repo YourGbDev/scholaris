@@ -145,7 +145,7 @@ void main() {
         find.text('Department of Science and Technology'),
       );
       expect(title.style?.fontSize, 15);
-      expect(title.style?.fontWeight, FontWeight.w600);
+      expect(title.style?.fontWeight, FontWeight.w700);
       expect(provider.style?.fontSize, 13);
       expect(provider.style?.fontWeight, FontWeight.w500);
       expect(provider.style?.color, const Color(0xFF404942));

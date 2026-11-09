@@ -46,7 +46,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       Text label(String value) => tester.widget<Text>(find.text(value));
-      expect(label(scholarship.title).style!.fontWeight, FontWeight.w600);
+      expect(label(scholarship.title).style!.fontWeight, FontWeight.w700);
       expect(label(scholarship.provider!).style!.fontWeight, FontWeight.w500);
       expect(label(scholarship.provider!).style!.fontSize, 13);
       expect(label(scholarship.provider!).style!.height, 1.45);

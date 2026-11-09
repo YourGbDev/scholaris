@@ -19,9 +19,9 @@ import 'dart:math' as math;
 
 import 'widgets/student_selection_indicator.dart';
 import 'widgets/liquid_glass_pill.dart';
+import 'widgets/student_nav_icon.dart';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -84,8 +84,9 @@ const double kStudentPlusGap = 8.0;
 /// A single diagonal rim and ambient shadow define the functional surface.
 const double kStudentNavGlassTintOpacity = 0.44;
 const double kStudentNavGlassBlur = 6.5;
-const double kStudentNavDockGlassBlur = kStudentNavGlassBlur;
-const double kStudentNavDockGlassTintOpacity = .82;
+// Larger surface reads as thicker material (Nov 9 liquid-glass refresh).
+const double kStudentNavDockGlassBlur = 16;
+const double kStudentNavDockGlassTintOpacity = .92;
 const List<BoxShadow> kStudentNavDockGlassShadow = [
   BoxShadow(color: Color(0x14000000), blurRadius: 24, offset: Offset(0, 8)),
 ];
@@ -164,40 +165,34 @@ class DirectionalGlassRimPainter extends CustomPainter {
 class _StudentNavTabItemData {
   const _StudentNavTabItemData({
     required this.keyName,
-    required this.icon,
-    required this.selectedIcon,
+    required this.glyph,
     required this.label,
   });
 
   final String keyName;
-  final IconData icon;
-  final IconData selectedIcon;
+  final StudentNavGlyph glyph;
   final String label;
 }
 
 const List<_StudentNavTabItemData> _kStudentNavTabs = [
   _StudentNavTabItemData(
     keyName: 'student-nav-home',
-    icon: CupertinoIcons.house_alt,
-    selectedIcon: CupertinoIcons.house_alt_fill,
+    glyph: StudentNavGlyph.home,
     label: 'Home',
   ),
   _StudentNavTabItemData(
     keyName: 'student-nav-discover',
-    icon: CupertinoIcons.compass,
-    selectedIcon: CupertinoIcons.compass_fill,
+    glyph: StudentNavGlyph.discover,
     label: 'Discover',
   ),
   _StudentNavTabItemData(
     keyName: 'student-nav-tracker',
-    icon: CupertinoIcons.doc_text,
-    selectedIcon: CupertinoIcons.doc_text_fill,
+    glyph: StudentNavGlyph.tracker,
     label: 'Tracker',
   ),
   _StudentNavTabItemData(
     keyName: 'student-nav-profile',
-    icon: CupertinoIcons.person,
-    selectedIcon: CupertinoIcons.person_fill,
+    glyph: StudentNavGlyph.profile,
     label: 'Profile',
   ),
 ];
@@ -244,13 +239,21 @@ double computeStudentDockHeight(
   return kStudentPlusButtonSize + kStudentPlusGap + pillHeight;
 }
 
+/// Distance from the screen bottom to the floating dock.
+/// User-approved November 9: on devices with a home indicator the dock sits
+/// lower, partly inside the safe area (clear of the indicator itself), to give
+/// content more room. Devices without a bottom inset keep a 10px margin.
+double studentDockBottomInset(double safeBottom) =>
+    safeBottom > 0 ? math.max(10.0, safeBottom - 14.0) : 10.0;
+
 /// Computes the required bottom scroll clearance for child screens so their
 /// bottommost content is never occluded by the floating dock:
 /// safe bottom + floating margin + actual adaptive dock height + clearance margin.
 /// Respects nonlinear TextScaler using scale(baseFont), not scale(1.0).
 double computeStudentContentClearance(BuildContext context) {
-  final safeBottom = MediaQuery.paddingOf(context).bottom;
-  final bottomPad = safeBottom > 0 ? safeBottom : 10.0;
+  final bottomPad = studentDockBottomInset(
+    MediaQuery.paddingOf(context).bottom,
+  );
   final textScaler = MediaQuery.textScalerOf(context);
   final screenWidth = MediaQuery.sizeOf(context).width;
   final dockHeight = computeStudentDockHeight(
@@ -737,8 +740,9 @@ class StudentBottomNav extends StatelessWidget {
   Widget _buildDock(BuildContext context, double screenWidth) {
     final horizontalPad = screenWidth < 360 ? 8.0 : 16.0;
     // Elegant floating island elevation above the safe area / home indicator
-    final safeBottom = MediaQuery.paddingOf(context).bottom;
-    final bottomPad = safeBottom > 0 ? safeBottom : 10.0;
+    final bottomPad = studentDockBottomInset(
+      MediaQuery.paddingOf(context).bottom,
+    );
 
     final textScaler = MediaQuery.textScalerOf(context);
     final isAccessible = isStudentNavAccessible(
@@ -765,10 +769,8 @@ class StudentBottomNav extends StatelessWidget {
       screenWidth - (horizontalPad * 2),
       440.0 - (horizontalPad * 2),
     );
-    final expandedPillWidth = math.max(
-      0.0,
-      availableRowWidth - dockHeight - 8.0,
-    );
+    // One connected capsule: four tabs plus the Add action (Nov 9).
+    final expandedPillWidth = math.max(0.0, availableRowWidth);
     final Duration animDuration = isReducedMotion(context)
         ? Duration.zero
         : const Duration(milliseconds: 250);
@@ -792,14 +794,13 @@ class StudentBottomNav extends StatelessWidget {
               key: const ValueKey('student-nav-compact-control'),
               tabIndex: tabIndex,
               label: activeTab.label,
-              icon: activeTab.icon,
-              selectedIcon: activeTab.selectedIcon,
+              glyph: activeTab.glyph,
               onExpand: onExpand ?? () {},
               itemHeight: 56,
               onFocusChange: onNavFocusChange,
             );
           }
-          final cellWidth = expandedPillWidth / 4;
+          final cellWidth = expandedPillWidth / 5;
           final labels = ['Home', 'Discover', 'Tracker', 'Profile'];
           final keys = ['home', 'discover', 'tracker', 'profile'];
           final fading = (1 - progress * 2).clamp(0.0, 1.0);
@@ -810,7 +811,7 @@ class StudentBottomNav extends StatelessWidget {
               Positioned(
                 left: 0,
                 top: 0,
-                width: expandedPillWidth,
+                width: cellWidth * 4,
                 height: constraints.maxHeight,
                 child: Opacity(
                   opacity: fading,
@@ -844,8 +845,7 @@ class StudentBottomNav extends StatelessWidget {
                           child: _StudentNavItem(
                             key: ValueKey('student-nav-${keys[i]}'),
                             targetKey: tourTargets?[i],
-                            icon: _kStudentNavTabs[i].icon,
-                            selectedIcon: _kStudentNavTabs[i].selectedIcon,
+                            glyph: _kStudentNavTabs[i].glyph,
                             label: labels[i],
                             selected: tabIndex == i,
                             onTap: () => onSelectTab(i),
@@ -858,6 +858,36 @@ class StudentBottomNav extends StatelessWidget {
                     ),
                   ),
                 ),
+              Positioned(
+                left: 4 * cellWidth,
+                top: 0,
+                width: cellWidth,
+                height: constraints.maxHeight,
+                child: IgnorePointer(
+                  ignoring: effectiveCollapsed,
+                  child: ExcludeSemantics(
+                    excluding: effectiveCollapsed,
+                    child: Opacity(
+                      opacity: fading,
+                      child: _StudentNavItem(
+                        key: const ValueKey('student-nav-quick-action'),
+                        targetKey: tourTargets?[4],
+                        glyph: StudentNavGlyph.add,
+                        label: 'Add',
+                        selected: false,
+                        iconTurns: isQuickActionOpen ? .125 : 0,
+                        semanticLabel: isQuickActionOpen
+                            ? 'Close quick actions'
+                            : 'Quick actions',
+                        semanticHint: 'Opens QR scan and document upload',
+                        onTap: onQuickAction,
+                        itemHeight: constraints.maxHeight,
+                        onFocusChange: onNavFocusChange,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
               if (effectiveCollapsed && progress > 0)
                 Positioned.fill(
                   child: Semantics(
@@ -893,8 +923,7 @@ class StudentBottomNav extends StatelessWidget {
                       child: _StudentNavItem(
                         key: const ValueKey('student-nav-home'),
                         targetKey: tourTargets?[0],
-                        icon: CupertinoIcons.house_alt,
-                        selectedIcon: CupertinoIcons.house_alt_fill,
+                        glyph: StudentNavGlyph.home,
                         label: 'Home',
                         selected: tabIndex == 0,
                         onTap: () => onSelectTab(0),
@@ -910,8 +939,7 @@ class StudentBottomNav extends StatelessWidget {
                     child: _StudentNavItem(
                       key: const ValueKey('student-nav-discover'),
                       targetKey: tourTargets?[1],
-                      icon: CupertinoIcons.compass,
-                      selectedIcon: CupertinoIcons.compass_fill,
+                      glyph: StudentNavGlyph.discover,
                       label: 'Discover',
                       selected: tabIndex == 1,
                       onTap: () => onSelectTab(1),
@@ -931,8 +959,7 @@ class StudentBottomNav extends StatelessWidget {
                     child: _StudentNavItem(
                       key: const ValueKey('student-nav-tracker'),
                       targetKey: tourTargets?[2],
-                      icon: CupertinoIcons.doc_text,
-                      selectedIcon: CupertinoIcons.doc_text_fill,
+                      glyph: StudentNavGlyph.tracker,
                       label: 'Tracker',
                       selected: tabIndex == 2,
                       onTap: () => onSelectTab(2),
@@ -946,8 +973,7 @@ class StudentBottomNav extends StatelessWidget {
                     child: _StudentNavItem(
                       key: const ValueKey('student-nav-profile'),
                       targetKey: tourTargets?[3],
-                      icon: CupertinoIcons.person,
-                      selectedIcon: CupertinoIcons.person_fill,
+                      glyph: StudentNavGlyph.profile,
                       label: 'Profile',
                       selected: tabIndex == 3,
                       onTap: () => onSelectTab(3),
@@ -1004,44 +1030,24 @@ class StudentBottomNav extends StatelessWidget {
     }
     final Widget dockBody;
     if (!isAccessible) {
-      // Standard 1-row layout (pill dock + separate '+' button beside it)
-      // When scrolling down, the 4-tab pill dock collapses into the active tab's compact pill
-      // anchored at the left, while the '+' button remains separate at the right.
+      // Standard 1-row layout (Nov 9): one connected glass capsule holding the
+      // four tabs and the Add action. When scrolling down it collapses into
+      // the active tab's compact pill anchored at the left.
       dockBody = LayoutBuilder(
         builder: (context, constraints) {
-          final maxPillWidth = math.max(
-            0.0,
-            constraints.maxWidth - dockHeight - 8.0,
-          );
+          final maxPillWidth = math.max(0.0, constraints.maxWidth);
           final pillWidth = effectiveCollapsed ? 56.0 : maxPillWidth;
           return SizedBox(
             height: dockHeight,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Expanded(
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: AnimatedContainer(
-                      duration: animDuration,
-                      curve: Curves.easeOutCubic,
-                      width: pillWidth,
-                      height: effectiveCollapsed ? 56 : dockHeight,
-                      child: navDock,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                _StudentQuickActionButton(
-                  isOpen: isQuickActionOpen,
-                  targetKey: tourTargets?[4],
-                  onTap: onQuickAction,
-                  size: dockHeight,
-                  isCollapsed: effectiveCollapsed,
-                  isHighContrast: isHighContrast,
-                  onFocusChange: onNavFocusChange,
-                ),
-              ],
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: AnimatedContainer(
+                duration: animDuration,
+                curve: Curves.easeOutCubic,
+                width: pillWidth,
+                height: effectiveCollapsed ? 56 : dockHeight,
+                child: navDock,
+              ),
             ),
           );
         },
@@ -1094,8 +1100,7 @@ class _StudentNavCompactControl extends StatefulWidget {
     super.key,
     required this.tabIndex,
     required this.label,
-    required this.icon,
-    required this.selectedIcon,
+    required this.glyph,
     required this.onExpand,
     required this.itemHeight,
     this.onFocusChange,
@@ -1103,8 +1108,7 @@ class _StudentNavCompactControl extends StatefulWidget {
 
   final int tabIndex;
   final String label;
-  final IconData icon;
-  final IconData selectedIcon;
+  final StudentNavGlyph glyph;
   final VoidCallback onExpand;
   final double itemHeight;
   final ValueChanged<bool>? onFocusChange;
@@ -1163,10 +1167,10 @@ class _StudentNavCompactControlState extends State<_StudentNavCompactControl> {
                 scale: isReducedMotion(context) ? 1.0 : 0.94,
                 onTap: widget.onExpand,
                 child: Center(
-                  child: Icon(
-                    widget.selectedIcon,
-                    size: 20.5,
+                  child: StudentNavIcon(
+                    widget.glyph,
                     color: studentNavSelectedGreen(context),
+                    strokeWidth: 1.9,
                   ),
                 ),
               ),
@@ -1181,8 +1185,7 @@ class _StudentNavCompactControlState extends State<_StudentNavCompactControl> {
 class _StudentNavItem extends StatefulWidget {
   const _StudentNavItem({
     super.key,
-    required this.icon,
-    required this.selectedIcon,
+    required this.glyph,
     required this.label,
     required this.selected,
     required this.onTap,
@@ -1191,12 +1194,17 @@ class _StudentNavItem extends StatefulWidget {
     this.collapseProgress = 0,
     this.targetKey,
     this.onFocusChange,
+    this.iconTurns = 0,
+    this.semanticLabel,
+    this.semanticHint,
   });
 
   final GlobalKey? targetKey;
-  final IconData icon;
-  final IconData selectedIcon;
+  final StudentNavGlyph glyph;
   final String label;
+  final double iconTurns;
+  final String? semanticLabel;
+  final String? semanticHint;
   final bool selected;
   final VoidCallback onTap;
   final double itemHeight;
@@ -1237,7 +1245,10 @@ class _StudentNavItemState extends State<_StudentNavItem>
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<Color?>(
     tween: ColorTween(
-      end: widget.selected ? studentNavSelectedGreen(context) : context.colors.textSupporting,
+      // High-contrast ink on glass; the selected tab turns brand green.
+      end: widget.selected
+          ? studentNavSelectedGreen(context)
+          : context.colors.textPrimary,
     ),
     duration: isReducedMotion(context)
         ? Duration.zero
@@ -1254,7 +1265,7 @@ class _StudentNavItemState extends State<_StudentNavItem>
       text: TextSpan(
         text: widget.label,
         style: AppTypography.style(
-          AppTextRole.navigation,
+          widget.selected ? AppTextRole.tabBar : AppTextRole.navigation,
           fontSize: kStudentNavBaseFontSize,
           letterSpacing: -.1,
           height: 1.25,
@@ -1290,8 +1301,8 @@ class _StudentNavItemState extends State<_StudentNavItem>
       child: Semantics(
         button: true,
         selected: widget.selected,
-        label: '${widget.label} Tab',
-        hint: 'Switches to ${widget.label}',
+        label: widget.semanticLabel ?? '${widget.label} Tab',
+        hint: widget.semanticHint ?? 'Switches to ${widget.label}',
         onTap: widget.onTap,
         child: SizedBox(
           key: widget.targetKey,
@@ -1340,12 +1351,20 @@ class _StudentNavItemState extends State<_StudentNavItem>
                               centerOffset *
                                   (widget.collapseProgress * 2).clamp(0, 1),
                             ),
-                            child: Icon(
-                              widget.selected
-                                  ? widget.selectedIcon
-                                  : widget.icon,
-                              size: widget.isAccessible ? 18.0 : 20.5,
-                              color: widget.selected ? ink : context.colors.textSupporting,
+                            child: AnimatedRotation(
+                              turns: widget.iconTurns,
+                              duration: isReducedMotion(context)
+                                  ? Duration.zero
+                                  : const Duration(milliseconds: 150),
+                              curve: Curves.easeOut,
+                              // Clean outline; the selected tab turns green
+                              // on the gray pill.
+                              child: StudentNavIcon(
+                                widget.glyph,
+                                color: ink,
+                                size: widget.isAccessible ? 20.0 : 22.0,
+                                strokeWidth: widget.selected ? 1.9 : 1.7,
+                              ),
                             ),
                           ),
                           SizedBox(height: widget.isAccessible ? 1.0 : 3.5),
@@ -1364,7 +1383,9 @@ class _StudentNavItemState extends State<_StudentNavItem>
                                 overflow: TextOverflow.visible,
                                 softWrap: false,
                                 style: AppTypography.style(
-                                  AppTextRole.navigation,
+                                  widget.selected
+                                      ? AppTextRole.tabBar
+                                      : AppTextRole.navigation,
                                   fontSize: kStudentNavBaseFontSize,
                                   letterSpacing: -.1,
                                   color: ink,
@@ -1395,14 +1416,12 @@ class _StudentQuickActionButton extends StatefulWidget {
     this.isOpen = false,
     this.targetKey,
     this.onFocusChange,
-    this.isCollapsed = false,
   });
 
   final VoidCallback onTap;
   final double size;
   final bool isOpen;
   final GlobalKey? targetKey;
-  final bool isCollapsed;
   final bool isHighContrast;
   final ValueChanged<bool>? onFocusChange;
 
@@ -1423,7 +1442,11 @@ class _StudentQuickActionButtonState extends State<_StudentQuickActionButton> {
             ? Duration.zero
             : const Duration(milliseconds: 150),
         curve: Curves.easeOut,
-        child: Icon(Icons.add_rounded, color: context.colors.onSurface, size: 21),
+        child: StudentNavIcon(
+          StudentNavGlyph.add,
+          color: context.colors.onSurface,
+          size: 22,
+        ),
       ),
     );
 
@@ -1496,8 +1519,8 @@ class _StudentQuickActionButtonState extends State<_StudentQuickActionButton> {
                         ? Duration.zero
                         : const Duration(milliseconds: 250),
                     curve: Curves.easeOutCubic,
-                    width: widget.isCollapsed ? 56 : widget.size,
-                    height: widget.isCollapsed ? 56 : widget.size,
+                    width: widget.size,
+                    height: widget.size,
                     child: buttonSurface,
                   ),
                 ),

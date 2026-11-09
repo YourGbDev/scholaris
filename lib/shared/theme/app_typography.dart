@@ -14,6 +14,9 @@ enum AppTextRole {
   caption,
   button,
   navigation,
+  /// Floating student tab-bar labels on glass (user-approved Nov 9): one step
+  /// heavier than navigation so they stay crisp over the translucent material.
+  tabBar,
   metric,
   badge,
   input,
@@ -57,14 +60,17 @@ abstract final class AppTypography {
   // Missing glyphs and emoji continue through Flutter's platform fallback.
   static List<String> get fallback => const [];
 
-  // Crisp hierarchy (Nov 6): headings and figures top out at semibold. Size and
-  // tight tracking carry emphasis, not heavier strokes.
+  // Title-led hierarchy (user-approved Nov 9, supersedes the Nov 6 semibold
+  // cap): page titles and card titles (e.g. scholarship names) are bold so
+  // they lead; section titles, figures and tab-bar labels stay semibold so
+  // amounts and section labels never outshine the title they belong to.
   static FontWeight weightFor(AppTextRole role) => switch (role) {
     AppTextRole.display ||
     AppTextRole.screenTitle ||
+    AppTextRole.cardTitle => FontWeight.w700,
     AppTextRole.metric ||
     AppTextRole.sectionTitle ||
-    AppTextRole.cardTitle => FontWeight.w600,
+    AppTextRole.tabBar => FontWeight.w600,
     AppTextRole.button ||
     AppTextRole.bodyEmphasis ||
     AppTextRole.label ||

@@ -70,7 +70,12 @@ void main() {
       expect(find.text('Help'), findsNothing);
       expect(find.textContaining('Coming soon'), findsNothing);
       expect(find.textContaining('OR AUTHENTICATE'), findsNothing);
-      expect(find.byType(FittedBox), findsNothing);
+      // No text is shrunk to fit (the SVG logo mark scales with its own
+      // FittedBox, which is an image, not text).
+      expect(
+        find.ancestor(of: find.byType(Text), matching: find.byType(FittedBox)),
+        findsNothing,
+      );
       final image = tester.widget<Image>(find.byType(Image).first);
       expect(
         (image.image as AssetImage).assetName,

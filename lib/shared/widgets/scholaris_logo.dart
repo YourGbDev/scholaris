@@ -1,10 +1,11 @@
 // lib/shared/widgets/scholaris_logo.dart
 //
 // The official Scholaris brand header logo:
-// A solid Bridge Green (#0F4D2E) rounded-square badge with a white graduation
-// cap icon, paired with the Scholaris wordmark in Poppins Bold.
+// A brand-green rounded-square badge holding the ScholarisMark (cap + gold
+// tassel, Nov 9), paired with the Scholaris wordmark.
 // Used consistently across every screen.
 
+import 'package:scholaris/shared/widgets/scholaris_mark.dart';
 import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:scholaris/shared/theme/app_typography.dart';
 import 'package:flutter/material.dart';
@@ -26,7 +27,8 @@ class ScholarisLogo extends StatelessWidget {
   /// The dimension (width/height) of the rounded-square badge.
   final double badgeSize;
 
-  /// The size of the graduation cap icon.
+  /// Unused since the Nov 9 mark (sized from [badgeSize]); kept so existing
+  /// callers compile.
   final double iconSize;
 
   /// Font size of the Scholaris wordmark.
@@ -47,7 +49,6 @@ class ScholarisLogo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final effectiveBadgeSize = compact ? 28.0 : badgeSize;
-    final effectiveIconSize = compact ? 16.0 : iconSize;
     final effectiveFontSize = compact ? 18.0 : fontSize;
     final effectiveRadius = compact ? 7.0 : badgeRadius;
 
@@ -70,10 +71,12 @@ class ScholarisLogo extends StatelessWidget {
             ],
           ),
           alignment: Alignment.center,
-          child: Icon(
-            Icons.school_rounded,
-            size: effectiveIconSize,
-            color: context.adapt(Colors.white),
+          // Nov 9 brand mark: cap with a gold tassel.
+          child: ExcludeSemantics(
+            child: ScholarisMark(
+              color: context.colors.onBrand,
+              size: effectiveBadgeSize * .78,
+            ),
           ),
         ),
         if (showWordmark) ...[

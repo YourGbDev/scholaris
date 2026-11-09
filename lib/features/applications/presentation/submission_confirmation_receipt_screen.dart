@@ -10,6 +10,7 @@
 // 4. Momentum anchor encouraging multiple applications
 // 5. Direct navigation to Application Tracker & Student Dashboard
 
+import 'package:scholaris/shared/widgets/scholaris_mark.dart';
 import 'package:scholaris/shared/theme/app_typography.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -106,10 +107,10 @@ class _SubmissionConfirmationReceiptScreenState
                 color: context.colors.brand,
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: Icon(
-                Icons.school_rounded,
-                size: 18,
-                color: context.adapt(Colors.white),
+              child: Center(
+                child: ExcludeSemantics(
+                  child: ScholarisMark(color: context.colors.onBrand, size: 23),
+                ),
               ),
             ),
             const SizedBox(width: 8),

@@ -1,3 +1,4 @@
+import 'package:scholaris/shared/widgets/scholaris_mark.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -49,7 +50,8 @@ void main() {
 
       // 1. Scholaris brand lockup
       expect(find.text('Scholaris'), findsOneWidget);
-      expect(find.byIcon(Icons.school_rounded), findsOneWidget);
+      // Nov 9 brand mark (cap + gold tassel) replaces the stock school icon.
+      expect(find.byType(ScholarisMark), findsOneWidget);
 
       // The joined pair keeps one shared straight crop.
       expect(

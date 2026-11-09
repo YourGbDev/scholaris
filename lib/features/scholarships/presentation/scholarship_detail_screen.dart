@@ -12,6 +12,7 @@
 // the existing applications provider. Once applied, the screen renders an
 // application receipt.
 
+import 'package:scholaris/shared/widgets/scholaris_mark.dart';
 import 'package:scholaris/shared/theme/app_typography.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -168,10 +169,8 @@ class _ScholarshipDetailScreenState
             color: context.colors.brand,
             borderRadius: BorderRadius.circular(8),
           ),
-          child: Icon(
-            Icons.school_rounded,
-            color: context.adapt(Colors.white),
-            size: 18,
+          child: ExcludeSemantics(
+            child: ScholarisMark(color: context.colors.onBrand, size: 22),
           ),
         ),
         actions: [

@@ -1,3 +1,4 @@
+import 'package:scholaris/shared/widgets/scholaris_mark.dart';
 import 'package:scholaris/shared/theme/app_typography.dart';
 import 'package:scholaris/features/home/presentation/widgets/student_tab_entrance.dart';
 // lib/features/scholarships/screens/discover_screen.dart
@@ -207,10 +208,10 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                 color: context.colors.brand,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(
-                Icons.school_rounded,
-                color: context.adapt(Colors.white),
-                size: 20,
+              child: Center(
+                child: ExcludeSemantics(
+                  child: ScholarisMark(color: context.colors.onBrand, size: 28),
+                ),
               ),
             ),
             const SizedBox(width: 8),

@@ -38,7 +38,11 @@ void main() {
       expect(tester.takeException(), isNull, reason: 'Budget & support');
       await go(tester, width, 'Profile & settings');
       expect(tester.takeException(), isNull, reason: 'Profile & settings');
-      expect(find.byType(FittedBox), findsNothing);
+      // No text is shrunk to fit (SVG marks scale with an image FittedBox).
+      expect(
+        find.ancestor(of: find.byType(Text), matching: find.byType(FittedBox)),
+        findsNothing,
+      );
     });
   }
 

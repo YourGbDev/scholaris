@@ -129,6 +129,8 @@ Widget _buildScope({
     'setup_complete': true,
     'region': 'NCR',
     'provider_type': individual ? 'individual' : 'organization',
+    if (individual && fixtures.personGender != null)
+      'gender': fixtures.personGender,
   };
   for (final row in fixtures.applicants) {
     fakeProfileDs.rows[row['id'] as String] = row;
@@ -153,8 +155,15 @@ Widget _buildScope({
     key: ValueKey(data),
     overrides: [
       applicationDocumentsProvider.overrideWith(
-        _PreviewApplicationDocuments.new,
+        () => _PreviewApplicationDocuments(fakeAppDs, fixtures.documents),
       ),
+      // Offline: fictional endorsed rubric rows instead of a Supabase query.
+      endorsedEvaluationProvider.overrideWith((ref, id) async {
+        if (fixtures.evaluations.isEmpty) return null;
+        final rows = await fakeAppDs.fetchAllApplications();
+        final app = rows.where((a) => a['id'] == id).firstOrNull;
+        return fixtures.evaluations[app?['user_id']];
+      }),
       supportConcernRepositoryProvider.overrideWithValue(concerns),
       supportRepositoryProvider.overrideWithValue(support),
       currentProviderTypeProvider.overrideWith(
@@ -277,9 +286,32 @@ class _PreviewApplications extends FakeApplicationDataSource {
   }
 }
 
+/// Fictional file records only; nothing is uploaded or downloaded.
 class _PreviewApplicationDocuments extends ApplicationDocumentsNotifier {
+  _PreviewApplicationDocuments(this.applications, this.files);
+  final _PreviewApplications applications;
+  final Map<String, List<String>> files;
+
   @override
-  Future<List<ApplicationDocument>> build(String arg) async => [];
+  Future<List<ApplicationDocument>> build(String arg) async {
+    if (files.isEmpty) return [];
+    final rows = await applications.fetchAllApplications();
+    final app = rows.where((a) => a['id'] == arg).firstOrNull;
+    final names = files[app?['user_id']] ?? const <String>[];
+    return [
+      for (var i = 0; i < names.length; i++)
+        ApplicationDocument(
+          id: '$arg-doc-$i',
+          applicationId: arg,
+          documentType: 'supporting_document',
+          fileName: names[i],
+          filePath: 'preview/$arg/${names[i]}',
+          fileSizeBytes: 180000 + i * 95000,
+          mimeType: 'application/pdf',
+          uploadedAt: DateTime.utc(2026, 11, 2 + i),
+        ),
+    ];
+  }
 }
 
 /// Test hook: forces the preview theme mode (the URL decides otherwise).

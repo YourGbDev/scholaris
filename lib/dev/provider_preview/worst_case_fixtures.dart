@@ -20,7 +20,10 @@ enum PreviewData {
   worst,
   empty,
   one,
-  huge;
+  huge,
+
+  /// Lived-in fictional records for landing-page demo captures.
+  showcase;
 
   static PreviewData parse(String? value) => values.firstWhere(
     (e) => e.name == value,
@@ -33,6 +36,7 @@ enum PreviewData {
     PreviewData.empty => 'Empty',
     PreviewData.one => 'One',
     PreviewData.huge => '1,000',
+    PreviewData.showcase => 'Showcase',
   };
 }
 
@@ -45,7 +49,20 @@ class PreviewFixtures {
     required this.applications,
     required this.roster,
     required this.activity,
+    this.personGender,
+    this.documents = const {},
+    this.evaluations = const {},
   });
+
+  /// Fictional endorsed rubric rows per applicant user id
+  /// (`application_evaluations` shape: score_academic, ..., notes).
+  final Map<String, Map<String, dynamic>> evaluations;
+
+  /// `profiles.gender` of the individual provider (picks the mascot).
+  final String? personGender;
+
+  /// Fictional document file names per applicant user id.
+  final Map<String, List<String>> documents;
 
   /// `profiles.full_name` of the signed-in organization account.
   final String orgName;
@@ -82,6 +99,7 @@ PreviewFixtures previewFixtures(PreviewData data, {DateTime? now}) {
     PreviewData.empty => _empty(),
     PreviewData.one => _one(at),
     PreviewData.huge => _huge(at),
+    PreviewData.showcase => _showcase(at),
   };
 }
 
@@ -190,6 +208,113 @@ PreviewFixtures _one(DateTime now) {
         createdAt: now,
       ),
     ],
+  );
+}
+
+// ---------------------------------------------------------------------------
+// showcase: a believable week in the workspace (landing-page demo captures)
+// ---------------------------------------------------------------------------
+
+PreviewFixtures _showcase(DateTime now) {
+  Duration d(int days) => Duration(days: days);
+  final sofia = _uuid(1, '5a1c');
+  final people = <(String, String, String, String, double, int, String, num)>[
+    (sofia, 'Sofia Cruz', 'University of Santo Tomas', 'BS Nursing', 1.30, 3, 'NCR', 18000),
+    (_uuid(2, '5a1c'), 'Maya Santos', 'Bicol University', 'BS Education', 1.55, 2, 'Region V', 14500),
+    (_uuid(3, '5a1c'), 'Paolo Garcia', 'Mapúa University', 'BS Civil Engineering', 1.75, 4, 'NCR', 22000),
+    (_uuid(4, '5a1c'), 'Bea Villanueva', 'West Visayas State University', 'BS Accountancy', 1.45, 1, 'Region VI', 12000),
+    (_uuid(5, '5a1c'), 'Joshua Ramos', 'Cebu Technological University', 'BS Information Technology', 1.60, 3, 'Region VII', 16500),
+    (_uuid(6, '5a1c'), 'Nicole Tan', 'Ateneo de Davao University', 'BS Psychology', 1.40, 2, 'Region XI', 25000),
+  ];
+  final statuses = ['submitted', 'submitted', 'under_review', 'submitted', 'approved', 'under_review'];
+  final programs = ['sch-1', 'sch-1', 'sch-2', 'sch-1', 'sch-2', 'sch-2'];
+  return PreviewFixtures(
+    orgName: 'Bukas Foundation',
+    personName: 'Elena Reyes',
+    personGender: 'female',
+    scholarships: [
+      _scholarship(
+        'sch-1',
+        'Next Chapter Scholarship',
+        amount: 50000,
+        slots: 2,
+        deadline: now.add(d(45)),
+        minGpa: 2.0,
+        maxIncome: 30000,
+      ),
+      _scholarship(
+        'sch-2',
+        'Bukas STEM Scholarship',
+        amount: 30000,
+        slots: 5,
+        deadline: now.add(d(21)),
+        minGpa: 2.0,
+      ),
+    ],
+    applicants: [
+      for (final p in people)
+        _applicant(
+          p.$1,
+          p.$2,
+          school: p.$3,
+          course: p.$4,
+          gpa: p.$5,
+          year: p.$6,
+          region: p.$7,
+          income: p.$8,
+        ),
+    ],
+    applications: [
+      for (var i = 0; i < people.length; i++)
+        {
+          'user_id': people[i].$1,
+          'scholarship_id': programs[i],
+          'status': statuses[i],
+          'applied_at': _iso(now.subtract(Duration(days: 1 + i * 2, hours: 3))),
+          // In-review and approved records were scored by the team evaluator.
+          if (statuses[i] != 'submitted') ...{
+            'endorsed_by': _uuid(901, '5a1c'),
+            'endorsed_at': _iso(now.subtract(Duration(days: i, hours: 5))),
+          },
+          if (statuses[i] == 'approved') ...{
+            'decided_by': kPreviewProviderId,
+            'decided_at': _iso(now.subtract(const Duration(days: 1))),
+          },
+        },
+    ],
+    roster: [
+      OrganizationTeamMember(userId: _uuid(900, '5a1c'), fullName: 'Isabel Cruz', role: 'org_admin', createdAt: now.subtract(d(90))),
+      OrganizationTeamMember(userId: _uuid(901, '5a1c'), fullName: 'Marco Dela Rosa', role: 'org_evaluator', createdAt: now.subtract(d(60))),
+      OrganizationTeamMember(userId: _uuid(902, '5a1c'), fullName: 'Grace Lim', role: 'org_evaluator', createdAt: now.subtract(d(30))),
+    ],
+    activity: [
+      OrganizationActivityLog(id: _uuid(950, '5a1c'), actorName: 'Isabel Cruz', action: 'scholarship_created', targetType: 'scholarship', details: const {'title': 'Bukas STEM Scholarship'}, createdAt: now.subtract(d(3))),
+      OrganizationActivityLog(id: _uuid(951, '5a1c'), actorName: 'Marco Dela Rosa', action: 'application_reviewed', targetType: 'application', details: const {'applicant': 'Paolo Garcia'}, createdAt: now.subtract(d(1))),
+    ],
+    documents: {
+      sofia: [
+        'Transcript of Records.pdf',
+        'Certificate of Enrollment.pdf',
+        'Personal essay.pdf',
+        'Certificate of Indigency.pdf',
+      ],
+      people[2].$1: [
+        'Transcript of Records.pdf',
+        'Certificate of Enrollment.pdf',
+        'Community project report.pdf',
+      ],
+    },
+    evaluations: {
+      people[2].$1: {
+        'decision': 'endorsed',
+        'score_academic': 8.5,
+        'score_financial': 7.0,
+        'score_leadership': 9.0,
+        'score_vision': 8.0,
+        'notes':
+            'Led a barangay flood-mapping project; strong recommendation from his adviser.',
+      },
+    },
   );
 }
 

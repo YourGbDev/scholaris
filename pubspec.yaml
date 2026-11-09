@@ -56,6 +56,7 @@ flutter:
     - shaders/student_glass_lens.frag
   assets:
     - assets/fonts/inter/OFL.txt
+    - assets/brand/scholaris-mark.svg
     - assets/animations/scholaris_ceremony.json
     - assets/animations/onboarding_slide1.json
     - assets/animations/onboarding_slide2_hero.json

@@ -37,6 +37,7 @@ import 'package:scholaris/features/scholarships/services/match_reasons.dart';
 import 'package:scholaris/shared/theme/app_motion.dart';
 import 'package:scholaris/shared/theme/app_theme.dart';
 import 'package:scholaris/shared/widgets/responsive_container.dart';
+import 'package:scholaris/shared/widgets/scholaris_mark.dart';
 import 'package:scholaris/shared/widgets/scholarship_card.dart';
 import 'package:scholaris/shared/widgets/mascot_pose_view.dart';
 import 'package:scholaris/shared/widgets/greeting_mascot.dart';
@@ -242,10 +243,11 @@ class _StudentDashboardScreenState
                 color: context.colors.brandFill,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(
-                Icons.school_rounded,
-                color: context.colors.onBrand,
-                size: 20,
+              // Owner-approved Nov 9 brand mark: cap with a gold tassel.
+              child: Center(
+                child: ExcludeSemantics(
+                  child: ScholarisMark(color: context.colors.onBrand, size: 28),
+                ),
               ),
             ),
             const SizedBox(width: 8),

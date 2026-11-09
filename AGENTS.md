@@ -66,6 +66,10 @@ These rules apply to every contributor and agent, including Codex and Archi. Rea
 - Stage and commit only the authorized task's files. Preserve unrelated landing work, readiness/coordination reports, generated assets and IPA/ZIP archives.
 - Build from the intended committed source using the production entry point, not a regression-preview entry point. Assign the next unused build number when a new IPA is authorized; keep old archives in place.
 
+## Brand mark
+
+- User-approved November 9: the Scholaris logo is a graduation cap with a gold tassel (`assets/brand/`, usage in its README). In app UI use `ScholarisMark(color: ...)` from `lib/shared/widgets/scholaris_mark.dart`; the cap takes the given color and the tassel stays gold. Do not reintroduce `Icons.school_rounded` as the brand logo, and do not redraw, recolor or add effects to the mark.
+
 ## Mascot identity
 
 - User-approved November 4: mascot artwork uses deeper emerald gowns/caps, subtly warmer brown skin, vivid gold collar/cuff/tassel and continuous gold front bands. Use `assets/mascots/greetings/welcome_pair.png` as the palette/uniform reference and preserve pose framing and PNG transparency. See `assets/mascots/ARTWORK.md`.

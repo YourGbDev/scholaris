@@ -15,6 +15,11 @@ import '../../../scholarships/models/scholarship.dart';
 import '../../../scholarships/providers/scholarships_provider.dart';
 import '../../providers/application_document_provider.dart';
 import '../../providers/applications_provider.dart';
+import '../../../../shared/widgets/coming_soon_dialog.dart';
+
+/// Whether students can upload documents (coming soon as of Nov 10: there is
+/// no document storage in this build).
+const kDocumentUploadLive = false;
 
 Future<void> showDocumentUploadSheet(
   BuildContext context, {
@@ -95,7 +100,19 @@ class _DocumentUploadSheetState extends ConsumerState<DocumentUploadSheet> {
     _selectedApplicationId = widget.preselectedApplicationId;
   }
 
+  /// Owner, Nov 10: document storage isn't live yet. The sheet still shows
+  /// which documents scholarships ask for, but choosing or uploading a file
+  /// shows a coming-soon notice. Set [kDocumentUploadLive] to restore it.
+  Future<void> _comingSoon() => showComingSoonDialog(
+    context,
+    icon: Icons.upload_file_rounded,
+    title: 'Document upload is on the way',
+    message:
+        'You can already see which documents scholarships ask for. Uploading and saving them to your application opens in a future update.',
+  );
+
   Future<void> _pickFile() async {
+    if (!kDocumentUploadLive) return _comingSoon();
     try {
       final result = await FilePicker.platform.pickFiles(
         type: FileType.custom,
@@ -118,6 +135,7 @@ class _DocumentUploadSheetState extends ConsumerState<DocumentUploadSheet> {
   }
 
   Future<void> _submitUpload() async {
+    if (!kDocumentUploadLive) return _comingSoon();
     if (_selectedApplicationId == null) {
       HapticFeedback.vibrate();
       setState(() => _uploadError = 'Please select a scholarship application.');
@@ -228,7 +246,9 @@ class _DocumentUploadSheetState extends ConsumerState<DocumentUploadSheet> {
                         ),
                       ),
                       Text(
-                        'Attach verified proof to an active grant submission',
+                        kDocumentUploadLive
+                            ? 'Attach verified proof to an active grant submission'
+                            : 'See which documents scholarships ask for. Uploading opens soon.',
                         style: AppTypography.style(
                           AppTextRole.subtitle,
                           fontSize: 12,

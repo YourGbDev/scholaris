@@ -12,11 +12,27 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../../shared/theme/app_motion.dart';
 import '../../../shared/theme/app_theme.dart';
+import '../../../shared/widgets/coming_soon_dialog.dart';
+
+/// Whether QR scanning is available to students (coming soon as of Nov 10).
+const kQrScanLive = false;
 
 class ScholarshipQrScannerScreen extends StatefulWidget {
   const ScholarshipQrScannerScreen({super.key});
 
+  /// Owner, Nov 10: scanning isn't live yet, so every entry point (quick
+  /// actions, chat) shows a coming-soon notice. Set [kQrScanLive] to restore
+  /// the scanner.
   static Future<void> show(BuildContext context) {
+    if (!kQrScanLive) {
+      return showComingSoonDialog(
+        context,
+        icon: Icons.qr_code_scanner_rounded,
+        title: 'QR scanning is on the way',
+        message:
+            'Soon you can scan a scholarship’s QR code, like one on a poster or flyer, to open it right away.',
+      );
+    }
     return Navigator.of(context).push(
       ScholarisPageRoute(builder: (_) => const ScholarshipQrScannerScreen()),
     );

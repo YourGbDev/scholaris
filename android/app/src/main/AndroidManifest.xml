@@ -1,6 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Release builds need this to reach Supabase and the CAPTCHA page
+         (debug builds get it from the debug manifest only). -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="scholaris"
+        android:label="Scholaris"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

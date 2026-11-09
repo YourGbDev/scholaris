@@ -31,6 +31,7 @@ import 'package:scholaris/shared/widgets/student_header_actions.dart';
 import 'package:scholaris/features/profile/providers/profile_setup_provider.dart';
 import 'package:scholaris/features/scholarships/models/scholarship.dart';
 import 'package:scholaris/features/scholarships/providers/dashboard_provider.dart';
+import 'package:scholaris/features/scholarships/providers/discovery_provider.dart';
 import 'package:scholaris/features/scholarships/providers/scholarships_provider.dart';
 import 'package:scholaris/features/scholarships/screens/saved_screen.dart';
 import 'package:scholaris/features/scholarships/services/match_reasons.dart';
@@ -675,8 +676,16 @@ class _StudentDashboardScreenState
               ? 'Closing soon'
               : 'Up to date',
           isUrgent: urgentCount > 0,
+          // The count is every open scholarship closing soon (the same
+          // window as Discover's "Deadline < 14 days" chip), not the
+          // student's applications, so it opens Discover with that filter
+          // on. "Up to date" just opens Discover. Tabs stay mounted, so the
+          // filter set here is what Discover shows.
           onTap: () {
-            ref.read(homeTabIndexProvider.notifier).selectTab(2);
+            if (urgentCount > 0) {
+              ref.read(discoveryFilterProvider.notifier).setClosingSoonOnly(true);
+            }
+            ref.read(homeTabIndexProvider.notifier).selectTab(1);
           },
         ),
       ),

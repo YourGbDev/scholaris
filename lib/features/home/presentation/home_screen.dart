@@ -569,137 +569,153 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
     final contentClearance = computeStudentContentClearance(context);
 
-    return Scaffold(
-      backgroundColor: context.colors.canvas,
-      extendBody: true,
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: MediaQuery(
-              data: MediaQuery.of(context).copyWith(
-                padding: MediaQuery.of(context).padding
-                    .copyWith(bottom: contentClearance),
-              ),
-              child: TooltipVisibility(
-                visible: !_tourActive,
-                child: ExcludeFocus(
-                  excluding: _tourActive,
-                  child: ExcludeSemantics(
+    // Android back: from Discover, Tracker or Profile, return to Home first;
+    // only Home exits the app. (Sheets and pushed screens are their own
+    // routes, so back closes those before reaching here.)
+    return PopScope(
+      canPop: tabIndex == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        ref.read(homeTabIndexProvider.notifier).selectTab(0);
+        _controller.expand();
+      },
+      child: Scaffold(
+        backgroundColor: context.colors.canvas,
+        extendBody: true,
+        body: Stack(
+          children: [
+            Positioned.fill(
+              child: MediaQuery(
+                data: MediaQuery.of(context).copyWith(
+                  padding: MediaQuery.of(context).padding
+                      .copyWith(bottom: contentClearance),
+                ),
+                child: TooltipVisibility(
+                  visible: !_tourActive,
+                  child: ExcludeFocus(
                     excluding: _tourActive,
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        for (int i = 0; i < _tabs.length; i++)
-                          Offstage(
-                            offstage: tabIndex != i,
-                            child: TickerMode(
-                              enabled: tabIndex == i,
-                              child: NotificationListener<ScrollNotification>(
-                                key: ValueKey('student-tab-scroll-$i'),
-                                onNotification: (n) {
-                                  if (tabIndex != i) return false;
-                                  if (_tourActive &&
-                                      n.depth == 0 &&
-                                      n.metrics.axis == Axis.vertical) {
-                                    _tourScrollActivity.value = n;
-                                  }
-                                  return _controller.handleScrollNotification(
-                                    n,
-                                  );
-                                },
-                                child: StudentTabEntrance(
-                                  active: tabIndex == i,
-                                  visit: _tabVisit,
-                                  firstArrivalDuration: const Duration(
-                                    milliseconds: 1250,
+                    child: ExcludeSemantics(
+                      excluding: _tourActive,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          for (int i = 0; i < _tabs.length; i++)
+                            Offstage(
+                              offstage: tabIndex != i,
+                              child: TickerMode(
+                                enabled: tabIndex == i,
+                                child: NotificationListener<ScrollNotification>(
+                                  key: ValueKey('student-tab-scroll-$i'),
+                                  onNotification: (n) {
+                                    if (tabIndex != i) return false;
+                                    if (_tourActive &&
+                                        n.depth == 0 &&
+                                        n.metrics.axis == Axis.vertical) {
+                                      _tourScrollActivity.value = n;
+                                    }
+                                    return _controller.handleScrollNotification(
+                                      n,
+                                    );
+                                  },
+                                  child: StudentTabEntrance(
+                                    active: tabIndex == i,
+                                    visit: _tabVisit,
+                                    firstArrivalDuration: const Duration(
+                                      milliseconds: 1250,
+                                    ),
+                                    child: _tabs[i],
                                   ),
-                                  child: _tabs[i],
                                 ),
                               ),
                             ),
-                          ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
-          ),
-          if (!isKeyboardOpen)
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: ExcludeFocus(
-                excluding: _tourActive,
-                child: ExcludeSemantics(
+            if (!isKeyboardOpen)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: ExcludeFocus(
                   excluding: _tourActive,
-                  child: StudentBottomNav(
-                    tourTargets: _tourTargets,
-                    isQuickActionOpen: _quickActionsOpen,
-                    tabIndex: tabIndex,
-                    onSelectTab: (index) {
-                      setState(() => _tabVisit++);
-                      ref.read(homeTabIndexProvider.notifier).selectTab(index);
-                      _controller.expand();
-                    },
-                    onQuickAction: () async {
-                      _controller.expand();
-                      _controller.setSheetOpen(true);
-                      setState(() => _quickActionsOpen = true);
-                      try {
-                        await showStudentActionSheet(
-                          context,
-                          bottomOffset: contentClearance,
-                        );
-                      } finally {
-                        if (mounted) {
-                          setState(() => _quickActionsOpen = false);
-                          _controller.setSheetOpen(false);
+                  child: ExcludeSemantics(
+                    excluding: _tourActive,
+                    child: StudentBottomNav(
+                      tourTargets: _tourTargets,
+                      isQuickActionOpen: _quickActionsOpen,
+                      tabIndex: tabIndex,
+                      onSelectTab: (index) {
+                        setState(() => _tabVisit++);
+                        ref
+                            .read(homeTabIndexProvider.notifier)
+                            .selectTab(index);
+                        _controller.expand();
+                      },
+                      onQuickAction: () async {
+                        _controller.expand();
+                        _controller.setSheetOpen(true);
+                        setState(() => _quickActionsOpen = true);
+                        try {
+                          await showStudentActionSheet(
+                            context,
+                            bottomOffset: contentClearance,
+                          );
+                        } finally {
+                          if (mounted) {
+                            setState(() => _quickActionsOpen = false);
+                            _controller.setSheetOpen(false);
+                          }
                         }
-                      }
-                    },
-                    isCollapsed: _controller.effectiveCollapsed,
-                    onExpand: _controller.expand,
-                    onNavFocusChange: _controller.setNavFocused,
+                      },
+                      isCollapsed: _controller.effectiveCollapsed,
+                      onExpand: _controller.expand,
+                      onNavFocusChange: _controller.setNavFocused,
+                    ),
                   ),
                 ),
               ),
+            Positioned.fill(
+              child: StudentTourLayer(
+                userId: ref.watch(currentUserIdProvider),
+                targets: _tourTargets,
+                homeTargets: _homeGuideTargets,
+                discoverScroll: _discoverScroll,
+                discoverDetails: _discoverDetails,
+                discoverCard: _discoverCard,
+                scrollActivity: _tourScrollActivity,
+                discoverEnd: _discoverEnd,
+                profileReady:
+                    ref.watch(currentProfileProvider).valueOrNull != null,
+                profileTargets: _profileGuideTargets,
+                homeScroll: _dashboardScroll,
+                profileScroll: _profileScroll,
+                studentName:
+                    ref.watch(currentProfileProvider).valueOrNull?.fullName ??
+                    'Student',
+                gender: ref.watch(currentProfileProvider).valueOrNull?.gender,
+                exampleScholarship:
+                    ref
+                        .watch(filteredMatchesProvider)
+                        .valueOrNull
+                        ?.firstOrNull ??
+                    ref.watch(filteredBrowseProvider).valueOrNull?.firstOrNull,
+                bottomClearance: contentClearance,
+                onSelectTab: (index) =>
+                    ref.read(homeTabIndexProvider.notifier).selectTab(index),
+                onActiveChanged: (active) {
+                  setState(() => _tourActive = active);
+                  if (_dashboardScroll.hasClients) _dashboardScroll.jumpTo(0);
+                  _controller.setSheetOpen(active);
+                  _controller.expand();
+                },
+              ),
             ),
-          Positioned.fill(
-            child: StudentTourLayer(
-              userId: ref.watch(currentUserIdProvider),
-              targets: _tourTargets,
-              homeTargets: _homeGuideTargets,
-              discoverScroll: _discoverScroll,
-              discoverDetails: _discoverDetails,
-              discoverCard: _discoverCard,
-              scrollActivity: _tourScrollActivity,
-              discoverEnd: _discoverEnd,
-              profileReady:
-                  ref.watch(currentProfileProvider).valueOrNull != null,
-              profileTargets: _profileGuideTargets,
-              homeScroll: _dashboardScroll,
-              profileScroll: _profileScroll,
-              studentName:
-                  ref.watch(currentProfileProvider).valueOrNull?.fullName ??
-                  'Student',
-              gender: ref.watch(currentProfileProvider).valueOrNull?.gender,
-              exampleScholarship:
-                  ref.watch(filteredMatchesProvider).valueOrNull?.firstOrNull ??
-                  ref.watch(filteredBrowseProvider).valueOrNull?.firstOrNull,
-              bottomClearance: contentClearance,
-              onSelectTab: (index) =>
-                  ref.read(homeTabIndexProvider.notifier).selectTab(index),
-              onActiveChanged: (active) {
-                setState(() => _tourActive = active);
-                if (_dashboardScroll.hasClients) _dashboardScroll.jumpTo(0);
-                _controller.setSheetOpen(active);
-                _controller.expand();
-              },
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

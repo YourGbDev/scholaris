@@ -8,6 +8,7 @@ import 'dart:async';
 // is hit.
 
 import 'package:flutter/material.dart';
+import 'package:scholaris/features/scholarships/providers/discovery_provider.dart';
 import 'package:scholaris/shared/widgets/greeting_mascot.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -487,6 +488,43 @@ void main() {
     await tester.tap(find.text('Close'));
     await tester.pumpAndSettle();
     expect(find.text('Typography check'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Closing soon opens Discover filtered to closing deadlines', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_wrap(child: const HomeScreen()));
+    await tester.pumpAndSettle();
+    final tile = find.byKey(const ValueKey('stat-chip-urgent'));
+    await tester.ensureVisible(tile);
+    await tester.pumpAndSettle();
+    expect(find.text('Closing soon'), findsWidgets);
+    await tester.tap(tile);
+    await tester.pumpAndSettle();
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(HomeScreen)),
+    );
+    // Discover, not the Tracker, with the "Deadline < 14 days" chip on.
+    expect(container.read(homeTabIndexProvider), 1);
+    expect(container.read(discoveryFilterProvider).closingSoonOnly, isTrue);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Android back on another tab returns to Home first', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_wrap(child: const HomeScreen()));
+    await tester.pumpAndSettle();
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(HomeScreen)),
+    );
+    container.read(homeTabIndexProvider.notifier).selectTab(2);
+    await tester.pumpAndSettle();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(container.read(homeTabIndexProvider), 0);
+    expect(find.byType(HomeScreen), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

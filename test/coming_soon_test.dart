@@ -1,5 +1,6 @@
-// QR scanning and document upload are visible but not live yet (owner,
-// Nov 10): both show a coming-soon notice instead of the scanner/file picker.
+// QR scanning is visible but not live yet (owner, Nov 10) and shows a
+// coming-soon notice instead of the scanner. Document upload is live, but with
+// the SCHOLARIS_DOCUMENT_UPLOAD=false kill switch it shows the same notice.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,6 +19,9 @@ import 'helpers/load_app_fonts.dart';
 
 Widget _host(void Function(BuildContext) onTap) => ProviderScope(
   overrides: [
+    // Uploads are on by default since Nov 10; this covers the
+    // SCHOLARIS_DOCUMENT_UPLOAD=false kill switch.
+    documentUploadLiveProvider.overrideWithValue(false),
     currentUserIdProvider.overrideWith((ref) => 'u'),
     scholarshipRepositoryProvider.overrideWith(
       (ref) => ScholarshipRepository(dataSource: FakeScholarshipDataSource(const [])),

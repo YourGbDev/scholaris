@@ -3,6 +3,7 @@
 // including a narrow phone with large text.
 import 'dart:typed_data';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,6 +12,8 @@ import 'package:scholaris/dev/provider_preview/fake_scholarship_data_source.dart
 import 'package:scholaris/features/account/providers/account_provider.dart';
 import 'package:scholaris/features/account/repositories/account_repository.dart';
 import 'package:scholaris/features/applications/models/application.dart';
+import 'package:scholaris/features/applications/models/application_document.dart';
+import 'package:scholaris/features/applications/repositories/application_document_repository.dart';
 import 'package:scholaris/features/applications/presentation/widgets/document_upload_sheet.dart';
 import 'package:scholaris/features/applications/providers/applications_provider.dart';
 import 'package:scholaris/features/auth/controllers/auth_controller.dart';
@@ -22,6 +25,7 @@ import 'package:scholaris/features/scholarships/providers/scholarships_provider.
 import 'package:scholaris/features/vault/presentation/vault_screen.dart';
 import 'package:scholaris/features/vault/repositories/vault_repository.dart';
 import 'package:scholaris/shared/theme/app_theme.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show SupabaseClient;
 
 import 'helpers/fake_account_data_source.dart';
 import 'helpers/fake_vault_data_source.dart';
@@ -75,9 +79,11 @@ Widget _host(
   StudentProfile? profile,
   bool live = true,
   double textScale = 1,
+  List<Override> extraOverrides = const [],
 }) {
   return ProviderScope(
     overrides: [
+      ...extraOverrides,
       authSessionProvider.overrideWith(_Auth.new),
       currentUserIdProvider.overrideWithValue(_uid),
       currentProfileProvider
@@ -368,4 +374,184 @@ void main() {
       expect(source.calls, isEmpty);
     });
   });
+
+  group('Also save to my Vault in the upload sheet', () {
+    late _FakeAppDocs appDocs;
+
+    setUp(() => appDocs = _FakeAppDocs());
+
+    Widget uploadHost(
+      PlatformFile file, {
+      StudentProfile? profile,
+      double textScale = 1,
+    }) =>
+        _host(
+          source,
+          Scaffold(
+            body: Builder(
+              builder: (context) => Center(
+                child: TextButton(
+                  onPressed: () => showDocumentUploadSheet(
+                    context,
+                    preselectedApplicationId: 'app-1',
+                    pickFile: () async => file,
+                  ),
+                  child: const Text('open'),
+                ),
+              ),
+            ),
+          ),
+          profile: profile,
+          textScale: textScale,
+          extraOverrides: [
+            applicationDocumentRepositoryProvider.overrideWithValue(appDocs),
+          ],
+        );
+
+    Future<void> pickAndUpload(WidgetTester tester, {bool turnOff = false})
+        async {
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      final pick = find.text('Tap to select document file');
+      await tester.ensureVisible(pick);
+      await tester.tap(pick);
+      await tester.pumpAndSettle();
+      if (turnOff) {
+        final toggle = find.byKey(const ValueKey('save-to-vault-switch'));
+        await tester.ensureVisible(toggle);
+        await tester.tap(toggle);
+        await tester.pumpAndSettle();
+      }
+      final upload = find.text('Upload Document');
+      await tester.ensureVisible(upload);
+      await tester.tap(upload);
+      await tester.pumpAndSettle();
+    }
+
+    for (final (name, size, scale) in [
+      ('regular phone', const Size(412, 915), 1.0),
+      ('narrow phone, large text', const Size(320, 640), 2.0),
+    ]) {
+      testWidgets('a direct upload also saves a Vault copy on a $name',
+          (tester) async {
+        _size(tester, size);
+        await tester.pumpWidget(uploadHost(_pdf('Grade 12 transcript.pdf'),
+            textScale: scale));
+        await pickAndUpload(tester);
+
+        expect(appDocs.uploads.single.fileName, 'Grade 12 transcript.pdf');
+        final saved = source.rows.single;
+        expect(saved['label'], 'Grade 12 transcript');
+        expect(saved['kind'], 'transcript');
+        expect(source.vaultObjects, hasLength(1));
+        expect(find.text('Document uploaded and saved to your Vault.'),
+            findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('turning the switch off uploads to the application only',
+        (tester) async {
+      _size(tester, const Size(412, 915));
+      await tester.pumpWidget(uploadHost(_pdf('Grade 12 transcript.pdf')));
+      await pickAndUpload(tester, turnOff: true);
+
+      expect(appDocs.uploads, hasLength(1));
+      expect(source.rows, isEmpty);
+      expect(find.text('Document uploaded successfully.'), findsOneWidget);
+    });
+
+    testWidgets('a Word file explains it cannot be saved to the Vault',
+        (tester) async {
+      _size(tester, const Size(412, 915));
+      await tester.pumpWidget(uploadHost(_pdf('Essay.docx')));
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      final pick = find.text('Tap to select document file');
+      await tester.ensureVisible(pick);
+      await tester.tap(pick);
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Word files can\'t be saved to the Vault'),
+          findsOneWidget);
+      final toggle = tester.widget<Switch>(
+          find.byKey(const ValueKey('save-to-vault-switch')));
+      expect(toggle.value, isFalse);
+      expect(toggle.onChanged, isNull);
+
+      final upload = find.text('Upload Document');
+      await tester.ensureVisible(upload);
+      await tester.tap(upload);
+      await tester.pumpAndSettle();
+      expect(appDocs.uploads, hasLength(1));
+      expect(source.rows, isEmpty);
+    });
+
+    testWidgets(
+        'an under-18 indigency upload reaches the application but not the '
+        'Vault without guardian consent', (tester) async {
+      _size(tester, const Size(412, 915));
+      final now = DateTime.now();
+      await tester.pumpWidget(uploadHost(
+        _pdf('Indigency.pdf'),
+        profile: _profile(birthDate: DateTime(now.year - 16, 1, 1)),
+      ));
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      final indigency = find.text('Cert. of Indigency');
+      await tester.ensureVisible(indigency);
+      await tester.tap(indigency);
+      await tester.pumpAndSettle();
+      final pick = find.text('Tap to select document file');
+      await tester.ensureVisible(pick);
+      await tester.tap(pick);
+      await tester.pumpAndSettle();
+      final upload = find.text('Upload Document');
+      await tester.ensureVisible(upload);
+      await tester.tap(upload);
+      await tester.pumpAndSettle();
+
+      expect(appDocs.uploads.single.documentType, 'certificate_of_indigency');
+      expect(source.rows, isEmpty);
+      expect(find.textContaining('wasn\'t saved to your Vault'), findsOneWidget);
+    });
+  });
+}
+
+PlatformFile _pdf(String name) {
+  final bytes = Uint8List.fromList(List.filled(900, 3));
+  return PlatformFile(name: name, size: bytes.length, bytes: bytes);
+}
+
+class _FakeAppDocs extends ApplicationDocumentRepository {
+  _FakeAppDocs() : super(SupabaseClient('http://localhost', 'test-key'));
+
+  final uploads = <ApplicationDocument>[];
+
+  @override
+  Future<List<ApplicationDocument>> fetchForApplication(
+          String applicationId) async =>
+      uploads.where((d) => d.applicationId == applicationId).toList();
+
+  @override
+  Future<ApplicationDocument> uploadAndLinkDocument({
+    required String applicationId,
+    required String documentType,
+    required String fileName,
+    required Uint8List fileBytes,
+    required String mimeType,
+  }) async {
+    final doc = ApplicationDocument(
+      id: 'doc-${uploads.length + 1}',
+      applicationId: applicationId,
+      documentType: documentType,
+      fileName: fileName,
+      filePath: '$applicationId/doc/$fileName',
+      fileSizeBytes: fileBytes.length,
+      mimeType: mimeType,
+      uploadedAt: DateTime(2026, 11, 10),
+    );
+    uploads.add(doc);
+    return doc;
+  }
 }

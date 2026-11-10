@@ -19,23 +19,37 @@ import '../../../../shared/widgets/coming_soon_dialog.dart';
 import '../../../vault/models/vault_document.dart';
 import '../../../vault/presentation/vault_picker_sheet.dart';
 import '../../../vault/providers/vault_provider.dart';
+import '../../../vault/services/vault_rules.dart';
 
-/// Whether students can upload documents and use the Vault. Off by default
-/// until upload, Vault save and choose-from-Vault are confirmed end to end on
-/// a real device (migration 0044 is already live). A test build turns it on
-/// with `--dart-define=SCHOLARIS_DOCUMENT_UPLOAD=true`; once the phone test
-/// passes, change the default to true.
+/// Whether students can upload documents and use the Vault. On since the
+/// November 10 phone test (build 41: upload, Vault save and attach from the
+/// Vault all worked on a real iPhone). `--dart-define=SCHOLARIS_DOCUMENT_UPLOAD=false`
+/// turns it off again without a code change.
 const kDocumentUploadLive = bool.fromEnvironment(
   'SCHOLARIS_DOCUMENT_UPLOAD',
-  defaultValue: false,
+  defaultValue: true,
 );
 
 /// [kDocumentUploadLive] as a provider so tests can exercise the live path.
 final documentUploadLiveProvider = Provider<bool>((_) => kDocumentUploadLive);
 
+/// Picks the file to upload. A parameter so tests can supply a file.
+typedef UploadFilePicker = Future<PlatformFile?> Function();
+
+Future<PlatformFile?> pickUploadFile() async {
+  final result = await FilePicker.platform.pickFiles(
+    type: FileType.custom,
+    allowedExtensions: ['pdf', 'jpg', 'jpeg', 'png', 'docx'],
+    withData: true,
+  );
+  if (result == null || result.files.isEmpty) return null;
+  return result.files.first;
+}
+
 Future<void> showDocumentUploadSheet(
   BuildContext context, {
   String? preselectedApplicationId,
+  UploadFilePicker pickFile = pickUploadFile,
 }) {
   return showModalBottomSheet<void>(
     context: context,
@@ -45,15 +59,22 @@ Future<void> showDocumentUploadSheet(
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
-    builder: (ctx) =>
-        DocumentUploadSheet(preselectedApplicationId: preselectedApplicationId),
+    builder: (ctx) => DocumentUploadSheet(
+      preselectedApplicationId: preselectedApplicationId,
+      pickFile: pickFile,
+    ),
   );
 }
 
 class DocumentUploadSheet extends ConsumerStatefulWidget {
-  const DocumentUploadSheet({super.key, this.preselectedApplicationId});
+  const DocumentUploadSheet({
+    super.key,
+    this.preselectedApplicationId,
+    this.pickFile = pickUploadFile,
+  });
 
   final String? preselectedApplicationId;
+  final UploadFilePicker pickFile;
 
   @override
   ConsumerState<DocumentUploadSheet> createState() =>
@@ -66,6 +87,10 @@ class _DocumentUploadSheetState extends ConsumerState<DocumentUploadSheet> {
   PlatformFile? _pickedFile;
   Uint8List? _fileBytes;
   VaultDocument? _vaultDoc;
+
+  /// Also keep a copy of a directly uploaded file in the student's Vault, so
+  /// "save once, reuse" holds whichever way they upload. On by default.
+  bool _saveToVault = true;
   bool _isUploading = false;
   String? _uploadError;
 
@@ -113,9 +138,8 @@ class _DocumentUploadSheetState extends ConsumerState<DocumentUploadSheet> {
     _selectedApplicationId = widget.preselectedApplicationId;
   }
 
-  /// Owner, Nov 10: document storage isn't live yet. The sheet still shows
-  /// which documents scholarships ask for, but choosing or uploading a file
-  /// shows a coming-soon notice. Set [kDocumentUploadLive] to restore it.
+  /// Shown only when uploads are switched off ([kDocumentUploadLive] false):
+  /// the sheet still lists the documents scholarships ask for.
   Future<void> _comingSoon() => showComingSoonDialog(
     context,
     icon: Icons.upload_file_rounded,
@@ -145,15 +169,9 @@ class _DocumentUploadSheetState extends ConsumerState<DocumentUploadSheet> {
   Future<void> _pickFile() async {
     if (!_live) return _comingSoon();
     try {
-      final result = await FilePicker.platform.pickFiles(
-        type: FileType.custom,
-        allowedExtensions: ['pdf', 'jpg', 'jpeg', 'png', 'docx'],
-        withData: true,
-      );
-
-      if (result != null && result.files.isNotEmpty) {
+      final file = await widget.pickFile();
+      if (file != null && mounted) {
         HapticFeedback.lightImpact();
-        final file = result.files.first;
         setState(() {
           _pickedFile = file;
           _fileBytes = file.bytes;
@@ -214,22 +232,42 @@ class _DocumentUploadSheetState extends ConsumerState<DocumentUploadSheet> {
         mime = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
       }
 
+      final fileName = _pickedFile!.name;
+      final bytes = _fileBytes!;
+      final documentType = _selectedDocumentType;
       await ref
           .read(applicationDocumentsProvider(_selectedApplicationId!).notifier)
           .uploadDocument(
-            documentType: _selectedDocumentType,
-            fileName: _pickedFile!.name,
-            fileBytes: _fileBytes!,
+            documentType: documentType,
+            fileName: fileName,
+            fileBytes: bytes,
             mimeType: mime,
           );
+
+      // The application upload is what the student asked for, so a Vault
+      // problem never turns it into a failure; it only changes the message.
+      String message = 'Document uploaded successfully.';
+      if (_saveToVault && _canSaveToVault) {
+        final vaultProblem = await _saveCopyToVault(
+          fileName: fileName,
+          bytes: bytes,
+          documentType: documentType,
+        );
+        message = vaultProblem == null
+            ? 'Document uploaded and saved to your Vault.'
+            : 'Document uploaded. $vaultProblem';
+      }
 
       if (!mounted) return;
       HapticFeedback.mediumImpact();
       Navigator.of(context).pop();
       showScholarisToast(
         context,
-        message: 'Document uploaded successfully.',
+        message: message,
         icon: Icons.check_circle_rounded,
+        displayDuration: message.length > 60
+            ? const Duration(seconds: 5)
+            : const Duration(seconds: 3),
       );
     } catch (e) {
       HapticFeedback.vibrate();
@@ -241,6 +279,88 @@ class _DocumentUploadSheetState extends ConsumerState<DocumentUploadSheet> {
   }
 
   bool get _hasFile => _pickedFile != null || _vaultDoc != null;
+
+  /// The Vault keeps PDF, JPG, PNG and HEIC files; Word files can only go to
+  /// an application.
+  bool get _canSaveToVault =>
+      _pickedFile != null && vaultMimeForFileName(_pickedFile!.name) != null;
+
+  /// Saves a Vault copy of a file already uploaded to an application. Returns
+  /// null when saved, otherwise a sentence saying why it was not.
+  Future<String?> _saveCopyToVault({
+    required String fileName,
+    required Uint8List bytes,
+    required String documentType,
+  }) async {
+    try {
+      final prepared = await prepareVaultFile(bytes: bytes, fileName: fileName);
+      final dot = fileName.lastIndexOf('.');
+      var label = (dot > 0 ? fileName.substring(0, dot) : fileName).trim();
+      if (label.isEmpty) label = 'Document';
+      if (label.length > 120) label = label.substring(0, 120).trim();
+      await ref.read(vaultDocumentsProvider.notifier).save(
+            kind: VaultDocumentKind.fromApplicationDocumentType(documentType),
+            label: label,
+            file: prepared,
+          );
+      return null;
+    } on VaultException catch (e) {
+      return 'It wasn\'t saved to your Vault: ${e.message}';
+    } catch (_) {
+      return 'It couldn\'t be saved to your Vault. You can add it there later.';
+    }
+  }
+
+  Widget _buildSaveToVaultRow(BuildContext context) {
+    final colors = context.colors;
+    final enabled = _canSaveToVault && !_isUploading;
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Also save to my Vault',
+                  style: AppTypography.style(
+                    AppTextRole.label,
+                    fontSize: 13.5,
+                    color: enabled ? colors.textPrimary : colors.textSupporting,
+                    height: 1.25,
+                    letterSpacing: 0,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  _canSaveToVault
+                      ? 'Keep a copy to reuse on other applications.'
+                      : 'Word files can\'t be saved to the Vault. Save it as a PDF to keep a copy.',
+                  style: AppTypography.style(
+                    AppTextRole.caption,
+                    fontSize: 11.5,
+                    color: colors.textSupporting,
+                    height: 1.4,
+                    letterSpacing: 0,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          Switch.adaptive(
+            key: const ValueKey('save-to-vault-switch'),
+            value: _saveToVault && _canSaveToVault,
+            onChanged: enabled
+                ? (value) => setState(() => _saveToVault = value)
+                : null,
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -574,6 +694,8 @@ class _DocumentUploadSheetState extends ConsumerState<DocumentUploadSheet> {
                 ),
               ),
             ),
+
+            if (_pickedFile != null) _buildSaveToVaultRow(context),
 
             const SizedBox(height: 10),
             OutlinedButton.icon(

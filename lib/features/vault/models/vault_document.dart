@@ -35,6 +35,20 @@ enum VaultDocumentKind {
 
   static VaultDocumentKind fromDb(String? value) => VaultDocumentKind.values
       .firstWhere((k) => k.dbValue == value, orElse: () => other);
+
+  /// The Vault kind for a file uploaded straight to an application as
+  /// [documentType] (`application_documents.document_type`). A certificate of
+  /// indigency is income information, so it is saved as proof of income and
+  /// keeps the under-18 guardian consent rule.
+  static VaultDocumentKind fromApplicationDocumentType(String documentType) =>
+      switch (documentType) {
+        'transcript' => transcript,
+        'certificate_of_grades' => reportCard,
+        'enrollment_certificate' => coe,
+        'certificate_of_indigency' => incomeProof,
+        'id_document' => id,
+        _ => other,
+      };
 }
 
 class VaultDocument {

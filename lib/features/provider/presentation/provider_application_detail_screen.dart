@@ -599,7 +599,7 @@ class _ProviderApplicationDetailScreenState
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'Income privacy: the exact peso amount is hidden. You see the applicant\'s income tier only.',
+                          'Income privacy: this is the applicant\'s self-declared family income. Use it only to assess this application.',
                           style: AppTypography.style(
                             AppTextRole.caption,
                             fontSize: 11,

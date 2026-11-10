@@ -46,10 +46,11 @@ void main() {
       isTrue,
     );
   });
-  test('login attempt timestamps are explicitly UTC', () async {
+  test('failed attempts go through record_login_failure, never a direct insert', () async {
     SharedPreferences.setMockInitialValues({});
     final recorded = Completer<Map<String, dynamic>>();
     var delayStatus = false;
+    var directInserts = 0;
     final pending =
         <({Completer<http.Response> response, http.Request request})>[];
     await Supabase.initialize(
@@ -69,7 +70,10 @@ void main() {
             headers: {'content-type': 'application/json'},
           );
         }
-        if (request.url.path.endsWith('/login_attempts') &&
+        if (request.url.path.endsWith('/login_attempts')) {
+          directInserts++;
+        }
+        if (request.url.path.endsWith('/rpc/record_login_failure') &&
             !recorded.isCompleted) {
           recorded.complete(jsonDecode(request.body) as Map<String, dynamic>);
         }
@@ -82,8 +86,9 @@ void main() {
       }),
     );
     LoginLockoutService.instance.recordFailedAttempt('test@example.com');
-    final row = await recorded.future.timeout(const Duration(seconds: 5));
-    expect(row['attempt_time'], endsWith('Z'));
+    final params = await recorded.future.timeout(const Duration(seconds: 5));
+    expect(params, {'p_email': 'test@example.com'});
+    expect(directInserts, 0);
     LoginLockoutService.instance.recordFailedAttempt('test@example.com');
     LoginLockoutService.instance.recordFailedAttempt('test@example.com');
     expect(

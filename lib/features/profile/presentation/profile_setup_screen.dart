@@ -627,7 +627,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'We use this to match you with scholarships. Providers you apply to see your income tier, not the exact amount.',
+                      'We use this to match you with scholarships. Providers you apply to see the amount you declare here.',
                       style: AppTypography.style(
                         AppTextRole.body,
                         fontSize: 11,
@@ -2423,7 +2423,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
             const SizedBox(width: 4),
             Flexible(
               child: Text(
-                'Your profile is private to your account',
+                'Only providers you apply to can see your profile',
                 style: AppTypography.style(
                   AppTextRole.caption,
                   fontSize: 11,

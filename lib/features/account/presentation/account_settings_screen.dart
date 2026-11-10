@@ -1321,7 +1321,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            'Providers you apply to see your income tier, not the exact amount. Scholaris does not sell your data.',
+                            'Providers you apply to see the family income you declared, so they can check need-based eligibility. Scholaris does not sell your data.',
                             style: AppTypography.style(
                               AppTextRole.body,
                               fontSize: 12,

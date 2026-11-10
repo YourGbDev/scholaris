@@ -317,19 +317,23 @@ class LoginLockoutService {
     _clearAllPrefs();
   }
 
+  /// Records the attempt through server functions (migration 0043); clients
+  /// cannot write login_attempts directly. The server stamps the time, only
+  /// accepts a success for the signed-in user's own email, and throttles
+  /// failures per email.
   Future<void> _persistAttempt({
     required String email,
     required bool success,
   }) async {
     try {
       final client = Supabase.instance.client;
-      await client.from('login_attempts').insert({
-        'email': email,
-        'success': success,
-        'attempt_time': DateTime.now().toUtc().toIso8601String(),
-      });
+      if (success) {
+        await client.rpc('record_login_success');
+      } else {
+        await client.rpc('record_login_failure', params: {'p_email': email});
+      }
     } catch (_) {
-      // Non-fatal if offline or table not migrated yet
+      // Non-fatal if offline or the migration is not live yet.
     }
   }
 

@@ -1406,7 +1406,7 @@ class _ProviderLoginScreenState extends ConsumerState<ProviderLoginScreen> {
             const SizedBox(width: 5),
             Flexible(
               child: Text(
-                'Every provider account is reviewed before it can publish',
+                'The Scholaris team reviews every provider verification',
                 textAlign: TextAlign.center,
                 style: AppTypography.style(
                   AppTextRole.caption,

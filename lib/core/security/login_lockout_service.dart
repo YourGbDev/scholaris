@@ -7,8 +7,12 @@
 //     * 4 failed attempts  -> 15 minutes
 //     * 5+ failed attempts -> 60 minutes
 // - Clears failed attempts upon successful login.
-// - Authoritative cross-client lockout & admin unlock via Supabase login_attempts.
-// - Persists attempts and audit events to Supabase when available.
+// - The lockout is per device (owner decision, November 10, 2026; migration
+//   0049). Failures are no longer reported to or read from the server: a
+//   shared lockout let anyone lock another person out by reporting fake
+//   failures for their email. Supabase Auth's server-side CAPTCHA and rate
+//   limits are what stop password guessing.
+// - Records successful sign-ins and audit events to Supabase when available.
 
 import 'dart:async';
 
@@ -166,60 +170,11 @@ class LoginLockoutService {
     );
   }
 
-  /// Checks lockout status with remote Supabase authoritative fallback.
-  Future<LockoutStatus> checkLockoutRemote(String email) async {
-    final requestKey = email.trim().toLowerCase();
-    final epoch = (_statusRequestEpoch[requestKey] ?? 0) + 1;
-    _statusRequestEpoch[requestKey] = epoch;
-    final localStatus = checkLockout(email);
-    try {
-      final client = Supabase.instance.client;
-      final res = await client.rpc(
-        'get_login_lockout_status',
-        params: {'p_email': email.trim().toLowerCase()},
-      );
-      if (_statusRequestEpoch[requestKey] != epoch) return checkLockout(email);
-      if (res != null && res is Map) {
-        final isLocked = res['is_locked'] == true;
-        final failedAttempts =
-            (res['failed_attempts'] as num?)?.toInt() ?? localStatus.failedAttempts;
-        final lockedUntilStr = res['locked_until'] as String?;
-        DateTime? lockedUntil;
-        Duration remaining = Duration.zero;
-        if (lockedUntilStr != null) {
-          lockedUntil = DateTime.tryParse(lockedUntilStr);
-          if (lockedUntil != null && DateTime.now().isBefore(lockedUntil)) {
-            remaining = lockedUntil.difference(DateTime.now());
-          }
-        }
-        if (isLocked && lockedUntil != null) {
-          final key = email.trim().toLowerCase();
-          _failedAttempts[key] = failedAttempts;
-          _lockedUntil[key] = lockedUntil;
-          _saveToPrefs(key, failedAttempts, lockedUntil);
-          return LockoutStatus(
-            isLocked: true,
-            failedAttempts: failedAttempts,
-            remainingTime: remaining,
-            lockedUntil: lockedUntil,
-          );
-        } else {
-          // Authoritative server state reports unlocked: synchronize and clear local lockout
-          final key = email.trim().toLowerCase();
-          if (_lockedUntil.containsKey(key)) {
-            _lockedUntil.remove(key);
-            _failedAttempts.remove(key);
-            _clearFromPrefs(key);
-          }
-          return LockoutStatus(
-            isLocked: false,
-            failedAttempts: failedAttempts,
-          );
-        }
-      }
-    } catch (_) {}
-    return localStatus;
-  }
+  /// Lockout status for sign-in. Per device only since migration 0049: the
+  /// server no longer keeps a shared lockout another person could trigger.
+  /// Kept async so the login screens' flow is unchanged.
+  Future<LockoutStatus> checkLockoutRemote(String email) async =>
+      checkLockout(email);
 
   /// Checks if an email is currently locked out synchronously.
   bool isAccountLocked(String email) => checkLockout(email).isLocked;
@@ -317,23 +272,19 @@ class LoginLockoutService {
     _clearAllPrefs();
   }
 
-  /// Records the attempt through server functions (migration 0043); clients
-  /// cannot write login_attempts directly. The server stamps the time, only
-  /// accepts a success for the signed-in user's own email, and throttles
-  /// failures per email.
+  /// Records a successful sign-in through record_login_success (migration
+  /// 0043: own email only, server-stamped). Failures stay on this device:
+  /// since migration 0049 clients can't report them, so nobody can lock out
+  /// someone else's account.
   Future<void> _persistAttempt({
     required String email,
     required bool success,
   }) async {
+    if (!success) return;
     try {
-      final client = Supabase.instance.client;
-      if (success) {
-        await client.rpc('record_login_success');
-      } else {
-        await client.rpc('record_login_failure', params: {'p_email': email});
-      }
+      await Supabase.instance.client.rpc('record_login_success');
     } catch (_) {
-      // Non-fatal if offline or the migration is not live yet.
+      // Non-fatal if offline.
     }
   }
 

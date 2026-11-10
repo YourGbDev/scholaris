@@ -5,24 +5,60 @@
 // routes directly to the deep-linked `/scholarship/:id` screen.
 
 import 'package:scholaris/shared/theme/app_typography.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../shared/theme/app_motion.dart';
 import '../../../shared/theme/app_theme.dart';
 import '../../../shared/widgets/coming_soon_dialog.dart';
 
-/// Whether QR scanning is available to students (coming soon as of Nov 10).
-const kQrScanLive = false;
+/// Whether QR scanning is available to students. On since November 10, once
+/// the iOS camera permission message was added (without it iOS closes the
+/// app when the camera opens). `--dart-define=SCHOLARIS_QR_SCAN=false` turns
+/// it off again, and every entry point then shows a coming-soon notice.
+const kQrScanLive = bool.fromEnvironment(
+  'SCHOLARIS_QR_SCAN',
+  defaultValue: true,
+);
+
+final _uuid = RegExp(
+  r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
+);
+
+/// The scholarship id in a scanned or pasted code, or null when the text is
+/// not a Scholaris scholarship code. Accepts `scholaris://scholarships/{id}`
+/// (what provider QR codes contain), `scholaris://scholarship/{id}`, a web
+/// link containing `/scholarship/{id}`, or a bare id typed by hand.
+String? scholarshipIdFromCode(String raw) {
+  final trimmed = raw.trim();
+  if (trimmed.isEmpty) return null;
+  String? id;
+  final uri = Uri.tryParse(trimmed);
+  if (uri != null && uri.scheme == 'scholaris') {
+    if (uri.host == 'scholarships' || uri.host == 'scholarship') {
+      final segments = uri.pathSegments.where((s) => s.isNotEmpty);
+      if (segments.isNotEmpty) id = segments.first;
+    }
+  } else if (trimmed.contains('/scholarship/')) {
+    id = trimmed.split('/scholarship/').last.split(RegExp(r'[/?#]')).first;
+  } else if (!trimmed.contains(RegExp(r'[\s/:]'))) {
+    id = trimmed;
+  }
+  // Scholarship ids are UUIDs (public.scholarships.id); anything else, like a
+  // menu or Wi-Fi QR code, is not ours.
+  if (id == null || !_uuid.hasMatch(id)) return null;
+  return id.toLowerCase();
+}
 
 class ScholarshipQrScannerScreen extends StatefulWidget {
   const ScholarshipQrScannerScreen({super.key});
 
-  /// Owner, Nov 10: scanning isn't live yet, so every entry point (quick
-  /// actions, chat) shows a coming-soon notice. Set [kQrScanLive] to restore
-  /// the scanner.
+  /// Opens the scanner from every entry point (quick actions, chat). With
+  /// [kQrScanLive] off, shows a coming-soon notice instead.
   static Future<void> show(BuildContext context) {
     if (!kQrScanLive) {
       return showComingSoonDialog(
@@ -70,43 +106,28 @@ class _ScholarshipQrScannerScreenState
   void _handlePayload(String rawPayload) {
     if (_hasScanned) return;
 
-    final trimmed = rawPayload.trim();
-    // Validate scheme: scholaris://scholarships/{id} or scholaris://scholarship/{id}
-    final uri = Uri.tryParse(trimmed);
-    String? scholarshipId;
+    final scholarshipId = scholarshipIdFromCode(rawPayload);
 
-    if (uri != null && uri.scheme == 'scholaris') {
-      if (uri.host == 'scholarships' || uri.host == 'scholarship') {
-        final pathSegments = uri.pathSegments;
-        if (pathSegments.isNotEmpty) {
-          scholarshipId = pathSegments.first;
-        } else if (uri.path.isNotEmpty) {
-          scholarshipId = uri.path.replaceAll('/', '');
-        }
-      }
-    } else if (trimmed.contains('/scholarship/')) {
-      // Tolerate web deep links: https://.../scholarship/{id}
-      scholarshipId = trimmed.split('/scholarship/').last.split('?').first;
-    }
-
-    if (scholarshipId != null && scholarshipId.isNotEmpty) {
+    if (scholarshipId != null) {
       HapticFeedback.heavyImpact();
       setState(() {
         _hasScanned = true;
         _errorMessage = null;
       });
 
-      // Navigate directly to /scholarship/:id using existing GoRouter deep link
+      // Take the router before closing the scanner: this screen's context is
+      // gone once it is popped.
       if (mounted) {
+        final router = GoRouter.of(context);
         Navigator.of(context).pop();
-        context.push('/scholarship/$scholarshipId');
+        router.push('/scholarship/$scholarshipId');
       }
     } else {
       HapticFeedback.vibrate();
       // Handle invalid/unrecognized payload with clear inline error state
       setState(() {
         _errorMessage =
-            "This QR isn't a Scholaris scholarship. Try another code.";
+                "This QR isn't a Scholaris scholarship. Try another code.";
       });
     }
   }
@@ -139,13 +160,20 @@ class _ScholarshipQrScannerScreenState
                   }
                 }
               },
-              errorBuilder: (context, error) {
-                return _buildCameraFallback(error.toString());
-              },
+              errorBuilder: (context, error) => _buildCameraFallback(
+                denied:
+                    error.errorCode == MobileScannerErrorCode.permissionDenied,
+              ),
             ),
 
-            // 2. Viewfinder Overlay
-            _buildViewfinderOverlay(),
+            // 2. Viewfinder Overlay, hidden when the camera can't start so it
+            // doesn't cover the explanation.
+            ValueListenableBuilder<MobileScannerState>(
+              valueListenable: _controller,
+              builder: (context, state, child) =>
+                  state.error == null ? child! : const SizedBox.shrink(),
+              child: _buildViewfinderOverlay(),
+            ),
 
             // 3. Top Navigation Bar (Apple HIG translucent LiquidGlass style)
             Positioned(
@@ -460,10 +488,21 @@ class _ScholarshipQrScannerScreenState
     );
   }
 
-  Widget _buildCameraFallback(String error) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
+  /// iOS opens Scholaris' own page in Settings from this link; Android has
+  /// no equivalent link, so the button is iOS only.
+  bool get _canOpenSettings =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+
+  Future<void> _openSettings() async {
+    HapticFeedback.lightImpact();
+    await launchUrl(Uri.parse('app-settings:'));
+  }
+
+  Widget _buildCameraFallback({required bool denied}) {
+    // Leave room for the top bar and the bottom "Enter code or link" panel.
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(24, 96, 24, 180),
+      child: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -474,7 +513,8 @@ class _ScholarshipQrScannerScreenState
             ),
             const SizedBox(height: 12),
             Text(
-              'Camera unavailable',
+              denied ? 'Camera access is off' : 'Camera unavailable',
+              textAlign: TextAlign.center,
               style: AppTypography.style(
                 AppTextRole.sectionTitle,
                 fontSize: 17,
@@ -485,7 +525,9 @@ class _ScholarshipQrScannerScreenState
             ),
             const SizedBox(height: 6),
             Text(
-              'The camera is off or not allowed. You can still enter a scholarship code or link.',
+              denied
+                  ? 'Allow camera access for Scholaris in Settings to scan QR codes. You can still enter a scholarship code or link below.'
+                  : 'The camera couldn\'t start. You can still enter a scholarship code or link below.',
               textAlign: TextAlign.center,
               style: AppTypography.style(
                 AppTextRole.body,
@@ -495,25 +537,36 @@ class _ScholarshipQrScannerScreenState
                 letterSpacing: 0,
               ),
             ),
-            const SizedBox(height: 16),
-            PressableScale(
-              child: ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: context.adapt(Color(0xFF0F4D2E)),
-                  foregroundColor: context.adapt(Colors.white),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 10,
+            if (denied && _canOpenSettings) ...[
+              const SizedBox(height: 16),
+              PressableScale(
+                child: ElevatedButton.icon(
+                  key: const ValueKey('qr-open-settings'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: context.adapt(Color(0xFF0F4D2E)),
+                    foregroundColor: context.adapt(Colors.white),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 10,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                  onPressed: _openSettings,
+                  icon: const Icon(Icons.settings_outlined, size: 18),
+                  label: Text(
+                    'Open Settings',
+                    style: AppTypography.style(
+                      AppTextRole.button,
+                      fontSize: 13,
+                      height: 1.25,
+                      letterSpacing: 0,
+                    ),
                   ),
                 ),
-                onPressed: _showManualInputDialog,
-                icon: const Icon(Icons.edit_note_rounded, size: 18),
-                label: const Text('Enter code or link'),
               ),
-            ),
+            ],
           ],
         ),
       ),

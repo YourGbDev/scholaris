@@ -1,6 +1,6 @@
-// QR scanning is visible but not live yet (owner, Nov 10) and shows a
-// coming-soon notice instead of the scanner. Document upload is live, but with
-// the SCHOLARIS_DOCUMENT_UPLOAD=false kill switch it shows the same notice.
+// QR scanning and document upload are both live since Nov 10. QR: the
+// scanner opens and reads only Scholaris scholarship codes. Upload: with the
+// SCHOLARIS_DOCUMENT_UPLOAD=false kill switch it shows a coming-soon notice.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -52,17 +52,40 @@ void main() {
   // Real Inter metrics (what Android shows), not the wide test font.
   setUpAll(loadAppFonts);
 
-  testWidgets('QR scan shows coming soon instead of the camera', (tester) async {
+  testWidgets('QR scan opens the scanner now that it is live', (tester) async {
+    expect(kQrScanLive, isTrue);
     await tester.pumpWidget(_host(ScholarshipQrScannerScreen.show));
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
-    expect(find.text('Coming soon'), findsOneWidget);
-    expect(find.text('QR scanning is on the way'), findsOneWidget);
-    expect(find.byType(ScholarshipQrScannerScreen), findsNothing);
-    await tester.tap(find.text('Got it'));
-    await tester.pumpAndSettle();
-    expect(find.text('Coming soon'), findsNothing);
+    expect(find.text('QR scanning is on the way'), findsNothing);
+    expect(find.byType(ScholarshipQrScannerScreen), findsOneWidget);
+    // Manual entry is always offered. (The denied-camera screen needs a real
+    // camera and is checked on a phone.)
+    expect(find.text('Enter code or link'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  group('scholarshipIdFromCode', () {
+    const id = '3f2b8c1e-9a4d-4e6f-8b2a-1c3d5e7f9a0b';
+    test('reads provider QR codes and links', () {
+      expect(scholarshipIdFromCode('scholaris://scholarships/$id'), id);
+      expect(scholarshipIdFromCode('scholaris://scholarship/$id'), id);
+      expect(scholarshipIdFromCode('  scholaris://scholarships/$id/ '), id);
+      expect(
+        scholarshipIdFromCode('https://example.org/scholarship/$id?apply=1'),
+        id,
+      );
+      expect(scholarshipIdFromCode(id.toUpperCase()), id);
+    });
+    test('rejects codes that are not Scholaris scholarships', () {
+      expect(scholarshipIdFromCode(''), isNull);
+      expect(scholarshipIdFromCode('hello'), isNull);
+      expect(scholarshipIdFromCode('WIFI:S:Cafe;T:WPA;P:secret;;'), isNull);
+      expect(scholarshipIdFromCode('https://example.org/menu'), isNull);
+      expect(scholarshipIdFromCode('scholaris://scholarships/'), isNull);
+      expect(scholarshipIdFromCode('scholaris://applications/$id'), isNull);
+      expect(scholarshipIdFromCode('scholaris://scholarships/../x'), isNull);
+    });
   });
 
   testWidgets('upload sheet lists documents; choosing a file is coming soon', (

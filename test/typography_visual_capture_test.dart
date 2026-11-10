@@ -60,7 +60,7 @@ void main() {
     'scholarship-card': Scaffold(
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
-        child: ScholarshipCard(scholarship: scholarship, matchPercentage: 98),
+        child: ScholarshipCard(scholarship: scholarship),
       ),
     ),
     'logout-dialog': const Scaffold(body: _DialogFixture()),

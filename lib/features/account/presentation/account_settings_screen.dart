@@ -6,10 +6,10 @@
 //
 // Sections:
 //   1. Account & security — email, verification badge, collapsible re-auth
-//      password change form, phone SMS alerts, and SUC SSO status.
+//      password change form, phone SMS alerts (hidden), and SUC SSO status.
 //   2. Notification preferences — deadline, match, status, digest and email
-//      toggles.
-//   3. Privacy & data shield — RA 10173 data usage banner and privacy policy.
+//      toggles (hidden until a channel delivers).
+//   3. Privacy & data shield — data usage banner and privacy policy.
 //   4. Support & about — tour replay and app build details.
 //   5. Account actions & trust footer — quiet sign out, deactivation, and
 //      security facts.
@@ -17,6 +17,11 @@
 // Owner-approved November 9, 2026: rows whose only action was a snackbar
 // promising something that never happens (emailed data export, advisor live
 // chat, third-party permissions) stay hidden until the feature is real.
+//
+// November 10, 2026: the notification toggles and the phone/SMS row only
+// saved a local preference; no push, SMS, digest or email channel delivers
+// yet. They stay hidden until [kNotificationChannelsLive] is turned on with
+// a real channel behind it.
 
 import 'package:scholaris/shared/theme/app_typography.dart';
 import 'package:flutter/material.dart';
@@ -39,8 +44,18 @@ import 'package:scholaris/shared/widgets/logout_confirmation_dialog.dart';
 import 'package:scholaris/shared/widgets/responsive_container.dart';
 import 'package:scholaris/shared/widgets/success_overlay.dart';
 
+/// Whether notification channels (push, SMS, digest, email) actually deliver.
+const bool kNotificationChannelsLive = false;
+
 class AccountSettingsScreen extends ConsumerStatefulWidget {
-  const AccountSettingsScreen({super.key});
+  const AccountSettingsScreen({
+    super.key,
+    this.showNotificationChannels = kNotificationChannelsLive,
+  });
+
+  /// Tests flip this to cover the toggles; production follows the flag.
+  @visibleForTesting
+  final bool showNotificationChannels;
 
   @override
   ConsumerState<AccountSettingsScreen> createState() =>
@@ -329,9 +344,11 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
               const SizedBox(height: 24),
             ],
 
-            // Group 2: Notification Preferences
-            _buildNotificationPreferencesSection(),
-            const SizedBox(height: 24),
+            // Group 2: Notification Preferences (hidden until a channel delivers)
+            if (widget.showNotificationChannels) ...[
+              _buildNotificationPreferencesSection(),
+              const SizedBox(height: 24),
+            ],
 
             // Group 3: Privacy & Data Protection
             _buildPrivacyDataShieldSection(),
@@ -418,9 +435,11 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
               _buildChangePasswordSection(),
               Divider(height: 1, color: context.colors.divider),
 
-              // Phone Number Row
-              _buildPhoneRow(),
-              Divider(height: 1, color: context.colors.divider),
+              // Phone Number Row (hard-coded number, no SMS yet)
+              if (widget.showNotificationChannels) ...[
+                _buildPhoneRow(),
+                Divider(height: 1, color: context.colors.divider),
+              ],
 
               // SUC Integration Row
               _buildSucIntegrationRow(),
@@ -1117,7 +1136,6 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
               _notificationSwitch(
                 title: 'New scholarship matches',
                 subtitle: 'Instant alerts when an opportunity fits your exact academic profile.',
-                badge: '90%+',
                 value: _alertMatches,
                 onChanged: (v) {
                   setState(() => _alertMatches = v);
@@ -1252,30 +1270,8 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _sectionTitle(
-          'Privacy & data shield',
-          trailing: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.gavel_rounded,
-                size: 14,
-                color: context.colors.textSecondary,
-              ),
-              const SizedBox(width: 4),
-              Text(
-                'RA 10173',
-                style: AppTypography.style(
-                  AppTextRole.badge,
-                  fontSize: 12,
-                  color: context.colors.textSecondary,
-                  height: 1.25,
-                  letterSpacing: 0,
-                ),
-              ),
-            ],
-          ),
-        ),
+        // No law-name badge: Scholaris cannot self-declare compliance.
+        _sectionTitle('Privacy & data shield'),
         const SizedBox(height: 12),
 
         Container(
@@ -1325,7 +1321,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            'Your exact income is never sold or disclosed to third parties. Only verified eligibility tiers are shared with accredited providers under Philippine Data Privacy Act protections.',
+                            'Providers you apply to see your income tier, not the exact amount. Scholaris does not sell your data.',
                             style: AppTypography.style(
                               AppTextRole.body,
                               fontSize: 12,
@@ -1352,7 +1348,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
                       content: Text(
-                        'Scholaris complies with NPC Circular 16-01 on data subject rights.',
+                        'The full privacy notice is being prepared and will open here.',
                       ),
                       duration: Duration(seconds: 2),
                     ),

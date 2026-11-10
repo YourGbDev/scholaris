@@ -51,7 +51,7 @@ class _WsFundingState extends ConsumerState<WsFunding> {
 
   void _auditBinder() => showWsToast(
     context,
-    'Audit binder generated. Compiled compliant with CHED Memorandum Order No. 08 & BIR RMC 24-2022.',
+    'Audit binder generated.',
   );
 
   @override

@@ -1406,7 +1406,7 @@ class _ProviderLoginScreenState extends ConsumerState<ProviderLoginScreen> {
             const SizedBox(width: 5),
             Flexible(
               child: Text(
-                'RA 10173 Philippine Data Privacy Act Compliant · Encrypted Identity Verification',
+                'Every provider account is reviewed before it can publish',
                 textAlign: TextAlign.center,
                 style: AppTypography.style(
                   AppTextRole.caption,
@@ -1484,7 +1484,7 @@ class _ProviderLoginScreenState extends ConsumerState<ProviderLoginScreen> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'Compliance Rails: RA 10173 Philippine Data Privacy Act',
+              'Scholaris provider access',
               style: AppTypography.style(
                 AppTextRole.caption,
                 fontSize: 9.5,
@@ -1495,7 +1495,7 @@ class _ProviderLoginScreenState extends ConsumerState<ProviderLoginScreen> {
             ),
             Text(
               isOrg
-                  ? 'Scholaris Institutional Security Architecture'
+                  ? 'Scholaris Organization Portal'
                   : 'Scholaris Individual Provider Portal',
               style: AppTypography.style(
                 AppTextRole.caption,

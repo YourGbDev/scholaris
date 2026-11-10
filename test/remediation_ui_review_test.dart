@@ -83,7 +83,7 @@ void main() {
             currentUserIdProvider.overrideWithValue('student-user-1'),
           ],
           child: const MaterialApp(
-            home: AccountSettingsScreen(),
+            home: AccountSettingsScreen(showNotificationChannels: true),
           ),
         ),
       );
@@ -117,6 +117,28 @@ void main() {
       // Verify persistence in SharedPreferences
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getBool('pref_alert_weekly_student-user-1'), true);
+    });
+
+    testWidgets('hides notification toggles and SMS row until a channel delivers',
+        (tester) async {
+      tester.view.physicalSize = const Size(400, 1800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            currentUserIdProvider.overrideWithValue('student-user-1'),
+          ],
+          child: const MaterialApp(home: AccountSettingsScreen()),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Notification preferences'), findsNothing);
+      expect(find.text('Weekly grant digest'), findsNothing);
+      expect(find.text('SMS alerts active'), findsNothing);
     });
   });
 

@@ -598,7 +598,7 @@ class _ProviderApplicationDetailScreenState
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'RA 10173 Compliance: Specific peso earnings are shielded. Verified financial tiers and DSWD indicators are provided to prevent socio-demographic bias.',
+                          'Income privacy: the exact peso amount is hidden. You see the applicant\'s income tier only.',
                           style: AppTypography.style(
                             AppTextRole.caption,
                             fontSize: 11,

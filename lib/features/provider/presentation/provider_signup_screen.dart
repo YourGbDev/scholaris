@@ -1020,7 +1020,7 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
             currentStep: 2,
             totalSteps: 2,
             stepTitle: 'Step 2 — Identity & Financial Verification',
-            subtitle: 'Complies with Philippine AMLC & Data Privacy regulations (RA 10173).',
+            subtitle: 'We check your identity before you can fund scholars.',
           ),
           const SizedBox(height: 20),
 
@@ -1977,7 +1977,7 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                'I confirm that I am an authorized representative of the entity with full authority to register and disburse educational aid under RA 10173 and applicable Philippine foundation governance regulations.',
+                'I confirm that I am an authorized representative of this organization, with authority to register it and offer scholarships on its behalf.',
                 style: AppTypography.style(
                   AppTextRole.body,
                   fontSize: 11.5,
@@ -2648,7 +2648,7 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
             const SizedBox(width: 5),
             Flexible(
               child: Text(
-                'RA 10173 Philippine Data Privacy Act Compliant · Encrypted Identity Verification',
+                'Every provider account is reviewed before it can publish',
                 textAlign: TextAlign.center,
                 style: AppTypography.style(
                   AppTextRole.caption,

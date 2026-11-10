@@ -178,7 +178,9 @@ class StudentGuideGreeting extends StatelessWidget {
                                 AppTextRole.bodyEmphasis,
                                 fontSize: 14,
                                 height: 1.3,
-                                color: context.adapt(Colors.white),
+                                // Sits on the black scrim in both modes, so it
+                                // stays white (adapt would turn it card-dark).
+                                color: Colors.white,
                                 letterSpacing: 0,
                               ),
                             ),

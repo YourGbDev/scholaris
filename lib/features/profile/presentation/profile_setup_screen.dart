@@ -616,7 +616,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'This info is stored under bank-grade encryption. It is used exclusively by our matching engine to calculate subsidy eligibility and will never be shared with schools or third parties without your permission.',
+                      'We use this to match you with scholarships. Providers you apply to see your income tier, not the exact amount.',
                       style: AppTypography.style(
                         AppTextRole.body,
                         fontSize: 11,
@@ -1111,7 +1111,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
           const SizedBox(width: 8),
           Flexible(
             child: Text(
-              'Protected by 256-bit encryption • Only matched with accredited partners',
+              'Only providers you apply to can see your application',
               style: AppTypography.style(
                 AppTextRole.caption,
                 fontSize: 11,
@@ -2077,7 +2077,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
             const SizedBox(width: 4),
             Flexible(
               child: Text(
-                'Encrypted • Republic Act No. 10173 (Data Privacy Act) Compliant',
+                'Your profile is private to your account',
                 style: AppTypography.style(
                   AppTextRole.caption,
                   fontSize: 11,

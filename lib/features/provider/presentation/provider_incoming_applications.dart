@@ -282,7 +282,7 @@ class _IncomingApplicationRow extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Top Meta: Ref code + Match Score + Status Chip
+              // Top Meta: Ref code + Status Chip
               Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
@@ -304,41 +304,6 @@ class _IncomingApplicationRow extends ConsumerWidget {
                         height: 1.4,
                         letterSpacing: 0,
                       ),
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: context.colors.surfaceSubtle,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 5,
-                          height: 5,
-                          decoration: BoxDecoration(
-                            color: context.colors.brand,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          '98% Match',
-                          style: AppTypography.style(
-                            AppTextRole.badge,
-                            fontSize: 10,
-                            color: context.colors.brand,
-                            height: 1.2,
-                            letterSpacing: -0.15,
-                          ),
-                        ),
-                      ],
                     ),
                   ),
                   const Spacer(),

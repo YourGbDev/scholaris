@@ -140,7 +140,7 @@ void main() {
 
       // Section 2: Socioeconomic Assessment
       expect(find.text('Socioeconomic Assessment'), findsOneWidget);
-      expect(find.textContaining('RA 10173 Compliance'), findsOneWidget);
+      expect(find.textContaining('Income privacy'), findsOneWidget);
       expect(find.text('LOW Income Tier'), findsOneWidget);
 
       // Section 3: Document Checklist

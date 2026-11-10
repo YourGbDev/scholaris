@@ -418,7 +418,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                                   const SizedBox(width: 6),
                                   Flexible(
                                     child: Text(
-                                      '256-bit encrypted • RA 10173 compliant',
+                                      'We only use your email to send the reset link.',
                                       style: AppTypography.style(
                                         AppTextRole.caption,
                                         fontSize: 12,

@@ -100,7 +100,6 @@ void main() {
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: ScholarshipCard(
                   scholarship: _scholarship(),
-                  matchPercentage: 98,
                   studentProfile: const StudentProfile(
                     id: 'student',
                     fullName: 'Student',
@@ -134,7 +133,6 @@ void main() {
         _wrap(
           card: ScholarshipCard(
             scholarship: _scholarship(),
-            matchPercentage: 98,
             isApplied: true,
           ),
         ),
@@ -175,7 +173,6 @@ void main() {
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: ScholarshipCard(
                 scholarship: _scholarship(deadline: '2099-12-18'),
-                matchPercentage: 98,
                 isApplied: true,
                 onToggleBookmark: () {},
               ),
@@ -300,7 +297,6 @@ void main() {
         card: ScholarshipCard(
           scholarship: _scholarship(),
           studentProfile: qualified,
-          matchPercentage: 98,
         ),
       ),
     );
@@ -312,7 +308,6 @@ void main() {
         card: ScholarshipCard(
           scholarship: _scholarship(),
           studentProfile: unqualified,
-          matchPercentage: 98,
         ),
       ),
     );
@@ -327,7 +322,6 @@ void main() {
       _wrap(
         card: ScholarshipCard(
           scholarship: _scholarship(deadline: '2020-01-01'),
-          matchPercentage: 98,
           studentProfile: const StudentProfile(
             id: 'student',
             fullName: 'Student',
@@ -350,7 +344,6 @@ void main() {
       _wrap(
         card: ScholarshipCard(
           scholarship: _scholarship(),
-          matchPercentage: 98,
           isApplied: true,
           studentProfile: const StudentProfile(
             id: 'student',
@@ -681,7 +674,6 @@ void main() {
         _wrap(
           card: ScholarshipCard(
             scholarship: _scholarship(),
-            matchPercentage: 96,
             studentProfile: const StudentProfile(
               id: 'student',
               fullName: 'Student',
@@ -708,13 +700,12 @@ void main() {
     });
 
     testWidgets(
-      'lower fit card (<90%) shows only the quiet View details link',
+      'card without a profile shows only the quiet View details link',
       (tester) async {
         await tester.pumpWidget(
           _wrap(
             card: ScholarshipCard(
               scholarship: _scholarship(),
-              matchPercentage: 88,
             ),
           ),
         );

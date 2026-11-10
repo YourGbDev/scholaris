@@ -11,7 +11,6 @@ import '../../profile/providers/profile_setup_provider.dart';
 import '../models/scholarship.dart';
 import '../services/application_readiness.dart';
 import '../services/discovery_filters.dart';
-import '../services/match_reasons.dart';
 import 'scholarships_provider.dart';
 
 /// The single discovery search/filter/sort state. Auto-disposed and keyed on
@@ -78,8 +77,7 @@ final filteredMatchesProvider = Provider<AsyncValue<List<Scholarship>>>((ref) {
   final profile = ref.watch(currentProfileProvider).valueOrNull;
   return matchesAsync.whenData(
     (matches) => DiscoveryFilters.applyAll(matches, state, isHighFit: (s) =>
-      profile != null && evaluateApplicationReadiness(profile: profile, scholarship: s, referenceNow: DateTime.now()).canApply &&
-      placeholderMatchPercentage(matchReasonsFor(profile, s).length) > 90),
+      profile != null && evaluateApplicationReadiness(profile: profile, scholarship: s, referenceNow: DateTime.now()).canApply),
   );
 });
 
@@ -98,8 +96,7 @@ final filteredBrowseProvider = Provider<AsyncValue<List<Scholarship>>>((ref) {
       all.where((s) => !matchIds.contains(s.id)).toList(),
       state,
       isHighFit: (s) => profile != null &&
-        evaluateApplicationReadiness(profile: profile, scholarship: s, referenceNow: DateTime.now()).canApply &&
-        placeholderMatchPercentage(matchReasonsFor(profile, s).length) > 90,
+        evaluateApplicationReadiness(profile: profile, scholarship: s, referenceNow: DateTime.now()).canApply,
     ),
   );
 });

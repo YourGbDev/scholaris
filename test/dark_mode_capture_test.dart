@@ -19,6 +19,7 @@ import 'package:scholaris/features/applications/repositories/application_reposit
 import 'package:scholaris/features/auth/controllers/auth_controller.dart';
 import 'package:scholaris/features/bookmarks/repositories/bookmark_repository.dart';
 import 'package:scholaris/features/home/presentation/home_screen.dart';
+import 'package:scholaris/features/home/presentation/widgets/student_guide_greeting.dart';
 import 'package:scholaris/features/applications/providers/applications_provider.dart';
 import 'package:scholaris/features/bookmarks/providers/bookmarks_provider.dart';
 import 'package:scholaris/features/profile/providers/profile_setup_provider.dart';
@@ -179,6 +180,32 @@ void main() {
         await _capture(tester, 'student-$label-$m', _student(mode, tab));
       });
     }
+
+    // The tour hint sits on the black scrim in both modes, so it must stay
+    // white (dark mode once turned it card-dark and unreadable).
+    testWidgets('tour greeting hint stays readable in $m', (tester) async {
+      final app = MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: scholarisTheme(),
+        darkTheme: scholarisDarkTheme(),
+        themeMode: mode,
+        home: Scaffold(
+          body: StudentGuideGreeting(
+            title: 'Hi, I\'m Ariel',
+            message: 'Let me show you around Scholaris.',
+            gender: 'male',
+            explicitContinue: false,
+            onContinue: () {},
+            onSkip: () {},
+          ),
+        ),
+      );
+      await tester.pumpWidget(app);
+      await tester.pump(const Duration(seconds: 1));
+      final hint = tester.widget<Text>(find.text('Tap anywhere to continue'));
+      expect(hint.style?.color, Colors.white);
+      await _capture(tester, 'student-tour-greeting-$m', app);
+    });
   }
 
   for (final dark in [false, true]) {

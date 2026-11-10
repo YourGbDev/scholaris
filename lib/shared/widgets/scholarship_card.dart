@@ -27,7 +27,6 @@ import 'package:go_router/go_router.dart';
 import '../../features/scholarships/models/scholarship.dart';
 import '../../features/profile/models/student_profile.dart';
 import '../../features/scholarships/services/application_readiness.dart';
-import '../../features/scholarships/services/match_reasons.dart';
 import '../theme/app_motion.dart';
 import '../theme/app_theme.dart';
 import '../utils/constants.dart';
@@ -140,7 +139,6 @@ class ScholarshipCard extends StatelessWidget {
     super.key,
     required this.scholarship,
     this.reasons = const [],
-    this.matchPercentage,
     this.studentProfile,
     this.isBookmarked = false,
     this.isApplied = false,
@@ -152,7 +150,6 @@ class ScholarshipCard extends StatelessWidget {
 
   final Scholarship scholarship;
   final List<String> reasons;
-  final int? matchPercentage;
   final StudentProfile? studentProfile;
 
   /// Whether this scholarship is in the signed-in user's saved set.
@@ -170,11 +167,6 @@ class ScholarshipCard extends StatelessWidget {
   final GlobalKey? viewDetailsKey;
   final GlobalKey? cardGuideKey;
 
-  int _effectiveMatchPercentage() {
-    if (matchPercentage != null) return matchPercentage!;
-    return placeholderMatchPercentage(reasons.length);
-  }
-
   @override
   Widget build(BuildContext context) {
     final now = DateTime.now();
@@ -186,17 +178,11 @@ class ScholarshipCard extends StatelessWidget {
       scholarship: scholarship,
       referenceNow: now,
     );
-    // shortcut: legacy demo cutoff only gates quick apply; review it with action eligibility.
-    final rawMatchPct = _effectiveMatchPercentage();
-    final matchPct =
-        readiness.state == ApplicationReadinessState.notEligible &&
-            rawMatchPct > 69
-        ? 69
-        : rawMatchPct;
+    // Quick apply follows real readiness only; there is no invented score.
     final amount = formatScholarshipAmount(scholarship);
     final benefit = formatScholarshipBenefit(scholarship);
     final requirements = formatScholarshipRequirements(scholarship);
-    final canShowApply = matchPct >= 90 && !isApplied && readiness.canApply;
+    final canShowApply = !isApplied && readiness.canApply;
 
     // Curate criteria chips: keep essential qualifications on 1 clean row (anti-slop)
     final criteriaChips = <String>[];

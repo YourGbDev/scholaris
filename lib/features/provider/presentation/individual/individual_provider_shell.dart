@@ -26,6 +26,8 @@ import '../../../applications/models/application.dart';
 import '../../../applications/providers/applications_provider.dart';
 import '../../../profile/providers/profile_setup_provider.dart';
 import '../../providers/provider_scholarships_provider.dart';
+import '../../intelligence/applicant_view.dart';
+import '../workspace/ws_intelligence.dart';
 import '../workspace/ws_overview.dart';
 import '../workspace/ws_shell.dart';
 import '../workspace/ws_tokens.dart';
@@ -44,6 +46,9 @@ class _IndividualProviderShellState
     extends ConsumerState<IndividualProviderShell> {
   late int _currentIndex;
   bool _showAwaitingReview = false;
+
+  /// Applicant list view asked for in the Intelligence tab.
+  ApplicantView? _applicantView;
   final _motionBucket = PageStorageBucket();
 
   @override
@@ -83,8 +88,17 @@ class _IndividualProviderShellState
       ),
       4 => const IndividualSupportTab(),
       0 => IndividualApplicationsTab(
-        key: ValueKey(_showAwaitingReview),
+        key: ValueKey('apps-$_showAwaitingReview-$_applicantView'),
         initialAwaitingReview: _showAwaitingReview,
+        initialView: _applicantView,
+      ),
+      5 => WsIntelligencePage(
+        organization: false,
+        onOrganize: (view) => setState(() {
+          _showAwaitingReview = false;
+          _applicantView = view;
+          _currentIndex = 0;
+        }),
       ),
       _ => _tabs[_currentIndex],
     };
@@ -97,6 +111,7 @@ class _IndividualProviderShellState
           1 => 'Programs',
           0 => 'Applications',
           4 => 'Budget & support',
+          5 => 'Intelligence',
           _ => 'Profile & settings',
         },
         banner: const ProviderVerificationBanner(),
@@ -118,6 +133,11 @@ class _IndividualProviderShellState
                   id: 4,
                   label: 'Budget & support',
                   icon: Icons.account_balance_wallet_outlined,
+                ),
+                const WsNavItem(
+                  id: 5,
+                  label: 'Intelligence',
+                  icon: Icons.auto_awesome_outlined,
                 ),
               ],
             ),
@@ -167,6 +187,7 @@ class _IndividualProviderShellState
 
   void _go(int index) => setState(() {
     _showAwaitingReview = false;
+    _applicantView = null;
     _currentIndex = index;
   });
 }

@@ -14,6 +14,7 @@ import '../../../applications/models/application.dart';
 import '../../../applications/providers/applications_provider.dart';
 import '../../../profile/models/applicant_profile.dart';
 import '../../../scholarships/models/scholarship.dart';
+import '../../intelligence/applicant_view.dart';
 import '../../models/support_ledger.dart';
 import '../../providers/provider_scholarships_provider.dart';
 import '../../repositories/support_repository.dart';
@@ -31,8 +32,13 @@ class IndividualApplicationsTab extends ConsumerStatefulWidget {
   const IndividualApplicationsTab({
     super.key,
     this.initialAwaitingReview = false,
+    this.initialView,
   });
   final bool initialAwaitingReview;
+
+  /// Status, order and program asked for in the Intelligence tab. A program
+  /// fills the search box, which matches program titles.
+  final ApplicantView? initialView;
 
   @override
   ConsumerState<IndividualApplicationsTab> createState() =>
@@ -51,6 +57,23 @@ class _IndividualApplicationsTabState
   void initState() {
     super.initState();
     _segment = widget.initialAwaitingReview ? _Segment.waiting : _Segment.all;
+    final view = widget.initialView;
+    if (view != null) {
+      _segment = switch (view.status) {
+        ApplicantStatusView.all => _Segment.all,
+        ApplicantStatusView.waiting ||
+        ApplicantStatusView.decision => _Segment.waiting,
+        ApplicantStatusView.approved => _Segment.approved,
+        ApplicantStatusView.notSelected => _Segment.declined,
+      };
+      _sort = view.byName ? _Sort.name : _Sort.date;
+      _ascending = view.ascending;
+      final program = view.programTitle;
+      if (program != null) {
+        _searchController.text = program;
+        _query = program;
+      }
+    }
   }
 
   @override

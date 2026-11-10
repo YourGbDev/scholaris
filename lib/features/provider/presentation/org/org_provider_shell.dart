@@ -17,8 +17,10 @@ import 'package:scholaris/features/profile/models/applicant_profile.dart';
 import 'package:scholaris/features/scholarships/models/scholarship.dart';
 import 'package:scholaris/shared/widgets/logout_confirmation_dialog.dart';
 
+import '../../intelligence/applicant_view.dart';
 import '../../providers/provider_scholarships_provider.dart';
 import '../../providers/provider_sub_role_provider.dart';
+import '../workspace/ws_intelligence.dart';
 import '../scholarship_form_screen.dart';
 import '../widgets/provider_verification_banner.dart';
 import '../widgets/provider_overview_panel.dart';
@@ -55,6 +57,9 @@ class OrgProviderShell extends ConsumerStatefulWidget {
 class _OrgProviderShellState extends ConsumerState<OrgProviderShell> {
   late int _selectedTab;
   String? _applicationScholarshipId;
+
+  /// Applicant list view asked for in the Intelligence tab (tab 9).
+  ApplicantView? _applicantView;
   bool _drawerOpened = false;
   final _metricMotionBucket = PageStorageBucket();
 
@@ -171,7 +176,7 @@ class _OrgProviderShellState extends ConsumerState<OrgProviderShell> {
         (_selectedTab == 2 ||
             _selectedTab == 3 ||
             _selectedTab == 4 ||
-            _selectedTab >= 6)) {
+            (_selectedTab >= 6 && _selectedTab != 9))) {
       _selectedTab = 0;
     }
 
@@ -191,9 +196,11 @@ class _OrgProviderShellState extends ConsumerState<OrgProviderShell> {
     final tabs = [
       OrgIncomingApplicationsTab(
         key: ValueKey(
-          'org_applications_tab_${_applicationScholarshipId ?? 'all'}',
+          'org_applications_tab_${_applicationScholarshipId ?? 'all'}'
+          '_${_applicantView ?? 'default'}',
         ),
         initialScholarshipId: _applicationScholarshipId,
+        initialView: _applicantView,
       ),
       const OrgIncomingApplicationsTab(
         key: ValueKey('org_decisioning_tab'),
@@ -224,6 +231,15 @@ class _OrgProviderShellState extends ConsumerState<OrgProviderShell> {
           MaterialPageRoute<bool>(builder: (_) => const ScholarshipFormScreen()),
         ),
       ),
+      WsIntelligencePage(
+        key: const ValueKey('org_intelligence_view'),
+        organization: true,
+        onOrganize: (view) => setState(() {
+          _applicantView = view;
+          _applicationScholarshipId = view.scholarshipId;
+          _selectedTab = 0;
+        }),
+      ),
     ];
 
     final sections = <WsNavSection>[
@@ -241,6 +257,11 @@ class _OrgProviderShellState extends ConsumerState<OrgProviderShell> {
               label: 'Applications',
               icon: Icons.inbox_outlined,
               badge: awaitingDecision,
+            ),
+            const WsNavItem(
+              id: 9,
+              label: 'Intelligence',
+              icon: Icons.auto_awesome_outlined,
             ),
             const WsNavItem(
               id: 6,
@@ -273,6 +294,11 @@ class _OrgProviderShellState extends ConsumerState<OrgProviderShell> {
               label: 'Applications',
               icon: Icons.inbox_outlined,
               count: awaitingEndorsement,
+            ),
+            const WsNavItem(
+              id: 9,
+              label: 'Intelligence',
+              icon: Icons.auto_awesome_outlined,
             ),
           ],
         )
@@ -316,6 +342,7 @@ class _OrgProviderShellState extends ConsumerState<OrgProviderShell> {
         onSelect: (id) {
           onClose?.call();
           if (id == 0) _applicationScholarshipId = null;
+          _applicantView = null;
           _select(id);
         },
         onSearch: () {
@@ -366,6 +393,7 @@ class _OrgProviderShellState extends ConsumerState<OrgProviderShell> {
   void _select(int tab) => setState(() => _selectedTab = tab);
 
   void _openProgramApplications(String scholarshipId) => setState(() {
+    _applicantView = null;
     _applicationScholarshipId = scholarshipId.isEmpty ? null : scholarshipId;
     _selectedTab = 0;
   });

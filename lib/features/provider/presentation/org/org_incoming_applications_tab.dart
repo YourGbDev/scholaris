@@ -13,6 +13,7 @@ import '../../../auth/controllers/auth_controller.dart';
 import '../../../profile/models/applicant_profile.dart';
 import '../../../scholarships/models/scholarship.dart';
 import '../../../scholarships/providers/scholarships_provider.dart';
+import '../../intelligence/applicant_view.dart';
 import '../../providers/organization_team_provider.dart';
 import '../../providers/provider_scholarships_provider.dart';
 import '../workspace/ws_components.dart';
@@ -28,9 +29,13 @@ class OrgIncomingApplicationsTab extends ConsumerStatefulWidget {
     super.key,
     this.isDecisioningMode = false,
     this.initialScholarshipId,
+    this.initialView,
   });
   final bool isDecisioningMode;
   final String? initialScholarshipId;
+
+  /// Status, order and program asked for in the Intelligence tab.
+  final ApplicantView? initialView;
   @override
   ConsumerState<OrgIncomingApplicationsTab> createState() =>
       _OrgIncomingApplicationsTabState();
@@ -56,6 +61,19 @@ class _OrgIncomingApplicationsTabState
     super.initState();
     _selectedScholarshipId = widget.initialScholarshipId;
     if (widget.isDecisioningMode) _selectedSegment = 2;
+    final view = widget.initialView;
+    if (view != null) {
+      _selectedSegment = switch (view.status) {
+        ApplicantStatusView.all => 0,
+        ApplicantStatusView.waiting => 1,
+        ApplicantStatusView.decision => 2,
+        ApplicantStatusView.approved => 3,
+        ApplicantStatusView.notSelected => 4,
+      };
+      _sort = view.byName ? _Sort.name : _Sort.date;
+      _ascending = view.ascending;
+      _selectedScholarshipId = view.scholarshipId ?? _selectedScholarshipId;
+    }
   }
 
   @override

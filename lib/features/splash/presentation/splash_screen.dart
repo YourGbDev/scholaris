@@ -1,6 +1,6 @@
 // lib/features/splash/presentation/splash_screen.dart
 //
-// Animated splash: a graduation cap scales in, "Scholaris" rises beneath it
+// Animated splash: the Scholaris mark (cap with gold tassel) scales in, "Scholaris" rises beneath it
 // and the tagline fades in over the warm off-white background — then the
 // content fades out and the router hands off.
 //
@@ -30,6 +30,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:scholaris/shared/theme/app_theme.dart';
 import 'package:scholaris/shared/widgets/entrance.dart';
+import 'package:scholaris/shared/widgets/scholaris_mark.dart';
 
 // --- Timeline tokens --------------------------------------------------------
 
@@ -247,7 +248,12 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                     scale: _capScale,
                     child: FadeTransition(
                       opacity: _capFade,
-                      child: Icon(Icons.school, size: capSize, color: context.colors.brand),
+                      // The brand mark (cap with gold tassel, Nov 9), not
+                      // Material's generic school icon.
+                      child: ScholarisMark(
+                        color: context.colors.brand,
+                        size: capSize,
+                      ),
                     ),
                   ),
                 ),
@@ -278,7 +284,11 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                     style: AppTypography.style(
                       AppTextRole.subtitle,
                       fontSize: 15,
-                      color: context.adapt(Colors.black54),
+                      // adapt() left black54 nearly invisible on the dark
+                      // canvas; dark mode uses the supporting-text token.
+                      color: Theme.of(context).brightness == Brightness.dark
+                          ? context.colors.textSupporting
+                          : Colors.black54,
                       height: 1.4,
                       letterSpacing: 0,
                     ),

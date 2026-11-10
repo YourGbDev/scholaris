@@ -18,6 +18,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:scholaris/core/security/login_lockout_service.dart';
 import 'package:scholaris/core/security/captcha_challenge.dart';
 import 'package:scholaris/shared/widgets/scholaris_logo.dart';
+import 'package:scholaris/shared/widgets/scholaris_mark.dart';
 
 import '../providers/provider_type_provider.dart';
 
@@ -234,8 +235,7 @@ class _ProviderLoginScreenState extends ConsumerState<ProviderLoginScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Row(
           children: [
-            Icon(
-              Icons.school_rounded,
+            ScholarisMark(
               color: context.adapt(Color(0xFF0F4D2E)),
               size: 24,
             ),

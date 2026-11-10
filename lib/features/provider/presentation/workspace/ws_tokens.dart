@@ -95,7 +95,15 @@ abstract final class WsMotion {
 
   /// Hover / color changes.
   static const hover = Duration(milliseconds: 120);
+
+  /// Curve for hover color changes (emil-design-eng: color changes use ease).
+  static const hoverCurve = Curves.ease;
 }
+
+/// [c] fully transparent. Fade hover backgrounds from this instead of
+/// [Colors.transparent], which is transparent *black*: lerping from it passes
+/// through a darker gray mid-fade, which reads as a flicker.
+Color wsClear(Color c) => c.withAlpha(0);
 
 /// Hairline border used for every structural edge.
 const kWsHairline = BorderSide(color: WsColors.n200);

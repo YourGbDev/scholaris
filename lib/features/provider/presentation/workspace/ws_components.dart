@@ -170,7 +170,8 @@ class _WsButtonState extends State<WsButton> {
         Border.fromBorderSide(BorderSide(color: context.adapt(WsColors.n200))),
       ),
       WsButtonVariant.ghost => (
-        Colors.transparent,
+        // Clear version of the hover fill, so the fade has no dark flash.
+        wsClear(context.adapt(WsColors.n100)),
         context.adapt(WsColors.n100),
         context.adapt(WsColors.n600),
         null,
@@ -524,7 +525,14 @@ class WsPageHeader extends StatelessWidget {
 }
 
 /// Scrollable page body with standard gutters and a max content width.
-class WsPage extends StatelessWidget {
+///
+/// Entrance (owner request, November 10, 2026; emil-design-eng): when a page
+/// opens (a tab switch), its sections build in top to bottom: each rises 8px
+/// and fades in over 220ms with a strong ease-out, 40ms after the one above.
+/// Spacers don't take a turn and sections past the 8th share the last delay,
+/// so a page settles within about half a second. It plays once per page,
+/// never blocks taps, and is skipped under Reduce Motion.
+class WsPage extends StatefulWidget {
   const WsPage({
     super.key,
     required this.children,
@@ -536,18 +544,83 @@ class WsPage extends StatelessWidget {
   final double maxWidth;
   final ScrollController? controller;
 
+  static const _riseMs = 220;
+  static const _staggerMs = 40;
+  static const _maxStaggered = 8;
+  static const _totalMs = _riseMs + _staggerMs * (_maxStaggered - 1);
+
+  @override
+  State<WsPage> createState() => _WsPageState();
+}
+
+class _WsPageState extends State<WsPage> with SingleTickerProviderStateMixin {
+  late final AnimationController _entrance = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: WsPage._totalMs),
+  );
+  bool _started = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+      _entrance.value = 1;
+    } else {
+      _entrance.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _entrance.dispose();
+    super.dispose();
+  }
+
+  Widget _stagger(Widget child, int slot) {
+    final interval = Interval(
+      slot * WsPage._staggerMs / WsPage._totalMs,
+      (slot * WsPage._staggerMs + WsPage._riseMs) / WsPage._totalMs,
+      curve: WsMotion.easeOut,
+    );
+    return AnimatedBuilder(
+      animation: _entrance,
+      builder: (context, child) {
+        if (_entrance.isCompleted) return child!;
+        final t = interval.transform(_entrance.value);
+        return Opacity(
+          opacity: t,
+          child: Transform.translate(
+            offset: Offset(0, 8 * (1 - t)),
+            child: child,
+          ),
+        );
+      },
+      child: child,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final gutter = wsPageGutter(context);
+    var slot = 0;
+    final children = <Widget>[
+      for (final child in widget.children)
+        if (child is SizedBox && child.child == null)
+          child
+        else
+          _stagger(child, (slot++).clamp(0, WsPage._maxStaggered - 1)),
+    ];
     return ColoredBox(
       color: context.adapt(Colors.white),
       child: SingleChildScrollView(
-        controller: controller,
+        controller: widget.controller,
         padding: EdgeInsets.fromLTRB(gutter, WsSpace.pageTop, gutter, 56),
         child: Align(
           alignment: Alignment.topLeft,
           child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: maxWidth),
+            constraints: BoxConstraints(maxWidth: widget.maxWidth),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: children,
@@ -1102,7 +1175,9 @@ class _SegmentButtonState extends State<_SegmentButton> {
             constraints: const BoxConstraints(minHeight: 28),
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
-              color: selected ? context.adapt(Colors.white) : Colors.transparent,
+              color: selected
+                  ? context.adapt(Colors.white)
+                  : wsClear(context.adapt(Colors.white)),
               borderRadius: BorderRadius.circular(7),
               boxShadow: selected ? kWsSelectedShadow : null,
             ),

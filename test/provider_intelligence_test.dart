@@ -9,6 +9,8 @@ import 'package:scholaris/features/applications/providers/applications_provider.
 import 'package:scholaris/features/provider/intelligence/applicant_view.dart';
 import 'package:scholaris/features/provider/intelligence/intelligence_service.dart';
 import 'package:scholaris/features/provider/presentation/workspace/ws_intelligence.dart';
+import 'package:scholaris/features/profile/models/student_profile.dart';
+import 'package:scholaris/features/profile/providers/profile_setup_provider.dart';
 import 'package:scholaris/features/provider/providers/provider_scholarships_provider.dart';
 import 'package:scholaris/features/scholarships/models/scholarship.dart';
 import 'package:scholaris/shared/theme/app_theme.dart';
@@ -158,15 +160,27 @@ void main() {
     setUpAll(loadAppFonts);
 
     Widget host(_FakeService service, void Function(ApplicantView) onOrganize,
-            {double textScale = 1}) =>
+            {double textScale = 1, String? gender, bool dark = false}) =>
         ProviderScope(
           overrides: [
             intelligenceServiceProvider.overrideWithValue(service),
             incomingApplicationsProvider.overrideWith(_Apps.new),
             providerScholarshipsProvider.overrideWith(_Programs.new),
+            currentProfileProvider.overrideWith(
+              (ref) async => StudentProfile(
+                id: 'provider-1',
+                fullName: 'Provider',
+                region: 'NCR',
+                gpa: 0,
+                yearLevel: 1,
+                course: '',
+                setupComplete: true,
+                gender: gender,
+              ),
+            ),
           ],
           child: MaterialApp(
-            theme: scholarisTheme(),
+            theme: dark ? scholarisDarkTheme() : scholarisTheme(),
             builder: (context, w) => MediaQuery(
               data: MediaQuery.of(context)
                   .copyWith(textScaler: TextScaler.linear(textScale)),
@@ -181,9 +195,40 @@ void main() {
           ),
         );
 
-    for (final (name, size, scale) in [
-      ('desktop', const Size(1280, 800), 1.0),
-      ('narrow phone, large text', const Size(320, 640), 2.0),
+    for (final (gender, name) in [(null, 'Ariel'), ('female', 'Ari')]) {
+      testWidgets('greets as $name for a ${gender ?? 'unset'} profile', (
+        tester,
+      ) async {
+        tester.view.physicalSize = const Size(1280, 800);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(host(
+          _FakeService(const IntelligenceAnswer('unused')),
+          (_) {},
+          gender: gender,
+        ));
+        await tester.pumpAndSettle();
+        expect(find.text('Hi, I\'m $name.'), findsOneWidget);
+        final portrait = tester.widget<Image>(
+          find.descendant(
+            of: find.byKey(const ValueKey('intelligence-welcome')),
+            matching: find.byType(Image),
+          ),
+        );
+        expect(
+          (portrait.image as AssetImage).assetName,
+          gender == 'female'
+              ? 'assets/mascots/greetings/ari.png'
+              : 'assets/mascots/greetings/ariel.png',
+        );
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    for (final (name, size, scale, dark) in [
+      ('desktop', const Size(1280, 800), 1.0, false),
+      ('narrow phone, large text', const Size(320, 640), 2.0, false),
+      ('dark desktop', const Size(1280, 800), 1.0, true),
     ]) {
       testWidgets('organizes applicants on the device on a $name', (
         tester,
@@ -194,7 +239,7 @@ void main() {
         final service = _FakeService(const IntelligenceAnswer('unused'));
         ApplicantView? organized;
         await tester.pumpWidget(
-          host(service, (v) => organized = v, textScale: scale),
+          host(service, (v) => organized = v, textScale: scale, dark: dark),
         );
         await tester.pumpAndSettle();
 

@@ -154,40 +154,69 @@ Deno.serve(async (req) => {
   const workspace = body.workspace === "organization"
     ? "an organization (with reviewers who endorse and admins who decide)"
     : "an individual provider";
-  const model = Deno.env.get("GEMINI_MODEL") || "gemini-flash-latest";
+  // Free-tier models get busy ("high demand", 503). Try the main model, then
+  // the lighter one. Thinking is off for speed (these are short answers); if
+  // a model rejects that setting, retry it once with thinking left on.
+  const models = [
+    Deno.env.get("GEMINI_MODEL") || "gemini-flash-latest",
+    "gemini-flash-lite-latest",
+  ];
+  const userText = "WORKSPACE: " + workspace + "\nCONTEXT: " +
+    JSON.stringify(context) + "\nREQUEST: " + message;
 
-  const gemini = await fetch(
-    "https://generativelanguage.googleapis.com/v1beta/models/" + model +
-      ":generateContent",
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: PROVIDER_PROMPT }] },
-        contents: [{
-          role: "user",
-          parts: [{
-            text: "WORKSPACE: " + workspace + "\nCONTEXT: " +
-              JSON.stringify(context) + "\nREQUEST: " + message,
-          }],
-        }],
-        generationConfig: {
-          temperature: 0.4,
-          maxOutputTokens: 1024,
-          responseMimeType: "application/json",
-          responseSchema: SCHEMA,
+  async function callGemini(model: string, noThinking: boolean) {
+    const generationConfig: Record<string, unknown> = {
+      temperature: 0.4,
+      maxOutputTokens: 1024,
+      responseMimeType: "application/json",
+      responseSchema: SCHEMA,
+    };
+    if (noThinking) generationConfig.thinkingConfig = { thinkingBudget: 0 };
+    return await fetch(
+      "https://generativelanguage.googleapis.com/v1beta/models/" + model +
+        ":generateContent",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey!,
         },
-      }),
-    },
-  );
-  if (gemini.status === 429) return json({ error: "provider_busy" }, 503);
-  if (!gemini.ok) {
-    console.error("gemini error", gemini.status, await gemini.text());
-    return json({ error: "ai_failed" }, 502);
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: PROVIDER_PROMPT }] },
+          contents: [{ role: "user", parts: [{ text: userText }] }],
+          generationConfig,
+        }),
+        signal: AbortSignal.timeout(15000),
+      },
+    );
   }
 
-  const result = await gemini.json();
-  const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+  let text: string | undefined;
+  for (const model of models) {
+    let res: Response;
+    try {
+      res = await callGemini(model, true);
+      if (res.status === 400) {
+        const detail = await res.text();
+        if (!/thinking/i.test(detail)) {
+          console.error("gemini error", model, 400, detail);
+          continue;
+        }
+        res = await callGemini(model, false);
+      }
+    } catch (e) {
+      console.error("gemini timeout or network error", model, String(e));
+      continue;
+    }
+    if (!res.ok) {
+      console.error("gemini error", model, res.status, await res.text());
+      continue;
+    }
+    const result = await res.json();
+    text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (text) break;
+  }
+  if (!text) return json({ error: "provider_busy" }, 503);
   let out: Record<string, unknown>;
   try {
     out = JSON.parse(text);

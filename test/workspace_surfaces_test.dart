@@ -52,9 +52,11 @@ void main() {
         final selected = surfaces.where((d) => d.color == Colors.white);
         expect(selected, hasLength(1));
         expect(selected.single.boxShadow, isNotEmpty);
+        // Unselected segments are fully transparent (a clear white, so the
+        // selection fade has no dark mid-point).
         expect(
           surfaces.where((d) => d.color != Colors.white).every(
-                (d) => d.color == Colors.transparent,
+                (d) => d.color != null && d.color!.a == 0,
               ),
           isTrue,
         );

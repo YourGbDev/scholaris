@@ -398,12 +398,17 @@ class _SidebarButtonState extends State<_SidebarButton> {
         : (_hover
               ? context.adapt(WsColors.n900)
               : (widget.muted ? context.adapt(WsColors.n500) : context.adapt(WsColors.n600)));
+    final hoverFill = context.adapt(WsColors.n100);
     return Semantics(
       button: true,
       selected: selected,
-      child: FocusableActionDetector(
+      // Hover comes from the pointer itself (MouseRegion), not the focus
+      // highlight mode, which flips after a click and made the row blink.
+      child: MouseRegion(
+        onEnter: (_) => setState(() => _hover = true),
+        onExit: (_) => setState(() => _hover = false),
+        child: FocusableActionDetector(
         mouseCursor: SystemMouseCursors.click,
-        onShowHoverHighlight: (h) => setState(() => _hover = h),
         actions: {
           ActivateIntent: CallbackAction<ActivateIntent>(
             onInvoke: (_) {
@@ -415,13 +420,16 @@ class _SidebarButtonState extends State<_SidebarButton> {
         child: GestureDetector(
           onTap: widget.onTap,
           child: AnimatedContainer(
-            duration: WsMotion.hover,
+            // Highlight appears instantly under the pointer and only fades
+            // out, so sweeping down the list leaves no gray trail.
+            duration: _hover ? Duration.zero : WsMotion.hover,
+            curve: WsMotion.hoverCurve,
             constraints: const BoxConstraints(minHeight: 32),
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
               color: selected
                   ? context.adapt(Colors.white)
-                  : (_hover ? context.adapt(WsColors.n100) : Colors.transparent),
+                  : (_hover ? hoverFill : wsClear(hoverFill)),
               borderRadius: BorderRadius.circular(WsRadius.control),
               boxShadow: selected ? kWsSelectedShadow : null,
             ),
@@ -455,6 +463,7 @@ class _SidebarButtonState extends State<_SidebarButton> {
             ),
           ),
         ),
+      ),
       ),
     );
   }

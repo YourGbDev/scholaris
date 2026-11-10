@@ -442,13 +442,17 @@ class _QueueItemState extends State<_QueueItem> {
         Text('Endorsed', style: WsText.small(context.adapt(WsColors.brand700)).copyWith(fontSize: 11.5)),
       _ => null,
     };
+    final hoverFill = context.adapt(WsColors.n100);
     return Semantics(
       button: true,
       selected: widget.selected,
       label: widget.name,
-      child: FocusableActionDetector(
+      // Pointer-driven hover (see _SidebarButton in ws_shell.dart).
+      child: MouseRegion(
+        onEnter: (_) => setState(() => _hover = true),
+        onExit: (_) => setState(() => _hover = false),
+        child: FocusableActionDetector(
         mouseCursor: SystemMouseCursors.click,
-        onShowHoverHighlight: (h) => setState(() => _hover = h),
         actions: {
           ActivateIntent: CallbackAction<ActivateIntent>(
             onInvoke: (_) {
@@ -460,12 +464,14 @@ class _QueueItemState extends State<_QueueItem> {
         child: GestureDetector(
           onTap: widget.onTap,
           child: AnimatedContainer(
-            duration: WsMotion.hover,
+            // Instant in, quick fade out (see _SidebarButton in ws_shell.dart).
+            duration: _hover ? Duration.zero : WsMotion.hover,
+            curve: WsMotion.hoverCurve,
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
             decoration: BoxDecoration(
               color: widget.selected
                   ? context.adapt(Colors.white)
-                  : (_hover ? context.adapt(WsColors.n100) : Colors.transparent),
+                  : (_hover ? hoverFill : wsClear(hoverFill)),
               borderRadius: BorderRadius.circular(WsRadius.control),
               boxShadow: widget.selected ? kWsSelectedShadow : null,
             ),
@@ -503,6 +509,7 @@ class _QueueItemState extends State<_QueueItem> {
             ),
           ),
         ),
+      ),
       ),
     );
   }

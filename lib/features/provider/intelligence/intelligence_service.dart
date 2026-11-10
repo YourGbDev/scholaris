@@ -9,6 +9,8 @@
 // income, schools and documents never leave the app; organize commands are
 // applied to the list on this device.
 
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -96,15 +98,19 @@ class SupabaseIntelligenceService implements IntelligenceService {
     required List<IntelligenceProgram> programs,
   }) async {
     try {
-      final res = await Supabase.instance.client.functions.invoke(
-        'ai-assist',
-        body: {
-          'mode': 'provider',
-          'workspace': organization ? 'organization' : 'individual',
-          'message': message,
-          'context': stats.toJson(),
-        },
-      );
+      // The function tries two models for up to 15s each; past that, give up
+      // with a clear message instead of "Thinking…" forever.
+      final res = await Supabase.instance.client.functions
+          .invoke(
+            'ai-assist',
+            body: {
+              'mode': 'provider',
+              'workspace': organization ? 'organization' : 'individual',
+              'message': message,
+              'context': stats.toJson(),
+            },
+          )
+          .timeout(const Duration(seconds: 40));
       final data = res.data;
       if (data is! Map) {
         return const IntelligenceUnavailable(
@@ -129,6 +135,12 @@ class SupabaseIntelligenceService implements IntelligenceService {
       if (e.status == 404 || code == 'not_configured') {
         return const IntelligenceUnavailable(notConnected);
       }
+      if (code == 'provider_busy') {
+        return const IntelligenceUnavailable(
+          'Google\'s free AI is busy right now. Try again in a minute; '
+          'organizing applicants still works.',
+        );
+      }
       if (e.status == 429 || code == 'daily_limit') {
         return const IntelligenceUnavailable(
           'You\'ve reached today\'s Intelligence limit. It resets tomorrow; '
@@ -142,6 +154,10 @@ class SupabaseIntelligenceService implements IntelligenceService {
       }
       return const IntelligenceUnavailable(
         'Intelligence couldn\'t answer right now. Try again in a moment.',
+      );
+    } on TimeoutException {
+      return const IntelligenceUnavailable(
+        'Intelligence took too long to answer. Try again in a moment.',
       );
     } catch (_) {
       return const IntelligenceUnavailable(

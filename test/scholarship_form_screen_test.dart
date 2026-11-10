@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:scholaris/features/auth/controllers/auth_controller.dart';
+import 'package:scholaris/features/provider/models/provider_verification.dart';
 import 'package:scholaris/features/provider/presentation/scholarship_form_screen.dart';
+import 'package:scholaris/features/provider/providers/provider_verification_provider.dart';
 import 'package:scholaris/features/scholarships/models/scholarship.dart';
 import 'package:scholaris/features/scholarships/providers/scholarships_provider.dart';
 import 'package:scholaris/features/scholarships/repositories/scholarship_repository.dart';
@@ -21,6 +23,12 @@ void main() {
         currentUserIdProvider.overrideWithValue('prov-1'),
         scholarshipRepositoryProvider.overrideWith(
           (ref) => ScholarshipRepository(dataSource: dataSource),
+        ),
+        // A verified provider (publishing rules: publish_requires_verification_test).
+        currentUserVerificationProvider.overrideWith(
+          (ref) async => ProviderVerification.fromJson(
+            const {'user_id': 'prov-1', 'status': 'approved'},
+          ),
         ),
       ],
       child: MaterialApp(

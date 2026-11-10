@@ -92,6 +92,10 @@ class _OrgScholarshipsTabState extends ConsumerState<OrgScholarshipsTab> {
       if (mounted) {
         showWsToast(context, closing ? 'Program closed.' : 'Program reopened.');
       }
+    } on PublishNeedsVerificationException {
+      if (mounted) {
+        showWsToast(context, PublishNeedsVerificationException.message, error: true);
+      }
     } catch (_) {
       if (mounted) {
         showWsToast(context, 'Could not update the program. Try again.', error: true);

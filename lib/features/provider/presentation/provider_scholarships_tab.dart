@@ -571,10 +571,29 @@ class _ProviderScholarshipsTabState
                       scholarship: s,
                       applicantCount: applicantCount,
                       onEdit: () => _openEditScreen(s),
-                      onToggleActive: (val) {
-                        ref
-                            .read(providerScholarshipsProvider.notifier)
-                            .toggleActive(s.id, val);
+                      onToggleActive: (val) async {
+                        final messenger = ScaffoldMessenger.of(context);
+                        try {
+                          await ref
+                              .read(providerScholarshipsProvider.notifier)
+                              .toggleActive(s.id, val);
+                        } on PublishNeedsVerificationException {
+                          messenger.showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                PublishNeedsVerificationException.message,
+                              ),
+                            ),
+                          );
+                        } catch (_) {
+                          messenger.showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Could not update this scholarship. Try again.',
+                              ),
+                            ),
+                          );
+                        }
                       },
                       onDelete: () => _confirmDelete(s, applicantCount),
                     );

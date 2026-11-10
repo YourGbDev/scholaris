@@ -19,6 +19,8 @@ import '../../scholarships/models/scholarship.dart';
 import '../../schools/models/school.dart';
 import '../../schools/providers/school_provider.dart';
 import '../providers/provider_scholarships_provider.dart';
+import '../models/provider_verification.dart';
+import '../providers/provider_verification_provider.dart';
 
 class ScholarshipFormScreen extends ConsumerStatefulWidget {
   const ScholarshipFormScreen({
@@ -61,6 +63,20 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
   final TextEditingController _schoolFilterController = TextEditingController();
 
   bool _isSaving = false;
+
+  static const _verifyFirstNote =
+      'It goes live once the Scholaris team approves your provider verification.';
+
+  /// True only when the provider's verification is loaded and not approved.
+  /// Unknown (loading, offline, tests) is not treated as unverified; the
+  /// database guard (migration 0046) still applies.
+  bool get _knownUnverified =>
+      _isKnownUnverified(ref.watch(currentUserVerificationProvider));
+
+  static bool _isKnownUnverified(AsyncValue<ProviderVerification?> v) {
+    if (!v.hasValue || v.hasError) return false;
+    return v.value?.status != 'approved';
+  }
 
   @override
   void initState() {
@@ -208,6 +224,17 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
 
       final yearLevelsList = _selectedYearLevels.toList()..sort();
 
+      // An unverified provider cannot put a listing live (migration 0046).
+      // Save it hidden instead of failing, and say so.
+      final init = widget.initialScholarship;
+      final becomesLive = widget.isEditing
+          ? (init != null && !init.isActive)
+          : true;
+      final goesHidden =
+          _isKnownUnverified(ref.read(currentUserVerificationProvider)) &&
+          _isActive &&
+          becomesLive;
+
       final payload = <String, dynamic>{
         'title': _titleController.text.trim(),
         'provider': _providerController.text.trim().isEmpty
@@ -233,7 +260,7 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
         'application_url': _urlController.text.trim().isEmpty
             ? null
             : _urlController.text.trim(),
-        'is_active': _isActive,
+        'is_active': goesHidden ? false : _isActive,
         'eligible_school_ids': _restrictSchools && _selectedSchoolIds.isNotEmpty
             ? _selectedSchoolIds.toList()
             : null,
@@ -246,19 +273,36 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
         await notifier.updateScholarship(id, payload);
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Scholarship updated successfully.')),
+          SnackBar(
+            content: Text(
+              goesHidden
+                  ? 'Saved as hidden. $_verifyFirstNote'
+                  : 'Scholarship updated successfully.',
+            ),
+          ),
         );
       } else {
         await notifier.createScholarship(payload);
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Scholarship created successfully.')),
+          SnackBar(
+            content: Text(
+              goesHidden
+                  ? 'Saved as hidden. $_verifyFirstNote'
+                  : 'Scholarship created successfully.',
+            ),
+          ),
         );
       }
 
       if (mounted) {
         Navigator.of(context).pop(true);
       }
+    } on PublishNeedsVerificationException {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text(PublishNeedsVerificationException.message)),
+      );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(
@@ -594,7 +638,9 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
                         ),
                       ),
                       subtitle: Text(
-                        _isActive
+                        _knownUnverified
+                            ? 'Saved as hidden until the Scholaris team approves your provider verification'
+                            : _isActive
                             ? 'Visible and open to student applications'
                             : 'Closed — hidden from active discovery',
                         style: AppTypography.style(

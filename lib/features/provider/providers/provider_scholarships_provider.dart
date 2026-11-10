@@ -5,6 +5,7 @@
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 import '../../applications/models/application.dart';
 import '../../applications/providers/applications_provider.dart';
@@ -14,6 +15,34 @@ import '../../profile/models/applicant_profile.dart';
 import '../../profile/providers/profile_setup_provider.dart';
 import '../../scholarships/models/scholarship.dart';
 import '../../scholarships/providers/scholarships_provider.dart';
+
+/// Thrown when the database refuses to put a scholarship live because the
+/// provider's verification is not approved yet (migration 0046).
+class PublishNeedsVerificationException implements Exception {
+  const PublishNeedsVerificationException();
+
+  /// Shown to the provider.
+  static const message =
+      'You can publish once the Scholaris team approves your provider '
+      'verification. Your scholarship was not made live.';
+
+  @override
+  String toString() => message;
+}
+
+/// Runs a scholarship write and turns the database's "not verified" refusal
+/// into [PublishNeedsVerificationException].
+Future<T> _guardPublish<T>(Future<T> Function() write) async {
+  try {
+    return await write();
+  } on PostgrestException catch (e) {
+    if (e.hint == 'provider_not_verified' ||
+        e.message.contains('must be verified before you can publish')) {
+      throw const PublishNeedsVerificationException();
+    }
+    rethrow;
+  }
+}
 
 final providerScholarshipStatusFilterProvider =
     StateProvider.autoDispose<String>((ref) => 'all'); // 'all', 'active', 'closed'
@@ -52,9 +81,9 @@ class ProviderScholarshipsNotifier extends AsyncNotifier<List<Scholarship>> {
     final payload = Map<String, dynamic>.of(data);
     payload['created_by'] = providerId;
 
-    final created = await ref
-        .read(scholarshipRepositoryProvider)
-        .createScholarship(payload);
+    final created = await _guardPublish(
+      () => ref.read(scholarshipRepositoryProvider).createScholarship(payload),
+    );
 
     // Invalidate student discovery catalog so new scholarship surfaces immediately
     ref.invalidate(scholarshipsProvider);
@@ -68,9 +97,9 @@ class ProviderScholarshipsNotifier extends AsyncNotifier<List<Scholarship>> {
     String id,
     Map<String, dynamic> data,
   ) async {
-    final updated = await ref
-        .read(scholarshipRepositoryProvider)
-        .updateScholarship(id, data);
+    final updated = await _guardPublish(
+      () => ref.read(scholarshipRepositoryProvider).updateScholarship(id, data),
+    );
 
     ref.invalidate(scholarshipsProvider);
     ref.invalidate(scholarshipByIdProvider(id));
@@ -81,7 +110,9 @@ class ProviderScholarshipsNotifier extends AsyncNotifier<List<Scholarship>> {
 
   /// Toggles active status (Active / Closed).
   Future<void> toggleActive(String id, bool isActive) async {
-    await ref.read(scholarshipRepositoryProvider).toggleActive(id, isActive);
+    await _guardPublish(
+      () => ref.read(scholarshipRepositoryProvider).toggleActive(id, isActive),
+    );
 
     ref.invalidate(scholarshipsProvider);
     ref.invalidate(scholarshipByIdProvider(id));

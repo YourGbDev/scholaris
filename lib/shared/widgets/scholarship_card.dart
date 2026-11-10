@@ -27,6 +27,7 @@ import 'package:go_router/go_router.dart';
 import '../../features/scholarships/models/scholarship.dart';
 import '../../features/profile/models/student_profile.dart';
 import '../../features/scholarships/services/application_readiness.dart';
+import '../../features/scholarships/services/grade_scale.dart';
 import '../theme/app_motion.dart';
 import '../theme/app_theme.dart';
 import '../utils/constants.dart';
@@ -191,7 +192,7 @@ class ScholarshipCard extends StatelessWidget {
       criteriaChips.add(scholarship.requiredCourses!.first);
     }
     if (scholarship.minGpa > 0) {
-      criteriaChips.add('GPA ${scholarship.minGpa.toStringAsFixed(1)}+');
+      criteriaChips.add(gradeCutoffLabel(scholarship.minGpa));
     }
     if (criteriaChips.isEmpty) {
       if (scholarship.maxMonthlyIncome != null) {

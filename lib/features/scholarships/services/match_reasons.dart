@@ -9,7 +9,11 @@ import 'matching_engine.dart';
 List<String> matchReasonsFor(StudentProfile student, Scholarship scholarship) {
   final reasons = <String>[];
 
-  if (MatchingEngine.isGpaEligible(student.gpa, scholarship.minGpa)) {
+  if (MatchingEngine.isGpaEligible(
+    student.gpa,
+    scholarship.minGpa,
+    student.gpaScale,
+  )) {
     reasons.add('Your GPA qualifies');
   }
 

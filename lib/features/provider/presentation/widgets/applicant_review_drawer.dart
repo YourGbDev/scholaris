@@ -1,3 +1,4 @@
+import 'package:scholaris/features/profile/models/academic_level.dart';
 import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:scholaris/shared/theme/app_typography.dart';
 
@@ -1058,7 +1059,7 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
       ('Course', profile.course.isEmpty ? 'Not provided' : profile.course),
       (
         'Year level',
-        profile.yearLevel > 0 ? 'Year ${profile.yearLevel}' : 'Not provided',
+        profile.yearLevel > 0 ? yearLevelLabel(profile.yearLevel) : 'Not provided',
       ),
       (
         'Recorded grade',
@@ -1317,7 +1318,7 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '$studentCourse • Year ${profile.yearLevel} (${_yearLevelLabel(profile.yearLevel)})',
+                      '$studentCourse • ${yearLevelLabel(profile.yearLevel)} (${_yearLevelLabel(profile.yearLevel)})',
                       style: AppTypography.style(
                         AppTextRole.cardTitle,
                         fontSize: 14,
@@ -2609,6 +2610,7 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
   }
 
   String _yearLevelLabel(int year) {
+    if (isSeniorHighLevel(year)) return 'Senior high';
     switch (year) {
       case 1:
         return 'Freshman';

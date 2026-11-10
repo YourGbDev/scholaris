@@ -380,7 +380,7 @@ void main() {
     expect(find.text('Juan Dela Cruz'), findsWidgets);
     expect(find.text('BS Computer Science'), findsOneWidget);
     expect(find.text('University of the Philippines'), findsOneWidget);
-    expect(find.text('Year 3 · GPA 3.5'), findsOneWidget);
+    expect(find.text('3rd year · GPA 3.5'), findsOneWidget);
     expect(find.text('NCR'), findsOneWidget);
   });
 

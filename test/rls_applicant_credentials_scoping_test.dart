@@ -481,6 +481,9 @@ void main() {
         'birth_date': '2001-01-01',
         'phone': '09170000000',
         'has_disability': true,
+        'guardian_name': 'Maria',
+        'guardian_mobile': '09170000001',
+        'guardian_consent_at': '2026-11-10T00:00:00Z',
         'is_indigenous': false,
         'email': 'y@example.com',
         'gender': 'female',
@@ -489,7 +492,7 @@ void main() {
 
       final row = await profileDataSource.fetchApplicantProfile(applicantYId);
       expect(row, isNotNull);
-      for (final key in ['birth_date', 'phone', 'has_disability', 'is_indigenous', 'email', 'gender', 'nationality']) {
+      for (final key in ['birth_date', 'phone', 'has_disability', 'is_indigenous', 'email', 'gender', 'nationality', 'guardian_name', 'guardian_mobile', 'guardian_relationship', 'guardian_consent_at']) {
         expect(row!.containsKey(key), isFalse, reason: '$key must not be exposed to providers');
       }
       expect(row!['monthly_family_income'], 15000);
@@ -612,13 +615,13 @@ void main() {
       await tester.pumpAndSettle();
 
       // Applicant Y credentials are visible
-      expect(find.text('Year 2 · GPA 3.2'), findsOneWidget);
+      expect(find.text('2nd year · GPA 3.2'), findsOneWidget);
       expect(find.text('Region III'), findsOneWidget);
       expect(find.text('Note for Provider A review.'), findsOneWidget);
 
       // Applicant X credentials (GPA 3.95, NCR, confidential note) are nowhere in the tree
-      expect(find.text('Year 3 · GPA 4.0'), findsNothing);
-      expect(find.text('Year 3 · GPA 3.9'), findsNothing);
+      expect(find.text('3rd year · GPA 4.0'), findsNothing);
+      expect(find.text('3rd year · GPA 3.9'), findsNothing);
       expect(find.text('NCR'), findsNothing);
       expect(find.textContaining('strictly for Provider B'), findsNothing);
     });

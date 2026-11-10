@@ -47,7 +47,7 @@ void main() {
     expect(find.text('Personal information'), findsOneWidget);
     expect(find.text('Full name *'), findsOneWidget);
     expect(find.text('Nationality *'), findsOneWidget);
-    expect(find.text('Birth date (optional)'), findsOneWidget);
+    expect(find.text('Birth date *'), findsOneWidget);
   });
 
   testWidgets('academic step renders GPA, year level, course and school',

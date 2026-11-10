@@ -5,6 +5,7 @@
 // copy as the previous review drawer. Evaluators endorse; only an org admin
 // (or an individual provider for their own programs) records a decision.
 
+import 'package:scholaris/features/profile/models/academic_level.dart';
 import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -590,7 +591,7 @@ class _ApplicationBodyState extends ConsumerState<_ApplicationBody> {
         .whereType<String>()
         .where((e) => e.trim().isNotEmpty)
         .join(', ');
-    final yearLabel = p == null ? null : 'Year ${p.yearLevel}';
+    final yearLabel = p == null ? null : yearLevelLabel(p.yearLevel);
     final school = (p?.school?.trim().isNotEmpty ?? false) ? p!.school!.trim() : 'School not recorded';
     final gutter = MediaQuery.sizeOf(context).width < 700 ? 20.0 : 48.0;
     final sections = [
@@ -852,7 +853,7 @@ class _Eligibility extends StatelessWidget {
           p?.monthlyFamilyIncome == null ? 'Not disclosed' : wsPeso(p!.monthlyFamilyIncome!),
         ),
       if (s?.requiredYearLevels?.isNotEmpty ?? false)
-        ('Year level', s!.requiredYearLevels!.map((y) => 'Year $y').join(', '), p == null ? 'Not recorded' : 'Year ${p.yearLevel}'),
+        ('Year level', s!.requiredYearLevels!.map(yearLevelLabel).join(', '), p == null ? 'Not recorded' : yearLevelLabel(p.yearLevel)),
       if (s?.requiredCourses?.isNotEmpty ?? false)
         ('Course', s!.requiredCourses!.join(', '), (p?.course.isNotEmpty ?? false) ? p!.course : 'Not recorded'),
       if ((s?.locationRestriction ?? '').trim().isNotEmpty)

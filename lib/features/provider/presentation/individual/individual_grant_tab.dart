@@ -1,3 +1,4 @@
+import 'package:scholaris/features/profile/models/academic_level.dart';
 import 'package:scholaris/shared/theme/scholaris_colors.dart';
 // lib/features/provider/presentation/individual/individual_grant_tab.dart
 //
@@ -423,7 +424,7 @@ class _IndividualGrantTabState extends ConsumerState<IndividualGrantTab> {
               (s.requiredYearLevels ?? const []).isEmpty
                   ? 'Any year level'
                   : (s.requiredYearLevels!.toList()..sort())
-                        .map((y) => 'Year $y')
+                        .map(yearLevelLabel)
                         .join(', '),
             ),
             (

@@ -6,6 +6,7 @@
 // Built from recorded data only: counts come from incoming applications and
 // the capacity service; allocation figures are estimates, never escrow.
 
+import 'package:scholaris/features/profile/models/academic_level.dart';
 import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -585,7 +586,7 @@ class _OrgScholarshipsTabState extends ConsumerState<OrgScholarshipsTab> {
               (s.requiredYearLevels ?? const []).isEmpty
                   ? 'Any year level'
                   : (s.requiredYearLevels!.toList()..sort())
-                        .map((y) => 'Year $y')
+                        .map(yearLevelLabel)
                         .join(', '),
             ),
             (

@@ -3,6 +3,7 @@
 // Dual-mode form for creating a new scholarship or editing an existing one.
 // Providers configure criteria, deadlines, quotas, and special eligibility tags.
 
+import 'package:scholaris/features/profile/models/academic_level.dart';
 import 'package:scholaris/shared/theme/app_typography.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -434,16 +435,10 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
               const SizedBox(height: 6),
               Wrap(
                 spacing: 8,
-                children: [1, 2, 3, 4, 5].map((lvl) {
+                // Senior high (Grade 11/12) first, then college years.
+                children: [...kSeniorHighYearLevels, 1, 2, 3, 4, 5].map((lvl) {
                   final isSelected = _selectedYearLevels.contains(lvl);
-                  final label = switch (lvl) {
-                    1 => '1st Year',
-                    2 => '2nd Year',
-                    3 => '3rd Year',
-                    4 => '4th Year',
-                    5 => '5th Year',
-                    _ => 'Year $lvl',
-                  };
+                  final label = yearLevelLabel(lvl);
                   return FilterChip(
                     label: Text(label),
                     selected: isSelected,

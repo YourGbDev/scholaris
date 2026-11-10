@@ -3,6 +3,7 @@
 // Calculates matching completeness and diagnostic breakdown for a student's profile.
 // Provides deterministic score, percentage, items checklist, and actionable advice.
 
+import 'package:scholaris/features/profile/models/academic_level.dart';
 import '../models/student_profile.dart';
 
 /// A diagnostic item in the matching power checklist.
@@ -177,7 +178,7 @@ class MatchingPowerService {
       MatchingPowerItem(
         id: 'year_level',
         title: 'Academic Standing',
-        subtitle: hasYearLevel ? 'Year ${profile.yearLevel}' : 'Missing year level',
+        subtitle: hasYearLevel ? yearLevelLabel(profile.yearLevel) : 'Missing year level',
         isComplete: hasYearLevel,
         impactHint: 'Matches programs accepting your current matriculation year.',
         routeTarget: '/profile-setup/academic',

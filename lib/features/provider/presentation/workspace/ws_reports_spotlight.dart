@@ -1,5 +1,6 @@
 // Finance Reports: scholar spotlight table and dossier dialog.
 
+import 'package:scholaris/features/profile/models/academic_level.dart';
 import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:flutter/material.dart';
 
@@ -30,6 +31,7 @@ class _Scholar {
     final p = profile;
     if (p == null || p.yearLevel <= 0) return 'Undergraduate';
     return switch (p.yearLevel) {
+      kGrade11 || kGrade12 => yearLevelLabel(p.yearLevel),
       1 => 'Freshman',
       2 => 'Sophomore',
       3 => 'Junior',

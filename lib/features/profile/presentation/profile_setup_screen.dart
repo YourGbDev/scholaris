@@ -18,6 +18,7 @@ import 'package:go_router/go_router.dart';
 import 'package:scholaris/app/router.dart';
 import 'package:scholaris/features/auth/controllers/auth_controller.dart';
 import 'package:scholaris/features/home/presentation/home_screen.dart';
+import 'package:scholaris/features/profile/models/academic_level.dart';
 import 'package:scholaris/features/profile/models/avatar_item.dart';
 import 'package:scholaris/features/profile/models/profile_validator.dart';
 import 'package:scholaris/features/profile/models/student_profile.dart';
@@ -52,6 +53,8 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
   late final TextEditingController _incomeController;
   late final TextEditingController _provinceController;
   late final TextEditingController _cityController;
+  late final TextEditingController _guardianNameController;
+  late final TextEditingController _guardianMobileController;
 
   String _selectedGpaScale = '1.0 – 5.0';
   bool _is4psBeneficiary = false;
@@ -110,6 +113,10 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
     _incomeController = TextEditingController(text: state.monthlyFamilyIncome);
     _provinceController = TextEditingController(text: state.province);
     _cityController = TextEditingController(text: state.cityMunicipality);
+    _guardianNameController = TextEditingController(text: state.guardianName);
+    _guardianMobileController = TextEditingController(
+      text: state.guardianMobile,
+    );
     _selectedGpaScale = state.gpaScale;
 
     if (userId != null) {
@@ -155,6 +162,8 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
     _incomeController.text = state.monthlyFamilyIncome;
     _provinceController.text = state.province;
     _cityController.text = state.cityMunicipality;
+    _guardianNameController.text = state.guardianName;
+    _guardianMobileController.text = state.guardianMobile;
     _selectedGpaScale = state.gpaScale;
   }
 
@@ -168,6 +177,8 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
     _incomeController.dispose();
     _provinceController.dispose();
     _cityController.dispose();
+    _guardianNameController.dispose();
+    _guardianMobileController.dispose();
     _schoolSearchController.dispose();
     super.dispose();
   }
@@ -677,16 +688,48 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
       'academic' => [
         _buildYearLevelSelector(notifier, state),
         const SizedBox(height: 24),
-        _textField(
-          label: 'Course',
-          controller: _courseController,
-          onChanged: notifier.setCourse,
-          required: true,
-          hintText: 'e.g. BS Computer Science, BA Communication',
-          prefixIcon: Icons.school_outlined,
-          helperText: 'DOST Priority S&T courses, Agri-Fisheries, and Tech-Voc endowments match automatically to this field.',
-          validator: (_) => _fieldError((e) => e.course),
-        ),
+        if (isSeniorHighLevel(state.yearLevel))
+          // Senior high has strands, not courses; stored in `course`.
+          _dropdown<String>(
+            label: 'Strand',
+            required: true,
+            value: state.course,
+            hint: 'Select your strand',
+            prefixIcon: Icons.school_outlined,
+            helperText: 'Some scholarships are only for certain strands, such as STEM.',
+            items: kShsStrands
+                .map(
+                  (strand) => DropdownMenuItem(
+                    value: strand,
+                    child: Text(
+                      strand,
+                      style: AppTypography.style(
+                        AppTextRole.input,
+                        height: 1.4,
+                        letterSpacing: 0,
+                      ),
+                    ),
+                  ),
+                )
+                .toList(),
+            validator: (_) => _fieldError((e) => e.course),
+            onChanged: (value) {
+              if (value == null) return;
+              _courseController.text = value;
+              notifier.setCourse(value);
+            },
+          )
+        else
+          _textField(
+            label: 'Course',
+            controller: _courseController,
+            onChanged: notifier.setCourse,
+            required: true,
+            hintText: 'e.g. BS Computer Science, BA Communication',
+            prefixIcon: Icons.school_outlined,
+            helperText: 'DOST Priority S&T courses, Agri-Fisheries, and Tech-Voc endowments match automatically to this field.',
+            validator: (_) => _fieldError((e) => e.course),
+          ),
         const SizedBox(height: 24),
         _buildSchoolSelector(notifier, state),
         const SizedBox(height: 24),
@@ -697,12 +740,25 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
         _buildSubsidiesUnlockedTile(state),
         const SizedBox(height: 24),
 
-        // Monthly Family Income
-        _buildIncomeField(notifier, state),
-        const SizedBox(height: 12),
+        // Under 18: guardian consent comes before any family income.
+        if (state.isMinorStudent) ...[
+          _buildGuardianConsentCard(notifier, state),
+          const SizedBox(height: 24),
+        ],
 
-        // Low-pressure opt-out card
-        _buildOptOutTile(notifier, state),
+        // Monthly Family Income (locked for minors until consent)
+        _lockedUntilConsent(
+          state,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _buildIncomeField(notifier, state),
+              const SizedBox(height: 12),
+              // Low-pressure opt-out card
+              _buildOptOutTile(notifier, state),
+            ],
+          ),
+        ),
         const SizedBox(height: 24),
 
         // Regional Context Accent Card
@@ -920,11 +976,12 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
     final birthDate = state.birthDate;
     return InkWell(
       onTap: () async {
+        final now = DateTime.now();
         final picked = await showDatePicker(
           context: context,
-          initialDate: birthDate ?? DateTime(2003, 10, 14),
-          firstDate: DateTime(1970),
-          lastDate: DateTime.now(),
+          initialDate: birthDate ?? DateTime(now.year - 17, 1, 1),
+          firstDate: DateTime(1940),
+          lastDate: now,
         );
         if (picked != null) {
           notifier.setBirthDate(picked);
@@ -934,10 +991,10 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
       child: InputDecorator(
         decoration: _fieldDecoration(
           label: 'Birth date',
-          optional: true,
+          required: true,
           prefixIcon: Icons.calendar_month_outlined,
-          helperText: 'Several youth fellowships and youth development funds filter by age eligibility (18–25).',
-        ),
+          helperText: 'Some scholarships have age limits. If you are under 18, a parent or guardian will need to agree before you share family income.',
+        ).copyWith(errorText: _fieldError((e) => e.birthDate)),
         child: Text(
           birthDate == null ? 'Select date' : formatDate(birthDate),
           style: AppTypography.style(
@@ -1165,7 +1222,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
             const SizedBox(width: 6),
             Expanded(
               child: Text(
-                'Separates freshman entrance merit scholarships from thesis grants and final-year completion stipends.',
+                'Senior high students pick Grade 11 or 12. Incoming college freshmen pick 1st year.',
                 style: AppTypography.style(
                   AppTextRole.caption,
                   fontSize: 11,
@@ -1188,30 +1245,51 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
     ProfileSetupNotifier notifier,
     ProfileSetupState state,
   ) {
+    void select(int level) {
+      notifier.setYearLevel(level);
+      // Moving between senior high and college clears the course/strand.
+      final userId = ref.read(currentUserIdProvider);
+      if (userId != null) {
+        _courseController.text = ref.read(profileSetupProvider(userId)).course;
+      }
+    }
+
     final pills = [
+      _yearPill(
+        level: kGrade11,
+        title: 'Grade 11 (senior high)',
+        isSelected: state.yearLevel == kGrade11,
+        onTap: () => select(kGrade11),
+      ),
+      _yearPill(
+        level: kGrade12,
+        title: 'Grade 12 (senior high)',
+        isSelected: state.yearLevel == kGrade12,
+        onTap: () => select(kGrade12),
+      ),
       _yearPill(
         level: 1,
         title: '1st year (freshman)',
         isSelected: state.yearLevel == 1,
-        onTap: () => notifier.setYearLevel(1),
+        onTap: () => select(1),
       ),
       _yearPill(
         level: 2,
         title: '2nd year (sophomore)',
         isSelected: state.yearLevel == 2,
-        onTap: () => notifier.setYearLevel(2),
+        onTap: () => select(2),
       ),
       _yearPill(
         level: 3,
         title: '3rd year (junior)',
         isSelected: state.yearLevel == 3,
-        onTap: () => notifier.setYearLevel(3),
+        onTap: () => select(3),
       ),
       _yearPill(
         level: 4,
         title: '4th year+ / graduating',
-        isSelected: state.yearLevel >= 4,
-        onTap: () => notifier.setYearLevel(4),
+        isSelected: state.yearLevel == 4 || state.yearLevel == 5,
+        onTap: () => select(4),
       ),
     ];
 
@@ -1246,6 +1324,8 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
         pair(pills[0], pills[1]),
         const SizedBox(height: 8),
         pair(pills[2], pills[3]),
+        const SizedBox(height: 8),
+        pair(pills[4], pills[5]),
       ],
     );
   }
@@ -1355,6 +1435,11 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
           ),
           const SizedBox(height: 12),
 
+          // Which grades the number comes from (an incoming freshman has no
+          // college grades yet, so they use their Grade 12 final average).
+          _buildGpaBasisChoice(notifier, state),
+          const SizedBox(height: 12),
+
           // Scale Switcher Tabs
           Container(
             padding: const EdgeInsets.all(3),
@@ -1375,7 +1460,9 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
 
           // GWA Value Input
           _textField(
-            label: 'GPA',
+            label: GpaBasis.fromCode(state.gpaBasis)?.isDepEdGrade == true
+                ? 'General average'
+                : 'GPA',
             controller: _gpaController,
             onChanged: notifier.setGpa,
             required: true,
@@ -1451,6 +1538,70 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
     );
   }
 
+  Widget _buildGpaBasisChoice(
+    ProfileSetupNotifier notifier,
+    ProfileSetupState state,
+  ) {
+    final options = gpaBasisOptionsFor(state.yearLevel);
+    final error = _fieldError((e) => e.gpaBasis);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          'Which grades are these? *',
+          style: AppTypography.style(
+            AppTextRole.label,
+            fontSize: 13,
+            color: context.colors.textPrimary,
+            height: 1.25,
+            letterSpacing: 0,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          state.yearLevel == 1
+              ? 'No college grades yet? Use your Grade 12 final general average.'
+              : 'Use the grades on your latest report card or transcript.',
+          style: AppTypography.style(
+            AppTextRole.caption,
+            fontSize: 11,
+            color: context.colors.textSecondary,
+            height: 1.4,
+            letterSpacing: 0,
+          ),
+        ),
+        const SizedBox(height: 8),
+        for (var i = 0; i < options.length; i++) ...[
+          if (i > 0) const SizedBox(height: 8),
+          _yearPill(
+            level: i,
+            title: options[i].label,
+            isSelected: state.gpaBasis == options[i].code,
+            onTap: () {
+              notifier.setGpaBasis(options[i]);
+              if (options[i].isDepEdGrade) {
+                setState(() => _selectedGpaScale = '% Percentage');
+              }
+            },
+          ),
+        ],
+        if (error != null) ...[
+          const SizedBox(height: 6),
+          Text(
+            error,
+            style: AppTypography.style(
+              AppTextRole.caption,
+              fontSize: 12,
+              color: context.colors.error,
+              height: 1.4,
+              letterSpacing: 0,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
   Widget _scaleTab(String scale, ProfileSetupNotifier notifier) {
     final isSelected = _selectedGpaScale == scale;
     return Expanded(
@@ -1495,6 +1646,201 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
   }
 
   // --- Step 3 Widgets -------------------------------------------------------
+
+  static const _guardianRelationships = [
+    'Mother',
+    'Father',
+    'Grandparent',
+    'Aunt or uncle',
+    'Older sibling',
+    'Legal guardian',
+    'Other',
+  ];
+
+  /// Income stays visible but cannot be filled in until a student under 18
+  /// records their guardian's consent.
+  Widget _lockedUntilConsent(ProfileSetupState state, Widget child) {
+    final locked = state.isMinorStudent && state.guardianConsentAt == null;
+    if (!locked) return child;
+    return Semantics(
+      label: 'Locked until your parent or guardian agrees',
+      child: IgnorePointer(
+        child: ExcludeSemantics(
+          child: Opacity(opacity: 0.45, child: child),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildGuardianConsentCard(
+    ProfileSetupNotifier notifier,
+    ProfileSetupState state,
+  ) {
+    final consentError = _fieldError((e) => e.guardianConsent);
+    final agreed = state.guardianConsentAt != null;
+    return Container(
+      key: const ValueKey('guardian-consent-card'),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: context.colors.surfaceSubtle,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: context.colors.divider),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.family_restroom_rounded,
+                size: 20,
+                color: context.colors.textSecondary,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Parent or guardian consent',
+                  style: AppTypography.style(
+                    AppTextRole.sectionTitle,
+                    fontSize: 13,
+                    color: context.colors.textPrimary,
+                    height: 1.25,
+                    letterSpacing: 0,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'You are under 18, so a parent or guardian needs to agree before you share your family income or apply.',
+            style: AppTypography.style(
+              AppTextRole.body,
+              fontSize: 12,
+              color: context.colors.textSecondary,
+              height: 1.4,
+              letterSpacing: 0,
+            ),
+          ),
+          const SizedBox(height: 14),
+          _textField(
+            label: 'Parent or guardian\'s full name',
+            controller: _guardianNameController,
+            onChanged: notifier.setGuardianName,
+            required: true,
+            hintText: 'e.g. Maria Dela Cruz',
+            prefixIcon: Icons.person_outline_rounded,
+            validator: (_) => _fieldError((e) => e.guardianName),
+          ),
+          const SizedBox(height: 12),
+          _dropdown<String>(
+            label: 'Relationship to you',
+            required: true,
+            value: state.guardianRelationship.isEmpty
+                ? null
+                : state.guardianRelationship,
+            hint: 'Select relationship',
+            prefixIcon: Icons.diversity_1_outlined,
+            items: _guardianRelationships
+                .map(
+                  (r) => DropdownMenuItem(
+                    value: r,
+                    child: Text(
+                      r,
+                      style: AppTypography.style(
+                        AppTextRole.input,
+                        height: 1.4,
+                        letterSpacing: 0,
+                      ),
+                    ),
+                  ),
+                )
+                .toList(),
+            validator: (_) => _fieldError((e) => e.guardianRelationship),
+            onChanged: (value) {
+              if (value != null) notifier.setGuardianRelationship(value);
+            },
+          ),
+          const SizedBox(height: 12),
+          _textField(
+            label: 'Their mobile number',
+            controller: _guardianMobileController,
+            onChanged: notifier.setGuardianMobile,
+            required: true,
+            hintText: 'e.g. 0917 123 4567',
+            prefixIcon: Icons.phone_iphone_rounded,
+            keyboardType: TextInputType.phone,
+            inputFormatters: [
+              FilteringTextInputFormatter.allow(RegExp(r'[0-9 +]')),
+            ],
+            validator: (_) => _fieldError((e) => e.guardianMobile),
+          ),
+          const SizedBox(height: 8),
+          Material(
+            color: Colors.transparent,
+            child: InkWell(
+              key: const ValueKey('guardian-consent-checkbox'),
+              borderRadius: BorderRadius.circular(12),
+              onTap: () => notifier.setGuardianConsent(!agreed),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 44),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Checkbox(
+                      value: agreed,
+                      activeColor: context.colors.brand,
+                      onChanged: (v) => notifier.setGuardianConsent(v ?? false),
+                    ),
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: 12),
+                        child: Text(
+                          'My parent or guardian knows what Scholaris collects and agrees that I can share my family income and apply for scholarships.',
+                          style: AppTypography.style(
+                            AppTextRole.body,
+                            fontSize: 12,
+                            color: context.colors.textPrimary,
+                            height: 1.4,
+                            letterSpacing: 0,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          if (consentError != null)
+            Padding(
+              padding: const EdgeInsets.only(left: 12, top: 4),
+              child: Text(
+                consentError,
+                style: AppTypography.style(
+                  AppTextRole.caption,
+                  fontSize: 12,
+                  color: context.colors.error,
+                  height: 1.4,
+                  letterSpacing: 0,
+                ),
+              ),
+            ),
+          const SizedBox(height: 6),
+          Text(
+            'We save this with the date. Providers never see your guardian\'s details or your birth date.',
+            style: AppTypography.style(
+              AppTextRole.caption,
+              fontSize: 11,
+              color: context.colors.textSecondary,
+              height: 1.4,
+              letterSpacing: 0,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
   Widget _buildSubsidiesUnlockedTile(ProfileSetupState state) {
     final isUndisclosed = state.incomeUndisclosed;

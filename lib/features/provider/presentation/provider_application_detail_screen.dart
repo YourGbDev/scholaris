@@ -3,6 +3,7 @@
 // Dedicated full-screen applicant dossier review for scholarship providers.
 // Built to match Stitch design reference: scholaris_application_detail_provider_view.
 
+import 'package:scholaris/features/profile/models/academic_level.dart';
 import 'package:scholaris/shared/theme/app_typography.dart';
 import 'package:flutter/material.dart';
 
@@ -528,7 +529,7 @@ class _ProviderApplicationDetailScreenState
                       : 'Degree Program Pending',
                 ),
                 const SizedBox(height: 8),
-                _infoRow('Academic Standing', 'Year ${profile.yearLevel}'),
+                _infoRow('Academic Standing', yearLevelLabel(profile.yearLevel)),
                 const SizedBox(height: 8),
                 Container(
                   padding: const EdgeInsets.all(10),

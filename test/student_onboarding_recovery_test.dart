@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:scholaris/app/router.dart';
+import 'package:scholaris/features/profile/models/academic_level.dart';
 import 'package:scholaris/features/profile/models/student_profile.dart';
 import 'package:scholaris/features/profile/providers/profile_setup_provider.dart';
 import 'package:scholaris/features/profile/repositories/profile_repository.dart';
@@ -25,6 +26,8 @@ void main() {
       final n = ProfileSetupNotifier(repo);
       await n.hydrationComplete;
       n.setFullName('Test student');
+      n.setBirthDate(DateTime(2004, 3, 1));
+      n.setGpaBasis(GpaBasis.collegeLatestTerm);
       n.setNationality('Filipino');
       n.setCourse('BSIT');
       n.setGpaScale('% Percentage');
@@ -52,6 +55,7 @@ void main() {
     final n = ProfileSetupNotifier(repo);
     await n.hydrationComplete;
     n.setFullName('Test student');
+    n.setBirthDate(DateTime(2004, 3, 1));
     expect(await n.saveCheckpoint('personal'), isTrue);
     expect(source.rows['student-a']!['setup_complete'], isFalse);
     expect(source.rows['student-a']!['profile_setup_step'], 2);
@@ -96,6 +100,7 @@ void main() {
       );
       await n.hydrationComplete;
       n.setFullName('Test student');
+      n.setBirthDate(DateTime(2004, 3, 1));
       expect(await n.saveCheckpoint('personal'), isFalse);
       expect(n.state.fullName, 'Test student');
       expect(n.state.isSubmitting, isFalse);
@@ -112,6 +117,7 @@ void main() {
     );
     await a.hydrationComplete;
     a.setFullName('Student A');
+    a.setBirthDate(DateTime(2004, 3, 1));
     expect(await a.saveCheckpoint('personal'), isTrue);
     final b = ProfileSetupNotifier(
       ProfileRepository(dataSource: source, currentUserId: () => 'student-b'),

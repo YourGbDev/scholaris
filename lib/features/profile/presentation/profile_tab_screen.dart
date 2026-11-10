@@ -1,3 +1,4 @@
+import 'package:scholaris/features/profile/models/academic_level.dart';
 import 'package:scholaris/shared/theme/app_typography.dart';
 import 'package:scholaris/features/home/presentation/widgets/student_tab_entrance.dart';
 import 'package:flutter/material.dart';
@@ -274,7 +275,7 @@ class ProfileTabScreen extends ConsumerWidget {
         ),
         const SizedBox(height: 2),
         Text(
-          '${profile.course} (${profile.yearLevel}${_ordinal(profile.yearLevel)} Year)',
+          '${profile.course} (${yearLevelLabel(profile.yearLevel)})',
           style: AppTypography.style(
             AppTextRole.subtitle,
             fontSize: 12,
@@ -390,12 +391,16 @@ class ProfileTabScreen extends ConsumerWidget {
           value: profile.gpa > 0
               ? profile.gpa.toStringAsFixed(2)
               : 'Not provided',
-          subtitle: profile.gpaScale != null
-              ? gradingScaleLabel(profile.gpaScale)
-              : '',
+          subtitle: [
+            if (GpaBasis.fromCode(profile.gpaBasis) case final basis?)
+              basis.label,
+            if (profile.gpaScale != null) gradingScaleLabel(profile.gpaScale),
+          ].join(' · '),
         ),
-        _buildGridItem(context, 
-          label: 'Course / degree program',
+        _buildGridItem(context,
+          label: isSeniorHighLevel(profile.yearLevel)
+              ? 'Strand'
+              : 'Course / degree program',
           value: profile.course.trim().isNotEmpty
               ? profile.course
               : 'Not provided',
@@ -404,7 +409,7 @@ class ProfileTabScreen extends ConsumerWidget {
         _buildGridItem(context, 
           label: 'Year level',
           value: profile.yearLevel > 0
-              ? '${profile.yearLevel}${_ordinal(profile.yearLevel)} Year'
+              ? yearLevelLabel(profile.yearLevel)
               : 'Not provided',
           subtitle: '',
         ),
@@ -869,13 +874,6 @@ class ProfileTabScreen extends ConsumerWidget {
         : amount.toStringAsFixed(0);
     return '₱$formatted / month';
   }
-
-  String _ordinal(int n) => switch (n) {
-    1 => 'st',
-    2 => 'nd',
-    3 => 'rd',
-    _ => 'th',
-  };
 }
 
 class _ProfileMilestoneCard extends StatelessWidget {

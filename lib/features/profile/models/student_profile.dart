@@ -98,6 +98,14 @@ abstract class StudentProfile with _$StudentProfile {
     @JsonKey(name: 'city_municipality') String? cityMunicipality,
     @Default(0.0) double gpa,
     @JsonKey(name: 'gpa_scale') String? gpaScale,
+    // Which grades the GPA comes from (see GpaBasis in academic_level.dart).
+    @JsonKey(name: 'gpa_basis') String? gpaBasis,
+    // Recorded (not verified) guardian consent for students under 18. Never
+    // exposed to providers.
+    @JsonKey(name: 'guardian_name') String? guardianName,
+    @JsonKey(name: 'guardian_relationship') String? guardianRelationship,
+    @JsonKey(name: 'guardian_mobile') String? guardianMobile,
+    @JsonKey(name: 'guardian_consent_at') DateTime? guardianConsentAt,
     @JsonKey(name: 'profile_setup_step') @Default(1) int profileSetupStep,
     @JsonKey(name: 'year_level') @Default(1) int yearLevel,
     @Default('') String course,
@@ -136,6 +144,12 @@ abstract class StudentProfile with _$StudentProfile {
     'city_municipality': cityMunicipality,
     'gpa': gpa,
     'gpa_scale': gradingScaleCode(gpaScale),
+    'gpa_basis': gpaBasis,
+    'guardian_name': guardianName,
+    'guardian_relationship': guardianRelationship,
+    'guardian_mobile': guardianMobile,
+    // The server replaces this with its own time whenever it changes.
+    'guardian_consent_at': guardianConsentAt?.toUtc().toIso8601String(),
     'profile_setup_step': profileSetupStep,
     'year_level': yearLevel,
     'course': course,

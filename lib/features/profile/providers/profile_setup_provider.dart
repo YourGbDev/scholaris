@@ -10,6 +10,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../auth/controllers/auth_controller.dart';
+import '../models/academic_level.dart';
 import '../models/profile_validator.dart';
 import '../models/student_profile.dart';
 import '../repositories/profile_repository.dart';
@@ -26,6 +27,7 @@ class ProfileSetupState {
     this.school = '',
     this.gpa = '',
     this.gpaScale = '4.0 Scale',
+    this.gpaBasis,
     this.monthlyFamilyIncome = '',
     this.incomeUndisclosed = false,
     this.region,
@@ -33,6 +35,10 @@ class ProfileSetupState {
     this.cityMunicipality = '',
     this.hasDisability = false,
     this.isIndigenous = false,
+    this.guardianName = '',
+    this.guardianRelationship = '',
+    this.guardianMobile = '',
+    this.guardianConsentAt,
     this.fieldErrors,
     this.attempted = false,
     this.isSubmitting = false,
@@ -53,6 +59,9 @@ class ProfileSetupState {
   final String gpa;
   final String gpaScale;
 
+  /// Which grades [gpa] comes from; a [GpaBasis] code.
+  final String? gpaBasis;
+
   // Step 3 — financial & location
   final String monthlyFamilyIncome;
   final bool incomeUndisclosed;
@@ -61,6 +70,16 @@ class ProfileSetupState {
   final String cityMunicipality;
   final bool hasDisability;
   final bool isIndigenous;
+
+  // Guardian consent (asked only when the student is under 18)
+  final String guardianName;
+  final String guardianRelationship;
+  final String guardianMobile;
+
+  /// Set when the student confirms their guardian agreed; null otherwise.
+  final DateTime? guardianConsentAt;
+
+  bool get isMinorStudent => isMinor(birthDate);
 
   // Validation & submit state
   final ProfileFieldErrors? fieldErrors;
@@ -83,6 +102,7 @@ class ProfileSetupState {
     String? school,
     String? gpa,
     String? gpaScale,
+    String? gpaBasis,
     String? monthlyFamilyIncome,
     bool? incomeUndisclosed,
     String? region,
@@ -90,6 +110,11 @@ class ProfileSetupState {
     String? cityMunicipality,
     bool? hasDisability,
     bool? isIndigenous,
+    String? guardianName,
+    String? guardianRelationship,
+    String? guardianMobile,
+    DateTime? guardianConsentAt,
+    bool clearGuardianConsent = false,
     ProfileFieldErrors? fieldErrors,
     bool clearFieldErrors = false,
     bool? attempted,
@@ -108,6 +133,7 @@ class ProfileSetupState {
       school: school ?? this.school,
       gpa: gpa ?? this.gpa,
       gpaScale: gpaScale ?? this.gpaScale,
+      gpaBasis: gpaBasis ?? this.gpaBasis,
       monthlyFamilyIncome: monthlyFamilyIncome ?? this.monthlyFamilyIncome,
       incomeUndisclosed: incomeUndisclosed ?? this.incomeUndisclosed,
       region: region ?? this.region,
@@ -115,6 +141,12 @@ class ProfileSetupState {
       cityMunicipality: cityMunicipality ?? this.cityMunicipality,
       hasDisability: hasDisability ?? this.hasDisability,
       isIndigenous: isIndigenous ?? this.isIndigenous,
+      guardianName: guardianName ?? this.guardianName,
+      guardianRelationship: guardianRelationship ?? this.guardianRelationship,
+      guardianMobile: guardianMobile ?? this.guardianMobile,
+      guardianConsentAt: clearGuardianConsent
+          ? null
+          : (guardianConsentAt ?? this.guardianConsentAt),
       fieldErrors: clearFieldErrors ? null : (fieldErrors ?? this.fieldErrors),
       attempted: attempted ?? this.attempted,
       isSubmitting: isSubmitting ?? this.isSubmitting,
@@ -188,6 +220,7 @@ class ProfileSetupNotifier extends StateNotifier<ProfileSetupState> {
       school: profile.school ?? '',
       gpa: profile.gpa.toStringAsFixed(2),
       gpaScale: gradingScaleLabel(profile.gpaScale),
+      gpaBasis: profile.gpaBasis,
       monthlyFamilyIncome: _formatIncome(profile.monthlyFamilyIncome),
       incomeUndisclosed: profile.monthlyFamilyIncome == null,
       region: profile.region,
@@ -195,6 +228,10 @@ class ProfileSetupNotifier extends StateNotifier<ProfileSetupState> {
       cityMunicipality: profile.cityMunicipality ?? '',
       hasDisability: profile.hasDisability,
       isIndigenous: profile.isIndigenous,
+      guardianName: profile.guardianName ?? '',
+      guardianRelationship: profile.guardianRelationship ?? '',
+      guardianMobile: profile.guardianMobile ?? '',
+      guardianConsentAt: profile.guardianConsentAt,
       hydrated: true,
     );
   }
@@ -255,8 +292,52 @@ class ProfileSetupNotifier extends StateNotifier<ProfileSetupState> {
 
   // --- Step 2 — academic ----------------------------------------------------
 
+  /// Switching between senior high and college clears the course/strand,
+  /// because a strand is not a course. A grade basis that does not fit the
+  /// new level is cleared so the student picks again.
   void setYearLevel(int value) {
-    state = state.copyWith(yearLevel: value);
+    final crossesStage =
+        isSeniorHighLevel(value) != isSeniorHighLevel(state.yearLevel);
+    final basis = GpaBasis.fromCode(state.gpaBasis);
+    final basisFits = basis != null && gpaBasisOptionsFor(value).contains(basis);
+    state = ProfileSetupState(
+      fullName: state.fullName,
+      nationality: state.nationality,
+      birthDate: state.birthDate,
+      gender: state.gender,
+      yearLevel: value,
+      course: crossesStage ? '' : state.course,
+      school: state.school,
+      gpa: state.gpa,
+      gpaScale: state.gpaScale,
+      gpaBasis: basisFits ? state.gpaBasis : null,
+      monthlyFamilyIncome: state.monthlyFamilyIncome,
+      incomeUndisclosed: state.incomeUndisclosed,
+      region: state.region,
+      province: state.province,
+      cityMunicipality: state.cityMunicipality,
+      hasDisability: state.hasDisability,
+      isIndigenous: state.isIndigenous,
+      guardianName: state.guardianName,
+      guardianRelationship: state.guardianRelationship,
+      guardianMobile: state.guardianMobile,
+      guardianConsentAt: state.guardianConsentAt,
+      fieldErrors: state.fieldErrors,
+      attempted: state.attempted,
+      isSubmitting: state.isSubmitting,
+      error: state.error,
+      hydrated: state.hydrated,
+    );
+    _refreshErrors();
+  }
+
+  /// Report-card grades from DepEd are percentages, so picking one switches
+  /// the scale to percentage; the student can still change it.
+  void setGpaBasis(GpaBasis basis) {
+    state = state.copyWith(
+      gpaBasis: basis.code,
+      gpaScale: basis.isDepEdGrade ? '% Percentage' : null,
+    );
     _refreshErrors();
   }
 
@@ -311,6 +392,48 @@ class ProfileSetupNotifier extends StateNotifier<ProfileSetupState> {
   void setIsIndigenous(bool value) =>
       state = state.copyWith(isIndigenous: value);
 
+  // --- Guardian consent (under 18) ------------------------------------------
+
+  void setGuardianName(String value) {
+    state = state.copyWith(guardianName: value);
+    _refreshErrors();
+  }
+
+  void setGuardianRelationship(String value) {
+    state = state.copyWith(guardianRelationship: value);
+    _refreshErrors();
+  }
+
+  void setGuardianMobile(String value) {
+    state = state.copyWith(guardianMobile: value);
+    _refreshErrors();
+  }
+
+  /// Records (or withdraws) the student's confirmation that their guardian
+  /// agreed. The server stamps its own time when this is saved.
+  void setGuardianConsent(bool agreed) {
+    state = agreed
+        ? state.copyWith(
+            guardianConsentAt: state.guardianConsentAt ?? DateTime.now(),
+          )
+        : state.copyWith(clearGuardianConsent: true);
+    _refreshErrors();
+  }
+
+  /// Guardian fields to persist: only kept for students under 18.
+  ({String? name, String? relationship, String? mobile, DateTime? consentAt})
+  _guardianForSave(ProfileSetupState s) {
+    if (!s.isMinorStudent) {
+      return (name: null, relationship: null, mobile: null, consentAt: null);
+    }
+    return (
+      name: _blankToNull(s.guardianName),
+      relationship: _blankToNull(s.guardianRelationship),
+      mobile: _blankToNull(s.guardianMobile),
+      consentAt: s.guardianConsentAt,
+    );
+  }
+
   /// Validates only the fields of the current [step] and exposes the errors so
   /// the form can surface them per-input. Returns the (possibly empty) errors.
   ProfileFieldErrors? validateStep(String step) {
@@ -322,15 +445,21 @@ class ProfileSetupNotifier extends StateNotifier<ProfileSetupState> {
       'personal' => ProfileFieldErrors(
         fullName: all.fullName,
         nationality: all.nationality,
+        birthDate: all.birthDate,
       ),
       'academic' => ProfileFieldErrors(
         gpa: all.gpa,
+        gpaBasis: all.gpaBasis,
         yearLevel: all.yearLevel,
         course: all.course,
       ),
       _ => ProfileFieldErrors(
         monthlyFamilyIncome: all.monthlyFamilyIncome,
         region: all.region,
+        guardianName: all.guardianName,
+        guardianRelationship: all.guardianRelationship,
+        guardianMobile: all.guardianMobile,
+        guardianConsent: all.guardianConsent,
       ),
     };
     debugPrint(
@@ -372,8 +501,14 @@ class ProfileSetupNotifier extends StateNotifier<ProfileSetupState> {
     state = state.copyWith(isSubmitting: true, clearError: true);
 
     try {
+      final guardian = _guardianForSave(current);
       final profile = StudentProfile(
         id: userId,
+        gpaBasis: current.gpaBasis,
+        guardianName: guardian.name,
+        guardianRelationship: guardian.relationship,
+        guardianMobile: guardian.mobile,
+        guardianConsentAt: guardian.consentAt,
         fullName: current.fullName.trim(),
         nationality: current.nationality.trim(),
         birthDate: current.birthDate,
@@ -426,9 +561,15 @@ class ProfileSetupNotifier extends StateNotifier<ProfileSetupState> {
     try {
       final existing = await _repository.fetchCurrent();
       if (existing?.setupComplete != true) {
+        final guardian = _guardianForSave(s);
         await _repository.saveCurrent(
           profile: StudentProfile(
             id: userId,
+            gpaBasis: s.gpaBasis,
+            guardianName: guardian.name,
+            guardianRelationship: guardian.relationship,
+            guardianMobile: guardian.mobile,
+            guardianConsentAt: guardian.consentAt,
             fullName: s.fullName.trim(),
             nationality: s.nationality.trim(),
             birthDate: s.birthDate,
@@ -476,6 +617,15 @@ class ProfileSetupNotifier extends StateNotifier<ProfileSetupState> {
       incomeUndisclosed: state.incomeUndisclosed,
       region: state.region,
       gpaScale: state.gpaScale,
+      birthDate: state.birthDate,
+      checkBirthDate: true,
+      gpaBasis: state.gpaBasis,
+      checkGpaBasis: true,
+      checkGuardian: true,
+      guardianName: state.guardianName,
+      guardianRelationship: state.guardianRelationship,
+      guardianMobile: state.guardianMobile,
+      guardianConsent: state.guardianConsentAt != null,
     );
   }
 

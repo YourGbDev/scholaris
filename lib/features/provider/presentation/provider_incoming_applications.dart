@@ -3,6 +3,7 @@
 // Incoming Applications Console for /provider-home.
 // Built to match Stitch design reference: scholaris_incoming_applications_console.
 
+import 'package:scholaris/features/profile/models/academic_level.dart';
 import 'package:scholaris/shared/theme/app_typography.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -684,7 +685,7 @@ class _ApplicantCredentialsCard extends StatelessWidget {
           _credentialRow(
             context,
             Icons.timeline_rounded,
-            'Year ${profile.yearLevel} · GPA ${profile.gpa.toStringAsFixed(1)}',
+            '${yearLevelLabel(profile.yearLevel)} · GPA ${profile.gpa.toStringAsFixed(1)}',
           ),
           _credentialRow(context, Icons.location_on_outlined, profile.region),
           if (notes != null && notes!.trim().isNotEmpty) ...[

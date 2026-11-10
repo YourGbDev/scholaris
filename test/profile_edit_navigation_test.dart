@@ -31,6 +31,8 @@ void main() {
             'gender': 'female',
             'gpa': 90.0,
             'gpa_scale': 'percentage',
+            'gpa_basis': 'college_latest_term',
+            'birth_date': '2004-05-12',
             'year_level': 2,
             'course': 'BS Computer Science',
             'school': 'University of the Philippines',

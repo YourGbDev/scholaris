@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:scholaris/features/profile/models/academic_level.dart';
 import 'package:scholaris/features/profile/providers/profile_setup_provider.dart';
 import 'package:scholaris/features/profile/repositories/profile_repository.dart';
 
@@ -19,8 +20,10 @@ ProfileSetupNotifier _notifier(ProfileDataSource dataSource,
 void _fill(ProfileSetupNotifier n) {
   n.setFullName('Maria Santos');
   n.setNationality('Filipino');
+  n.setBirthDate(DateTime(2004, 3, 1));
   n.setYearLevel(2);
   n.setCourse('BS Computer Science');
+  n.setGpaBasis(GpaBasis.collegeLatestTerm);
   n.setGpa('3.5');
   n.setMonthlyFamilyIncome('15000');
   n.setRegion('NCR');

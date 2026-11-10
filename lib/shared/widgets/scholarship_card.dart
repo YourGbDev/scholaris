@@ -185,14 +185,17 @@ class ScholarshipCard extends StatelessWidget {
     final requirements = formatScholarshipRequirements(scholarship);
     final canShowApply = !isApplied && readiness.canApply;
 
-    // Curate criteria chips: keep essential qualifications on 1 clean row (anti-slop)
+    // Curate criteria chips. The short grade chip goes before the course
+    // name, which can be long: the grade then shares the first row with the
+    // benefit chip instead of leaving a gap when the course wraps (owner,
+    // November 11, 2026).
     final criteriaChips = <String>[];
+    if (scholarship.minGpa > 0) {
+      criteriaChips.add(gradeCutoffLabel(scholarship.minGpa));
+    }
     if (scholarship.requiredCourses != null &&
         scholarship.requiredCourses!.isNotEmpty) {
       criteriaChips.add(scholarship.requiredCourses!.first);
-    }
-    if (scholarship.minGpa > 0) {
-      criteriaChips.add(gradeCutoffLabel(scholarship.minGpa));
     }
     if (criteriaChips.isEmpty) {
       if (scholarship.maxMonthlyIncome != null) {

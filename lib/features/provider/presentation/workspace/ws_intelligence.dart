@@ -17,6 +17,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:scholaris/shared/theme/scholaris_colors.dart';
 
+import '../../../../shared/widgets/mascot_face_avatar.dart';
 import '../../../../shared/widgets/mascot_pose_view.dart'
     show getMascotGreetingAssetPath, getMascotName;
 import '../../../applications/models/application.dart';
@@ -276,26 +277,11 @@ class _WsIntelligencePageState extends ConsumerState<WsIntelligencePage> {
 class _MascotAvatar extends StatelessWidget {
   const _MascotAvatar({required this.asset});
 
-  static const double size = 32;
   final String asset;
 
+  // Face-focused, on white, big enough to see the face (owner, Nov 11).
   @override
-  Widget build(BuildContext context) => Container(
-    width: size,
-    height: size,
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      color: context.adapt(WsColors.brand50),
-      border: Border.all(color: context.adapt(WsColors.brand100)),
-    ),
-    clipBehavior: Clip.antiAlias,
-    child: Image.asset(
-      asset,
-      fit: BoxFit.cover,
-      alignment: const Alignment(0, -0.75),
-      excludeFromSemantics: true,
-    ),
-  );
+  Widget build(BuildContext context) => MascotFaceAvatar(asset: asset);
 }
 
 /// Empty-conversation greeting: the provider's companion and what it can do.

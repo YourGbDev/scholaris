@@ -12,6 +12,7 @@ import '../../scholarships/providers/scholarships_provider.dart';
 import '../chat/student_chat_service.dart';
 import 'home_screen.dart' show homeTabIndexProvider;
 import 'student_chat_guide.dart';
+import '../../../shared/widgets/mascot_face_avatar.dart';
 import '../../../shared/widgets/mascot_pose_view.dart'
     show getMascotGreetingAssetPath;
 
@@ -436,23 +437,11 @@ class _CompanionAvatar extends StatelessWidget {
   const _CompanionAvatar({required this.companion});
   final String companion;
 
+  // Face-focused, on white, big enough to see the face (owner, Nov 11).
   @override
-  Widget build(BuildContext context) => Container(
-    width: 34,
-    height: 34,
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      color: context.colors.brandSoft,
-      border: Border.all(color: context.colors.divider),
-    ),
-    clipBehavior: Clip.antiAlias,
-    child: Image.asset(
-      getMascotGreetingAssetPath(
-        gender: companion == 'Ari' ? 'female' : 'male',
-      ),
-      fit: BoxFit.cover,
-      alignment: const Alignment(0, -0.75),
-      excludeFromSemantics: true,
+  Widget build(BuildContext context) => MascotFaceAvatar(
+    asset: getMascotGreetingAssetPath(
+      gender: companion == 'Ari' ? 'female' : 'male',
     ),
   );
 }

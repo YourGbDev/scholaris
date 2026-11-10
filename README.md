@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/images/mascot_couple_wave.png" alt="Ari and Ariel, the Scholaris student mascots, waving" width="240" />
+<img src="assets/mascots/greetings/welcome_pair.png" alt="Ariel and Ari, the Scholaris student mascots, waving" width="300" />
 
 # Scholaris
 

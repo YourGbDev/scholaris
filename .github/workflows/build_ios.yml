@@ -8,6 +8,11 @@ on:
         required: true
         default: true
         type: boolean
+      document_upload:
+        description: 'Turn on document upload and the Student Vault (phone-test builds only)'
+        required: false
+        default: false
+        type: boolean
   push:
     branches:
       - master
@@ -63,6 +68,7 @@ jobs:
           --dart-define=SCHOLARIS_CAPTCHA_ENABLED=${{ github.event_name != 'workflow_dispatch' || inputs.captcha_enabled == true || inputs.captcha_enabled == 'true' }}
           --dart-define=SCHOLARIS_CAPTCHA_SITE_KEY=0x4AAAAAAFq-mSfnVs6Xvvjo
           --dart-define=SCHOLARIS_CAPTCHA_PAGE_URL=https://scholaris-captcha.pages.dev/captcha_challenge
+          --dart-define=SCHOLARIS_DOCUMENT_UPLOAD=${{ inputs.document_upload == true || inputs.document_upload == 'true' }}
 
       - name: Package .app into Sideloadable .ipa
         run: |

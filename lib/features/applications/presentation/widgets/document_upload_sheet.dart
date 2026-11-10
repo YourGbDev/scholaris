@@ -20,10 +20,15 @@ import '../../../vault/models/vault_document.dart';
 import '../../../vault/presentation/vault_picker_sheet.dart';
 import '../../../vault/providers/vault_provider.dart';
 
-/// Whether students can upload documents and use the Vault. Stays false until
-/// migration 0044 (Student Vault) is applied and upload, Vault save and
-/// choose-from-Vault are confirmed end to end on a real device.
-const kDocumentUploadLive = false;
+/// Whether students can upload documents and use the Vault. Off by default
+/// until upload, Vault save and choose-from-Vault are confirmed end to end on
+/// a real device (migration 0044 is already live). A test build turns it on
+/// with `--dart-define=SCHOLARIS_DOCUMENT_UPLOAD=true`; once the phone test
+/// passes, change the default to true.
+const kDocumentUploadLive = bool.fromEnvironment(
+  'SCHOLARIS_DOCUMENT_UPLOAD',
+  defaultValue: false,
+);
 
 /// [kDocumentUploadLive] as a provider so tests can exercise the live path.
 final documentUploadLiveProvider = Provider<bool>((_) => kDocumentUploadLive);

@@ -16,10 +16,17 @@ import '../../../scholarships/providers/scholarships_provider.dart';
 import '../../providers/application_document_provider.dart';
 import '../../providers/applications_provider.dart';
 import '../../../../shared/widgets/coming_soon_dialog.dart';
+import '../../../vault/models/vault_document.dart';
+import '../../../vault/presentation/vault_picker_sheet.dart';
+import '../../../vault/providers/vault_provider.dart';
 
-/// Whether students can upload documents (coming soon as of Nov 10: there is
-/// no document storage in this build).
+/// Whether students can upload documents and use the Vault. Stays false until
+/// migration 0044 (Student Vault) is applied and upload, Vault save and
+/// choose-from-Vault are confirmed end to end on a real device.
 const kDocumentUploadLive = false;
+
+/// [kDocumentUploadLive] as a provider so tests can exercise the live path.
+final documentUploadLiveProvider = Provider<bool>((_) => kDocumentUploadLive);
 
 Future<void> showDocumentUploadSheet(
   BuildContext context, {
@@ -53,6 +60,7 @@ class _DocumentUploadSheetState extends ConsumerState<DocumentUploadSheet> {
   String _selectedDocumentType = 'transcript';
   PlatformFile? _pickedFile;
   Uint8List? _fileBytes;
+  VaultDocument? _vaultDoc;
   bool _isUploading = false;
   String? _uploadError;
 
@@ -111,8 +119,26 @@ class _DocumentUploadSheetState extends ConsumerState<DocumentUploadSheet> {
         'You can already see which documents scholarships ask for. Uploading and saving them to your application opens in a future update.',
   );
 
+  bool get _live => ref.read(documentUploadLiveProvider);
+
+  Future<void> _chooseFromVault() async {
+    if (!_live) return _comingSoon();
+    final doc = await showVaultPickerSheet(context);
+    if (doc == null || !mounted) return;
+    HapticFeedback.lightImpact();
+    setState(() {
+      _vaultDoc = doc;
+      _pickedFile = null;
+      _fileBytes = null;
+      _uploadError = null;
+      if (_docTypes.any((t) => t.key == doc.kind.applicationDocumentType)) {
+        _selectedDocumentType = doc.kind.applicationDocumentType;
+      }
+    });
+  }
+
   Future<void> _pickFile() async {
-    if (!kDocumentUploadLive) return _comingSoon();
+    if (!_live) return _comingSoon();
     try {
       final result = await FilePicker.platform.pickFiles(
         type: FileType.custom,
@@ -126,6 +152,7 @@ class _DocumentUploadSheetState extends ConsumerState<DocumentUploadSheet> {
         setState(() {
           _pickedFile = file;
           _fileBytes = file.bytes;
+          _vaultDoc = null;
           _uploadError = null;
         });
       }
@@ -135,13 +162,14 @@ class _DocumentUploadSheetState extends ConsumerState<DocumentUploadSheet> {
   }
 
   Future<void> _submitUpload() async {
-    if (!kDocumentUploadLive) return _comingSoon();
+    if (!_live) return _comingSoon();
     if (_selectedApplicationId == null) {
       HapticFeedback.vibrate();
       setState(() => _uploadError = 'Please select a scholarship application.');
       return;
     }
-    if (_pickedFile == null || _fileBytes == null) {
+    final vaultDoc = _vaultDoc;
+    if (vaultDoc == null && (_pickedFile == null || _fileBytes == null)) {
       HapticFeedback.vibrate();
       setState(() => _uploadError = 'Please choose a document file to upload.');
       return;
@@ -153,6 +181,22 @@ class _DocumentUploadSheetState extends ConsumerState<DocumentUploadSheet> {
     });
 
     try {
+      if (vaultDoc != null) {
+        await ref.read(vaultDocumentsProvider.notifier).attach(
+              doc: vaultDoc,
+              applicationId: _selectedApplicationId!,
+              documentType: _selectedDocumentType,
+            );
+        if (!mounted) return;
+        HapticFeedback.mediumImpact();
+        Navigator.of(context).pop();
+        showScholarisToast(
+          context,
+          message: 'Document attached from your Vault.',
+          icon: Icons.check_circle_rounded,
+        );
+        return;
+      }
       final ext = _pickedFile!.extension?.toLowerCase() ?? '';
       String mime = 'application/octet-stream';
       if (ext == 'pdf') {
@@ -190,6 +234,8 @@ class _DocumentUploadSheetState extends ConsumerState<DocumentUploadSheet> {
       });
     }
   }
+
+  bool get _hasFile => _pickedFile != null || _vaultDoc != null;
 
   @override
   Widget build(BuildContext context) {
@@ -246,7 +292,7 @@ class _DocumentUploadSheetState extends ConsumerState<DocumentUploadSheet> {
                         ),
                       ),
                       Text(
-                        kDocumentUploadLive
+                        ref.watch(documentUploadLiveProvider)
                             ? 'Attach verified proof to an active grant submission'
                             : 'See which documents scholarships ask for. Uploading opens soon.',
                         style: AppTypography.style(
@@ -388,7 +434,9 @@ class _DocumentUploadSheetState extends ConsumerState<DocumentUploadSheet> {
                               : context.adapt(Color(0xFF404942)),
                         ),
                         const SizedBox(width: 5),
-                        Text(dt.label),
+                        // Wraps instead of overflowing on narrow phones
+                        // with large text.
+                        Flexible(child: Text(dt.label)),
                       ],
                     ),
                     selected: isSelected,
@@ -443,10 +491,10 @@ class _DocumentUploadSheetState extends ConsumerState<DocumentUploadSheet> {
                     color: context.adapt(Color(0xFFF9F9FF)),
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
-                      color: _pickedFile != null
+                      color: _hasFile
                           ? context.adapt(Color(0xFF0F4D2E))
                           : context.adapt(Color(0xFFE2E8F3)),
-                      width: _pickedFile != null ? 1.5 : 1.0,
+                      width: _hasFile ? 1.5 : 1.0,
                     ),
                   ),
                   child: Row(
@@ -455,16 +503,16 @@ class _DocumentUploadSheetState extends ConsumerState<DocumentUploadSheet> {
                         width: 44,
                         height: 44,
                         decoration: BoxDecoration(
-                          color: _pickedFile != null
+                          color: _hasFile
                               ? context.adapt(Color(0xFFDCF3E5))
                               : context.adapt(Color(0xFFEEEDF3)),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Icon(
-                          _pickedFile != null
+                          _hasFile
                               ? Icons.description_rounded
                               : Icons.folder_open_rounded,
-                          color: _pickedFile != null
+                          color: _hasFile
                               ? context.adapt(Color(0xFF0F4D2E))
                               : context.adapt(Color(0xFF707971)),
                           size: 24,
@@ -476,7 +524,8 @@ class _DocumentUploadSheetState extends ConsumerState<DocumentUploadSheet> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              _pickedFile?.name ??
+                              _vaultDoc?.label ??
+                                  _pickedFile?.name ??
                                   'Tap to select document file',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -490,7 +539,9 @@ class _DocumentUploadSheetState extends ConsumerState<DocumentUploadSheet> {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              _pickedFile != null
+                              _vaultDoc != null
+                                  ? 'From your Vault • ${_vaultDoc!.formattedSize} • ${_vaultDoc!.extension.toUpperCase()}'
+                                  : _pickedFile != null
                                   ? '${(_pickedFile!.size / 1024).toStringAsFixed(1)} KB • ${_pickedFile!.extension?.toUpperCase() ?? "FILE"}'
                                   : 'Supported: PDF, JPG, PNG, DOCX (Max 15MB)',
                               style: AppTypography.style(
@@ -505,16 +556,40 @@ class _DocumentUploadSheetState extends ConsumerState<DocumentUploadSheet> {
                         ),
                       ),
                       Icon(
-                        _pickedFile != null
+                        _hasFile
                             ? Icons.check_circle_rounded
                             : Icons.arrow_forward_ios_rounded,
                         size: 16,
-                        color: _pickedFile != null
+                        color: _hasFile
                             ? context.adapt(Color(0xFF0F4D2E))
                             : context.adapt(Color(0xFF707971)),
                       ),
                     ],
                   ),
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              key: const ValueKey('choose-from-vault'),
+              onPressed: _isUploading ? null : _chooseFromVault,
+              icon: const Icon(Icons.inventory_2_outlined, size: 18),
+              label: Text(
+                'Choose from Vault',
+                style: AppTypography.style(
+                  AppTextRole.button,
+                  fontSize: 13,
+                  height: 1.25,
+                  letterSpacing: 0,
+                ),
+              ),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: context.colors.brand,
+                minimumSize: const Size.fromHeight(46),
+                side: BorderSide(color: context.colors.cardBorder),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
                 ),
               ),
             ),
@@ -558,7 +633,13 @@ class _DocumentUploadSheetState extends ConsumerState<DocumentUploadSheet> {
                       )
                     : const Icon(Icons.cloud_upload_outlined, size: 20),
                 label: Text(
-                  _isUploading ? 'Uploading Document...' : 'Upload Document',
+                  _isUploading
+                      ? (_vaultDoc != null
+                          ? 'Attaching Document...'
+                          : 'Uploading Document...')
+                      : (_vaultDoc != null
+                          ? 'Attach Document'
+                          : 'Upload Document'),
                   style: AppTypography.style(
                     AppTextRole.button,
                     fontSize: 13,

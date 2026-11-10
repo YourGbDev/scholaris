@@ -8,6 +8,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:scholaris/features/account/presentation/account_settings_screen.dart';
 import 'package:scholaris/features/applications/presentation/applications_screen.dart';
+import 'package:scholaris/features/applications/presentation/widgets/document_upload_sheet.dart';
+import 'package:scholaris/features/vault/presentation/vault_screen.dart';
 import 'package:scholaris/features/dashboard/presentation/widgets/student_notifications_sheet.dart';
 import 'package:scholaris/shared/theme/app_motion.dart';
 import 'package:scholaris/shared/theme/app_theme.dart';
@@ -164,7 +166,10 @@ class ProfileTabScreen extends ConsumerWidget {
           const SizedBox(height: 24),
 
           // Account & Settings Section
-          _buildAccountSection(context),
+          _buildAccountSection(
+            context,
+            showVault: ref.watch(documentUploadLiveProvider),
+          ),
         ],
       ),
     );
@@ -595,7 +600,10 @@ class ProfileTabScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildAccountSection(BuildContext context) {
+  Widget _buildAccountSection(
+    BuildContext context, {
+    required bool showVault,
+  }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -633,6 +641,24 @@ class ProfileTabScreen extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 12),
+
+        // Student Vault (shown once document upload is live)
+        if (showVault) ...[
+          StudentTabReveal(
+            order: 6,
+            child: _buildNavCard(
+              key: const ValueKey('profile-vault-card'),
+              context: context,
+              icon: Icons.inventory_2_outlined,
+              title: 'Document vault',
+              subtitle: 'Save documents once, attach them to any application',
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const VaultScreen()),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+        ],
 
         // Account Settings Navigation Card
         StudentTabReveal(
@@ -795,6 +821,7 @@ class ProfileTabScreen extends ConsumerWidget {
   }
 
   Widget _buildNavCard({
+    Key? key,
     required BuildContext context,
     required IconData icon,
     required String title,
@@ -802,6 +829,7 @@ class ProfileTabScreen extends ConsumerWidget {
     required VoidCallback onTap,
   }) {
     return PressableScale(
+      key: key,
       child: Material(
         color: context.adapt(Colors.white),
         borderRadius: BorderRadius.circular(kRadiusCard),

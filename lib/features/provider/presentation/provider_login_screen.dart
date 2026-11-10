@@ -480,8 +480,8 @@ class _ProviderLoginScreenState extends ConsumerState<ProviderLoginScreen> {
                 Flexible(
                   child: Text(
                     isOrg
-                        ? 'AY 2026–2027 • Clearance Engine'
-                        : 'Direct Disbursement Rail',
+                        ? 'Scholarship management'
+                        : 'Individual sponsors',
                     overflow: TextOverflow.ellipsis,
                     style: AppTypography.style(
                       AppTextRole.caption,
@@ -662,7 +662,7 @@ class _ProviderLoginScreenState extends ConsumerState<ProviderLoginScreen> {
               const SizedBox(width: 5),
               Flexible(
                 child: Text(
-                  isOrg ? 'AUTHORIZED PHILANTHROPIC & CORPORATE PARTNERS ONLY' : 'DIRECT SCHOLAR GRANT FUNDING · FULL 100% TRANCHE TRANSPARENCY',
+                  isOrg ? 'FOR SCHOLARSHIP PROVIDERS' : 'FOR INDIVIDUAL SPONSORS',
                   style: AppTypography.style(
                     AppTextRole.label,
                     fontSize: 9.5,
@@ -690,8 +690,8 @@ class _ProviderLoginScreenState extends ConsumerState<ProviderLoginScreen> {
         const SizedBox(height: 6),
         Text(
           isOrg
-              ? 'Sign in to manage institutional endowments, verify applicant LRNs, and disburse education grants via automated clearing rails.'
-              : 'Fund a student directly. As an individual provider, you choose who you support and see every single peso reach their tuition and living allowance.',
+              ? 'Sign in to post scholarships, review applications with your team, and keep track of awards.'
+              : 'Sign in to post your scholarship, review applicants, and keep a record of the support you give.',
           textAlign: TextAlign.center,
           style: AppTypography.style(
             AppTextRole.subtitle,
@@ -966,32 +966,8 @@ class _ProviderLoginScreenState extends ConsumerState<ProviderLoginScreen> {
             ),
           ],
         ),
-        Flexible(
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                isOrg ? Icons.key_rounded : Icons.verified_user_rounded,
-                size: 13,
-                color: context.adapt(Color(0xFF0F4D2E)),
-              ),
-              const SizedBox(width: 4),
-              Flexible(
-                child: Text(
-                  'Encrypted Session',
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.style(
-                    AppTextRole.badge,
-                    fontSize: 10.5,
-                    color: context.adapt(Color(0xFF707971)),
-                    height: 1.4,
-                    letterSpacing: 0,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
+        // The "Encrypted Session" badge was removed (November 11, 2026): the
+        // project rules forbid encryption/compliance badges in UI copy.
       ],
     );
   }
@@ -1057,7 +1033,7 @@ class _ProviderLoginScreenState extends ConsumerState<ProviderLoginScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'New endowment partner or educational foundation?',
+                  'New scholarship provider?',
                   style: AppTypography.style(
                     AppTextRole.body,
                     fontSize: 12,
@@ -1068,7 +1044,7 @@ class _ProviderLoginScreenState extends ConsumerState<ProviderLoginScreen> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'SEC & BIR-verified institutional clearing status.',
+                  'Your organization is verified before it can publish scholarships.',
                   style: AppTypography.style(
                     AppTextRole.caption,
                     fontSize: 11,
@@ -1092,7 +1068,7 @@ class _ProviderLoginScreenState extends ConsumerState<ProviderLoginScreen> {
               ),
             ),
             child: Text(
-              'Accreditation Fast Track →',
+              'Apply as a provider →',
               style: AppTypography.style(
                 AppTextRole.button,
                 fontSize: 11.5,

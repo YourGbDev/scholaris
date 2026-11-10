@@ -6,9 +6,14 @@ import 'package:go_router/go_router.dart';
 import '../../../shared/theme/app_theme.dart';
 import '../../applications/presentation/widgets/document_upload_sheet.dart';
 import '../../profile/providers/profile_setup_provider.dart';
+import '../../scholarships/models/scholarship.dart';
 import '../../scholarships/presentation/scholarship_qr_scanner_screen.dart';
+import '../../scholarships/providers/scholarships_provider.dart';
+import '../chat/student_chat_service.dart';
 import 'home_screen.dart' show homeTabIndexProvider;
 import 'student_chat_guide.dart';
+import '../../../shared/widgets/mascot_pose_view.dart'
+    show getMascotGreetingAssetPath;
 
 class StudentChatScreen extends ConsumerStatefulWidget {
   const StudentChatScreen({super.key});
@@ -20,11 +25,49 @@ class _StudentChatScreenState extends ConsumerState<StudentChatScreen> {
   String? _dismissedUser;
   String? _replayUser;
   final _draft = TextEditingController();
+  bool _busy = false;
 
   @override
   void dispose() {
     _draft.dispose();
     super.dispose();
+  }
+
+  /// Sends the draft with the student's matching listings (public data only;
+  /// see student_chat_service.dart) and adds the companion's answer.
+  Future<void> _send(String companion) async {
+    final question = _draft.text.trim();
+    if (question.isEmpty || _busy) return;
+    final conversation = ref.read(studentChatConversationProvider.notifier);
+    final history = ref.read(studentChatConversationProvider);
+    conversation.add(ChatTurn.student(question));
+    _draft.clear();
+    setState(() => _busy = true);
+
+    final matches = ref.read(matchesProvider).valueOrNull ?? const [];
+    final all = ref.read(scholarshipsProvider).valueOrNull ?? const [];
+    final matchIds = {for (final s in matches) s.id};
+    final listings = [
+      for (final s in chatListingsFor(question, matches: matches, all: all))
+        chatListingJson(s, match: matchIds.contains(s.id)),
+    ];
+    final reply = await ref
+        .read(studentChatServiceProvider)
+        .ask(
+          question: question,
+          companion: companion,
+          history: history,
+          listings: listings,
+        );
+    if (!mounted) return;
+    setState(() => _busy = false);
+    conversation.add(switch (reply) {
+      ChatAnswer(:final text, :final listingIds) => ChatTurn.companion(
+        text,
+        listingIds: listingIds,
+      ),
+      ChatUnavailable(:final message) => ChatTurn.companion(message),
+    });
   }
 
   void _finish(String user) => setState(() {
@@ -35,9 +78,21 @@ class _StudentChatScreenState extends ConsumerState<StudentChatScreen> {
   @override
   Widget build(BuildContext context) {
     ref.listen(currentProfileProvider, (previous, next) {
-      if (previous?.valueOrNull?.id != next.valueOrNull?.id) _draft.clear();
+      if (previous?.valueOrNull?.id != next.valueOrNull?.id) {
+        _draft.clear();
+        ref.read(studentChatConversationProvider.notifier).clear();
+      }
     });
     final profile = ref.watch(currentProfileProvider).valueOrNull;
+    final turns = ref.watch(studentChatConversationProvider);
+    // Keep listings loaded so a question can be sent with them right away.
+    ref.watch(matchesProvider);
+    final allListings = {
+      for (final s in ref.watch(scholarshipsProvider).valueOrNull ??
+          const <Scholarship>[])
+        s.id: s,
+    };
+    final companion = chatCompanionName(profile?.gender);
     final user = profile?.id;
     final guide =
         user != null && (_replayUser == user || _dismissedUser != user);
@@ -104,7 +159,7 @@ class _StudentChatScreenState extends ConsumerState<StudentChatScreen> {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              if (!keyboard)
+                              if (!keyboard && turns.isEmpty)
                                 Padding(
                                   padding: const EdgeInsets.fromLTRB(
                                     24,
@@ -152,7 +207,7 @@ class _StudentChatScreenState extends ConsumerState<StudentChatScreen> {
                                       ),
                                       const SizedBox(height: 12),
                                       Text(
-                                        'A little guidance for your next step. Explore scholarships or get your documents ready with the tools below.',
+                                        'Ask me about scholarships, deadlines, or the documents you need. You can also use the tools below.',
                                         style: AppTypography.style(
                                           AppTextRole.body,
                                           fontSize: 14,
@@ -161,6 +216,35 @@ class _StudentChatScreenState extends ConsumerState<StudentChatScreen> {
                                           letterSpacing: 0,
                                         ),
                                       ),
+                                    ],
+                                  ),
+                                ),
+                              if (turns.isNotEmpty || _busy)
+                                Padding(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    16,
+                                    16,
+                                    16,
+                                    4,
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      for (final t in turns) ...[
+                                        _ChatBubble(
+                                          turn: t,
+                                          gender: profile?.gender,
+                                          companion: companion,
+                                          listings: allListings,
+                                        ),
+                                        const SizedBox(height: 12),
+                                      ],
+                                      if (_busy)
+                                        _ChatThinking(
+                                          gender: profile?.gender,
+                                          companion: companion,
+                                        ),
                                     ],
                                   ),
                                 ),
@@ -234,7 +318,12 @@ class _StudentChatScreenState extends ConsumerState<StudentChatScreen> {
                                           children: [
                                             Expanded(
                                               child: TextField(
+                                                key: const ValueKey(
+                                                  'student-chat-input',
+                                                ),
                                                 controller: _draft,
+                                                enabled: !_busy,
+                                                maxLength: 500,
                                                 minLines: 1,
                                                 maxLines: keyboard ? 2 : 4,
                                                 style: AppTypography.style(
@@ -263,6 +352,9 @@ class _StudentChatScreenState extends ConsumerState<StudentChatScreen> {
                                                       InputBorder.none,
                                                   focusedBorder:
                                                       InputBorder.none,
+                                                  disabledBorder:
+                                                      InputBorder.none,
+                                                  counterText: '',
                                                   filled: false,
                                                   contentPadding:
                                                       const EdgeInsets.symmetric(
@@ -272,8 +364,14 @@ class _StudentChatScreenState extends ConsumerState<StudentChatScreen> {
                                               ),
                                             ),
                                             IconButton(
-                                              tooltip: 'Send unavailable',
-                                              onPressed: null,
+                                              key: const ValueKey(
+                                                'student-chat-send',
+                                              ),
+                                              tooltip: 'Send',
+                                              onPressed: _busy
+                                                  ? null
+                                                  : () => _send(companion),
+                                              color: context.colors.brand,
                                               disabledColor: context.adapt(kOutline),
                                               icon: Icon(
                                                 Icons.arrow_upward_rounded,
@@ -285,7 +383,7 @@ class _StudentChatScreenState extends ConsumerState<StudentChatScreen> {
                                     ),
                                     const SizedBox(height: 12),
                                     Text(
-                                      'Coming soon · Your draft stays on this screen.',
+                                      'Check the listing before you apply. Please don\'t share personal details like your income or ID.',
                                       textAlign: TextAlign.center,
                                       style: AppTypography.style(
                                         AppTextRole.caption,
@@ -330,4 +428,185 @@ class _StudentChatScreenState extends ConsumerState<StudentChatScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         ),
       );
+}
+
+/// Round crop of the chat companion's greeting portrait (the opposite
+/// companion, per the chat rule in student_chat_guide.dart).
+class _CompanionAvatar extends StatelessWidget {
+  const _CompanionAvatar({required this.companion});
+  final String companion;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 34,
+    height: 34,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: context.colors.brandSoft,
+      border: Border.all(color: context.colors.divider),
+    ),
+    clipBehavior: Clip.antiAlias,
+    child: Image.asset(
+      getMascotGreetingAssetPath(
+        gender: companion == 'Ari' ? 'female' : 'male',
+      ),
+      fit: BoxFit.cover,
+      alignment: const Alignment(0, -0.75),
+      excludeFromSemantics: true,
+    ),
+  );
+}
+
+class _ChatBubble extends StatelessWidget {
+  const _ChatBubble({
+    required this.turn,
+    required this.gender,
+    required this.companion,
+    required this.listings,
+  });
+
+  final ChatTurn turn;
+  final String? gender;
+  final String companion;
+  final Map<String, Scholarship> listings;
+
+  @override
+  Widget build(BuildContext context) {
+    final body = AppTypography.style(
+      AppTextRole.body,
+      fontSize: 14,
+      height: 1.5,
+      color: context.colors.onSurface,
+      letterSpacing: 0,
+    );
+    if (turn.fromStudent) {
+      return Align(
+        alignment: Alignment.centerRight,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 480),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(
+              color: context.colors.brandSoft,
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: SelectableText(
+              turn.text,
+              style: body.copyWith(color: context.colors.brandSoftInk),
+            ),
+          ),
+        ),
+      );
+    }
+    final linked = [
+      for (final id in turn.listingIds)
+        if (listings[id] != null) listings[id]!,
+    ];
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _CompanionAvatar(companion: companion),
+        const SizedBox(width: 10),
+        Flexible(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(
+              color: context.adapt(Colors.white),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: context.colors.divider),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  companion,
+                  style: AppTypography.style(
+                    AppTextRole.label,
+                    fontSize: 12,
+                    height: 1.3,
+                    color: context.colors.textSupporting,
+                    letterSpacing: 0,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                SelectableText(turn.text, style: body),
+                for (final s in linked) ...[
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    onPressed: () => context.push('/scholarship/${s.id}'),
+                    icon: Icon(
+                      Icons.open_in_new_rounded,
+                      size: 16,
+                      color: context.colors.brand,
+                    ),
+                    label: Text(
+                      s.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.style(
+                        AppTextRole.button,
+                        fontSize: 13,
+                        height: 1.3,
+                        color: context.colors.onSurface,
+                        letterSpacing: 0,
+                      ),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(44, 44),
+                      alignment: Alignment.centerLeft,
+                      side: BorderSide(color: context.colors.divider),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ChatThinking extends StatelessWidget {
+  const _ChatThinking({required this.gender, required this.companion});
+  final String? gender;
+  final String companion;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    liveRegion: true,
+    label: '$companion is thinking',
+    child: Row(
+      children: [
+        _CompanionAvatar(companion: companion),
+        const SizedBox(width: 10),
+        SizedBox(
+          width: 16,
+          height: 16,
+          child: CircularProgressIndicator(
+            strokeWidth: 2,
+            color: context.colors.brand,
+          ),
+        ),
+        const SizedBox(width: 8),
+        Flexible(
+          child: Text(
+            '$companion is thinking…',
+            style: AppTypography.style(
+              AppTextRole.caption,
+              fontSize: 13,
+              height: 1.4,
+              color: context.colors.textSupporting,
+              letterSpacing: 0,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 }

@@ -7,6 +7,8 @@
 // - Platform-adaptive families and semantic roles live in app_typography.dart.
 
 import 'package:scholaris/shared/theme/app_typography.dart';
+import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import 'app_motion.dart';
@@ -331,7 +333,12 @@ ThemeData scholarisTheme({ScholarisColors colors = ScholarisColors.light}) {
     pageTransitionsTheme: const PageTransitionsTheme(
       builders: {
         TargetPlatform.android: ScholarisPageTransitionsBuilder(),
-        TargetPlatform.iOS: ScholarisPageTransitionsBuilder(),
+        // Native iOS push keeps the left-edge swipe-back gesture, which only
+        // ships inside the Cupertino transition. iOS Safari keeps ours so it
+        // doesn't fight the browser's own back swipe.
+        TargetPlatform.iOS: kIsWeb
+            ? ScholarisPageTransitionsBuilder()
+            : CupertinoPageTransitionsBuilder(),
         TargetPlatform.linux: ScholarisPageTransitionsBuilder(),
         TargetPlatform.macOS: ScholarisPageTransitionsBuilder(),
         TargetPlatform.windows: ScholarisPageTransitionsBuilder(),

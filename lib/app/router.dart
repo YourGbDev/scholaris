@@ -7,6 +7,8 @@
 // shared client through Supabase.instance.client.
 
 import 'package:scholaris/shared/theme/app_typography.dart';
+import 'package:flutter/cupertino.dart' show CupertinoPage;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -578,10 +580,14 @@ final routerProvider = Provider<GoRouter>((ref) {
 
 /// Standard Scholaris horizontal slide + fade page transition per Section 5.3:
 /// 250ms duration, ease-out entry, ease-in exit, with reduced motion support.
-CustomTransitionPage<void> _scholarisSlidePage(
+/// On native iOS this returns a [CupertinoPage] instead: only the Cupertino transition carries the left-edge swipe-back (interactive pop) gesture.
+Page<void> _scholarisSlidePage(
   GoRouterState state, {
   required Widget child,
 }) {
+  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
+    return CupertinoPage<void>(key: state.pageKey, child: child);
+  }
   return CustomTransitionPage<void>(
     key: state.pageKey,
     child: child,

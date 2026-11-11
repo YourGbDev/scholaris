@@ -28,6 +28,7 @@ import '../data/provider_verification_repository.dart';
 import '../models/provider_verification.dart';
 import '../providers/provider_type_provider.dart';
 import '../providers/provider_verification_provider.dart';
+import 'workspace/ws_tokens.dart';
 
 final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 final _phPhonePattern = RegExp(r'^(09|\+639|639)\d{9}$');
@@ -693,6 +694,7 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
               },
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 180),
+                curve: WsMotion.easeOut,
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 decoration: BoxDecoration(
                   color: isOrg ? context.adapt(Color(0xFF0F4D2E)) : Colors.transparent,
@@ -751,6 +753,7 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
               },
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 180),
+                curve: WsMotion.easeOut,
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 decoration: BoxDecoration(
                   color: !isOrg ? context.adapt(Color(0xFF0F4D2E)) : Colors.transparent,

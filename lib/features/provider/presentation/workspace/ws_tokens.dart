@@ -98,6 +98,21 @@ abstract final class WsMotion {
 
   /// Curve for hover color changes (emil-design-eng: color changes use ease).
   static const hoverCurve = Curves.ease;
+
+  /// Button press scale.
+  static const press = Duration(milliseconds: 120);
+
+  /// Icon/card press scale (slightly slower than [press]).
+  static const iconPress = Duration(milliseconds: 140);
+
+  /// Route and view fades.
+  static const quick = Duration(milliseconds: 180);
+
+  /// Reverse of [quick].
+  static const quickOut = Duration(milliseconds: 120);
+
+  /// Programmatic scroll jumps.
+  static const scroll = Duration(milliseconds: 240);
 }
 
 /// [c] fully transparent. Fade hover backgrounds from this instead of

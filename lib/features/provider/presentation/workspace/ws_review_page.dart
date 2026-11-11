@@ -61,8 +61,8 @@ class WsReviewPage extends ConsumerStatefulWidget {
           ];
     return Navigator.of(context).push(
       PageRouteBuilder<void>(
-        transitionDuration: const Duration(milliseconds: 180),
-        reverseTransitionDuration: const Duration(milliseconds: 120),
+        transitionDuration: WsMotion.quick,
+        reverseTransitionDuration: WsMotion.quickOut,
         pageBuilder: (_, _, _) =>
             WsReviewPage(initialId: app.id, queueIds: ids),
         transitionsBuilder: (context, animation, _, child) {
@@ -572,7 +572,7 @@ class _ApplicationBodyState extends ConsumerState<_ApplicationBody> {
       ctx,
       duration: (MediaQuery.maybeDisableAnimationsOf(context) ?? false)
           ? Duration.zero
-          : const Duration(milliseconds: 240),
+          : WsMotion.scroll,
       curve: WsMotion.easeOut,
     );
   }

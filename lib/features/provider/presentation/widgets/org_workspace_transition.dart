@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
-import '../../../../shared/theme/app_motion.dart';
-
-/// Short, interruptible workspace changes. Outgoing views are visual only.
+/// Org top-level tab content. Switches are instant on purpose: tab changes are
+/// high-frequency navigation in an operational dashboard, so no cross-fade or
+/// stacked outgoing view is used.
 class OrgWorkspaceTransition extends StatelessWidget {
   const OrgWorkspaceTransition({
     super.key,
@@ -13,52 +13,9 @@ class OrgWorkspaceTransition extends StatelessWidget {
   final Widget child;
   @override
   Widget build(BuildContext context) {
-    final reduced = isReducedMotion(context);
-    if (reduced) {
-      return KeyedSubtree(
-        key: activeKey,
-        child: child,
-      );
-    }
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 180),
-      reverseDuration: const Duration(milliseconds: 120),
-      switchInCurve: Curves.easeOutCubic,
-      switchOutCurve: Curves.easeOutCubic,
-      layoutBuilder: (current, outgoing) => Stack(
-        fit: StackFit.expand,
-        alignment: Alignment.topLeft,
-        children: [
-          for (final view in outgoing)
-            IgnorePointer(
-              child: ExcludeFocus(
-                excluding: true,
-                child: ExcludeSemantics(
-                  excluding: true,
-                  child: TickerMode(
-                    enabled: false,
-                    child: view,
-                  ),
-                ),
-              ),
-            ),
-          ?current,
-        ],
-      ),
-      transitionBuilder: (view, animation) => FadeTransition(
-        opacity: animation,
-        child: SlideTransition(
-          position: Tween<Offset>(
-            begin: const Offset(0, 0.006),
-            end: Offset.zero,
-          ).animate(animation),
-          child: view,
-        ),
-      ),
-      child: KeyedSubtree(
-        key: activeKey,
-        child: child,
-      ),
+    return KeyedSubtree(
+      key: activeKey,
+      child: child,
     );
   }
 }

@@ -21,6 +21,7 @@ import 'package:scholaris/shared/widgets/scholaris_logo.dart';
 import 'package:scholaris/shared/widgets/scholaris_mark.dart';
 
 import '../providers/provider_type_provider.dart';
+import 'workspace/ws_tokens.dart';
 
 final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
@@ -524,6 +525,7 @@ class _ProviderLoginScreenState extends ConsumerState<ProviderLoginScreen> {
                   },
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 180),
+                    curve: WsMotion.easeOut,
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     decoration: BoxDecoration(
                       color: isOrg
@@ -579,6 +581,7 @@ class _ProviderLoginScreenState extends ConsumerState<ProviderLoginScreen> {
                   },
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 180),
+                    curve: WsMotion.easeOut,
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     decoration: BoxDecoration(
                       color: !isOrg

@@ -420,7 +420,7 @@ class _SuggestionCardState extends State<_SuggestionCard> {
           // Press feedback (emil-design-eng): a subtle 0.97 scale.
           child: AnimatedScale(
             scale: _pressed ? 0.97 : 1,
-            duration: const Duration(milliseconds: 140),
+            duration: WsMotion.iconPress,
             curve: WsMotion.easeOut,
             child: AnimatedContainer(
               // Border darkens instantly on hover, eases back on leave.

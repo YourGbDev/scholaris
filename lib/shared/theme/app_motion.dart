@@ -8,6 +8,7 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'scholaris_colors.dart';
 import 'package:flutter/physics.dart';
@@ -458,50 +459,22 @@ class ScholarisPageTransitionsBuilder extends PageTransitionsBuilder {
   }
 }
 
-/// Standalone PageRoute adhering to Section 5.3 (250ms horizontal slide + fade)
-class ScholarisPageRoute<T> extends PageRoute<T> {
-  ScholarisPageRoute({required this.builder, super.settings});
+/// Standalone PageRoute adhering to Section 5.3 (250ms horizontal slide + fade).
+/// Transitions come from the theme's [PageTransitionsTheme], so native iOS
+/// gets the Cupertino push with its left-edge swipe-back gesture.
+class ScholarisPageRoute<T> extends MaterialPageRoute<T> {
+  ScholarisPageRoute({required super.builder, super.settings});
 
-  final WidgetBuilder builder;
-
-  @override
-  Color? get barrierColor => null;
-
-  @override
-  String? get barrierLabel => null;
+  static bool get _nativeIOS =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
 
   @override
-  bool get maintainState => true;
+  Duration get transitionDuration =>
+      _nativeIOS ? super.transitionDuration : kDurationStandard;
 
   @override
-  Duration get transitionDuration => kDurationStandard;
-
-  @override
-  Duration get reverseTransitionDuration => kDurationStandard;
-
-  @override
-  Widget buildPage(
-    BuildContext context,
-    Animation<double> animation,
-    Animation<double> secondaryAnimation,
-  ) {
-    return builder(context);
-  }
-
-  @override
-  Widget buildTransitions(
-    BuildContext context,
-    Animation<double> animation,
-    Animation<double> secondaryAnimation,
-    Widget child,
-  ) {
-    return buildScholarisPageTransition(
-      context: context,
-      animation: animation,
-      secondaryAnimation: secondaryAnimation,
-      child: child,
-    );
-  }
+  Duration get reverseTransitionDuration =>
+      _nativeIOS ? super.reverseTransitionDuration : kDurationStandard;
 }
 
 // --- Tab Switches & Content Cross-Fade (Section 5.3) -------------------------

@@ -246,10 +246,11 @@ class _WsButtonState extends State<WsButton> {
           onTap: _enabled ? widget.onPressed : null,
           child: AnimatedScale(
             scale: _pressed ? 0.97 : 1,
-            duration: const Duration(milliseconds: 120),
+            duration: WsMotion.press,
             curve: WsMotion.easeOut,
             child: AnimatedContainer(
               duration: WsMotion.hover,
+              curve: WsMotion.hoverCurve,
               constraints: BoxConstraints(minHeight: height),
               // The 4px vertical inset is inert at 1× (text + inset < minHeight,
               // so buttons stay 28/32px) and only gives enlarged system text
@@ -544,9 +545,9 @@ class WsPage extends StatefulWidget {
   final double maxWidth;
   final ScrollController? controller;
 
-  static const _riseMs = 220;
-  static const _staggerMs = 40;
-  static const _maxStaggered = 8;
+  static const _riseMs = 180;
+  static const _staggerMs = 30;
+  static const _maxStaggered = 4;
   static const _totalMs = _riseMs + _staggerMs * (_maxStaggered - 1);
 
   @override
@@ -1172,6 +1173,7 @@ class _SegmentButtonState extends State<_SegmentButton> {
           onTap: widget.onTap,
           child: AnimatedContainer(
             duration: WsMotion.hover,
+            curve: WsMotion.hoverCurve,
             constraints: const BoxConstraints(minHeight: 28),
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(

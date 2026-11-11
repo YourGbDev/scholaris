@@ -634,7 +634,7 @@ class _BookmarkButtonState extends State<_BookmarkButton>
       ),
       TweenSequenceItem(
         tween: Tween(begin: 1.35, end: 1.0)
-            .chain(CurveTween(curve: Curves.easeInCubic)),
+            .chain(CurveTween(curve: Curves.easeOutCubic)),
         weight: 60,
       ),
     ]).animate(_burstController);
@@ -660,7 +660,7 @@ class _BookmarkButtonState extends State<_BookmarkButton>
     HapticFeedback.lightImpact();
     final willBookmark = !widget.isBookmarked;
     setState(() => _pendingBookmark = willBookmark);
-    if (willBookmark) {
+    if (willBookmark && !isReducedMotion(context)) {
       _burstController.forward(from: 0);
     } else {
       _burstController.reset();

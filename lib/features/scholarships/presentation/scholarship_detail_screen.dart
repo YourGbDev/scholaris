@@ -1753,33 +1753,38 @@ class _ApplicationMaterialsCardState
                           ),
                         ),
                         const SizedBox(width: 8),
-                        PressableScale(
-                          child: InkWell(
-                            onTap: () => setState(() => _isEditingEssay = true),
-                            child: ConstrainedBox(
-                              constraints: const BoxConstraints(minHeight: 44),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    hasEssay
-                                        ? 'Edit statement'
-                                        : 'Write statement',
-                                    style: AppTypography.style(
-                                      AppTextRole.button,
-                                      fontSize: 12,
-                                      color: context.adapt(kSecondary),
-                                      height: 1.25,
-                                      letterSpacing: 0,
+                        Flexible(
+                          child: PressableScale(
+                            child: InkWell(
+                              onTap: () =>
+                                  setState(() => _isEditingEssay = true),
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(minHeight: 44),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Flexible(
+                                      child: Text(
+                                        hasEssay
+                                            ? 'Edit statement'
+                                            : 'Write statement',
+                                        style: AppTypography.style(
+                                          AppTextRole.button,
+                                          fontSize: 12,
+                                          color: context.adapt(kSecondary),
+                                          height: 1.25,
+                                          letterSpacing: 0,
+                                        ),
+                                      ),
                                     ),
-                                  ),
-                                  const SizedBox(width: 2),
-                                  Icon(
-                                    Icons.edit_note_rounded,
-                                    size: 16,
-                                    color: context.adapt(kSecondary),
-                                  ),
-                                ],
+                                    const SizedBox(width: 2),
+                                    Icon(
+                                      Icons.edit_note_rounded,
+                                      size: 16,
+                                      color: context.adapt(kSecondary),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),

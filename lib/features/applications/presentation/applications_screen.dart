@@ -1099,6 +1099,15 @@ class _ApplicationCard extends StatelessWidget {
     final isDraft = application.status == ApplicationStatus.draft;
 
     final formattedAmount = _grantValue(scholarship);
+    final amountStyle = AppTypography.style(
+      AppTextRole.metric,
+      fontSize: 15,
+      color: isApproved
+          ? context.adapt(Color(0xFF00351C))
+          : context.colors.onSurface,
+      height: 1.25,
+      letterSpacing: 0,
+    );
 
     return PressableScale(
       child: Semantics(
@@ -1122,47 +1131,41 @@ class _ApplicationCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Top Row: Status chip + Amount
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: Wrap(
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          spacing: 8,
-                          children: [
-                            ApplicationStatusChip(status: application.status),
-                            if (application.appliedAt != null)
-                              Text(
-                                _formatDate(application.appliedAt!),
-                                style: AppTypography.style(
-                                  AppTextRole.caption,
-                                  fontSize: 12,
-                                  color: context.adapt(Color(0xFF404942)),
-                                  height: 1.4,
-                                  letterSpacing: 0,
-                                ),
+                  // Top Row: Status chip + Amount. A very large amount cannot
+                  // wrap, so when it would take most of the width it drops
+                  // under the chips instead of squeezing them (no overflow).
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final amountPainter = TextPainter(
+                        text: TextSpan(text: formattedAmount, style: amountStyle),
+                        textDirection: Directionality.of(context),
+                        textScaler: MediaQuery.textScalerOf(context),
+                      )..layout();
+                      final stacked =
+                          amountPainter.width + 8 > constraints.maxWidth * 0.62;
+                      amountPainter.dispose();
+                      final chips = Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 8,
+                        children: [
+                          ApplicationStatusChip(status: application.status),
+                          if (application.appliedAt != null)
+                            Text(
+                              _formatDate(application.appliedAt!),
+                              style: AppTypography.style(
+                                AppTextRole.caption,
+                                fontSize: 12,
+                                color: context.adapt(Color(0xFF404942)),
+                                height: 1.4,
+                                letterSpacing: 0,
                               ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Column(
+                            ),
+                        ],
+                      );
+                      final amount = Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          Text(
-                            formattedAmount,
-                            style: AppTypography.style(
-                              AppTextRole.metric,
-                              fontSize: 15,
-                              color: isApproved
-                                  ? context.adapt(Color(0xFF00351C))
-                                  : context.colors.onSurface,
-                              height: 1.25,
-                              letterSpacing: 0,
-                            ),
-                          ),
+                          Text(formattedAmount, style: amountStyle),
                           Text(
                             'Per annum',
                             style: AppTypography.style(
@@ -1174,8 +1177,30 @@ class _ApplicationCard extends StatelessWidget {
                             ),
                           ),
                         ],
-                      ),
-                    ],
+                      );
+                      if (stacked) {
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            chips,
+                            const SizedBox(height: 6),
+                            Align(
+                              alignment: AlignmentDirectional.centerEnd,
+                              child: amount,
+                            ),
+                          ],
+                        );
+                      }
+                      return Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(child: chips),
+                          const SizedBox(width: 8),
+                          amount,
+                        ],
+                      );
+                    },
                   ),
                   const SizedBox(height: 10),
 

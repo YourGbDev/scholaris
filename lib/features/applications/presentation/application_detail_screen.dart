@@ -1242,14 +1242,16 @@ class _ContinueApplicationCard extends StatelessWidget {
                 color: context.colors.brand,
               ),
               const SizedBox(width: 8),
-              Text(
-                'Draft in progress',
-                style: AppTypography.style(
-                  AppTextRole.cardTitle,
-                  fontSize: 15,
-                  color: context.colors.onSurface,
-                  height: 1.25,
-                  letterSpacing: 0,
+              Flexible(
+                child: Text(
+                  'Draft in progress',
+                  style: AppTypography.style(
+                    AppTextRole.cardTitle,
+                    fontSize: 15,
+                    color: context.colors.onSurface,
+                    height: 1.25,
+                    letterSpacing: 0,
+                  ),
                 ),
               ),
             ],

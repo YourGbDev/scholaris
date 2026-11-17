@@ -1,4 +1,6 @@
-# Scholaris — Gemini Project Instructions & Operating Rules
+# Scholaris — Project Instructions & Operating Rules
+
+@AGENTS.md
 
 ## 0. Working Agreement & Skill Selection
 
@@ -16,7 +18,7 @@ Read this guide before work. Inspect the current checkout, branch, staged/unstag
 ### Read skills when they fit the task
 
 1. Inspect the runtime's available-skill catalog and the current worktree's `.agents/skills/`. Read the relevant `SKILL.md` before applying it; consult supporting references only when needed. Prefer the active catalog's exact paths over assumed user-home paths.
-2. Installation, discovery, reading, and application are different states. State which skills you actually read and applied. Do not claim that every worktree inherits Architect's installed skills or that a README/GEMINI edit activates a plugin.
+2. Installation, discovery, reading, and application are different states. State which skills you actually read and applied. Do not claim that every worktree inherits Architect's installed skills or that a README/CLAUDE.md edit activates a plugin.
 3. Use Superpowers process skills according to the task: `using-superpowers` for routing; `brainstorming`/`writing-plans` for new scoped work; `systematic-debugging` for failures; `test-driven-development` for nontrivial behavior/security fixes; review skills for review; `verification-before-completion` before claiming success. Scale the process to the change and reuse approved plans. Delegation and worktree skills do not themselves authorize new agents, checkouts, merges, or releases.
 4. Use `ponytail` for the smallest complete engineering change without sacrificing validation, privacy, accessibility, or error handling.
 5. For UI work, follow the design routing in section 4. Load relevant design skills rather than every installed skill on every task.

@@ -26,16 +26,19 @@ String formatPeso(double amount) {
 }
 
 /// Compact currency formatting helper — 150000 → "₱150k", 1500000 → "₱1.5M".
+///
+/// Rounds first, then picks the unit, so a value that rounds up to the next
+/// unit rolls over (999500 → "₱1M", never "₱1000k"; 1999999 → "₱2M").
 String formatCompactPeso(double amount) {
-  if (amount >= 1000000) {
-    final millions = amount / 1000000;
-    final formatted = millions.toStringAsFixed(millions.truncateToDouble() == millions ? 0 : 1);
+  if (amount >= 999500) {
+    final millions = (amount / 100000).round() / 10; // nearest 0.1M
+    final formatted = millions.toStringAsFixed(
+      millions == millions.truncateToDouble() ? 0 : 1,
+    );
     return '₱${formatted}M';
   }
   if (amount >= 1000) {
-    final thousands = amount / 1000;
-    final formatted = thousands.toStringAsFixed(thousands.truncateToDouble() == thousands ? 0 : 0);
-    return '₱${formatted}k';
+    return '₱${(amount / 1000).round()}k';
   }
   return formatPeso(amount);
 }

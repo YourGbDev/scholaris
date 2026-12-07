@@ -906,7 +906,7 @@ class _Eligibility extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(flex: 4, child: Text(r.$1, style: WsText.rowTitle(context.adapt(WsColors.n900)).copyWith(fontSize: 13))),
-                      Expanded(flex: 4, child: Text(r.$2, style: WsText.small(context.adapt(WsColors.n600)).copyWith(fontSize: 13))),
+                      Expanded(flex: 4, child: Text(r.$2, style: WsText.tabular(WsText.small(context.adapt(WsColors.n600)).copyWith(fontSize: 13)))),
                       Expanded(flex: 4, child: Text(r.$3, style: WsText.tabular(WsText.small(context.adapt(WsColors.n900)).copyWith(fontSize: 13)))),
                     ],
                   ),
@@ -1197,7 +1197,7 @@ class _DocTile extends StatelessWidget {
     clipBehavior: Clip.antiAlias,
     child: InkWell(
       onTap: onOpen,
-      hoverColor: context.adapt(WsColors.n50),
+      hoverColor: context.adapt(WsColors.n100),
       splashColor: Colors.transparent,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),

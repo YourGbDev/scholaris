@@ -19,6 +19,13 @@ _ApplicantProfile _$ApplicantProfileFromJson(Map<String, dynamic> json) =>
       cityMunicipality: json['city_municipality'] as String?,
       setupComplete: json['setup_complete'] as bool? ?? false,
       monthlyFamilyIncome: (json['monthly_family_income'] as num?)?.toDouble(),
+      bio: optionalTextFromJson(json['bio']),
+      portfolioLinks: json['portfolio_links'] == null
+          ? const <PortfolioLink>[]
+          : portfolioLinksFromJson(json['portfolio_links']),
+      showcaseItems: json['showcase_items'] == null
+          ? const <ShowcaseItem>[]
+          : showcaseItemsFromJson(json['showcase_items']),
     );
 
 Map<String, dynamic> _$ApplicantProfileToJson(_ApplicantProfile instance) =>
@@ -34,4 +41,7 @@ Map<String, dynamic> _$ApplicantProfileToJson(_ApplicantProfile instance) =>
       'city_municipality': instance.cityMunicipality,
       'setup_complete': instance.setupComplete,
       'monthly_family_income': instance.monthlyFamilyIncome,
+      'bio': instance.bio,
+      'portfolio_links': portfolioLinksToJson(instance.portfolioLinks),
+      'showcase_items': showcaseItemsToJson(instance.showcaseItems),
     };

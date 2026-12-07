@@ -13,6 +13,8 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/applicant_profile.dart';
+import '../models/portfolio.dart';
+import '../models/portfolio_validator.dart';
 import '../models/student_profile.dart';
 
 /// Thrown when an operation requires a signed-in user.
@@ -30,6 +32,26 @@ class ProfileOwnershipException implements Exception {
 
   @override
   String toString() => 'You may only modify your own profile.';
+}
+
+/// Thrown by [ProfileRepository.saveShowcase] when the showcase fails the
+/// same rules the database enforces. [errors] is index-aligned with the input.
+class ShowcaseValidationException implements Exception {
+  const ShowcaseValidationException(this.errors);
+  final ShowcaseErrors errors;
+
+  @override
+  String toString() => 'Check your showcase details and try again.';
+}
+
+/// Thrown when the database refuses the Suggested Scholars opt-in because the
+/// profile does not prove the student is 18 or older (RA 10173 guard, 0053).
+class SponsorDiscoverabilityException implements Exception {
+  const SponsorDiscoverabilityException();
+
+  @override
+  String toString() =>
+      'Sponsor discovery is only available to students aged 18 or older.';
 }
 
 /// Low-level row access for the `profiles` table.
@@ -233,6 +255,52 @@ class ProfileRepository {
       throw const ProfileOwnershipException();
     }
     await _dataSource.upsertProfile(userId, profile.toDbRow());
+  }
+
+  /// Saves the signed-in student's optional showcase (bio, links, items).
+  /// Values are normalized and validated first; only the three showcase
+  /// columns are written, so the rest of the profile is untouched. The update
+  /// must affect exactly the caller's row (see [ProfileDataSource.updateProfile]).
+  Future<({String? bio, List<PortfolioLink> links, List<ShowcaseItem> items})>
+  saveShowcase({
+    String? bio,
+    List<PortfolioLink> links = const [],
+    List<ShowcaseItem> items = const [],
+    PortfolioValidator validator = const PortfolioValidator(),
+  }) async {
+    final userId = _currentUserId();
+    if (userId == null) throw const ProfileNotAuthenticatedException();
+    final clean = validator.normalize(bio: bio, links: links, items: items);
+    final errors = validator.validate(
+      bio: clean.bio,
+      links: clean.links,
+      items: clean.items,
+    );
+    if (!errors.isValid) throw ShowcaseValidationException(errors);
+    await _dataSource.updateProfile(userId, {
+      'bio': clean.bio,
+      'portfolio_links': portfolioLinksToJson(clean.links),
+      'showcase_items': showcaseItemsToJson(clean.items),
+    });
+    return clean;
+  }
+
+  /// Turns the signed-in student's Suggested Scholars opt-in on or off. The
+  /// database decides eligibility; its adult-only refusal is surfaced as
+  /// [SponsorDiscoverabilityException].
+  Future<void> setDiscoverableBySponsors(bool value) async {
+    final userId = _currentUserId();
+    if (userId == null) throw const ProfileNotAuthenticatedException();
+    try {
+      await _dataSource.updateProfile(userId, {
+        'discoverable_by_sponsors': value,
+      });
+    } on PostgrestException catch (e) {
+      if (e.hint == 'discoverability_requires_adult_student') {
+        throw const SponsorDiscoverabilityException();
+      }
+      rethrow;
+    }
   }
 
   /// Administrative creation or replacement of a profile.

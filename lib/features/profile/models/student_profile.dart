@@ -22,6 +22,8 @@
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import 'portfolio.dart';
+
 part 'student_profile.freezed.dart';
 part 'student_profile.g.dart';
 
@@ -124,6 +126,30 @@ abstract class StudentProfile with _$StudentProfile {
     @JsonKey(name: 'status') @Default('active') String status,
     @JsonKey(name: 'created_at') DateTime? createdAt,
     @JsonKey(name: 'updated_at') DateTime? updatedAt,
+    // Optional showcase (migration 0053). Never part of toDbRow(): it is
+    // saved only through ProfileRepository.saveShowcase, so ordinary profile
+    // saves can never clear it. Missing columns decode to empty/false.
+    @JsonKey(name: 'bio', fromJson: optionalTextFromJson) String? bio,
+    @JsonKey(
+      name: 'portfolio_links',
+      fromJson: portfolioLinksFromJson,
+      toJson: portfolioLinksToJson,
+    )
+    @Default(<PortfolioLink>[])
+    List<PortfolioLink> portfolioLinks,
+    @JsonKey(
+      name: 'showcase_items',
+      fromJson: showcaseItemsFromJson,
+      toJson: showcaseItemsToJson,
+    )
+    @Default(<ShowcaseItem>[])
+    List<ShowcaseItem> showcaseItems,
+    // Explicit Suggested Scholars opt-in. The database rejects it for
+    // students who are not proven adults (RA 10173) and resets it if the
+    // profile stops qualifying. Saved only via setDiscoverableBySponsors.
+    @JsonKey(name: 'discoverable_by_sponsors', fromJson: boolOrFalseFromJson)
+    @Default(false)
+    bool discoverableBySponsors,
   }) = _StudentProfile;
 
   factory StudentProfile.fromJson(Map<String, dynamic> json) =>

@@ -15,6 +15,7 @@ import '../../../applications/models/application.dart';
 import '../../../applications/providers/applications_provider.dart';
 import '../../../scholarships/models/scholarship.dart';
 import '../../../scholarships/providers/scholarship_capacity_provider.dart';
+import '../../../suggested_scholars/presentation/suggested_scholars_sheet.dart';
 import '../../providers/provider_scholarships_provider.dart';
 import '../scholarship_form_screen.dart';
 import '../widgets/scholarship_qr_dialog.dart';
@@ -306,6 +307,12 @@ class _IndividualGrantTabState extends ConsumerState<IndividualGrantTab> {
         icon: Icons.qr_code_rounded,
         onPressed: () => showScholarshipQrDialog(context, s),
       ),
+      if (canSuggestScholars(s))
+        WsButton(
+          label: 'Suggested scholars',
+          icon: Icons.person_search_outlined,
+          onPressed: () => showSuggestedScholarsSheet(context, s),
+        ),
     ];
 
     return WsPage(

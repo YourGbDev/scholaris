@@ -114,7 +114,7 @@ Database harnesses may require local dependencies and a disposable PostgreSQL in
 
 ## Collaboration and skills
 
-Read [GEMINI.md](../GEMINI.md) for project operating rules. It documents the current ownership split: Codex leads UI/browser verification and approved Supabase execution; Architect coordinates specialist backend work and testing.
+Read [CLAUDE.md](../CLAUDE.md) (formerly GEMINI.md) for project operating rules. It documents the current ownership split: Codex leads UI/browser verification and approved Supabase execution; Architect coordinates specialist backend work and testing.
 
 Skills are selected by task, not all loaded together. Read the actual `SKILL.md`, preserve user-approved scope/design, and report missing skills honestly. Superpowers supplies process skills; Ponytail encourages focused changes; Apple/Emil, Taste, and Impeccable cover relevant design tasks. Caveman remains optional and off by default. Skills do not grant release, remote database, delegation, or configuration permissions.
 

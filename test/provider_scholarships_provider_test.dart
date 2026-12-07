@@ -170,7 +170,57 @@ void main() {
       expect(profiles.containsKey('applicant-err'), isFalse);
       expect(profiles.containsKey('applicant-draft'), isFalse);
     });
+
+    test('N distinct applicants trigger one batched fetch and keep the privacy contract', () async {
+      final appSource = FakeApplicationDataSource();
+      appSource.scholarshipIndex['sch-1'] = {'id': 'sch-1', 'created_by': 'prov-1'};
+      for (var i = 0; i < 12; i++) {
+        await appSource.insertApplication('app-$i', {'user_id': 'applicant-$i', 'scholarship_id': 'sch-1', 'status': 'submitted'});
+      }
+      // Two applications from the same applicant must not duplicate the id.
+      await appSource.insertApplication('app-dup', {'user_id': 'applicant-0', 'scholarship_id': 'sch-1', 'status': 'under_review'});
+      await appSource.insertApplication('app-draft', {'user_id': 'applicant-draft', 'scholarship_id': 'sch-1', 'status': 'draft', 'notes': '{"full_name": "Draft Student", "course": "BS IT"}'});
+      final profileSource = _BatchProfileDataSource();
+      for (var i = 0; i < 12; i++) {
+        await profileSource.upsertProfile('applicant-$i', {'full_name': 'Student $i', 'course': 'BS CS', 'year_level': 2, 'gpa': 3.0, 'region': 'NCR', 'setup_complete': true});
+      }
+      final container = ProviderContainer(overrides: [
+        currentUserIdProvider.overrideWithValue('prov-1'),
+        applicationRepositoryProvider.overrideWith((ref) => ApplicationRepository(dataSource: appSource, currentUserId: () => 'prov-1')),
+        profileRepositoryProvider.overrideWith((ref) => ProfileRepository(dataSource: profileSource, currentUserId: () => 'prov-1')),
+      ]);
+      addTearDown(container.dispose);
+      final profiles = await container.read(providerApplicantProfilesProvider.future);
+      expect(profileSource.batchCalls, hasLength(1));
+      expect(profileSource.singleCalls, 0);
+      expect(profileSource.batchCalls.single.toSet().length, profileSource.batchCalls.single.length);
+      expect(profiles.keys.where((k) => k.startsWith('applicant-') && k != 'applicant-draft'), hasLength(12));
+      expect(profiles['applicant-3']?.fullName, 'Student 3');
+      // Draft applicant is absent from the view and gets no notes fallback.
+      expect(profiles.containsKey('applicant-draft'), isFalse);
+    });
   });
+}
+
+class _BatchProfileDataSource extends FakeProfileDataSource
+    implements BatchApplicantProfileSource {
+  final List<List<String>> batchCalls = [];
+  int singleCalls = 0;
+
+  @override
+  Future<Map<String, dynamic>?> fetchApplicantProfile(String userId) {
+    singleCalls++;
+    return super.fetchApplicantProfile(userId);
+  }
+
+  @override
+  Future<List<Map<String, dynamic>>> fetchApplicantProfiles(List<String> userIds) async {
+    batchCalls.add(List.of(userIds));
+    return [
+      for (final e in rows.entries)
+        if (userIds.contains(e.key)) {'id': e.key, ...e.value},
+    ];
+  }
 }
 
 class _ThrowingProfileDataSource extends FakeProfileDataSource {

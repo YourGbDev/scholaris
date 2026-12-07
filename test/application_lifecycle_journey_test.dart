@@ -168,9 +168,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.text('My applications'), findsOneWidget);
-    expect(find.text('1 Total'), findsOneWidget);
-    expect(find.text('1 Submitted'), findsOneWidget);
-    expect(find.text('0 Approved'), findsOneWidget);
+    expect(find.text('All (1)'), findsOneWidget);
+    expect(find.text('Submitted (1)'), findsOneWidget);
+    expect(find.text('Approved (0)'), findsOneWidget);
     expect(find.text('Withdrawn (0)'), findsOneWidget);
 
     // ---- Step 3: Open the application detail ------------------------------
@@ -208,8 +208,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
 
     // The pending count dropped; the withdrawn filter chip exists.
-    expect(find.text('0 Submitted'), findsOneWidget);
-    expect(find.text('1 Total'), findsOneWidget);
+    expect(find.text('Submitted (0)'), findsOneWidget);
+    expect(find.text('All (1)'), findsOneWidget);
     expect(find.text('Withdrawn (1)'), findsOneWidget);
 
     // The withdrawn filter surfaces the historical application.

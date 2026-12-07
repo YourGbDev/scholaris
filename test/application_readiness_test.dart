@@ -338,16 +338,29 @@ void main() {
       expect(readiness.reasons, hasLength(4));
     });
 
-    test('priority flags are never eligibility criteria', () {
+    test('PWD-only and indigenous-only programs require the profile flags', () {
       final readiness = evaluateApplicationReadiness(
         profile: _student(),
         scholarship: _scholarship(forPwd: true, forIndigenous: true),
         referenceNow: _now,
       );
 
-      // Eligible with no matching priority flags on the profile: PWD/indigenous
-      // priorities are not hard requirements in the MatchingEngine.
-      expect(readiness.state, ApplicationReadinessState.eligible);
+      expect(readiness.state, ApplicationReadinessState.notEligible);
+      expect(readiness.missingCriteria, [
+        EligibilityCriterion.pwd,
+        EligibilityCriterion.indigenous,
+      ]);
+      expect(readiness.reasons, [
+        'This scholarship is for students with disabilities',
+        'This scholarship is for indigenous students',
+      ]);
+
+      final matching = evaluateApplicationReadiness(
+        profile: _student(hasDisability: true, isIndigenous: true),
+        scholarship: _scholarship(forPwd: true, forIndigenous: true),
+        referenceNow: _now,
+      );
+      expect(matching.state, ApplicationReadinessState.eligible);
     });
   });
 

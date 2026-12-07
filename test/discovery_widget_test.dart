@@ -133,13 +133,17 @@ void main() {
       child: DiscoverScreen(),
     )));
     await tester.pumpAndSettle();
-    final lists = find.byWidgetPredicate((w) => w is ListView && w.shrinkWrap);
-    expect(lists, findsWidgets);
-    for (final element in lists.evaluate()) {
-      final list = find.byWidget(element.widget);
-      final cards = find.descendant(of: list, matching: find.byType(ScholarshipCard));
-      expect(cards, findsWidgets);
-      expect(tester.getBottomRight(list).dy - tester.getBottomRight(cards.last).dy, closeTo(0, 1));
+    // Lazy slivers replaced the nested shrink-wrapped lists; dock clearance is
+    // applied once, at the bottom of the single scroll view.
+    expect(find.byWidgetPredicate((w) => w is ListView && w.shrinkWrap), findsNothing);
+    expect(find.byType(SliverList), findsWidgets);
+    final cards = find.byType(ScholarshipCard);
+    expect(cards, findsWidgets);
+    final count = cards.evaluate().length;
+    for (var i = 1; i < count; i++) {
+      final gap = tester.getTopLeft(cards.at(i)).dy - tester.getBottomLeft(cards.at(i - 1)).dy;
+      // Section header gaps are well below the 224px dock clearance.
+      expect(gap, lessThan(160));
     }
   });
   setUpAll(() async {

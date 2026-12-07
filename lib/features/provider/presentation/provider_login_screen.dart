@@ -411,12 +411,6 @@ class _ProviderLoginScreenState extends ConsumerState<ProviderLoginScreen> {
                       ),
                       const SizedBox(height: 20),
 
-                      // Supported Remittance Rails (Individual)
-                      if (!isOrg) ...[
-                        _buildRemittanceRails(),
-                        const SizedBox(height: 20),
-                      ],
-
                       // 12. Footer
                       _buildFooter(isOrg),
                       const SizedBox(height: 24),
@@ -453,7 +447,7 @@ class _ProviderLoginScreenState extends ConsumerState<ProviderLoginScreen> {
                   borderRadius: BorderRadius.circular(100),
                 ),
                 child: Text(
-                  isOrg ? 'ORGANIZATION PORTAL' : 'INDIVIDUAL PROVIDER PORTAL',
+                  isOrg ? 'Organization portal' : 'Individual sponsor portal',
                   style: AppTypography.style(
                     AppTextRole.label,
                     fontSize: 9.5,
@@ -631,7 +625,7 @@ class _ProviderLoginScreenState extends ConsumerState<ProviderLoginScreen> {
         ),
         const SizedBox(height: 6),
         Text(
-          isOrg ? 'For foundations, corporate endowments, SUCs & LGUs' : 'For private philanthropists, alumni sponsors & independent grant providers',
+          isOrg ? 'For foundations, schools, and local governments' : 'For alumni, OFWs, and private sponsors',
           textAlign: TextAlign.center,
           style: AppTypography.style(
             AppTextRole.subtitle,
@@ -665,7 +659,7 @@ class _ProviderLoginScreenState extends ConsumerState<ProviderLoginScreen> {
               const SizedBox(width: 5),
               Flexible(
                 child: Text(
-                  isOrg ? 'FOR SCHOLARSHIP PROVIDERS' : 'FOR INDIVIDUAL SPONSORS',
+                  isOrg ? 'For organizations' : 'For individual sponsors',
                   style: AppTypography.style(
                     AppTextRole.label,
                     fontSize: 9.5,
@@ -680,7 +674,7 @@ class _ProviderLoginScreenState extends ConsumerState<ProviderLoginScreen> {
         ),
         const SizedBox(height: 10),
         Text(
-          isOrg ? 'Organization Provider Portal' : 'Individual Provider Portal',
+          isOrg ? 'Organization sign in' : 'Individual sponsor sign in',
           textAlign: TextAlign.center,
           style: AppTypography.style(
             AppTextRole.screenTitle,
@@ -694,7 +688,7 @@ class _ProviderLoginScreenState extends ConsumerState<ProviderLoginScreen> {
         Text(
           isOrg
               ? 'Sign in to post scholarships, review applications with your team, and keep track of awards.'
-              : 'Sign in to post your scholarship, review applicants, and keep a record of the support you give.',
+              : 'Sign in to post a scholarship, review applicants, and keep a record of the support you give.',
           textAlign: TextAlign.center,
           style: AppTypography.style(
             AppTextRole.subtitle,
@@ -1003,9 +997,7 @@ class _ProviderLoginScreenState extends ConsumerState<ProviderLoginScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    isOrg
-                        ? 'Access Provider Console'
-                        : 'Access Individual Provider Console',
+                    'Sign in',
                     style: AppTypography.style(
                       AppTextRole.button,
                       fontSize: 14,
@@ -1071,7 +1063,7 @@ class _ProviderLoginScreenState extends ConsumerState<ProviderLoginScreen> {
               ),
             ),
             child: Text(
-              'Apply as a provider →',
+              'Apply as an organization →',
               style: AppTypography.style(
                 AppTextRole.button,
                 fontSize: 11.5,
@@ -1121,7 +1113,7 @@ class _ProviderLoginScreenState extends ConsumerState<ProviderLoginScreen> {
                         children: [
                           Flexible(
                             child: Text(
-                              'Register as an Individual Provider (2-Step Quick Setup)',
+                              'Register as an individual sponsor',
                               style: AppTypography.style(
                                 AppTextRole.cardTitle,
                                 fontSize: 12.5,
@@ -1195,7 +1187,7 @@ class _ProviderLoginScreenState extends ConsumerState<ProviderLoginScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Personal Profile & Verification',
+                          'Your profile and ID',
                           style: AppTypography.style(
                             AppTextRole.sectionTitle,
                             fontSize: 12,
@@ -1205,7 +1197,7 @@ class _ProviderLoginScreenState extends ConsumerState<ProviderLoginScreen> {
                           ),
                         ),
                         Text(
-                          'Instant PhilSys National ID, passport, or alumni credential check with e-KYC instant validation.',
+                          'Share your details and a government ID. The Scholaris team reviews it before you can publish.',
                           style: AppTypography.style(
                             AppTextRole.caption,
                             fontSize: 11,
@@ -1255,7 +1247,7 @@ class _ProviderLoginScreenState extends ConsumerState<ProviderLoginScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Giving Preferences & Scholar Match',
+                          'Your giving preferences',
                           style: AppTypography.style(
                             AppTextRole.sectionTitle,
                             fontSize: 12,
@@ -1265,7 +1257,7 @@ class _ProviderLoginScreenState extends ConsumerState<ProviderLoginScreen> {
                           ),
                         ),
                         Text(
-                          'Select STEM, Agriculture, or State University criteria, set recurring tranche amounts, and link instant wallets.',
+                          'Choose who you want to support and how much you plan to give.',
                           style: AppTypography.style(
                             AppTextRole.caption,
                             fontSize: 11,
@@ -1294,7 +1286,7 @@ class _ProviderLoginScreenState extends ConsumerState<ProviderLoginScreen> {
                   ),
                 ),
                 child: Text(
-                  'Begin 2-Minute Onboarding Now →',
+                  'Start registration →',
                   style: AppTypography.style(
                     AppTextRole.button,
                     fontSize: 12,
@@ -1305,67 +1297,6 @@ class _ProviderLoginScreenState extends ConsumerState<ProviderLoginScreen> {
               ),
             ),
           ],
-        ],
-      ),
-    );
-  }
-
-  Widget _buildRemittanceRails() {
-    return Column(
-      children: [
-        Text(
-          'SUPPORTED INSTANT REMITTANCE RAILS',
-          style: AppTypography.style(
-            AppTextRole.label,
-            fontSize: 9.5,
-            color: context.adapt(Color(0xFF707971)),
-            letterSpacing: 0.8,
-            height: 1.4,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          alignment: WrapAlignment.center,
-          children: [
-            _railChip('GCash Verified', context.adapt(Color(0xFF0058BC))),
-            _railChip('LandBank Direct', context.adapt(Color(0xFF0F4D2E))),
-            _railChip('Maya', context.adapt(Color(0xFF0D9488))),
-            _railChip('InstaPay / PESONet', context.adapt(Color(0xFF623A00))),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _railChip(String label, Color dotColor) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: context.adapt(Colors.white),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: context.colors.cardBorder),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 6,
-            height: 6,
-            decoration: BoxDecoration(color: dotColor, shape: BoxShape.circle),
-          ),
-          const SizedBox(width: 6),
-          Text(
-            label,
-            style: AppTypography.style(
-              AppTextRole.badge,
-              fontSize: 11,
-              color: context.adapt(Color(0xFF1A1B1F)),
-              height: 1.4,
-              letterSpacing: 0,
-            ),
-          ),
         ],
       ),
     );
@@ -1385,7 +1316,7 @@ class _ProviderLoginScreenState extends ConsumerState<ProviderLoginScreen> {
             const SizedBox(width: 5),
             Flexible(
               child: Text(
-                'The Scholaris team reviews every provider verification',
+                'The Scholaris team reviews every provider before they publish',
                 textAlign: TextAlign.center,
                 style: AppTypography.style(
                   AppTextRole.caption,
@@ -1419,7 +1350,7 @@ class _ProviderLoginScreenState extends ConsumerState<ProviderLoginScreen> {
               style: TextStyle(fontSize: 10, color: context.adapt(Color(0xFF707971))),
             ),
             Text(
-              'Privacy Charter',
+              'Privacy',
               style: AppTypography.style(
                 AppTextRole.navigation,
                 fontSize: 10.5,
@@ -1433,7 +1364,7 @@ class _ProviderLoginScreenState extends ConsumerState<ProviderLoginScreen> {
               style: TextStyle(fontSize: 10, color: context.adapt(Color(0xFF707971))),
             ),
             Text(
-              'Legal Terms',
+              'Terms',
               style: AppTypography.style(
                 AppTextRole.navigation,
                 fontSize: 10.5,

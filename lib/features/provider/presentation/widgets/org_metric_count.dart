@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 
 import '../../../../shared/theme/app_motion.dart';
 
+/// Strong ease-out: fast start, soft landing, kept under 300ms.
+const Cubic _kCountEase = Cubic(0.23, 1, 0.32, 1);
+
 /// An orientation cue for aggregate totals, never a live announcement of frames.
 class OrgMetricCount extends StatefulWidget {
   const OrgMetricCount({
@@ -26,7 +29,7 @@ class _OrgMetricCountState extends State<OrgMetricCount>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 450),
+    duration: const Duration(milliseconds: 250),
   );
   bool _started = false;
   @override
@@ -89,7 +92,7 @@ class _OrgMetricCountState extends State<OrgMetricCount>
           builder: (context, _) => Text(
             _format(
               (widget.targetValue *
-                      Curves.easeOutCubic.transform(_controller.value))
+                      _kCountEase.transform(_controller.value))
                   .round(),
             ),
             style: style,

@@ -236,8 +236,11 @@ class _ReviewAnalyticsPanelState extends State<ReviewAnalyticsPanel> {
             WsMetric(
               label: 'Average decision time',
               value: decisionDays == null
-                  ? 'Not available'
+                  ? '—'
                   : '${decisionDays.toStringAsFixed(1)} days',
+              caption: decisionDays == null
+                  ? 'Needs a submitted application with a recorded decision'
+                  : null,
               available: decisionDays != null,
             ),
           ],

@@ -974,7 +974,10 @@ class WsRow extends StatelessWidget {
           ? body
           : InkWell(
               onTap: onTap,
-              hoverColor: context.adapt(WsColors.n50),
+              // n100, not n50: #FAFAFA on white is below what most desktop
+              // panels show, so the row gave no visible hover response.
+              // Matches the sidebar and queue hover fill.
+              hoverColor: context.adapt(WsColors.n100),
               splashColor: Colors.transparent,
               highlightColor: context.adapt(WsColors.n100),
               focusColor: context.adapt(WsColors.n100),

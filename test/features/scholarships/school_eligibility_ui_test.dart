@@ -300,6 +300,37 @@ void main() {
       expect(find.text('Update profile'), findsOneWidget);
     });
 
+    testWidgets('Eligibility renders the max monthly income comma-formatted', (tester) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      const profile = StudentProfile(
+        id: 'student-1',
+        fullName: 'Juan Dela Cruz',
+        school: 'University of the Philippines Diliman',
+        gpa: 1.5,
+        setupComplete: true,
+      );
+
+      await tester.pumpWidget(createWidget(
+        scholarship: Scholarship(
+          id: 'sch-stem-101',
+          title: 'Future Leaders STEM Grant',
+          minGpa: 1.75,
+          deadline: DateTime.now().add(const Duration(days: 30)),
+          amount: 75000,
+          isActive: true,
+          maxMonthlyIncome: 50000,
+        ),
+        profile: profile,
+      ));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Max monthly income ₱50,000', skipOffstage: false), findsOneWidget);
+      expect(find.text('Max monthly income ₱50000', skipOffstage: false), findsNothing);
+    });
+
     testWidgets('Capacity accounting: Uncapped capacity renders Uncapped status', (tester) async {
       tester.view.physicalSize = const Size(1280, 800);
       tester.view.devicePixelRatio = 1.0;

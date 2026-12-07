@@ -144,8 +144,8 @@ class ProgramsTable extends StatelessWidget {
               (
                 1,
                 Text(
-                  // An en dash reads as "not set"; a hyphen looked like a minus.
-                  r.scholarship.slots == null ? '–' : wsCount(r.scholarship.slots!),
+                  // Em dash reads as "not set" (muted); a hyphen looked like a minus.
+                  r.scholarship.slots == null ? '—' : wsCount(r.scholarship.slots!),
                   textAlign: TextAlign.end,
                   style: WsText.tabular(
                     r.scholarship.slots == null

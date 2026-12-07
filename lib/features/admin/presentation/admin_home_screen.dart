@@ -183,7 +183,14 @@ class _AdminHomeScreenState extends ConsumerState<AdminHomeScreen> {
           ),
           body: OrgWorkspaceTransition(
             activeKey: ValueKey<int>(tabIndex),
-            child: _buildTabs()[tabIndex],
+            // A per-tab PageStorageKey gives every tab its own scroll-offset
+            // slot, so returning to a tab restores where the admin left it
+            // instead of inheriting the previous tab's offset. Data still
+            // reloads on revisit, as before.
+            child: KeyedSubtree(
+              key: PageStorageKey<String>('admin-tab-$tabIndex'),
+              child: _buildTabs()[tabIndex],
+            ),
           ),
         ),
       ),

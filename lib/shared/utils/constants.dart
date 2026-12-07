@@ -15,27 +15,32 @@ String get kAppName => 'Scholaris';
 
 /// Scholarship amount formatting helper — 50000 → "₱50,000".
 String formatPeso(double amount) {
-  final whole = amount.round().toString();
+  final rounded = amount.round();
+  final negative = rounded < 0;
+  final whole = rounded.abs().toString();
   final buffer = StringBuffer();
   for (int i = 0; i < whole.length; i++) {
     final fromEnd = whole.length - 1 - i;
     buffer.write(whole[i]);
     if (fromEnd > 0 && fromEnd % 3 == 0) buffer.write(',');
   }
-  return '₱$buffer';
+  return negative ? '-₱$buffer' : '₱$buffer';
 }
 
 /// Compact currency formatting helper — 150000 → "₱150k", 1500000 → "₱1.5M".
+///
+/// Rounds first, then picks the unit, so a value that rounds up to the next
+/// unit rolls over (999500 → "₱1M", never "₱1000k"; 1999999 → "₱2M").
 String formatCompactPeso(double amount) {
-  if (amount >= 1000000) {
-    final millions = amount / 1000000;
-    final formatted = millions.toStringAsFixed(millions.truncateToDouble() == millions ? 0 : 1);
+  if (amount >= 999500) {
+    final millions = (amount / 100000).round() / 10; // nearest 0.1M
+    final formatted = millions.toStringAsFixed(
+      millions == millions.truncateToDouble() ? 0 : 1,
+    );
     return '₱${formatted}M';
   }
   if (amount >= 1000) {
-    final thousands = amount / 1000;
-    final formatted = thousands.toStringAsFixed(thousands.truncateToDouble() == thousands ? 0 : 0);
-    return '₱${formatted}k';
+    return '₱${(amount / 1000).round()}k';
   }
   return formatPeso(amount);
 }

@@ -1,3 +1,6 @@
+@Tags(['capture'])
+library;
+
 // Real navbar, offline backdrop. These are not native-device screenshots.
 import 'dart:io';
 import 'dart:ui' as ui;

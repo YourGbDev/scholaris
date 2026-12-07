@@ -264,12 +264,6 @@ class ApplicationsScreen extends ConsumerWidget {
                         ),
                         const SizedBox(height: 10),
                         StudentTabReveal(
-                          order: 1,
-                          structural: true,
-                          child: _SummaryBar(applications: applications),
-                        ),
-                        const SizedBox(height: 10),
-                        StudentTabReveal(
                           order: 2,
                           structural: true,
                           child: _StatusFilterBar(
@@ -371,12 +365,6 @@ class ApplicationsScreen extends ConsumerWidget {
                   counts: counts,
                   immediate: embedded,
                 ),
-              ),
-              const SizedBox(height: 10),
-              StudentTabReveal(
-                order: 1,
-                structural: true,
-                child: _SummaryBar(applications: applications),
               ),
               const SizedBox(height: 10),
               StudentTabReveal(
@@ -586,6 +574,8 @@ class _PotentialAwardCard extends StatelessWidget {
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.all(16),
+        // Clip the watermark circle to the card's rounded border.
+        clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: [
@@ -731,78 +721,6 @@ class _PotentialAwardCard extends StatelessWidget {
                   ),
                 ),
               ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _SummaryBar extends StatelessWidget {
-  const _SummaryBar({required this.applications});
-
-  final List<Application> applications;
-
-  @override
-  Widget build(BuildContext context) {
-    final total = applications.length;
-    final pending = ApplicationFilters.pendingCount(applications);
-    final approved = ApplicationFilters.approvedCount(applications);
-
-    return Wrap(
-      spacing: 6,
-      runSpacing: 6,
-      children: [
-        _SummaryPill(
-          key: const ValueKey('application-summary-total'),
-          icon: Icons.send_outlined,
-          label: '$total Total',
-        ),
-        _SummaryPill(
-          key: const ValueKey('application-summary-pending'),
-          icon: Icons.schedule_rounded,
-          label: '$pending Submitted',
-        ),
-        _SummaryPill(
-          key: const ValueKey('application-summary-approved'),
-          icon: Icons.check_circle_outline_rounded,
-          label: '$approved Approved',
-        ),
-      ],
-    );
-  }
-}
-
-class _SummaryPill extends StatelessWidget {
-  const _SummaryPill({super.key, required this.icon, required this.label});
-
-  final IconData icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return PressableScale(
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-        decoration: BoxDecoration(
-          color: context.colors.tagBackground,
-          borderRadius: BorderRadius.circular(999),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 12, color: context.colors.tagForeground),
-            const SizedBox(width: 5),
-            Text(
-              label,
-              style: AppTypography.style(
-                AppTextRole.label,
-                fontSize: 12,
-                color: context.colors.tagForeground,
-                height: 1.25,
-                letterSpacing: 0,
-              ),
             ),
           ],
         ),
@@ -1629,7 +1547,7 @@ class _ApplicationTimelineStepper extends StatelessWidget {
   Widget build(BuildContext context) {
     final currentIndex = _currentStepIndex();
     const steps = ['Draft', 'Submitted', 'Review', 'Decision'];
-    // At enlarged text a step label no longer fits its 52px column without
+    // At enlarged text a step label no longer fits its column without
     // splitting mid-word, so the steps wrap as icon + label pairs instead.
     final stackSteps = MediaQuery.textScalerOf(context).scale(12) > 15;
 
@@ -1829,17 +1747,29 @@ class _StepNode extends StatelessWidget {
             child: child,
           ),
           const SizedBox(height: 4),
-          Text(
-            '$label\u200B',
-            textAlign: TextAlign.center,
-            style: AppTypography.style(
-              AppTextRole.label,
-              fontSize: 12,
-              color: isActive
-                  ? context.adapt(Color(0xFF161C27))
-                  : context.adapt(Color(0xFF707971)),
-              height: 1.25,
-              letterSpacing: 0,
+          // "Submitted" is a few px wider than the 52px column. Centre it and
+          // let it spill into the connector gap instead of splitting mid-word.
+          SizedBox(
+            height: 15,
+            child: OverflowBox(
+              minWidth: 0,
+              maxWidth: 80,
+              child: Text(
+                '$label\u200B',
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.visible,
+                style: AppTypography.style(
+                  AppTextRole.label,
+                  fontSize: 12,
+                  color: isActive
+                      ? context.adapt(Color(0xFF161C27))
+                      : context.adapt(Color(0xFF707971)),
+                  height: 1.25,
+                  letterSpacing: 0,
+                ),
+              ),
             ),
           ),
         ],

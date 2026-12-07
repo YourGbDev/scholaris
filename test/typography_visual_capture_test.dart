@@ -1,3 +1,6 @@
+@Tags(['capture'])
+library;
+
 // Matched, offline captures of real app components. Not native-platform proof.
 import 'dart:io';
 import 'dart:ui' as ui;

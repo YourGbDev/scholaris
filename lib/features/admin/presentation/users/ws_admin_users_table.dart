@@ -25,7 +25,7 @@ String adminUserRoleLabel(String role) => switch (role) {
   ProviderVerification? v,
 ) {
   if (LoginLockoutService.instance.isAccountLocked(u.email ?? '')) {
-    return (label: 'Locked (3+ Failed Logins)', tone: WsTone.warning);
+    return (label: 'Locked (3+ failed logins)', tone: WsTone.warning);
   }
   if (u.status == 'deactivated') {
     return (label: 'Deactivated', tone: WsTone.danger);

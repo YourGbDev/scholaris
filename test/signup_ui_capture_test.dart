@@ -1,3 +1,6 @@
+@Tags(['capture'])
+library;
+
 // Offline matched captures; these do not prove native iPhone rendering.
 import 'dart:io';
 import 'dart:convert';

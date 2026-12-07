@@ -1,12 +1,10 @@
-// Funding dialogs: authorize award and release, ledger detail, compliance
-// policy. All share WsDialog; the authorize write sequence is unchanged.
+// Funding dialogs: award and release status, ledger detail, compliance
+// policy. All share WsDialog. Providers cannot award or record payouts
+// (platform-admin only), so these dialogs report status and never write.
 
 import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../applications/models/application.dart';
-import '../../../applications/providers/applications_provider.dart';
 import 'ws_components.dart';
 import 'ws_format.dart';
 import 'ws_funding_table.dart';
@@ -96,6 +94,10 @@ void showFundingLedgerDialog(
   required int trancheAmount,
   required VoidCallback onPrint,
 }) {
+  // Ledger rows follow the record's real status. A payout is only recorded
+  // by a platform administrator once the grant is awarded; before that the
+  // workspace must not describe money as released or receipts as verified.
+  final released = record.released;
   showDialog<void>(
     context: context,
     barrierColor: const Color(0x40171717),
@@ -116,9 +118,15 @@ void showFundingLedgerDialog(
       child: _DetailList([
         ('Grant program', record.programTitle),
         ('Academic year cycle', _academicYear),
-        ('Tranche 1 (tuition)', '${wsPeso(trancheAmount)} • Released'),
+        (
+          'Tranche 1 (tuition)',
+          '${wsPeso(trancheAmount)} • ${released ? 'Released' : 'Awaiting platform award'}',
+        ),
         ('Settlement channel', 'Direct institutional bank transfer'),
-        ('Liquidation receipt', 'Verified (Ref #${record.shortId})'),
+        (
+          'Liquidation receipt',
+          released ? 'Ref #${record.shortId}' : 'Not yet recorded',
+        ),
         ('Tranche 2 (midterm)', '${wsPeso(trancheAmount)} • Scheduled'),
         ('Disbursement account', 'Accredited institutional bank account'),
         ('Total committed award', wsPeso(trancheAmount * 2)),
@@ -127,6 +135,13 @@ void showFundingLedgerDialog(
   );
 }
 
+/// Explains how an approved grant becomes awarded and paid out.
+///
+/// Providers cannot do this themselves: `approved → awarded` is a
+/// platform-admin transition (0025/0051 RLS) and `public.disbursements`
+/// accepts writes only through the admin-only `record_disbursement` RPC
+/// (0051). This dialog therefore states the real status and the next step
+/// instead of attempting writes that the backend rejects.
 void showFundingAuthorizeDialog(
   BuildContext pageContext, {
   required FundingRecord record,
@@ -134,128 +149,36 @@ void showFundingAuthorizeDialog(
 }) {
   showDialog<void>(
     context: pageContext,
-    barrierDismissible: false,
     barrierColor: const Color(0x40171717),
-    builder: (ctx) => _AuthorizeDialog(
-      pageContext: pageContext,
+    builder: (ctx) => _AwardStatusDialog(
       record: record,
       trancheAmount: trancheAmount,
     ),
   );
 }
 
-class _AuthorizeDialog extends ConsumerStatefulWidget {
-  const _AuthorizeDialog({
-    required this.pageContext,
+class _AwardStatusDialog extends StatelessWidget {
+  const _AwardStatusDialog({
     required this.record,
     required this.trancheAmount,
   });
-  final BuildContext pageContext;
   final FundingRecord record;
   final int trancheAmount;
 
   @override
-  ConsumerState<_AuthorizeDialog> createState() => _AuthorizeDialogState();
-}
-
-class _AuthorizeDialogState extends ConsumerState<_AuthorizeDialog> {
-  bool _busy = false;
-
-  void _toast(String message, {bool error = false}) {
-    if (widget.pageContext.mounted) {
-      showWsToast(widget.pageContext, message, error: error);
-    }
-  }
-
-  Future<void> _confirm() async {
-    if (_busy) return;
-    final app = widget.record.app;
-    final scholarName = widget.record.name;
-    final trancheAmount = widget.trancheAmount;
-    final trancheFormatted = wsPeso(trancheAmount);
-    setState(() => _busy = true);
-    try {
-      final repo = ref.read(applicationRepositoryProvider);
-      // 1. Transition status from 'approved' to 'awarded'
-      await repo.providerUpdateStatus(app.id, ApplicationStatus.awarded);
-
-      // 2. Record status history audit log
-      try {
-        await repo.recordStatusTransition(
-          applicationId: app.id,
-          fromStatus: 'approved',
-          toStatus: 'awarded',
-          remarks:
-              'Tranche 1 payout authorized and released by DOST Disbursing Officer (Engr. Maria Santos, CPA)',
-        );
-      } catch (histErr) {
-        debugPrint('[OrgDisbursementsTab] Status history error: $histErr');
-      }
-
-      // 3. Insert record into disbursements table
-      final refNum =
-          'DOST-TR1-${DateTime.now().millisecondsSinceEpoch.toString().substring(5)}';
-      try {
-        await repo.recordDisbursement(
-          applicationId: app.id,
-          scholarshipId: app.scholarshipId,
-          recipientId: app.userId,
-          amount: trancheAmount.toDouble(),
-          referenceNumber: refNum,
-          paymentMethod: 'Direct Institutional Bank Transfer',
-          notes:
-              'AY ${DateTime.now().year}–${DateTime.now().year + 1} Sem 1 Tranche 1 release by DOST Finance Desk',
-        );
-      } catch (disbErr) {
-        debugPrint('[OrgDisbursementsTab] Disbursement record error: $disbErr');
-      }
-
-      // 4. Create celebration student notification
-      try {
-        await repo.createNotification(
-          userId: app.userId,
-          title: 'Grant Disbursed! 🎓💰',
-          message:
-              'Congratulations $scholarName! Your DOST scholarship tranche of $trancheFormatted has been authorized and disbursed to your account.',
-          targetId: app.id,
-          type: 'disbursement',
-        );
-      } catch (notifErr) {
-        debugPrint('[OrgDisbursementsTab] Notification error: $notifErr');
-      }
-
-      // Refresh provider applications
-      ref.read(incomingApplicationsProvider.notifier).refresh();
-
-      if (!mounted) return;
-      Navigator.of(context).pop();
-      _toast(
-        'Grant officially awarded. Tranche 1 payout of $trancheFormatted released to $scholarName (Ref #$refNum).',
-      );
-    } catch (e) {
-      if (mounted) setState(() => _busy = false);
-      _toast('Failed to authorize disbursement: $e', error: true);
-    }
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final r = widget.record;
+    final r = record;
     final p = r.profile;
+    final school = (p.school?.trim().isNotEmpty ?? false) ? p.school!.trim() : 'School not provided';
+    final course = p.course.trim().isNotEmpty ? p.course.trim() : 'Course not provided';
     return WsDialog(
-      title: 'Authorize award and release tranche',
-      subtitle: 'DOST-SEI treasury & disbursing desk authorization',
+      title: 'Award and release status',
+      subtitle: 'Recorded by a Scholaris platform administrator',
       width: 540,
       footer: [
-        WsButton(
-          label: 'Cancel',
-          onPressed: _busy ? null : () => Navigator.of(context).pop(),
-        ),
         WsButton.primary(
-          label: 'Confirm authorization & release',
-          icon: Icons.check_rounded,
-          busy: _busy,
-          onPressed: _confirm,
+          label: 'Close',
+          onPressed: () => Navigator.of(context).pop(),
         ),
       ],
       child: Column(
@@ -263,26 +186,12 @@ class _AuthorizeDialogState extends ConsumerState<_AuthorizeDialog> {
         mainAxisSize: MainAxisSize.min,
         children: [
           _DetailList([
-            ('Award scholar', r.name),
-            (
-              'Academic institution',
-              '${p.school?.isNotEmpty == true ? p.school! : "University of the Philippines"} (${p.course.isNotEmpty ? p.course : "BS Computer Science"})',
-            ),
-            ('Scholarship portfolio', r.scholarship?.title ?? 'DOST-SEI Merit Scholarship Program'),
+            ('Scholar', r.name),
+            ('Academic institution', '$school ($course)'),
+            ('Scholarship program', r.scholarship?.title ?? 'Program unavailable'),
             ('Academic cycle', _academicYear),
-            (
-              'Initial release tranche',
-              '${wsPeso(widget.trancheAmount)}.00 (living allowance + tuition subsidy)',
-            ),
-            (
-              'Settlement depository',
-              'Accredited Philippine Landbank / DBP direct remittance',
-            ),
-            (
-              'Compliance clearance',
-              'Verified academic GWA & certified registration validated',
-            ),
-            ('Authorizing signatory', 'Engr. Maria Santos, CPA • Disbursing Officer'),
+            ('Application status', 'Approved • awaiting platform award'),
+            ('Planned first tranche', wsPeso(trancheAmount)),
           ]),
           const SizedBox(height: 16),
           Container(
@@ -299,7 +208,7 @@ class _AuthorizeDialogState extends ConsumerState<_AuthorizeDialog> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'Confirming this transaction will mark the grant as officially Awarded, release Tranche 1 to the scholar, and notify the student immediately.',
+                    'Your approval is saved. Marking the grant as awarded and recording a payout are done by a Scholaris platform administrator, so this workspace does not release money or record disbursements. This scholar moves to Released once the award is recorded.',
                     style: WsText.small(context.adapt(WsColors.n600)),
                   ),
                 ),

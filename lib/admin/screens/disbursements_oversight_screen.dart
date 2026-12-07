@@ -495,6 +495,8 @@ class _HeaderRow extends StatelessWidget {
         child: InkWell(
           onTap: () => onSort(key),
           borderRadius: BorderRadius.circular(4),
+          hoverColor: context.adapt(WsColors.n100),
+          mouseCursor: SystemMouseCursors.click,
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [

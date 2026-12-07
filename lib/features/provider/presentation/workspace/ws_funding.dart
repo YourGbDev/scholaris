@@ -1,6 +1,6 @@
 // Workspace Funding: committed and released money, release schedule and the
-// recipient ledger. Approving an application does not move money; releases
-// are authorized here.
+// recipient ledger. Approving an application does not move money; awards and
+// payouts are recorded by a Scholaris platform administrator, not here.
 
 import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:flutter/material.dart';
@@ -44,14 +44,15 @@ class _WsFundingState extends ConsumerState<WsFunding> {
     'Export unavailable. This ledger cannot be exported yet.',
   );
 
+  // Neither action has a backend yet; say so instead of a success toast.
   void _prepareTranche(int amount, int scholars) => showWsToast(
     context,
-    'Tranche release queue prepared. Tranche 2 (${wsPeso(amount)} for ${wsPlural(scholars, 'scholar')}) prepared for authorization.',
+    'Tranche release preparation is not available yet. Releases (${wsPeso(amount)} for ${wsPlural(scholars, 'scholar')}) are recorded by a Scholaris platform administrator.',
   );
 
   void _auditBinder() => showWsToast(
     context,
-    'Audit binder generated.',
+    'Audit binder export is not available yet.',
   );
 
   @override
@@ -182,7 +183,7 @@ class _WsFundingState extends ConsumerState<WsFunding> {
                 WsPageHeader(
                   title: 'Funding',
                   subtitle:
-                      'Approving an application does not move money. Track committed awards, authorize releases and keep the payout record here.',
+                      'Approving an application does not move money. Track committed awards and the payout record here; a Scholaris platform administrator records awards and releases.',
                   actions: roomy ? actions : const [],
                 ),
                 if (!roomy) ...[

@@ -16,6 +16,7 @@ import '../../data/provider_verification_repository.dart';
 import '../../models/provider_verification.dart';
 import '../../providers/provider_verification_provider.dart';
 import '../../../../shared/theme/app_motion.dart';
+import '../workspace/ws_tokens.dart';
 
 class ProviderVerificationBanner extends ConsumerWidget {
   const ProviderVerificationBanner({super.key});
@@ -89,21 +90,22 @@ class ProviderVerificationBanner extends ConsumerWidget {
     final isRejected = status == 'rejected';
     final isPending = status == 'pending';
 
+    // Calm neutral surface for pending; red only for a real rejection.
     final Color bgColor = isRejected
-        ? context.adapt(Color(0xFFFEF2F2))
-        : context.adapt(Color(0xFFFFFBEB));
+        ? context.adapt(WsColors.red50)
+        : context.adapt(WsColors.n50);
     final Color borderColor = isRejected
-        ? context.adapt(Color(0xFFFECACA))
-        : context.adapt(Color(0xFFFDE68A));
+        ? context.adapt(WsColors.red200)
+        : context.adapt(WsColors.n200);
     final Color iconColor = isRejected
-        ? context.adapt(Color(0xFFDC2626))
-        : context.adapt(Color(0xFFD97706));
+        ? context.adapt(WsColors.red600)
+        : context.adapt(WsColors.amber700);
     final Color titleColor = isRejected
-        ? context.adapt(Color(0xFF991B1B))
-        : context.adapt(Color(0xFF92400E));
+        ? context.adapt(WsColors.red700)
+        : context.adapt(WsColors.n900);
     final Color bodyColor = isRejected
-        ? context.adapt(Color(0xFFB91C1C))
-        : context.adapt(Color(0xFFB45309));
+        ? context.adapt(WsColors.red700)
+        : context.adapt(WsColors.n600);
 
     final icon = isRejected
         ? Icons.error_outline_rounded
@@ -117,13 +119,6 @@ class ProviderVerificationBanner extends ConsumerWidget {
         color: bgColor,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: borderColor),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x06000000),
-            blurRadius: 4,
-            offset: Offset(0, 1),
-          ),
-        ],
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -166,8 +161,8 @@ class ProviderVerificationBanner extends ConsumerWidget {
                       icon: const Icon(Icons.upload_file_rounded, size: 14),
                       label: const Text('Update Documents & Resubmit'),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: context.adapt(Color(0xFF991B1B)),
-                        side: BorderSide(color: context.adapt(Color(0xFFFECACA))),
+                        foregroundColor: context.adapt(WsColors.red700),
+                        side: BorderSide(color: context.adapt(WsColors.red200)),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 12,
                           vertical: 12,
@@ -189,7 +184,7 @@ class ProviderVerificationBanner extends ConsumerWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
-                color: context.adapt(Color(0xFF92400E)).withValues(alpha: 0.12),
+                color: context.adapt(WsColors.amber700).withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(100),
               ),
               child: Text(
@@ -197,7 +192,7 @@ class ProviderVerificationBanner extends ConsumerWidget {
                 style: AppTypography.style(
                   AppTextRole.badge,
                   fontSize: 10,
-                  color: context.adapt(Color(0xFF92400E)),
+                  color: context.adapt(WsColors.amber700),
                   letterSpacing: 0.5,
                   height: 1.4,
                 ),
@@ -484,7 +479,7 @@ class _ProviderResubmitDialogState
                       Icon(
                         Icons.check_circle_rounded,
                         size: 14,
-                        color: context.adapt(Color(0xFF0F4D2E)),
+                        color: context.adapt(WsColors.brand600),
                       ),
                       const SizedBox(width: 4),
                       Flexible(
@@ -493,7 +488,7 @@ class _ProviderResubmitDialogState
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 12,
-                            color: context.adapt(Color(0xFF0F4D2E)),
+                            color: context.adapt(WsColors.brand600),
                           ),
                         ),
                       ),
@@ -541,9 +536,9 @@ class _ProviderResubmitDialogState
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: context.adapt(Color(0xFFFEF3F2)),
+                      color: context.adapt(WsColors.red50),
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: context.adapt(Color(0xFFFECDCA))),
+                      border: Border.all(color: context.adapt(WsColors.red200)),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -553,7 +548,7 @@ class _ProviderResubmitDialogState
                           style: AppTypography.style(
                             AppTextRole.label,
                             fontSize: 12,
-                            color: context.adapt(Color(0xFF912018)),
+                            color: context.adapt(WsColors.red700),
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -561,7 +556,7 @@ class _ProviderResubmitDialogState
                           note,
                           style: TextStyle(
                             fontSize: 13,
-                            color: context.adapt(Color(0xFFB42318)),
+                            color: context.adapt(WsColors.red700),
                           ),
                         ),
                       ],
@@ -571,7 +566,7 @@ class _ProviderResubmitDialogState
                 ],
                 Text(
                   'Please correct your information below. Once submitted, your accreditation application will return to pending review.',
-                  style: TextStyle(fontSize: 13, color: context.adapt(Color(0xFF475467))),
+                  style: TextStyle(fontSize: 13, color: context.adapt(WsColors.n600)),
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
@@ -615,13 +610,13 @@ class _ProviderResubmitDialogState
                   style: AppTypography.style(
                     AppTextRole.sectionTitle,
                     fontSize: 13,
-                    color: context.adapt(Color(0xFF344054)),
+                    color: context.adapt(WsColors.n700),
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   'Select replacement files to update your accreditation dossier. Existing files will be preserved if not replaced.',
-                  style: TextStyle(fontSize: 12, color: context.adapt(Color(0xFF667085))),
+                  style: TextStyle(fontSize: 12, color: context.adapt(WsColors.n500)),
                 ),
                 const SizedBox(height: 12),
                 if (isOrg) ...[
@@ -703,7 +698,7 @@ class _ProviderResubmitDialogState
                   Text(
                     _error!,
                     style: TextStyle(
-                      color: context.adapt(Color(0xFFB42318)),
+                      color: context.adapt(WsColors.red700),
                       fontSize: 12,
                     ),
                   ),

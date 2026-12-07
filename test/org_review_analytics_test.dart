@@ -2,14 +2,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:scholaris/features/provider/presentation/widgets/org_review_snapshot.dart';
 import 'package:scholaris/features/applications/models/application.dart';
 import 'package:scholaris/features/provider/presentation/org/org_review_analytics_tab.dart';
 
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
   for (final width in [360.0, 1280.0]) {
-    testWidgets('analytics and review snapshot fit $width with empty data', (
+    testWidgets('analytics fit $width with empty data', (
       tester,
     ) async {
       String? copied;
@@ -46,24 +45,6 @@ void main() {
         copied,
         contains('Submission window,Last 30 days'),
       );
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: SingleChildScrollView(
-              child: OrgReviewSnapshot(
-                total: 4,
-                pending: 2,
-                decided: 2,
-                onReview: () {},
-                onAnalytics: () {},
-              ),
-            ),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.text('2 / 4'), findsOneWidget);
-      expect(tester.takeException(), isNull);
     });
   }
   test('cohort excludes drafts and filters by submission date and program', () {

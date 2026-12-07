@@ -34,6 +34,7 @@ import '../../../scholarships/models/scholarship.dart';
 import '../../../../shared/theme/app_motion.dart';
 import '../../providers/provider_sub_role_provider.dart';
 import '../org/org_provider_theme.dart';
+import '../workspace/ws_tokens.dart';
 
 class ApplicantReviewDrawer extends ConsumerStatefulWidget {
   const ApplicantReviewDrawer({
@@ -112,14 +113,27 @@ class ApplicantReviewDrawer extends ConsumerStatefulWidget {
       _ApplicantReviewDrawerState();
 }
 
+/// Drawer spring: critically damped (ζ = 1.0, no overshoot) with a 0.28s
+/// response, so the panel lands in about 280ms without wobbling or opening a
+/// gap at the screen edge (portal design audit, Nov 6: "drawers should land,
+/// not wobble"). Shared by open, close and drag release.
+final AppleSpringDescription _kDrawerSpring =
+    AppleSpringDescription.fromDampingAndResponse(
+      dampingRatio: 1.0,
+      response: 0.28,
+    );
+
+/// Open duration budget for the drawer (also the reduced-motion fade).
+const Duration _kDrawerOpenDuration = Duration(milliseconds: 280);
+
 /// Spring-driven interruptible animation controller for the Reviewer Decisioning Drawer.
 /// When interrupted mid-flight (e.g. dismiss tapped while drawer is opening),
 /// it smoothly simulates from the live presentation value, inheriting current velocity.
 class _ReviewerDrawerAnimationController extends AnimationController {
   _ReviewerDrawerAnimationController({
     required super.vsync,
-    this.spring = AppleSpringDescription.sheet,
-    super.duration = kDurationSlow,
+    required this.spring,
+    super.duration = _kDrawerOpenDuration,
     super.reverseDuration = kDurationStandard,
     super.debugLabel,
   }) : super(lowerBound: 0.0, upperBound: 1.0);
@@ -143,7 +157,7 @@ class _ReviewerDrawerAnimationController extends AnimationController {
 }
 
 /// Custom popup route implementing scholaris-design-system.md Section 5 (Motion):
-/// - Spring-driven open & close: critically damped default spring (damping 1.0, response ~0.35s)
+/// - Spring-driven open & close: critically damped spring (ζ 1.0, response 0.28s)
 /// - Fully interruptible mid-flight: reverses from current on-screen position without brick walls
 /// - Spatial consistency: enters from right/bottom, exits to right/bottom
 /// - Reduced motion: instant opacity cross-fade when requested
@@ -170,10 +184,10 @@ class _ReviewerDrawerRoute<T> extends PopupRoute<T> {
   bool get barrierDismissible => true;
 
   @override
-  String? get barrierLabel => 'Dismiss Reviewer Drawer';
+  String? get barrierLabel => 'Dismiss reviewer drawer';
 
   @override
-  Duration get transitionDuration => kDurationSlow; // 350ms (duration-slow)
+  Duration get transitionDuration => _kDrawerOpenDuration;
 
   @override
   Duration get reverseTransitionDuration => kDurationStandard; // 250ms (duration-standard)
@@ -182,7 +196,7 @@ class _ReviewerDrawerRoute<T> extends PopupRoute<T> {
   AnimationController createAnimationController() {
     return _ReviewerDrawerAnimationController(
       vsync: navigator!,
-      spring: AppleSpringDescription.sheet,
+      spring: _kDrawerSpring,
       duration: transitionDuration,
       reverseDuration: reverseTransitionDuration,
       debugLabel: debugLabel,
@@ -283,7 +297,7 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
         : targetStatus == ApplicationStatus.rejected
         ? (identity.isIndividualBenefactor
               ? 'Decline application'
-              : 'Mark Ineligible')
+              : 'Mark ineligible')
         : 'Endorse to Org Admin';
 
     final isDestructive = targetStatus == ApplicationStatus.rejected;
@@ -352,7 +366,7 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
               style: AppTypography.style(
                 AppTextRole.body,
                 fontSize: 13,
-                color: adaptNow(Color(0xFF161C27)),
+                color: adaptNow(WsColors.n900),
                 height: 1.4,
                 letterSpacing: 0,
               ),
@@ -383,7 +397,7 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
               style: AppTypography.style(
                 AppTextRole.body,
                 fontSize: 12,
-                color: adaptNow(Color(0xFF707971)),
+                color: adaptNow(WsColors.n500),
                 height: 1.4,
                 letterSpacing: 0,
               ),
@@ -488,14 +502,16 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
-          backgroundColor: isDestructive ? adaptNow(kOrgError) : adaptNow(kOrgPrimary),
+          // A saved decision is a success either way: neutral feedback, so
+          // a recorded rejection doesn't read as an error.
+          backgroundColor: palette.inverseSurface,
           content: Row(
             children: [
               Icon(
                 isDestructive
                     ? Icons.cancel_outlined
                     : Icons.check_circle_rounded,
-                color: adaptNow(Colors.white),
+                color: palette.onInverseSurface,
                 size: 20,
               ),
               const SizedBox(width: 10),
@@ -508,7 +524,7 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
                       : 'Evaluation saved and endorsed to the organization admin.',
                   style: AppTypography.style(
                     AppTextRole.body,
-                    color: adaptNow(Colors.white),
+                    color: palette.onInverseSurface,
                     fontSize: 13,
                     height: 1.4,
                     letterSpacing: 0,
@@ -587,7 +603,7 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
         final scholarship = widget.scholarship;
         final studentName = hasProfile
             ? profile.fullName.trim()
-            : 'Applicant Profile Unavailable';
+            : 'Applicant profile unavailable';
         final studentSchool = profile?.school?.trim().isNotEmpty == true
             ? profile!.school!.trim()
             : 'School not recorded';
@@ -641,7 +657,11 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
                   physics: const AppleBouncingScrollPhysics(),
                   controller: _scrollController,
                   padding: EdgeInsets.all(isNarrow ? 16 : 24),
-                  child: StaggeredContentReveal(
+                  // No staggered entrance: reviewers open this drawer many
+                  // times a day (remove-animations: high-frequency surface).
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       // 2. APPLICANT HERO HIGHLIGHT CARD (Profile)
                       Padding(
@@ -787,7 +807,7 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
                 targetValue: 0.0,
               );
               final sim = SpringSimulation(
-                AppleSpringDescription.sheet,
+                _kDrawerSpring,
                 controller.value,
                 0.0,
                 relativeVel,
@@ -804,7 +824,7 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
                 targetValue: 1.0,
               );
               final sim = SpringSimulation(
-                AppleSpringDescription.sheet,
+                _kDrawerSpring,
                 controller.value,
                 1.0,
                 relativeVel,
@@ -842,7 +862,7 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
       ),
       decoration: BoxDecoration(
         color: context.adapt(Colors.white),
-        border: Border(bottom: BorderSide(color: context.adapt(Color(0xFFE5E7EB)))),
+        border: Border(bottom: BorderSide(color: context.adapt(WsColors.n200))),
       ),
       child: Row(
         children: [
@@ -853,13 +873,6 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
             decoration: BoxDecoration(
               color: context.adapt(kOrgPrimary),
               borderRadius: BorderRadius.circular(16),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0x0A000000),
-                  blurRadius: 4,
-                  offset: Offset(0, 2),
-                ),
-              ],
             ),
             alignment: Alignment.center,
             child: Text(
@@ -911,8 +924,8 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
                         ),
                         decoration: BoxDecoration(
                           color: setupComplete
-                              ? context.adapt(Color(0xFFB3F1C6))
-                              : context.adapt(Color(0xFFFFDDBB)),
+                              ? context.adapt(kOrgBadgeApprovedBg)
+                              : context.adapt(kOrgBadgePendingBg),
                           borderRadius: BorderRadius.circular(9999),
                         ),
                         child: Text(
@@ -923,14 +936,14 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
                                     ? 'Setup complete'
                                     : 'Setup incomplete')
                               : (setupComplete
-                                    ? 'Profile Complete'
-                                    : 'Profile Incomplete'),
+                                    ? 'Profile complete'
+                                    : 'Profile incomplete'),
                           style: AppTypography.style(
                             AppTextRole.badge,
                             fontSize: 11,
                             color: setupComplete
-                                ? context.adapt(Color(0xFF002110))
-                                : context.adapt(Color(0xFF623A00)),
+                                ? context.adapt(kOrgBadgeApprovedText)
+                                : context.adapt(kOrgBadgePendingText),
                             height: 1.3,
                             letterSpacing: 0,
                           ),
@@ -951,7 +964,7 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
                         style: AppTypography.style(
                           AppTextRole.caption,
                           fontSize: 12,
-                          color: context.adapt(Color(0xFF707971)),
+                          color: context.adapt(WsColors.n500),
                           height: 1.4,
                           letterSpacing: 0,
                         ),
@@ -960,7 +973,7 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
                       Text(
                         '•',
                         style: TextStyle(
-                          color: context.adapt(Color(0xFF707971)),
+                          color: context.adapt(WsColors.n500),
                           fontSize: 12,
                           letterSpacing: 0.15,
                         ),
@@ -992,11 +1005,11 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
               !ref.watch(providerSubRoleProvider).isIndividualBenefactor) ...[
             PressableScale(
               child: IconButton(
-                tooltip: 'Export Evaluator Summary PDF',
+                tooltip: 'Export evaluator summary (PDF)',
                 icon: Icon(
                   Icons.print_outlined,
                   size: 18,
-                  color: context.adapt(Color(0xFF404942)),
+                  color: context.adapt(WsColors.n600),
                 ),
                 onPressed: () {
                   ScaffoldMessenger.of(context).showSnackBar(
@@ -1012,17 +1025,17 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
             ),
             PressableScale(
               child: IconButton(
-                tooltip: 'Candidate Profile Share',
+                tooltip: 'Share candidate profile',
                 icon: Icon(
                   Icons.share_outlined,
                   size: 18,
-                  color: context.adapt(Color(0xFF404942)),
+                  color: context.adapt(WsColors.n600),
                 ),
                 onPressed: () {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
                       content: Text(
-                        'Candidate dossier link copied to clipboard',
+                        'Sharing a candidate dossier is not available yet.',
                       ),
                       duration: Duration(seconds: 2),
                     ),
@@ -1033,11 +1046,11 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
           ],
           PressableScale(
             child: IconButton(
-              tooltip: 'Close Drawer',
+              tooltip: 'Close',
               icon: Icon(
                 Icons.close_rounded,
                 size: 20,
-                color: context.adapt(Color(0xFF404942)),
+                color: context.adapt(WsColors.n600),
               ),
               onPressed: () => Navigator.of(context).pop(),
             ),
@@ -1076,9 +1089,9 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: context.adapt(Color(0xFFF5F6F1)),
+        color: context.adapt(WsColors.n50),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kOrgBorder),
+        border: Border.all(color: context.adapt(WsColors.n200)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1209,16 +1222,9 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: context.adapt(Color(0xFFF6F6F6)),
+        color: context.adapt(WsColors.n50),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: context.adapt(Color(0xFFE5E7EB))),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x06000000),
-            blurRadius: 4,
-            offset: Offset(0, 1),
-          ),
-        ],
+        border: Border.all(color: context.adapt(WsColors.n200)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -1227,13 +1233,13 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: context.adapt(Color(0xFFE8E8E8)),
+              color: context.adapt(WsColors.n100),
               borderRadius: BorderRadius.circular(12),
             ),
             alignment: Alignment.center,
             child: Icon(
               Icons.person_off_outlined,
-              color: context.adapt(Color(0xFF707971)),
+              color: context.adapt(WsColors.n500),
               size: 24,
             ),
           ),
@@ -1243,7 +1249,7 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
             style: AppTypography.style(
               AppTextRole.cardTitle,
               fontSize: 14,
-              color: context.adapt(Color(0xFF1A1B1F)),
+              color: context.adapt(WsColors.n900),
               height: 1.2,
               letterSpacing: -0.15,
             ),
@@ -1255,7 +1261,7 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
             style: AppTypography.style(
               AppTextRole.body,
               fontSize: 12,
-              color: context.adapt(Color(0xFF707971)),
+              color: context.adapt(WsColors.n500),
               height: 1.4,
               letterSpacing: 0,
             ),
@@ -1278,22 +1284,15 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
     required bool isNarrow,
   }) {
     final incomeTierText = profile.incomeBracket != null
-        ? '${profile.incomeBracket!.toUpperCase()} Income Tier (Self-Reported)'
-        : 'Income Not Disclosed';
+        ? '${profile.incomeBracket!.toUpperCase()} income tier (self-reported)'
+        : 'Income not disclosed';
 
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: context.adapt(Color(0xFFF6F6F6)),
+        color: context.adapt(WsColors.n50),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: context.adapt(Color(0xFFE5E7EB))),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x06000000),
-            blurRadius: 4,
-            offset: Offset(0, 1),
-          ),
-        ],
+        border: Border.all(color: context.adapt(WsColors.n200)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1311,7 +1310,7 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
                       style: AppTypography.style(
                         AppTextRole.label,
                         fontSize: 10,
-                        color: context.adapt(Color(0xFF404942)),
+                        color: context.adapt(WsColors.n600),
                         letterSpacing: 0.2,
                         height: 1.3,
                       ),
@@ -1322,7 +1321,7 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
                       style: AppTypography.style(
                         AppTextRole.cardTitle,
                         fontSize: 14,
-                        color: context.adapt(Color(0xFF1A1B1F)),
+                        color: context.adapt(WsColors.n900),
                         height: 1.2,
                         letterSpacing: -0.15,
                       ),
@@ -1333,7 +1332,7 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
                       style: AppTypography.style(
                         AppTextRole.caption,
                         fontSize: 12,
-                        color: context.adapt(Color(0xFF404942)),
+                        color: context.adapt(WsColors.n600),
                         height: 1.4,
                         letterSpacing: 0,
                       ),
@@ -1349,7 +1348,7 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
                     style: AppTypography.style(
                       AppTextRole.label,
                       fontSize: 10,
-                      color: context.adapt(Color(0xFF404942)),
+                      color: context.adapt(WsColors.n600),
                       letterSpacing: 0.2,
                       height: 1.3,
                     ),
@@ -1382,7 +1381,7 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
                   decoration: BoxDecoration(
                     color: context.adapt(Colors.white),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: context.adapt(Color(0xFFE5E7EB))),
+                    border: Border.all(color: context.adapt(WsColors.n200)),
                   ),
                   child: Row(
                     children: [
@@ -1395,7 +1394,7 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
                               style: AppTypography.style(
                                 AppTextRole.label,
                                 fontSize: 11,
-                                color: context.adapt(Color(0xFF404942)),
+                                color: context.adapt(WsColors.n600),
                                 height: 1.4,
                                 letterSpacing: 0,
                               ),
@@ -1406,24 +1405,25 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
                               style: AppTypography.style(
                                 AppTextRole.metric,
                                 fontSize: 22,
-                                color: context.adapt(Color(0xFF1A1B1F)),
+                                color: context.adapt(WsColors.n900),
                                 height: 1.2,
                                 letterSpacing: -0.3,
                               ),
                             ),
                             const SizedBox(height: 2),
                             Text(
+                              // States only what the profile records: no
+                              // GWA-threshold honors labels (no synthetic
+                              // shortlisting, CLAUDE.md section 5).
                               profile.gpa > 0
-                                  ? (profile.gpa <= 1.45
-                                        ? "Dean's Honor List Eligible"
-                                        : "Good Academic Standing")
-                                  : "GWA Not Recorded",
+                                  ? 'Self-reported on profile'
+                                  : 'GWA not recorded',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: AppTypography.style(
                                 AppTextRole.badge,
                                 fontSize: 10,
-                                color: context.adapt(kOrgPrimary),
+                                color: context.adapt(WsColors.n500),
                                 height: 1.3,
                                 letterSpacing: 0,
                               ),
@@ -1435,13 +1435,13 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
                         width: 40,
                         height: 40,
                         decoration: BoxDecoration(
-                          color: context.adapt(Color(0xFFB3F1C6)).withValues(alpha: 0.4),
+                          color: context.adapt(WsColors.n100),
                           borderRadius: BorderRadius.circular(10),
                         ),
                         alignment: Alignment.center,
                         child: Icon(
                           Icons.school_rounded,
-                          color: context.adapt(kOrgPrimary),
+                          color: context.adapt(WsColors.n600),
                           size: 22,
                         ),
                       ),
@@ -1458,7 +1458,7 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
                   decoration: BoxDecoration(
                     color: context.adapt(Colors.white),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: context.adapt(Color(0xFFE5E7EB))),
+                    border: Border.all(color: context.adapt(WsColors.n200)),
                   ),
                   child: Row(
                     children: [
@@ -1467,11 +1467,11 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Annual Household Income',
+                              'Annual household income',
                               style: AppTypography.style(
                                 AppTextRole.label,
                                 fontSize: 11,
-                                color: context.adapt(Color(0xFF404942)),
+                                color: context.adapt(WsColors.n600),
                                 height: 1.4,
                                 letterSpacing: 0,
                               ),
@@ -1482,7 +1482,7 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
                               style: AppTypography.style(
                                 AppTextRole.metric,
                                 fontSize: 22,
-                                color: context.adapt(Color(0xFF1A1B1F)),
+                                color: context.adapt(WsColors.n900),
                                 height: 1.2,
                                 letterSpacing: -0.3,
                               ),
@@ -1495,7 +1495,7 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
                               style: AppTypography.style(
                                 AppTextRole.badge,
                                 fontSize: 10,
-                                color: context.adapt(Color(0xFF623A00)),
+                                color: context.adapt(WsColors.n500),
                                 height: 1.3,
                                 letterSpacing: 0,
                               ),
@@ -1507,13 +1507,13 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
                         width: 40,
                         height: 40,
                         decoration: BoxDecoration(
-                          color: context.adapt(Color(0xFFFFDDBB)).withValues(alpha: 0.5),
+                          color: context.adapt(WsColors.n100),
                           borderRadius: BorderRadius.circular(10),
                         ),
                         alignment: Alignment.center,
                         child: Icon(
                           Icons.account_balance_wallet_rounded,
-                          color: context.adapt(Color(0xFF623A00)),
+                          color: context.adapt(WsColors.n600),
                           size: 22,
                         ),
                       ),
@@ -1536,26 +1536,28 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
                     ? Icons.check_circle_rounded
                     : Icons.error_outline_rounded,
                 text: profile.setupComplete
-                    ? 'Student Profile: Certified Complete'
-                    : 'Student Profile: Incomplete',
-                iconColor: profile.setupComplete ? context.adapt(kOrgPrimary) : context.adapt(kOrgError),
+                    ? 'Student profile: complete'
+                    : 'Student profile: incomplete',
+                iconColor: profile.setupComplete
+                    ? context.adapt(kOrgBadgeApprovedText)
+                    : context.adapt(kOrgBadgePendingText),
                 bgColor: profile.setupComplete
-                    ? context.adapt(Color(0xFFE7F3EC))
-                    : context.adapt(Color(0xFFFFDAD6)),
+                    ? context.adapt(kOrgBadgeApprovedBg)
+                    : context.adapt(kOrgBadgePendingBg),
               ),
               _buildTrustPill(
                 icon: Icons.pending_outlined,
-                text: 'External ID Attestation: Pending',
-                iconColor: context.adapt(Color(0xFF707971)),
-                bgColor: context.adapt(Color(0xFFE8E8E8)),
+                text: 'External ID attestation: pending',
+                iconColor: context.adapt(WsColors.n500),
+                bgColor: context.adapt(WsColors.n100),
               ),
               _buildTrustPill(
                 icon: Icons.receipt_long_outlined,
                 text: profile.monthlyFamilyIncome != null
-                    ? 'Income: Self-Declared (₱${((profile.monthlyFamilyIncome!) / 1000).toStringAsFixed(0)}k/mo)'
-                    : 'Income: Not Disclosed',
-                iconColor: context.adapt(Color(0xFF623A00)),
-                bgColor: context.adapt(Color(0xFFFEF7E6)),
+                    ? 'Income: self-declared (₱${((profile.monthlyFamilyIncome!) / 1000).toStringAsFixed(0)}k/mo)'
+                    : 'Income: not disclosed',
+                iconColor: context.adapt(WsColors.n600),
+                bgColor: context.adapt(WsColors.n100),
               ),
             ],
           ),
@@ -1587,7 +1589,7 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
               style: AppTypography.style(
                 AppTextRole.badge,
                 fontSize: 11,
-                color: context.adapt(Color(0xFF1A1B1F)),
+                color: context.adapt(WsColors.n900),
                 height: 1.3,
                 letterSpacing: 0,
               ),
@@ -1683,14 +1685,7 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
       decoration: BoxDecoration(
         color: context.adapt(Colors.white),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: context.adapt(Color(0xFFE5E7EB))),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x06000000),
-            blurRadius: 4,
-            offset: Offset(0, 1),
-          ),
-        ],
+        border: Border.all(color: context.adapt(WsColors.n200)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1708,7 +1703,7 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
                       style: AppTypography.style(
                         AppTextRole.label,
                         fontSize: 10,
-                        color: context.adapt(Color(0xFF404942)),
+                        color: context.adapt(WsColors.n600),
                         letterSpacing: 0.2,
                         height: 1.3,
                       ),
@@ -1735,16 +1730,12 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
                   horizontal: 14,
                   vertical: 6,
                 ),
+                // Neutral metric surface: the score is data, not an action,
+                // so it doesn't borrow the primary-button green.
                 decoration: BoxDecoration(
-                  color: context.adapt(kOrgPrimary),
+                  color: context.adapt(WsColors.n50),
                   borderRadius: BorderRadius.circular(16),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Color(0x14000000),
-                      blurRadius: 4,
-                      offset: Offset(0, 2),
-                    ),
-                  ],
+                  border: Border.all(color: context.adapt(WsColors.n200)),
                 ),
                 child: Row(
                   children: [
@@ -1756,7 +1747,7 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
                           style: AppTypography.style(
                             AppTextRole.label,
                             fontSize: 9,
-                            color: context.adapt(Color(0xFF82BD95)),
+                            color: context.adapt(WsColors.n500),
                             letterSpacing: 0.2,
                             height: 1.3,
                           ),
@@ -1766,7 +1757,7 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
                           style: AppTypography.style(
                             AppTextRole.metric,
                             fontSize: 22,
-                            color: context.adapt(Colors.white),
+                            color: context.adapt(WsColors.n900),
                             height: 1.2,
                             letterSpacing: -0.3,
                           ),
@@ -1782,17 +1773,17 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
                           style: AppTypography.style(
                             AppTextRole.caption,
                             fontSize: 11,
-                            color: context.adapt(Color(0xFF82BD95)),
+                            color: context.adapt(WsColors.n500),
                             height: 1.3,
                             letterSpacing: 0,
                           ),
                         ),
                         Text(
-                          'Live Score',
+                          'Live score',
                           style: AppTypography.style(
                             AppTextRole.badge,
                             fontSize: 11,
-                            color: context.adapt(Color(0xFFB3F1C6)),
+                            color: context.adapt(WsColors.n600),
                             height: 1.3,
                             letterSpacing: 0,
                           ),
@@ -1932,7 +1923,7 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
                     style: AppTypography.style(
                       AppTextRole.caption,
                       fontSize: 11,
-                      color: context.adapt(Color(0xFF404942)),
+                      color: context.adapt(WsColors.n600),
                       height: 1.4,
                       letterSpacing: 0,
                     ),
@@ -1956,7 +1947,7 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
         SliderTheme(
           data: SliderThemeData(
             activeTrackColor: context.adapt(kOrgPrimary),
-            inactiveTrackColor: context.adapt(Color(0xFFE8E8E8)),
+            inactiveTrackColor: context.adapt(WsColors.n100),
             thumbColor: context.adapt(kOrgPrimary),
             overlayColor: context.adapt(kOrgPrimary).withValues(alpha: 0.12),
             trackHeight: 4,
@@ -1979,7 +1970,7 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
           style: AppTypography.style(
             AppTextRole.body,
             fontSize: 11,
-            color: context.adapt(Color(0xFF404942)),
+            color: context.adapt(WsColors.n600),
             height: 1.4,
             letterSpacing: 0,
           ),
@@ -2012,7 +2003,7 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
                 style: AppTypography.style(
                   AppTextRole.sectionTitle,
                   fontSize: 11,
-                  color: context.adapt(Color(0xFF404942)),
+                  color: context.adapt(WsColors.n600),
                   letterSpacing: 0.2,
                   height: 1.3,
                 ),
@@ -2025,7 +2016,7 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
               style: AppTypography.style(
                 AppTextRole.caption,
                 fontSize: 11,
-                color: context.adapt(Color(0xFF404942)),
+                color: context.adapt(WsColors.n600),
                 height: 1.3,
                 letterSpacing: 0,
               ),
@@ -2039,14 +2030,7 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
           decoration: BoxDecoration(
             color: context.adapt(Colors.white),
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: context.adapt(Color(0xFFE5E7EB))),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x06000000),
-                blurRadius: 4,
-                offset: Offset(0, 1),
-              ),
-            ],
+            border: Border.all(color: context.adapt(WsColors.n200)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -2054,7 +2038,7 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
               // Display real saved notes or honest pending message
               if (hasRealNotes) ...[
                 Text(
-                  'Deliberation Record',
+                  'Deliberation record',
                   style: AppTypography.style(
                     AppTextRole.cardTitle,
                     fontSize: 13,
@@ -2068,10 +2052,10 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: context.adapt(Color(0xFFF6F6F6)),
+                    color: context.adapt(WsColors.n50),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: context.adapt(Color(0xFFC0C9C0)).withValues(alpha: 0.3),
+                      color: context.adapt(WsColors.n300).withValues(alpha: 0.3),
                     ),
                   ),
                   child: Text(
@@ -2079,7 +2063,7 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
                     style: AppTypography.style(
                       AppTextRole.body,
                       fontSize: 12,
-                      color: context.adapt(Color(0xFF1A1B1F)),
+                      color: context.adapt(WsColors.n900),
                       height: 1.5,
                       letterSpacing: 0,
                     ),
@@ -2091,16 +2075,16 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: context.adapt(Color(0xFFF6F6F6)),
+                    color: context.adapt(WsColors.n50),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: context.adapt(Color(0xFFE5E7EB))),
+                    border: Border.all(color: context.adapt(WsColors.n200)),
                   ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Icon(
                         Icons.rate_review_outlined,
-                        color: context.adapt(Color(0xFF707971)),
+                        color: context.adapt(WsColors.n500),
                         size: 18,
                       ),
                       const SizedBox(width: 8),
@@ -2113,7 +2097,7 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
                               style: AppTypography.style(
                                 AppTextRole.cardTitle,
                                 fontSize: 12,
-                                color: context.adapt(Color(0xFF1A1B1F)),
+                                color: context.adapt(WsColors.n900),
                                 height: 1.2,
                                 letterSpacing: -0.15,
                               ),
@@ -2124,7 +2108,7 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
                               style: AppTypography.style(
                                 AppTextRole.body,
                                 fontSize: 11,
-                                color: context.adapt(Color(0xFF707971)),
+                                color: context.adapt(WsColors.n500),
                                 height: 1.4,
                                 letterSpacing: 0,
                               ),
@@ -2144,7 +2128,7 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
                 style: AppTypography.style(
                   AppTextRole.label,
                   fontSize: 11,
-                  color: context.adapt(Color(0xFF404942)),
+                  color: context.adapt(WsColors.n600),
                   height: 1.3,
                   letterSpacing: 0,
                 ),
@@ -2165,20 +2149,20 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
                   hintStyle: AppTypography.style(
                     AppTextRole.placeholder,
                     fontSize: 12,
-                    color: context.adapt(Color(0xFF707971)),
+                    color: context.adapt(WsColors.n500),
                     height: 1.4,
                     letterSpacing: 0,
                   ),
                   filled: true,
-                  fillColor: context.adapt(Color(0xFFFAF9FE)),
+                  fillColor: context.adapt(WsColors.n50),
                   contentPadding: const EdgeInsets.all(10),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
-                    borderSide: BorderSide(color: context.adapt(Color(0xFFE5E7EB))),
+                    borderSide: BorderSide(color: context.adapt(WsColors.n200)),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
-                    borderSide: BorderSide(color: context.adapt(Color(0xFFE5E7EB))),
+                    borderSide: BorderSide(color: context.adapt(WsColors.n200)),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
@@ -2203,9 +2187,9 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: context.adapt(Color(0xFFF6F6F6)),
+        color: context.adapt(WsColors.n50),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: context.adapt(Color(0xFFE5E7EB))),
+        border: Border.all(color: context.adapt(WsColors.n200)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2215,7 +2199,7 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
             children: [
               Flexible(
                 child: Text(
-                  'Cohort Percentile Distribution',
+                  'Cohort percentile distribution',
                   style: AppTypography.style(
                     AppTextRole.cardTitle,
                     fontSize: 13,
@@ -2230,15 +2214,15 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
-                  color: context.adapt(Color(0xFFE8E8E8)),
+                  color: context.adapt(WsColors.n100),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
-                  'Insufficient Pool Data',
+                  'Insufficient pool data',
                   style: AppTypography.style(
                     AppTextRole.badge,
                     fontSize: 11,
-                    color: context.adapt(Color(0xFF707971)),
+                    color: context.adapt(WsColors.n500),
                     height: 1.3,
                     letterSpacing: 0,
                   ),
@@ -2254,13 +2238,13 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
             decoration: BoxDecoration(
               color: context.adapt(Colors.white),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: context.adapt(Color(0xFFE5E7EB))),
+              border: Border.all(color: context.adapt(WsColors.n200)),
             ),
             child: Row(
               children: [
                 Icon(
                   Icons.insights_rounded,
-                  color: context.adapt(Color(0xFF707971)),
+                  color: context.adapt(WsColors.n500),
                   size: 24,
                 ),
                 const SizedBox(width: 12),
@@ -2273,7 +2257,7 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
                         style: AppTypography.style(
                           AppTextRole.cardTitle,
                           fontSize: 12,
-                          color: context.adapt(Color(0xFF1A1B1F)),
+                          color: context.adapt(WsColors.n900),
                           height: 1.2,
                           letterSpacing: -0.15,
                         ),
@@ -2284,7 +2268,7 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
                         style: AppTypography.style(
                           AppTextRole.body,
                           fontSize: 11,
-                          color: context.adapt(Color(0xFF707971)),
+                          color: context.adapt(WsColors.n500),
                           height: 1.4,
                           letterSpacing: 0,
                         ),
@@ -2306,7 +2290,7 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
                   style: AppTypography.style(
                     AppTextRole.caption,
                     fontSize: 11,
-                    color: context.adapt(Color(0xFF404942)),
+                    color: context.adapt(WsColors.n600),
                     height: 1.4,
                     letterSpacing: 0,
                   ),
@@ -2349,14 +2333,7 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
       ),
       decoration: BoxDecoration(
         color: context.adapt(Colors.white),
-        border: Border(top: BorderSide(color: context.adapt(Color(0xFFE5E7EB)))),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            offset: const Offset(0, -4),
-            blurRadius: 16,
-          ),
-        ],
+        border: Border(top: BorderSide(color: context.adapt(WsColors.n200))),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -2382,11 +2359,11 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Proposed Grant Allocation',
+                        'Proposed grant allocation',
                         style: AppTypography.style(
                           AppTextRole.label,
                           fontSize: 11,
-                          color: context.adapt(Color(0xFF404942)),
+                          color: context.adapt(WsColors.n600),
                           height: 1.4,
                           letterSpacing: 0,
                         ),
@@ -2413,11 +2390,11 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
                     children: [
                       Flexible(
                         child: Text(
-                          'Proposed Grant Allocation',
+                          'Proposed grant allocation',
                           style: AppTypography.style(
                             AppTextRole.label,
                             fontSize: 11,
-                            color: context.adapt(Color(0xFF404942)),
+                            color: context.adapt(WsColors.n600),
                             height: 1.4,
                             letterSpacing: 0,
                           ),
@@ -2476,135 +2453,129 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
                   widget.application.endorsedBy == null) {
                 return const Text('Awaiting a separate reviewer endorsement.');
               }
+              final busy = _isProcessing || _decisionPromptOpen;
               if (isReviewer) {
                 // Reviewer can ONLY evaluate, adjust rubric, and endorse to Org Admin.
-                return Row(
-                  children: [
-                    Expanded(
-                      child: SizedBox(
-                        height: 48,
-                        child: PressableScale(
-                          child: FilledButton.icon(
-                            style: FilledButton.styleFrom(
-                              backgroundColor: context.adapt(kOrgPrimary),
-                              foregroundColor: context.adapt(Colors.white),
-                              elevation: 2,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                            ),
-                            onPressed: (_isProcessing || _decisionPromptOpen)
-                                ? null
-                                : () => _handleDecision(
-                                    ApplicationStatus.underReview,
-                                  ),
-                            icon: const Icon(Icons.verified_rounded, size: 18),
-                            label: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text(
-                                'Endorse to Org Admin for Decision',
-                                style: AppTypography.style(
-                                  AppTextRole.button,
-                                  fontSize: 14,
-                                  letterSpacing: 0.1,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+                return SizedBox(
+                  width: double.infinity,
+                  child: _decisionButton(
+                    label: 'Endorse to Org Admin for Decision',
+                    icon: Icons.verified_rounded,
+                    tone: _DecisionTone.primary,
+                    fontSize: 14,
+                    minHeight: 48,
+                    onPressed: busy
+                        ? null
+                        : () => _handleDecision(ApplicationStatus.underReview),
+                  ),
                 );
               }
 
               // Org Admin has final decision authority (Approve Award / Ineligible)
-              return Row(
-                children: [
-                  // Ineligible (Reject) Button
-                  Expanded(
-                    flex: 4,
-                    child: SizedBox(
-                      height: 46,
-                      child: PressableScale(
-                        child: FilledButton.icon(
-                          style: FilledButton.styleFrom(
-                            backgroundColor: context.adapt(Color(0xFFFFDAD6)),
-                            foregroundColor: context.adapt(Color(0xFFBA1A1A)),
-                            elevation: 0,
-                            padding: const EdgeInsets.symmetric(horizontal: 8),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                          ),
-                          onPressed: (_isProcessing || _decisionPromptOpen)
-                              ? null
-                              : () =>
-                                    _handleDecision(ApplicationStatus.rejected),
-                          icon: const Icon(Icons.block, size: 16),
-                          label: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              identity.isIndividualBenefactor
-                                  ? 'Decline application'
-                                  : 'Ineligible',
-                              style: AppTypography.style(
-                                AppTextRole.button,
-                                fontSize: 13,
-                                letterSpacing: 0.1,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-
-                  // Approve Award Button
-                  Expanded(
-                    flex: 6,
-                    child: SizedBox(
-                      height: 46,
-                      child: PressableScale(
-                        child: FilledButton.icon(
-                          style: FilledButton.styleFrom(
-                            backgroundColor: context.adapt(kOrgPrimary),
-                            foregroundColor: context.adapt(Colors.white),
-                            elevation: 2,
-                            padding: const EdgeInsets.symmetric(horizontal: 10),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                          ),
-                          onPressed: (_isProcessing || _decisionPromptOpen)
-                              ? null
-                              : () =>
-                                    _handleDecision(ApplicationStatus.approved),
-                          icon: const Icon(Icons.check_rounded, size: 18),
-                          label: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              'Approve Application',
-                              style: AppTypography.style(
-                                AppTextRole.button,
-                                fontSize: 13,
-                                letterSpacing: 0.1,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+              final reject = _decisionButton(
+                label: identity.isIndividualBenefactor
+                    ? 'Decline application'
+                    : 'Ineligible',
+                icon: Icons.block,
+                tone: _DecisionTone.destructive,
+                onPressed: busy
+                    ? null
+                    : () => _handleDecision(ApplicationStatus.rejected),
+              );
+              final approve = _decisionButton(
+                label: 'Approve Application',
+                icon: Icons.check_rounded,
+                tone: _DecisionTone.primary,
+                onPressed: busy
+                    ? null
+                    : () => _handleDecision(ApplicationStatus.approved),
+              );
+              return LayoutBuilder(
+                builder: (context, c) {
+                  // Stack the buttons (primary first) when the side-by-side
+                  // row would squeeze the labels: narrow sheets or enlarged
+                  // text. Labels never shrink; they wrap to two lines.
+                  final scale = MediaQuery.textScalerOf(context).scale(1);
+                  if (c.maxWidth / scale < 360) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [approve, const SizedBox(height: 8), reject],
+                    );
+                  }
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(flex: 4, child: reject),
+                      const SizedBox(width: 8),
+                      Expanded(flex: 6, child: approve),
+                    ],
+                  );
+                },
               );
             },
           ),
         ],
+      ),
+    );
+  }
+
+  /// Decision button: grows to fit a two-line label instead of shrinking it.
+  /// Primary is the brand fill; destructive is an outlined error tone so a
+  /// rejection never looks like the approve action.
+  Widget _decisionButton({
+    required String label,
+    required IconData icon,
+    required _DecisionTone tone,
+    required VoidCallback? onPressed,
+    double fontSize = 13,
+    double minHeight = 46,
+  }) {
+    final destructive = tone == _DecisionTone.destructive;
+    final fg = destructive ? context.adapt(kOrgError) : context.adapt(Colors.white);
+    return PressableScale(
+      child: FilledButton.icon(
+        style: FilledButton.styleFrom(
+          minimumSize: Size(0, minHeight),
+          backgroundColor: destructive
+              ? context.adapt(Colors.white)
+              : context.adapt(kOrgPrimary),
+          foregroundColor: fg,
+          disabledBackgroundColor: context.adapt(WsColors.n100),
+          disabledForegroundColor: context.adapt(WsColors.n400),
+          elevation: 0,
+          side: destructive
+              ? BorderSide(color: context.adapt(kOrgBadgeRejectedBorder))
+              : null,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+        ).copyWith(
+          overlayColor: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.pressed)) {
+              return fg.withValues(alpha: 0.12);
+            }
+            if (states.contains(WidgetState.hovered) ||
+                states.contains(WidgetState.focused)) {
+              return fg.withValues(alpha: 0.08);
+            }
+            return null;
+          }),
+        ),
+        onPressed: onPressed,
+        icon: Icon(icon, size: 18),
+        label: Text(
+          label,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
+          style: AppTypography.style(
+            AppTextRole.button,
+            fontSize: fontSize,
+            height: 1.25,
+            letterSpacing: 0.1,
+          ),
+        ),
       ),
     );
   }
@@ -2624,3 +2595,5 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
     }
   }
 }
+
+enum _DecisionTone { primary, destructive }

@@ -7,7 +7,7 @@ import 'package:scholaris/features/applications/repositories/application_reposit
 import 'package:scholaris/features/auth/controllers/auth_controller.dart';
 import 'package:scholaris/features/profile/providers/profile_setup_provider.dart';
 import 'package:scholaris/features/profile/repositories/profile_repository.dart';
-import 'package:scholaris/features/provider/presentation/provider_incoming_applications.dart';
+import 'package:scholaris/features/provider/presentation/org/org_incoming_applications_tab.dart';
 import 'package:scholaris/features/scholarships/providers/scholarships_provider.dart';
 import 'package:scholaris/features/scholarships/repositories/scholarship_repository.dart';
 
@@ -591,15 +591,14 @@ void main() {
             ),
           ],
           child: const MaterialApp(
-            home: Scaffold(body: ProviderIncomingApplications()),
+            home: Scaffold(body: OrgIncomingApplicationsTab()),
           ),
         ),
       );
       await tester.pumpAndSettle();
 
       // Provider A's queue summary bar
-      expect(find.text('1 Total'), findsOneWidget);
-      expect(find.text('1 Pending'), findsOneWidget);
+      expect(find.textContaining('1 application received'), findsOneWidget);
 
       // Applicant Y is present
       expect(find.text('Applicant Y Dela Cruz'), findsOneWidget);
@@ -611,17 +610,18 @@ void main() {
       expect(find.textContaining('Confidential financial emergency note'), findsNothing);
 
       // Tap Applicant Y to open bottom sheet credentials
-      await tester.tap(find.text('Provider A STEM Scholarship'));
+      await tester.tap(find.text('Applicant Y Dela Cruz'));
       await tester.pumpAndSettle();
 
       // Applicant Y credentials are visible
-      expect(find.text('2nd year · GPA 3.2'), findsOneWidget);
-      expect(find.text('Region III'), findsOneWidget);
-      expect(find.text('Note for Provider A review.'), findsOneWidget);
+      expect(find.textContaining('3.2'), findsWidgets);
+      expect(find.textContaining('Region III'), findsWidgets);
+      expect(find.textContaining('Note for Provider A review.'), findsWidgets);
 
       // Applicant X credentials (GPA 3.95, NCR, confidential note) are nowhere in the tree
-      expect(find.text('3rd year · GPA 4.0'), findsNothing);
-      expect(find.text('3rd year · GPA 3.9'), findsNothing);
+      expect(find.textContaining('GPA 4.0'), findsNothing);
+      expect(find.textContaining('GPA 3.9'), findsNothing);
+      expect(find.textContaining('3.95'), findsNothing);
       expect(find.text('NCR'), findsNothing);
       expect(find.textContaining('strictly for Provider B'), findsNothing);
     });

@@ -193,10 +193,10 @@ class _Actions extends StatelessWidget {
     runSpacing: 8,
     children: [
       if (record.awaitingRelease)
-        WsButton.primary(
-          label: 'Authorize release',
+        WsButton(
+          label: 'Award status',
           small: true,
-          tooltip: 'Authorize award and release tranche',
+          tooltip: 'How this award and its release are recorded',
           onPressed: () => onAuthorize(record),
         ),
       WsLink(label: 'View ledger', onTap: () => onLedger(record)),

@@ -134,7 +134,10 @@ class _OrgIncomingApplicationsTabState
     if (incomingAppsAsync.hasError && incomingAppsAsync.valueOrNull == null) {
       return WsPage(
         children: [
-          const WsPageHeader(title: 'Applications'),
+          const WsPageHeader(
+            title: 'Applications',
+            subtitle: 'Review, endorse and decide on student applications.',
+          ),
           const SizedBox(height: 32),
           WsError(
             message:
@@ -149,7 +152,10 @@ class _OrgIncomingApplicationsTabState
     if (isLoading) {
       return const WsPage(
         children: [
-          WsPageHeader(title: 'Applications'),
+          WsPageHeader(
+            title: 'Applications',
+            subtitle: 'Review, endorse and decide on student applications.',
+          ),
           SizedBox(height: 32),
           WsLoadingRows(count: 6),
         ],
@@ -284,7 +290,7 @@ class _OrgIncomingApplicationsTabState
         ? ''
         : ' · ${approvedApps.length} approved or awarded · '
               '${wsPeso(allocatedCapital)} known award estimate · '
-              '${missingAwardValues > 0 ? '$missingAwardValues award value unavailable' : 'Not a payment total'}';
+              '${missingAwardValues > 0 ? '${wsPlural(missingAwardValues, 'award value')} unavailable' : 'Not a payment total'}';
 
     return WsPage(
       children: [
@@ -602,6 +608,9 @@ class _OrgIncomingApplicationsTabState
           child: InkWell(
             onTap: () => _toggleSort(s),
             mouseCursor: SystemMouseCursors.click,
+            borderRadius: BorderRadius.circular(6),
+            hoverColor: context.adapt(WsColors.n50),
+            focusColor: context.adapt(WsColors.n100),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [

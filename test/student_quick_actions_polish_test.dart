@@ -28,7 +28,7 @@ void main() {
       await tester.pumpAndSettle();
       final menu = find.byType(StudentActionSheet);
       expect(tester.getSize(menu).width, lessThanOrEqualTo(240));
-      expect(tester.getSize(menu).height, lessThanOrEqualTo(230));
+      expect(tester.getSize(menu).height, lessThanOrEqualTo(290));
       expect(find.text('Chat'), findsOneWidget);
       expect(
         tester.getTopLeft(find.text('Chat')).dy,
@@ -99,10 +99,12 @@ void main() {
       await tester.tap(find.text('Chat'));
       await tester.tap(find.text('Scan QR code'));
       await tester.tap(find.text('Upload document'));
+      await tester.tap(find.text('Community tips'));
       expect(selected, [
         StudentQuickAction.chat,
         StudentQuickAction.scan,
         StudentQuickAction.upload,
+        StudentQuickAction.community,
       ]);
     },
   );

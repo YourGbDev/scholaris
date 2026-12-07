@@ -8,10 +8,11 @@ import 'package:flutter/services.dart';
 import '../../../../shared/theme/app_motion.dart';
 import '../../../../shared/theme/app_theme.dart';
 import '../student_chat_screen.dart';
+import '../../../community/presentation/community_feed_screen.dart';
 import '../../../applications/presentation/widgets/document_upload_sheet.dart';
 import '../../../scholarships/presentation/scholarship_qr_scanner_screen.dart';
 
-enum StudentQuickAction { chat, scan, upload }
+enum StudentQuickAction { chat, scan, upload, community }
 
 /// Retains the existing entry point while presenting a compact menu above the dock.
 Future<void> showStudentActionSheet(
@@ -81,6 +82,10 @@ Future<void> showStudentActionSheet(
       ScholarshipQrScannerScreen.show(context);
     case StudentQuickAction.upload:
       showDocumentUploadSheet(context);
+    case StudentQuickAction.community:
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const CommunityFeedScreen()),
+      );
   }
 }
 
@@ -157,6 +162,16 @@ class StudentActionSheet extends StatelessWidget {
                     StudentQuickAction.upload,
                     Icons.upload_file_outlined,
                     'Upload document',
+                  ),
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16),
+                    child: Divider(height: 1, color: context.colors.divider),
+                  ),
+                  _action(
+                    context,
+                    StudentQuickAction.community,
+                    Icons.forum_outlined,
+                    'Community tips',
                   ),
                 ],
               ),

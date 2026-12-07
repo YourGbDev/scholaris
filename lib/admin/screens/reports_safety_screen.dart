@@ -7,6 +7,7 @@ import 'package:scholaris/features/provider/presentation/workspace/ws_tokens.dar
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../features/admin/presentation/admin_analytics_provider.dart';
+import '../../features/community/presentation/admin_moderation_queue_screen.dart';
 import '../../features/provider/repositories/support_concern_repository.dart';
 import '../../features/safety/data/safety_report_repository.dart';
 import '../../features/safety/models/safety_report.dart';
@@ -15,7 +16,7 @@ import '../../shared/theme/app_motion.dart';
 import '../models/safety_report_presentation.dart';
 import 'support_concerns_screen.dart';
 
-enum _View { safety, support }
+enum _View { safety, support, moderation }
 
 enum _Status { open, urgent, resolved, all }
 
@@ -307,22 +308,62 @@ class _ReportsSafetyScreenState extends ConsumerState<ReportsSafetyScreen> {
           ],
         ),
         const SizedBox(height: WsSpace.x8),
-        if (support) ...[
-          const WsSectionHeader(title: 'Support concerns'),
-          const SupportConcernsBody(),
-        ] else if (failed)
-          WsError(message: 'Reports could not be loaded.', onRetry: _retry)
-        else if (loading)
-          const WsLoadingRows()
-        else
-          ..._queue(
-            groupSafetyReports(
-              combinedRows,
-              apps.requireValue,
-              programs.requireValue,
+        if (_view == _View.moderation) ...[
+          const WsSectionHeader(title: 'Community & review moderation'),
+          const AdminModerationQueueBody(),
+        ] else ...[
+          if (support) ...[
+            const WsSectionHeader(title: 'Support concerns'),
+            const SupportConcernsBody(),
+          ] else if (failed)
+            WsError(message: 'Reports could not be loaded.', onRetry: _retry)
+          else if (loading)
+            const WsLoadingRows()
+          else
+            ..._queue(
+              groupSafetyReports(
+                combinedRows,
+                apps.requireValue,
+                programs.requireValue,
+              ),
+              names,
             ),
-            names,
+          const SizedBox(height: WsSpace.x6),
+          WsList(
+            children: [
+              WsRow(
+                onTap: () => setState(() => _view = _View.moderation),
+                semanticLabel: 'Open community and review moderation',
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Community & review moderation',
+                            style: WsText.rowTitle(context.adapt(WsColors.n900)),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Approve student community posts and hide or restore scholarship reviews.',
+                            style: WsText.small(context.adapt(WsColors.n500)),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: WsSpace.x3),
+                    Icon(
+                      Icons.arrow_forward_rounded,
+                      size: 16,
+                      color: context.adapt(WsColors.n400),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
+        ],
       ],
     );
   }

@@ -13,6 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../shared/widgets/mascot_pose_view.dart';
 import '../../../applications/models/application.dart';
 import '../../../applications/providers/applications_provider.dart';
+import '../../../community/presentation/provider_reviews_sheet.dart';
 import '../../../scholarships/models/scholarship.dart';
 import '../../../scholarships/providers/scholarship_capacity_provider.dart';
 import '../../../suggested_scholars/presentation/suggested_scholars_sheet.dart';
@@ -306,6 +307,15 @@ class _IndividualGrantTabState extends ConsumerState<IndividualGrantTab> {
         label: 'QR code',
         icon: Icons.qr_code_rounded,
         onPressed: () => showScholarshipQrDialog(context, s),
+      ),
+      WsButton(
+        label: 'Reviews',
+        icon: Icons.rate_review_outlined,
+        onPressed: () => showProviderReviewsSheet(
+          context,
+          scholarshipId: s.id,
+          scholarshipTitle: s.title,
+        ),
       ),
       if (canSuggestScholars(s))
         WsButton(

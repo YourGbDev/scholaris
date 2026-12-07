@@ -15,6 +15,7 @@ import '../../../shared/theme/app_theme.dart';
 import '../../../shared/theme/workspace_theme.dart';
 import '../../../shared/widgets/primary_button.dart';
 import '../../../shared/widgets/responsive_container.dart';
+import '../../profile/models/residency.dart';
 import '../../scholarships/models/scholarship.dart';
 import '../../schools/models/school.dart';
 import '../../schools/providers/school_provider.dart';
@@ -50,6 +51,8 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
   late final TextEditingController _incomeController;
   late final TextEditingController _coursesController;
   late final TextEditingController _locationController;
+  late final TextEditingController _citiesController;
+  late final TextEditingController _barangaysController;
   late final TextEditingController _urlController;
 
   DateTime? _deadline;
@@ -107,6 +110,12 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
     _locationController = TextEditingController(
       text: init?.locationRestriction ?? '',
     );
+    _citiesController = TextEditingController(
+      text: init?.requiredCities?.join(', ') ?? '',
+    );
+    _barangaysController = TextEditingController(
+      text: init?.requiredBarangays?.join(', ') ?? '',
+    );
     _urlController = TextEditingController(text: init?.applicationUrl ?? '');
 
     _deadline = init?.deadline ?? DateTime.now().add(const Duration(days: 60));
@@ -152,6 +161,8 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
     _incomeController.dispose();
     _coursesController.dispose();
     _locationController.dispose();
+    _citiesController.dispose();
+    _barangaysController.dispose();
     _urlController.dispose();
     _schoolFilterController.dispose();
     super.dispose();
@@ -253,6 +264,11 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
         'location_restriction': _locationController.text.trim().isEmpty
             ? null
             : _locationController.text.trim(),
+        // Optional residency restrictions; null means any city / barangay.
+        'required_cities': cleanPlaceList(_citiesController.text.split(',')),
+        'required_barangays': cleanPlaceList(
+          _barangaysController.text.split(','),
+        ),
         'for_indigenous': _forIndigenous,
         'for_pwd': _forPwd,
         'application_url': _urlController.text.trim().isEmpty
@@ -455,6 +471,47 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
                 controller: _locationController,
                 label: 'Location / Region Restriction',
                 hint: 'e.g. NCR, Region IV-A (blank = nationwide)',
+              ),
+              const SizedBox(height: 16),
+              _buildTextField(
+                controller: _citiesController,
+                label: 'Eligible cities / municipalities (optional)',
+                hint: 'e.g. Ormoc City (blank = any city)',
+                helperText: 'Separate several places with commas',
+              ),
+              const SizedBox(height: 16),
+              _buildTextField(
+                controller: _barangaysController,
+                label: 'Eligible barangays (optional)',
+                hint: 'e.g. Cogon, Linao (blank = any barangay)',
+              ),
+              ListenableBuilder(
+                listenable: Listenable.merge([
+                  _citiesController,
+                  _barangaysController,
+                ]),
+                builder: (context, _) {
+                  final needsCity =
+                      cleanPlaceList(_barangaysController.text.split(',')) !=
+                          null &&
+                      cleanPlaceList(_citiesController.text.split(',')) ==
+                          null;
+                  if (!needsCity) return const SizedBox.shrink();
+                  return Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(
+                      'Tip: also set a city/municipality so common barangay '
+                      'names (like Poblacion) match only your area.',
+                      style: AppTypography.style(
+                        AppTextRole.caption,
+                        fontSize: 12,
+                        color: context.adapt(Colors.black54),
+                        height: 1.4,
+                        letterSpacing: 0,
+                      ),
+                    ),
+                  );
+                },
               ),
               const SizedBox(height: 16),
               _buildTextField(

@@ -30,6 +30,7 @@ import '../../../applications/repositories/application_document_repository.dart'
 import '../../../applications/models/application.dart';
 import '../../../applications/providers/applications_provider.dart';
 import '../../../profile/models/applicant_profile.dart';
+import '../../../suggested_scholars/presentation/showcase_section.dart';
 import '../../../scholarships/models/scholarship.dart';
 import '../../../../shared/theme/app_motion.dart';
 import '../../providers/provider_sub_role_provider.dart';
@@ -680,6 +681,17 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
                               )
                             : _buildProfileUnavailableCard(),
                       ),
+
+                      // 2b. OPTIONAL ACADEMIC SHOWCASE (only when the applicant added one)
+                      if (profile != null && profile.hasShowcase)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 24),
+                          child: ApplicantShowcaseSection(
+                            bio: profile.bio,
+                            links: profile.portfolioLinks,
+                            items: profile.showcaseItems,
+                          ),
+                        ),
 
                       // 3. ATTACHED VERIFICATION DOCUMENTS (Evidence)
                       Padding(

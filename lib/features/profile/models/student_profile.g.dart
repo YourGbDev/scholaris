@@ -42,6 +42,16 @@ _StudentProfile _$StudentProfileFromJson(Map<String, dynamic> json) =>
       updatedAt: json['updated_at'] == null
           ? null
           : DateTime.parse(json['updated_at'] as String),
+      bio: optionalTextFromJson(json['bio']),
+      portfolioLinks: json['portfolio_links'] == null
+          ? const <PortfolioLink>[]
+          : portfolioLinksFromJson(json['portfolio_links']),
+      showcaseItems: json['showcase_items'] == null
+          ? const <ShowcaseItem>[]
+          : showcaseItemsFromJson(json['showcase_items']),
+      discoverableBySponsors: json['discoverable_by_sponsors'] == null
+          ? false
+          : boolOrFalseFromJson(json['discoverable_by_sponsors']),
     );
 
 Map<String, dynamic> _$StudentProfileToJson(_StudentProfile instance) =>
@@ -74,4 +84,8 @@ Map<String, dynamic> _$StudentProfileToJson(_StudentProfile instance) =>
       'status': instance.status,
       'created_at': instance.createdAt?.toIso8601String(),
       'updated_at': instance.updatedAt?.toIso8601String(),
+      'bio': instance.bio,
+      'portfolio_links': portfolioLinksToJson(instance.portfolioLinks),
+      'showcase_items': showcaseItemsToJson(instance.showcaseItems),
+      'discoverable_by_sponsors': instance.discoverableBySponsors,
     };

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/support_ledger.dart';
 import '../../repositories/support_repository.dart';
 import '../org/org_provider_theme.dart';
+import '../workspace/ws_tokens.dart';
 import 'provider_overview_card.dart';
 
 class IndividualSupportSummary extends ConsumerWidget {
@@ -29,9 +30,13 @@ class IndividualSupportSummary extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ledger.when(
-            loading: () => const Text('Loading your support records…'),
-            error: (_, _) => const Text(
+            loading: () => Text('Loading your support records…',
+                style: AppTypography.style(AppTextRole.body,
+                    color: context.adapt(WsColors.n500))),
+            error: (_, _) => Text(
               'Support records are unavailable. Open Budget & support to retry.',
+              style: AppTypography.style(AppTextRole.body,
+                  color: context.adapt(WsColors.red700)),
             ),
             data: (data) {
               final committed = data.commitments.fold<int>(
@@ -44,8 +49,41 @@ class IndividualSupportSummary extends ConsumerWidget {
                     0,
                     (n, r) => n + (r['amount_cents'] as num).toInt(),
                   );
-              return Text(
-                '${supportMoney(committed)} recorded commitments · ${supportMoney(sent)} marked sent',
+              Widget figure(String label, int cents) => Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      supportMoney(cents),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.style(
+                        AppTextRole.metric,
+                        fontSize: 20,
+                        color: context.adapt(WsColors.n900),
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      label,
+                      style: AppTypography.style(
+                        AppTextRole.caption,
+                        color: context.adapt(WsColors.n500),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+              return Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    figure('Promised', committed),
+                    const SizedBox(width: 12),
+                    figure('Marked sent', sent),
+                  ],
+                ),
               );
             },
           ),

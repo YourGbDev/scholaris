@@ -26,6 +26,7 @@ import 'package:scholaris/features/admin/presentation/admin_home_screen.dart';
 import 'package:scholaris/features/admin/presentation/admin_login_screen.dart';
 import 'package:scholaris/features/auth/controllers/auth_controller.dart';
 import 'package:scholaris/features/auth/presentation/ceremony_screen.dart';
+import 'package:scholaris/features/community/presentation/community_feed_screen.dart';
 import 'package:scholaris/features/auth/presentation/forgot_password_screen.dart';
 import 'package:scholaris/features/auth/presentation/login_screen.dart';
 import 'package:scholaris/features/auth/presentation/reset_password_screen.dart';
@@ -410,6 +411,14 @@ final routerProvider = Provider<GoRouter>((ref) {
             ),
           );
         },
+      ),
+
+      // --- Community tips ----------------------------------------------------
+      GoRoute(
+        path: '/community',
+        name: 'community',
+        pageBuilder: (context, state) =>
+            _scholarisSlidePage(state, child: const CommunityFeedScreen()),
       ),
 
       // --- Scholarship QR Scanner --------------------------------------------

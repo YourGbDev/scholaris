@@ -28,6 +28,7 @@ import 'package:scholaris/features/applications/providers/application_draft_prov
 import 'package:scholaris/features/applications/repositories/application_repository.dart';
 import 'package:scholaris/features/auth/controllers/auth_controller.dart';
 import 'package:scholaris/features/bookmarks/providers/bookmarks_provider.dart';
+import 'package:scholaris/features/community/presentation/scholarship_reviews_section.dart';
 import 'package:scholaris/features/profile/providers/avatar_provider.dart';
 import 'package:scholaris/features/profile/providers/profile_setup_provider.dart';
 import 'package:scholaris/features/provider/presentation/widgets/scholarship_qr_dialog.dart';
@@ -452,6 +453,12 @@ class _DetailContent extends ConsumerWidget {
           child: _ProviderTrustCard(scholarship: scholarship),
         ),
         const SizedBox(height: 24),
+
+        // 8. Verified applicant reviews (server-gated averages)
+        if (tour == null) ...[
+          ScholarshipReviewsSection(scholarshipId: scholarship.id),
+          const SizedBox(height: 24),
+        ],
         Builder(
           builder: (context) => OutlinedButton.icon(
             key: tour?.backToTopKey,

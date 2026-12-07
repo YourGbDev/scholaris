@@ -107,27 +107,37 @@ class DiscoveryFilters {
     return normalized.split(' ');
   }
 
-  /// True when every whitespace-token of [query] appears as a case-insensitive
-  /// substring of one of the scholarship's searchable fields.
-  static bool matchesQuery(Scholarship s, String query) {
-    final tokens = _tokens(query);
-    if (tokens.isEmpty) return true;
+  /// Normalized searchable text per scholarship instance. Built once per
+  /// instance (the catalog list is reused across filter changes), so typing or
+  /// toggling filters no longer re-runs the regex normalization for every item.
+  static final Expando<String> _haystacks = Expando<String>('discovery haystack');
 
-    final haystack = _normalize([
+  static String _haystackFor(Scholarship s) {
+    return _haystacks[s] ??= _normalize([
       s.title,
       s.provider ?? '',
       s.description ?? '',
       s.requiredCourses?.join(' ') ?? '',
       s.locationRestriction ?? '',
     ].join(' '));
+  }
 
+  /// True when every whitespace-token of [query] appears as a case-insensitive
+  /// substring of one of the scholarship's searchable fields.
+  static bool matchesQuery(Scholarship s, String query) =>
+      _matchesTokens(s, _tokens(query));
+
+  static bool _matchesTokens(Scholarship s, List<String> tokens) {
+    if (tokens.isEmpty) return true;
+    final haystack = _haystackFor(s);
     return tokens.every(haystack.contains);
   }
 
   /// Empty / whitespace-only query is a no-op.
   static List<Scholarship> applySearch(List<Scholarship> items, String query) {
-    if (_tokens(query).isEmpty) return List.of(items);
-    return items.where((s) => matchesQuery(s, query)).toList();
+    final tokens = _tokens(query);
+    if (tokens.isEmpty) return List.of(items);
+    return items.where((s) => _matchesTokens(s, tokens)).toList();
   }
 
   // --- Filters --------------------------------------------------------------

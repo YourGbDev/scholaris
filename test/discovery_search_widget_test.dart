@@ -231,6 +231,29 @@ void main() {
   });
 
   group('search field', () {
+    testWidgets('typing is debounced; clear applies immediately', (tester) async {
+      await _pumpDiscover(tester);
+      Finder chip(String q) => find.byKey(ValueKey('filter-chip-$q'));
+
+      await tester.enterText(find.byType(TextField), 'dost');
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(chip('dost'), findsNothing, reason: 'query must not apply before the debounce window');
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(chip('dost'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Clear search'));
+      await tester.pump();
+      expect(chip('dost'), findsNothing, reason: 'clear is immediate');
+      expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '');
+
+      // A pending keystroke is cancelled when the field is cleared.
+      await tester.enterText(find.byType(TextField), 'ched');
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.tap(find.byTooltip('Clear search'));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(chip('ched'), findsNothing);
+    });
+
     testWidgets('renders the search field and filter button', (tester) async {
       await _pumpDiscover(tester);
 

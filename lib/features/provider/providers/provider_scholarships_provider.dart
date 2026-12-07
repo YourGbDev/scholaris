@@ -164,20 +164,15 @@ final providerApplicantProfilesProvider =
   final userIds = apps.map((a) => a.userId).toSet();
   if (userIds.isEmpty) return {};
   final profileRepo = ref.watch(profileRepositoryProvider);
-  final results = await Future.wait(
-    userIds.map((id) async {
-      try {
-        return await profileRepo.fetchApplicantProfile(id);
-      } catch (_) {
-        return null;
-      }
-    }),
-  );
+  List<ApplicantProfile> results;
+  try {
+    results = await profileRepo.fetchApplicantProfiles(userIds);
+  } catch (_) {
+    results = const [];
+  }
   final map = <String, ApplicantProfile>{};
   for (final profile in results) {
-    if (profile != null) {
-      map[profile.id] = profile;
-    }
+    map[profile.id] = profile;
   }
 
   // Gracefully fallback to student metadata in application notes if database RLS

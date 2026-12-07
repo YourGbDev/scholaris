@@ -12,6 +12,8 @@ import 'package:scholaris/features/home/presentation/widgets/student_tab_entranc
 // - Deduplicated Browse Section
 // - Editorial End-of-Feed Helper Card ("Looking for more niche grants?")
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -22,6 +24,7 @@ import 'package:scholaris/features/applications/services/application_filters.dar
 import 'package:scholaris/features/bookmarks/providers/bookmarks_provider.dart';
 import 'package:scholaris/shared/widgets/student_header_actions.dart';
 
+import 'package:scholaris/features/profile/models/student_profile.dart';
 import 'package:scholaris/features/profile/providers/profile_setup_provider.dart';
 import 'package:scholaris/features/scholarships/models/scholarship.dart';
 import 'package:scholaris/features/scholarships/presentation/discovery_filter_sheet.dart';
@@ -56,8 +59,6 @@ class DiscoverScreen extends ConsumerStatefulWidget {
 }
 
 class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
-  final GlobalKey _matchesKey = GlobalKey();
-
   @override
   Widget build(BuildContext context) {
     final filteredMatches = ref.watch(filteredMatchesProvider);
@@ -68,6 +69,8 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
       ref.watch(applicationsProvider).valueOrNull ?? const <Application>[],
     );
     final state = ref.watch(discoveryFilterProvider);
+    // Hoisted out of the per-card builders: read once per build.
+    final profile = ref.watch(currentProfileProvider).valueOrNull;
 
     final matchesList = filteredMatches.valueOrNull ?? const <Scholarship>[];
     // Null while loading (or on error) so the chip never shows a false 0.
@@ -77,6 +80,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
     final browseList = filteredBrowse.valueOrNull ?? const <Scholarship>[];
     final hasBrowse = browseList.isNotEmpty;
     final showHelperCard = matchesList.isNotEmpty || hasBrowse;
+    final matchesEmpty = filteredMatches.valueOrNull?.isEmpty ?? false;
 
     return Scaffold(
       backgroundColor: context.colors.canvas,
@@ -93,99 +97,119 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
               ref.invalidate(applicationsProvider);
               ref.invalidate(bookmarksProvider);
             },
-            child: ListView(
+            // One lazy CustomScrollView: only the scholarship cards near the
+            // viewport are built and laid out (no nested shrink-wrapped lists).
+            child: CustomScrollView(
               controller: widget.scrollController,
               physics: const AppleBouncingScrollPhysics(),
-              padding: EdgeInsets.fromLTRB(
-                20,
-                16,
-                20,
-                MediaQuery.of(context).padding.bottom + 64 + 16,
-              ),
-              children: [
-                // 1. Sticky Header
-                StudentTabReveal(
-                  order: 0,
-                  immediate: true,
-                  child: _buildHeader(context),
-                ),
-                const SizedBox(height: 16),
+              slivers: [
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(
+                    20,
+                    16,
+                    20,
+                    MediaQuery.of(context).padding.bottom + 64 + 16,
+                  ),
+                  sliver: SliverMainAxisGroup(
+                    slivers: [
+                      SliverToBoxAdapter(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            // 1. Sticky Header
+                            StudentTabReveal(
+                              order: 0,
+                              immediate: true,
+                              child: _buildHeader(context),
+                            ),
+                            const SizedBox(height: 16),
 
-                // 2. Search & Active Filter Bar
-                StudentTabReveal(
-                  order: 1,
-                  structural: true,
-                  child: _buildSearchBar(context, ref),
-                ),
-                const SizedBox(height: 12),
+                            // 2. Search & Active Filter Bar
+                            StudentTabReveal(
+                              order: 1,
+                              structural: true,
+                              child: _buildSearchBar(context, ref),
+                            ),
+                            const SizedBox(height: 12),
 
-                // 3. Filter Chips Horizontal Carousel
-                StudentTabReveal(
-                  order: 1,
-                  structural: true,
-                  child: _buildFilterChipsCarousel(
-                    context,
-                    ref,
-                    state,
-                    totalOpportunities,
+                            // 3. Filter Chips Horizontal Carousel
+                            StudentTabReveal(
+                              order: 1,
+                              structural: true,
+                              child: _buildFilterChipsCarousel(
+                                context,
+                                ref,
+                                state,
+                                totalOpportunities,
+                              ),
+                            ),
+
+                            if (state.isActive) ...[
+                              const SizedBox(height: 12),
+                              StudentTabReveal(
+                                order: 1,
+                                structural: true,
+                                child: _buildActiveFilterChips(
+                                  context,
+                                  ref,
+                                  state,
+                                ),
+                              ),
+                            ],
+                            const SizedBox(height: 16),
+
+                            // 5. Opportunity Feed Header
+                            StudentTabReveal(
+                              order: 2,
+                              structural: true,
+                              child: _buildFeedHeader(filteredMatches),
+                            ),
+                            const SizedBox(height: 12),
+                          ],
+                        ),
+                      ),
+
+                      // 6. Feed Cards
+                      ..._buildMatchesSlivers(
+                        context,
+                        ref,
+                        filteredMatches,
+                        filteredBrowse,
+                        bookmarkIds,
+                        appliedIds,
+                        state,
+                        profile,
+                      ),
+
+                      // 7. Deduplicated Browse Section (spacing only when present)
+                      if (hasBrowse || filteredBrowse.hasError)
+                        ..._buildBrowseSlivers(
+                          context,
+                          ref,
+                          filteredBrowse,
+                          bookmarkIds,
+                          appliedIds,
+                          profile,
+                          matchesEmpty,
+                        ),
+
+                      // 8. End-of-feed helper card (hidden when nothing to show)
+                      if (showHelperCard)
+                        SliverToBoxAdapter(
+                          child: Padding(
+                            padding: const EdgeInsets.only(top: 24),
+                            child: KeyedSubtree(
+                              key: widget.endGuideKey,
+                              child: StudentTabReveal(
+                                order: 6,
+                                child: _buildEditorialHelperCard(context),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
                 ),
-
-                if (state.isActive) ...[
-                  const SizedBox(height: 12),
-                  StudentTabReveal(
-                    order: 1,
-                    structural: true,
-                    child: _buildActiveFilterChips(context, ref, state),
-                  ),
-                ],
-                const SizedBox(height: 16),
-
-                // 5. Opportunity Feed Header
-                StudentTabReveal(
-                  order: 2,
-                  structural: true,
-                  child: _buildFeedHeader(filteredMatches),
-                ),
-                const SizedBox(height: 12),
-
-                // 6. Feed Cards Container
-                KeyedSubtree(
-                  key: _matchesKey,
-                  child: _buildMatchesSection(
-                    context,
-                    ref,
-                    filteredMatches,
-                    filteredBrowse,
-                    bookmarkIds,
-                    appliedIds,
-                    state,
-                  ),
-                ),
-
-                // 7. Deduplicated Browse Section (spacing only when present)
-                if (hasBrowse || filteredBrowse.hasError) ...[
-                  const SizedBox(height: 24),
-                  _buildBrowseSection(
-                    context,
-                    ref,
-                    filteredBrowse,
-                    bookmarkIds,
-                    appliedIds,
-                  ),
-                ],
-
-                // 8. End-of-feed helper card (hidden when nothing to show)
-                if (showHelperCard) ...[
-                  const SizedBox(height: 24),
-                  KeyedSubtree(
-                    key: widget.endGuideKey,
-                    child: StudentTabReveal(
-                      order: 6,
-                      child: _buildEditorialHelperCard(context),
-                    ),
-                  ),
-                ],
               ],
             ),
           ),
@@ -439,8 +463,8 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
     ],
   );
 
-  // --- 6. Feed Cards Container ---
-  Widget _buildMatchesSection(
+  // --- 6. Feed Cards ---
+  List<Widget> _buildMatchesSlivers(
     BuildContext context,
     WidgetRef ref,
     AsyncValue<List<Scholarship>> matchesAsync,
@@ -448,66 +472,79 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
     Set<String> bookmarkIds,
     Set<String> appliedIds,
     DiscoveryFilterState state,
+    StudentProfile? profile,
   ) {
     return matchesAsync.when(
-      loading: () =>
-          StudentTabReveal(order: 3, child: _buildDiscoverSkeleton()),
-      error: (err, _) => StudentTabReveal(
-        order: 3,
-        child: ErrorView(
-          message: 'Could not load your matches.',
-          onRetry: () => ref.invalidate(matchesProvider),
+      loading: () => [
+        SliverToBoxAdapter(
+          child: StudentTabReveal(order: 3, child: _buildDiscoverSkeleton()),
         ),
-      ),
+      ],
+      error: (err, _) => [
+        SliverToBoxAdapter(
+          child: StudentTabReveal(
+            order: 3,
+            child: ErrorView(
+              message: 'Could not load your matches.',
+              onRetry: () => ref.invalidate(matchesProvider),
+            ),
+          ),
+        ),
+      ],
       data: (matches) {
         final browse = browseAsync.valueOrNull ?? const <Scholarship>[];
         if (matches.isEmpty && browse.isEmpty) {
-          return StudentTabReveal(
-            order: 3,
-            child: _buildNoResultsEmptyState(context, ref),
-          );
+          return [
+            SliverToBoxAdapter(
+              child: StudentTabReveal(
+                order: 3,
+                child: _buildNoResultsEmptyState(context, ref),
+              ),
+            ),
+          ];
         }
         if (matches.isEmpty) {
-          return StudentTabReveal(
-            order: 3,
-            child: _buildMatchesEmptyNote(context, ref, state),
-          );
+          return [
+            SliverToBoxAdapter(
+              child: StudentTabReveal(
+                order: 3,
+                child: _buildMatchesEmptyNote(context, ref, state),
+              ),
+            ),
+          ];
         }
 
-        final profile = ref.watch(currentProfileProvider).valueOrNull;
-
-        return ListView.separated(
-          shrinkWrap: true,
-          padding: EdgeInsets.zero,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: matches.length,
-          separatorBuilder: (_, _) => const SizedBox(height: 14),
-          itemBuilder: (context, index) {
-            final scholarship = matches[index];
-            final reasons = profile != null
-                ? matchReasonsFor(profile, scholarship)
-                : const <String>[];
-            return StudentTabReveal(
-              order: 1 + index,
-              child: ScholarshipCard(
-                viewDetailsKey: index == 0 ? widget.detailsGuideKey : null,
-                cardGuideKey: index == 0 ? widget.cardGuideKey : null,
-                scholarship: scholarship,
-                studentProfile: profile,
-                reasons: reasons,
-                isBookmarked: bookmarkIds.contains(scholarship.id),
-                isApplied: appliedIds.contains(scholarship.id),
-                onToggleBookmark: () => _toggleBookmark(ref, scholarship.id),
-                onQuickApply: () {
-                  context.push(
-                    '/scholarship/${scholarship.id}?apply=1',
-                    extra: scholarship,
-                  );
-                },
-              ),
-            );
-          },
-        );
+        return [
+          SliverList.separated(
+            itemCount: matches.length,
+            separatorBuilder: (_, _) => const SizedBox(height: 14),
+            itemBuilder: (context, index) {
+              final scholarship = matches[index];
+              final reasons = profile != null
+                  ? matchReasonsFor(profile, scholarship)
+                  : const <String>[];
+              return StudentTabReveal(
+                order: 1 + index,
+                child: ScholarshipCard(
+                  viewDetailsKey: index == 0 ? widget.detailsGuideKey : null,
+                  cardGuideKey: index == 0 ? widget.cardGuideKey : null,
+                  scholarship: scholarship,
+                  studentProfile: profile,
+                  reasons: reasons,
+                  isBookmarked: bookmarkIds.contains(scholarship.id),
+                  isApplied: appliedIds.contains(scholarship.id),
+                  onToggleBookmark: () => _toggleBookmark(ref, scholarship.id),
+                  onQuickApply: () {
+                    context.push(
+                      '/scholarship/${scholarship.id}?apply=1',
+                      extra: scholarship,
+                    );
+                  },
+                ),
+              );
+            },
+          ),
+        ];
       },
     );
   }
@@ -546,97 +583,92 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
   }
 
   // --- 7. Deduplicated Browse Section ---
-  Widget _buildBrowseSection(
+  List<Widget> _buildBrowseSlivers(
     BuildContext context,
     WidgetRef ref,
     AsyncValue<List<Scholarship>> browseAsync,
     Set<String> bookmarkIds,
     Set<String> appliedIds,
+    StudentProfile? profile,
+    bool matchesEmpty,
   ) {
     return browseAsync.when(
-      loading: () => const SizedBox.shrink(),
-      error: (err, _) => StudentTabReveal(
-        order: 3,
-        child: ErrorView(
-          message: 'Could not load the scholarship catalog.',
-          onRetry: () => ref.invalidate(scholarshipsProvider),
+      loading: () => const <Widget>[],
+      error: (err, _) => [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.only(top: 24),
+            child: StudentTabReveal(
+              order: 3,
+              child: ErrorView(
+                message: 'Could not load the scholarship catalog.',
+                onRetry: () => ref.invalidate(scholarshipsProvider),
+              ),
+            ),
+          ),
         ),
-      ),
+      ],
       data: (browse) {
-        if (browse.isEmpty) return const SizedBox.shrink();
+        if (browse.isEmpty) return const <Widget>[];
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            StudentTabReveal(
-              order: 2,
-              structural: true,
-              child: SectionHeader(title: 'Browse all scholarships'),
-            ),
-            const SizedBox(height: 4),
-            StudentTabReveal(
-              order: 0,
-              child: Text(
-                'Showing ${browse.length} scholarships',
-                style: AppTypography.style(
-                  AppTextRole.caption,
-                  fontSize: 13,
-                  color: context.adapt(Color(0xFF404942)),
-                  height: 1.4,
-                  letterSpacing: 0,
-                ),
+        return [
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.only(top: 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  StudentTabReveal(
+                    order: 2,
+                    structural: true,
+                    child: SectionHeader(title: 'Browse all scholarships'),
+                  ),
+                  const SizedBox(height: 4),
+                  StudentTabReveal(
+                    order: 0,
+                    child: Text(
+                      'Showing ${browse.length} scholarships',
+                      style: AppTypography.style(
+                        AppTextRole.caption,
+                        fontSize: 13,
+                        color: context.adapt(Color(0xFF404942)),
+                        height: 1.4,
+                        letterSpacing: 0,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                ],
               ),
             ),
-            const SizedBox(height: 12),
-            ListView.separated(
-              shrinkWrap: true,
-              padding: EdgeInsets.zero,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: browse.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 14),
-              itemBuilder: (_, i) => StudentTabReveal(
-                order: 1 + i,
-                child: ScholarshipCard(
-                  scholarship: browse[i],
-                  cardGuideKey:
-                      i == 0 &&
-                          (ref
-                                  .watch(filteredMatchesProvider)
-                                  .valueOrNull
-                                  ?.isEmpty ??
-                              false)
-                      ? widget.cardGuideKey
-                      : null,
-                  viewDetailsKey:
-                      i == 0 &&
-                          (ref
-                                  .watch(filteredMatchesProvider)
-                                  .valueOrNull
-                                  ?.isEmpty ??
-                              false)
-                      ? widget.detailsGuideKey
-                      : null,
-                  studentProfile: ref.watch(currentProfileProvider).valueOrNull,
-                  reasons: ref.watch(currentProfileProvider).valueOrNull == null
-                      ? const []
-                      : matchReasonsFor(
-                          ref.watch(currentProfileProvider).valueOrNull!,
-                          browse[i],
-                        ),
-                  isBookmarked: bookmarkIds.contains(browse[i].id),
-                  isApplied: appliedIds.contains(browse[i].id),
-                  onToggleBookmark: () => _toggleBookmark(ref, browse[i].id),
-                  onQuickApply: () {
-                    context.push(
-                      '/scholarship/${browse[i].id}?apply=1',
-                      extra: browse[i],
-                    );
-                  },
-                ),
+          ),
+          SliverList.separated(
+            itemCount: browse.length,
+            separatorBuilder: (_, _) => const SizedBox(height: 14),
+            itemBuilder: (_, i) => StudentTabReveal(
+              order: 1 + i,
+              child: ScholarshipCard(
+                scholarship: browse[i],
+                cardGuideKey: i == 0 && matchesEmpty ? widget.cardGuideKey : null,
+                viewDetailsKey:
+                    i == 0 && matchesEmpty ? widget.detailsGuideKey : null,
+                studentProfile: profile,
+                reasons: profile == null
+                    ? const []
+                    : matchReasonsFor(profile, browse[i]),
+                isBookmarked: bookmarkIds.contains(browse[i].id),
+                isApplied: appliedIds.contains(browse[i].id),
+                onToggleBookmark: () => _toggleBookmark(ref, browse[i].id),
+                onQuickApply: () {
+                  context.push(
+                    '/scholarship/${browse[i].id}?apply=1',
+                    extra: browse[i],
+                  );
+                },
               ),
             ),
-          ],
-        );
+          ),
+        ];
       },
     );
   }
@@ -906,7 +938,10 @@ class _SearchField extends ConsumerStatefulWidget {
 }
 
 class _SearchFieldState extends ConsumerState<_SearchField> {
+  static const Duration _debounce = Duration(milliseconds: 200);
+
   final TextEditingController _controller = TextEditingController();
+  Timer? _debounceTimer;
 
   @override
   void initState() {
@@ -917,20 +952,39 @@ class _SearchFieldState extends ConsumerState<_SearchField> {
       next,
     ) {
       if (_controller.text != next.query) {
+        // External change (reset, chip removal): drop any pending keystroke.
+        _debounceTimer?.cancel();
         _controller.text = next.query;
       }
     });
   }
 
+  void _onChanged(String value) {
+    _debounceTimer?.cancel();
+    _debounceTimer = Timer(_debounce, () {
+      if (mounted) ref.read(discoveryFilterProvider.notifier).setQuery(value);
+    });
+    // Rebuild only for the clear-button visibility.
+    setState(() {});
+  }
+
+  void _clear() {
+    _debounceTimer?.cancel();
+    _controller.clear();
+    ref.read(discoveryFilterProvider.notifier).setQuery('');
+    setState(() {});
+  }
+
   @override
   void dispose() {
+    _debounceTimer?.cancel();
     _controller.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final query = ref.watch(discoveryFilterProvider).query;
+    final hasText = _controller.text.isNotEmpty;
     return Container(
       decoration: BoxDecoration(
         color: context.adapt(Colors.white),
@@ -940,8 +994,7 @@ class _SearchFieldState extends ConsumerState<_SearchField> {
       ),
       child: TextField(
         controller: _controller,
-        onChanged: (value) =>
-            ref.read(discoveryFilterProvider.notifier).setQuery(value),
+        onChanged: _onChanged,
         textInputAction: TextInputAction.search,
         style: AppTypography.style(
           AppTextRole.input,
@@ -973,13 +1026,12 @@ class _SearchFieldState extends ConsumerState<_SearchField> {
           border: InputBorder.none,
           enabledBorder: InputBorder.none,
           focusedBorder: InputBorder.none,
-          suffixIcon: query.isEmpty
+          suffixIcon: !hasText
               ? null
               : IconButton(
                   tooltip: 'Clear search',
                   icon: const Icon(Icons.close_rounded, size: 18),
-                  onPressed: () =>
-                      ref.read(discoveryFilterProvider.notifier).setQuery(''),
+                  onPressed: _clear,
                 ),
         ),
       ),

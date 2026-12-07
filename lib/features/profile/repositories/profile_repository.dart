@@ -42,8 +42,16 @@ abstract class ProfileDataSource {
   Future<void> deleteProfile(String userId) async {}
 }
 
+/// Optional capability: fetch many applicant rows from the privacy-safe
+/// `provider_applicant_profiles` view in a single round-trip. Kept separate so
+/// existing [ProfileDataSource] implementations keep working unchanged.
+abstract class BatchApplicantProfileSource {
+  Future<List<Map<String, dynamic>>> fetchApplicantProfiles(List<String> userIds);
+}
+
 /// Production implementation backed by Supabase.
-class SupabaseProfileDataSource implements ProfileDataSource {
+class SupabaseProfileDataSource
+    implements ProfileDataSource, BatchApplicantProfileSource {
   SupabaseProfileDataSource({SupabaseClient? client}) : _overrideClient = client;
   final SupabaseClient? _overrideClient;
   SupabaseClient get _client => _overrideClient ?? Supabase.instance.client;
@@ -56,6 +64,17 @@ class SupabaseProfileDataSource implements ProfileDataSource {
   @override
   Future<Map<String, dynamic>?> fetchApplicantProfile(String userId) async {
     return _client.from('provider_applicant_profiles').select().eq('id', userId).maybeSingle();
+  }
+
+  @override
+  Future<List<Map<String, dynamic>>> fetchApplicantProfiles(
+      List<String> userIds) async {
+    if (userIds.isEmpty) return const [];
+    final rows = await _client
+        .from('provider_applicant_profiles')
+        .select()
+        .inFilter('id', userIds);
+    return List<Map<String, dynamic>>.from(rows);
   }
 
   @override
@@ -155,6 +174,34 @@ class ProfileRepository {
     final row = await _dataSource.fetchApplicantProfile(userId);
     if (row == null) return null;
     return ApplicantProfile.fromJson({...row, 'id': userId});
+  }
+
+  /// Fetches several applicant profiles for providers via the same secure view.
+  /// Uses one batched query when the data source supports it; otherwise falls
+  /// back to per-id reads, skipping individual failures. Ids the view does not
+  /// return (RLS, draft/withdrawn exclusion) are simply absent.
+  Future<List<ApplicantProfile>> fetchApplicantProfiles(
+      Iterable<String> userIds) async {
+    final ids = userIds.toSet().toList();
+    if (ids.isEmpty) return const [];
+    final source = _dataSource;
+    if (source is BatchApplicantProfileSource) {
+      final rows =
+          await (source as BatchApplicantProfileSource).fetchApplicantProfiles(ids);
+      return [
+        for (final row in rows)
+          if (row['id'] is String && ids.contains(row['id']))
+            ApplicantProfile.fromJson(Map<String, dynamic>.from(row)),
+      ];
+    }
+    final results = await Future.wait(ids.map((id) async {
+      try {
+        return await fetchApplicantProfile(id);
+      } catch (_) {
+        return null;
+      }
+    }));
+    return results.whereType<ApplicantProfile>().toList();
   }
 
   /// Fetches all profiles across the platform. Intended for administrative directories

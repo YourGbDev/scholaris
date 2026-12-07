@@ -23,6 +23,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'portfolio.dart';
+import 'residency.dart';
 
 part 'student_profile.freezed.dart';
 part 'student_profile.g.dart';
@@ -98,6 +99,10 @@ abstract class StudentProfile with _$StudentProfile {
     @Default('') String region,
     String? province,
     @JsonKey(name: 'city_municipality') String? cityMunicipality,
+    // Barangay of residence (migration 0054). Not part of toDbRow(): the
+    // column only exists once 0054 is live, so it is saved through
+    // residencyDbRow() by the residency editor. Missing column decodes to null.
+    @JsonKey(name: 'barangay') String? barangay,
     @Default(0.0) double gpa,
     @JsonKey(name: 'gpa_scale') String? gpaScale,
     // Which grades the GPA comes from (see GpaBasis in academic_level.dart).
@@ -184,6 +189,14 @@ abstract class StudentProfile with _$StudentProfile {
     'has_disability': hasDisability,
     'is_indigenous': isIndigenous,
     'setup_complete': setupComplete,
+  };
+
+  /// Residency columns for an explicit residency save (requires migration
+  /// 0054 for `barangay`). Values are trimmed with internal whitespace
+  /// collapsed; blank becomes null, matching the database trigger.
+  Map<String, dynamic> residencyDbRow() => {
+    'city_municipality': cleanPlaceName(cityMunicipality),
+    'barangay': cleanPlaceName(barangay),
   };
 
   /// Income bracket consumed by the matching engine (derived, never stored).

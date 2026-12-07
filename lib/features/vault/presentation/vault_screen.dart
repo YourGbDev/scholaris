@@ -14,6 +14,7 @@ import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:scholaris/shared/widgets/responsive_container.dart';
 
 import '../../profile/providers/profile_setup_provider.dart';
+import '../models/lgu_document_presets.dart';
 import '../models/vault_document.dart';
 import '../providers/vault_provider.dart';
 import '../services/vault_rules.dart';
@@ -146,6 +147,17 @@ class VaultScreen extends ConsumerWidget {
                       ],
                     ],
             ),
+            if (docsAsync.valueOrNull case final loaded?) ...[
+              const SizedBox(height: 8),
+              LguPresetBar(
+                documents: loaded,
+                onSelected: (preset) => showVaultSaveSheet(
+                  context,
+                  pickFile: pickFile,
+                  preset: preset,
+                ),
+              ),
+            ],
           ],
         ),
       ),
@@ -315,6 +327,7 @@ void _showError(BuildContext context, Object error) {
 Future<VaultDocument?> showVaultSaveSheet(
   BuildContext context, {
   VaultFilePicker pickFile = pickVaultFile,
+  LguDocumentPreset? preset,
 }) {
   return showModalBottomSheet<VaultDocument>(
     context: context,
@@ -324,13 +337,20 @@ Future<VaultDocument?> showVaultSaveSheet(
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
-    builder: (_) => VaultSaveSheet(pickFile: pickFile),
+    builder: (_) => VaultSaveSheet(pickFile: pickFile, preset: preset),
   );
 }
 
 class VaultSaveSheet extends ConsumerStatefulWidget {
-  const VaultSaveSheet({super.key, this.pickFile = pickVaultFile});
+  const VaultSaveSheet({
+    super.key,
+    this.pickFile = pickVaultFile,
+    this.preset,
+  });
   final VaultFilePicker pickFile;
+
+  /// Pre-fills kind, name and guidance for an LGU scholarship document.
+  final LguDocumentPreset? preset;
 
   @override
   ConsumerState<VaultSaveSheet> createState() => _VaultSaveSheetState();
@@ -338,12 +358,20 @@ class VaultSaveSheet extends ConsumerStatefulWidget {
 
 class _VaultSaveSheetState extends ConsumerState<VaultSaveSheet> {
   VaultDocumentKind _kind = VaultDocumentKind.transcript;
-  final _labelController = TextEditingController();
+  late final TextEditingController _labelController;
   PreparedVaultFile? _file;
   String? _fileName;
   bool _preparing = false;
   bool _saving = false;
   String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    final preset = widget.preset;
+    if (preset != null) _kind = preset.kind;
+    _labelController = TextEditingController(text: preset?.label ?? '');
+  }
 
   @override
   void dispose() {
@@ -495,6 +523,19 @@ class _VaultSaveSheetState extends ConsumerState<VaultSaveSheet> {
                   ),
               ],
             ),
+            if (widget.preset case final preset?) ...[
+              const SizedBox(height: 10),
+              Text(
+                preset.hint,
+                key: const ValueKey('vault-preset-hint'),
+                style: vaultText(
+                  AppTextRole.caption,
+                  12.5,
+                  colors.textSecondary,
+                  height: 1.4,
+                ),
+              ),
+            ],
             if (blocked) ...[
               const SizedBox(height: 12),
               const VaultNotice(
@@ -579,6 +620,75 @@ class _VaultSaveSheetState extends ConsumerState<VaultSaveSheet> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Quiet checklist of common Philippine LGU scholarship documents. Tapping
+/// one opens the add sheet pre-filled; saved ones show a check.
+class LguPresetBar extends StatelessWidget {
+  const LguPresetBar({
+    super.key,
+    required this.documents,
+    required this.onSelected,
+  });
+
+  final List<VaultDocument> documents;
+  final ValueChanged<LguDocumentPreset> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final missing = LguDocumentPreset.missingFrom(documents).toSet();
+    return Column(
+      key: const ValueKey('vault-lgu-presets'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'LGU scholarship presets',
+          style: vaultText(AppTextRole.label, 13, colors.textPrimary),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          'Common city and barangay scholarship requirements. Tap one to add it.',
+          style: vaultText(AppTextRole.subtitle, 12.5, colors.textSecondary),
+        ),
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final preset in LguDocumentPreset.values)
+              ActionChip(
+                key: ValueKey('vault-preset-${preset.name}'),
+                avatar: Icon(
+                  missing.contains(preset)
+                      ? Icons.add_rounded
+                      : Icons.check_circle_rounded,
+                  size: 16,
+                  color: missing.contains(preset)
+                      ? colors.textSecondary
+                      : colors.brand,
+                ),
+                label: Text(
+                  preset.shortLabel,
+                  semanticsLabel: missing.contains(preset)
+                      ? '${preset.shortLabel}, not saved'
+                      : '${preset.shortLabel}, saved',
+                ),
+                onPressed: () => onSelected(preset),
+                labelStyle: vaultText(
+                  AppTextRole.label,
+                  12.5,
+                  colors.textPrimary,
+                  height: 1.25,
+                ),
+                backgroundColor: colors.surfaceSubtle,
+                side: BorderSide(color: colors.cardBorder),
+              ),
+          ],
+        ),
+      ],
     );
   }
 }

@@ -17,6 +17,9 @@ abstract class ApplicantProfile with _$ApplicantProfile {
     @JsonKey(name: 'region') @Default('') String region,
     @JsonKey(name: 'province') String? province,
     @JsonKey(name: 'city_municipality') String? cityMunicipality,
+    // Barangay of residence from provider_applicant_profiles (0054). Missing
+    // column decodes to null.
+    @JsonKey(name: 'barangay') String? barangay,
     @JsonKey(name: 'setup_complete') @Default(false) bool setupComplete,
     @JsonKey(name: 'monthly_family_income') double? monthlyFamilyIncome,
     // Optional showcase context from provider_applicant_profiles (0053).

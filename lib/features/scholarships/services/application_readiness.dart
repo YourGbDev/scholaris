@@ -24,6 +24,7 @@
 //                          criteria fail (exposed with value-bearing reasons).
 //   5. eligible          — everything passes.
 
+import '../../profile/models/residency.dart';
 import '../../profile/models/student_profile.dart';
 import '../models/scholarship.dart';
 import 'matching_engine.dart';
@@ -138,6 +139,16 @@ String _reasonFor(
     case EligibilityCriterion.region:
       final location = scholarship.locationRestriction ?? 'nationwide';
       return 'Open to $location — your region is ${profile.region}';
+    case EligibilityCriterion.city:
+      final cities = scholarship.requiredCities ?? const <String>[];
+      final yours = cleanPlaceName(profile.cityMunicipality);
+      return 'Open to residents of ${cities.join(', ')} — '
+          '${yours == null ? 'add your city or municipality to your profile' : 'your city is $yours'}';
+    case EligibilityCriterion.barangay:
+      final barangays = scholarship.requiredBarangays ?? const <String>[];
+      final yours = cleanPlaceName(profile.barangay);
+      return 'Open to residents of Barangay ${barangays.join(', ')} — '
+          '${yours == null ? 'add your barangay to your profile' : 'your barangay is $yours'}';
     case EligibilityCriterion.income:
       final income = profile.monthlyFamilyIncome;
       final limit = scholarship.maxMonthlyIncome;

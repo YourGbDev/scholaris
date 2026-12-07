@@ -33,6 +33,10 @@ abstract class Scholarship with _$Scholarship {
     @JsonKey(name: 'required_year_levels') List<int>? requiredYearLevels,
     @JsonKey(name: 'required_courses') List<String>? requiredCourses,
     @JsonKey(name: 'location_restriction') String? locationRestriction,
+    // LGU residency restrictions (migration 0054). Null or empty = any.
+    // Compared case-insensitively with whitespace collapsed.
+    @JsonKey(name: 'required_cities') List<String>? requiredCities,
+    @JsonKey(name: 'required_barangays') List<String>? requiredBarangays,
     @JsonKey(name: 'for_indigenous') @Default(false) bool? forIndigenous,
     @JsonKey(name: 'for_pwd') @Default(false) bool? forPwd,
     @JsonKey(name: 'slots') int? slots,

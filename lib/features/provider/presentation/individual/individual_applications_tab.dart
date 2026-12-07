@@ -18,6 +18,7 @@ import '../../intelligence/applicant_view.dart';
 import '../../models/support_ledger.dart';
 import '../../providers/provider_scholarships_provider.dart';
 import '../../repositories/support_repository.dart';
+import '../widgets/masterlist_export_sheet.dart';
 import '../workspace/ws_components.dart';
 import '../workspace/ws_format.dart';
 import '../workspace/ws_review_launcher.dart';
@@ -205,6 +206,17 @@ class _IndividualApplicationsTabState
           title: 'Applications',
           subtitle: subtitle,
           actions: [
+            WsButton(
+              label: 'Export masterlist',
+              icon: Icons.ios_share_rounded,
+              small: true,
+              onPressed: () => showMasterlistExportSheet(
+                context,
+                scholarships: scholarshipsMap.values.toList(),
+                applications: apps,
+                profiles: profiles,
+              ),
+            ),
             WsButton(
               label: 'Refresh',
               icon: Icons.refresh_rounded,

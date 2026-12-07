@@ -1,4 +1,5 @@
 import '../models/scholarship.dart';
+import '../../profile/models/residency.dart';
 import '../../profile/models/student_profile.dart';
 import 'grade_scale.dart';
 
@@ -6,7 +7,21 @@ import 'grade_scale.dart';
 /// canonical evaluation order. Exposed so other consumers (e.g. the application
 /// readiness service) can explain outcomes without re-implementing — and
 /// potentially diverging from — the engine's semantics.
-enum EligibilityCriterion { gpa, yearLevel, course, region, income, pwd, indigenous }
+///
+/// [city] and [barangay] are the LGU residency restrictions (migration 0054):
+/// null/empty means any; otherwise the student's stored value must equal one
+/// entry ignoring case and extra whitespace (see residency.dart).
+enum EligibilityCriterion {
+  gpa,
+  yearLevel,
+  course,
+  region,
+  city,
+  barangay,
+  income,
+  pwd,
+  indigenous,
+}
 
 class MatchingEngine {
   List<Scholarship> getEligible(
@@ -52,6 +67,12 @@ class MatchingEngine {
     if (scholarship.locationRestriction != null &&
         scholarship.locationRestriction != student.region) {
       failed.add(EligibilityCriterion.region);
+    }
+    if (!placeMatches(student.cityMunicipality, scholarship.requiredCities)) {
+      failed.add(EligibilityCriterion.city);
+    }
+    if (!placeMatches(student.barangay, scholarship.requiredBarangays)) {
+      failed.add(EligibilityCriterion.barangay);
     }
     final income = student.monthlyFamilyIncome;
     final limit = scholarship.maxMonthlyIncome;

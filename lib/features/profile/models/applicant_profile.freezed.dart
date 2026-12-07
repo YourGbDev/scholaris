@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ApplicantProfile {
 
- String get id;@JsonKey(name: 'full_name') String get fullName;@JsonKey(name: 'school') String? get school;@JsonKey(name: 'course') String get course;@JsonKey(name: 'year_level') int get yearLevel;@JsonKey(name: 'gpa') double get gpa;@JsonKey(name: 'region') String get region;@JsonKey(name: 'province') String? get province;@JsonKey(name: 'city_municipality') String? get cityMunicipality;@JsonKey(name: 'setup_complete') bool get setupComplete;@JsonKey(name: 'monthly_family_income') double? get monthlyFamilyIncome;@JsonKey(name: 'bio', fromJson: optionalTextFromJson) String? get bio;@JsonKey(name: 'portfolio_links', fromJson: portfolioLinksFromJson, toJson: portfolioLinksToJson) List<PortfolioLink> get portfolioLinks;@JsonKey(name: 'showcase_items', fromJson: showcaseItemsFromJson, toJson: showcaseItemsToJson) List<ShowcaseItem> get showcaseItems;
+ String get id;@JsonKey(name: 'full_name') String get fullName;@JsonKey(name: 'school') String? get school;@JsonKey(name: 'course') String get course;@JsonKey(name: 'year_level') int get yearLevel;@JsonKey(name: 'gpa') double get gpa;@JsonKey(name: 'region') String get region;@JsonKey(name: 'province') String? get province;@JsonKey(name: 'city_municipality') String? get cityMunicipality;@JsonKey(name: 'barangay') String? get barangay;@JsonKey(name: 'setup_complete') bool get setupComplete;@JsonKey(name: 'monthly_family_income') double? get monthlyFamilyIncome;@JsonKey(name: 'bio', fromJson: optionalTextFromJson) String? get bio;@JsonKey(name: 'portfolio_links', fromJson: portfolioLinksFromJson, toJson: portfolioLinksToJson) List<PortfolioLink> get portfolioLinks;@JsonKey(name: 'showcase_items', fromJson: showcaseItemsFromJson, toJson: showcaseItemsToJson) List<ShowcaseItem> get showcaseItems;
 /// Create a copy of ApplicantProfile
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -29,16 +29,16 @@ $ApplicantProfileCopyWith<ApplicantProfile> get copyWith => _$ApplicantProfileCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ApplicantProfile&&(identical(other.id, id) || other.id == id)&&(identical(other.fullName, fullName) || other.fullName == fullName)&&(identical(other.school, school) || other.school == school)&&(identical(other.course, course) || other.course == course)&&(identical(other.yearLevel, yearLevel) || other.yearLevel == yearLevel)&&(identical(other.gpa, gpa) || other.gpa == gpa)&&(identical(other.region, region) || other.region == region)&&(identical(other.province, province) || other.province == province)&&(identical(other.cityMunicipality, cityMunicipality) || other.cityMunicipality == cityMunicipality)&&(identical(other.setupComplete, setupComplete) || other.setupComplete == setupComplete)&&(identical(other.monthlyFamilyIncome, monthlyFamilyIncome) || other.monthlyFamilyIncome == monthlyFamilyIncome)&&(identical(other.bio, bio) || other.bio == bio)&&const DeepCollectionEquality().equals(other.portfolioLinks, portfolioLinks)&&const DeepCollectionEquality().equals(other.showcaseItems, showcaseItems));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ApplicantProfile&&(identical(other.id, id) || other.id == id)&&(identical(other.fullName, fullName) || other.fullName == fullName)&&(identical(other.school, school) || other.school == school)&&(identical(other.course, course) || other.course == course)&&(identical(other.yearLevel, yearLevel) || other.yearLevel == yearLevel)&&(identical(other.gpa, gpa) || other.gpa == gpa)&&(identical(other.region, region) || other.region == region)&&(identical(other.province, province) || other.province == province)&&(identical(other.cityMunicipality, cityMunicipality) || other.cityMunicipality == cityMunicipality)&&(identical(other.barangay, barangay) || other.barangay == barangay)&&(identical(other.setupComplete, setupComplete) || other.setupComplete == setupComplete)&&(identical(other.monthlyFamilyIncome, monthlyFamilyIncome) || other.monthlyFamilyIncome == monthlyFamilyIncome)&&(identical(other.bio, bio) || other.bio == bio)&&const DeepCollectionEquality().equals(other.portfolioLinks, portfolioLinks)&&const DeepCollectionEquality().equals(other.showcaseItems, showcaseItems));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,fullName,school,course,yearLevel,gpa,region,province,cityMunicipality,setupComplete,monthlyFamilyIncome,bio,const DeepCollectionEquality().hash(portfolioLinks),const DeepCollectionEquality().hash(showcaseItems));
+int get hashCode => Object.hash(runtimeType,id,fullName,school,course,yearLevel,gpa,region,province,cityMunicipality,barangay,setupComplete,monthlyFamilyIncome,bio,const DeepCollectionEquality().hash(portfolioLinks),const DeepCollectionEquality().hash(showcaseItems));
 
 @override
 String toString() {
-  return 'ApplicantProfile(id: $id, fullName: $fullName, school: $school, course: $course, yearLevel: $yearLevel, gpa: $gpa, region: $region, province: $province, cityMunicipality: $cityMunicipality, setupComplete: $setupComplete, monthlyFamilyIncome: $monthlyFamilyIncome, bio: $bio, portfolioLinks: $portfolioLinks, showcaseItems: $showcaseItems)';
+  return 'ApplicantProfile(id: $id, fullName: $fullName, school: $school, course: $course, yearLevel: $yearLevel, gpa: $gpa, region: $region, province: $province, cityMunicipality: $cityMunicipality, barangay: $barangay, setupComplete: $setupComplete, monthlyFamilyIncome: $monthlyFamilyIncome, bio: $bio, portfolioLinks: $portfolioLinks, showcaseItems: $showcaseItems)';
 }
 
 
@@ -49,7 +49,7 @@ abstract mixin class $ApplicantProfileCopyWith<$Res>  {
   factory $ApplicantProfileCopyWith(ApplicantProfile value, $Res Function(ApplicantProfile) _then) = _$ApplicantProfileCopyWithImpl;
 @useResult
 $Res call({
- String id,@JsonKey(name: 'full_name') String fullName,@JsonKey(name: 'school') String? school,@JsonKey(name: 'course') String course,@JsonKey(name: 'year_level') int yearLevel,@JsonKey(name: 'gpa') double gpa,@JsonKey(name: 'region') String region,@JsonKey(name: 'province') String? province,@JsonKey(name: 'city_municipality') String? cityMunicipality,@JsonKey(name: 'setup_complete') bool setupComplete,@JsonKey(name: 'monthly_family_income') double? monthlyFamilyIncome,@JsonKey(name: 'bio', fromJson: optionalTextFromJson) String? bio,@JsonKey(name: 'portfolio_links', fromJson: portfolioLinksFromJson, toJson: portfolioLinksToJson) List<PortfolioLink> portfolioLinks,@JsonKey(name: 'showcase_items', fromJson: showcaseItemsFromJson, toJson: showcaseItemsToJson) List<ShowcaseItem> showcaseItems
+ String id,@JsonKey(name: 'full_name') String fullName,@JsonKey(name: 'school') String? school,@JsonKey(name: 'course') String course,@JsonKey(name: 'year_level') int yearLevel,@JsonKey(name: 'gpa') double gpa,@JsonKey(name: 'region') String region,@JsonKey(name: 'province') String? province,@JsonKey(name: 'city_municipality') String? cityMunicipality,@JsonKey(name: 'barangay') String? barangay,@JsonKey(name: 'setup_complete') bool setupComplete,@JsonKey(name: 'monthly_family_income') double? monthlyFamilyIncome,@JsonKey(name: 'bio', fromJson: optionalTextFromJson) String? bio,@JsonKey(name: 'portfolio_links', fromJson: portfolioLinksFromJson, toJson: portfolioLinksToJson) List<PortfolioLink> portfolioLinks,@JsonKey(name: 'showcase_items', fromJson: showcaseItemsFromJson, toJson: showcaseItemsToJson) List<ShowcaseItem> showcaseItems
 });
 
 
@@ -66,7 +66,7 @@ class _$ApplicantProfileCopyWithImpl<$Res>
 
 /// Create a copy of ApplicantProfile
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? fullName = null,Object? school = freezed,Object? course = null,Object? yearLevel = null,Object? gpa = null,Object? region = null,Object? province = freezed,Object? cityMunicipality = freezed,Object? setupComplete = null,Object? monthlyFamilyIncome = freezed,Object? bio = freezed,Object? portfolioLinks = null,Object? showcaseItems = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? fullName = null,Object? school = freezed,Object? course = null,Object? yearLevel = null,Object? gpa = null,Object? region = null,Object? province = freezed,Object? cityMunicipality = freezed,Object? barangay = freezed,Object? setupComplete = null,Object? monthlyFamilyIncome = freezed,Object? bio = freezed,Object? portfolioLinks = null,Object? showcaseItems = null,}) {
   return _then(ApplicantProfile(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,fullName: null == fullName ? _self.fullName : fullName // ignore: cast_nullable_to_non_nullable
@@ -77,6 +77,7 @@ as int,gpa: null == gpa ? _self.gpa : gpa // ignore: cast_nullable_to_non_nullab
 as double,region: null == region ? _self.region : region // ignore: cast_nullable_to_non_nullable
 as String,province: freezed == province ? _self.province : province // ignore: cast_nullable_to_non_nullable
 as String?,cityMunicipality: freezed == cityMunicipality ? _self.cityMunicipality : cityMunicipality // ignore: cast_nullable_to_non_nullable
+as String?,barangay: freezed == barangay ? _self.barangay : barangay // ignore: cast_nullable_to_non_nullable
 as String?,setupComplete: null == setupComplete ? _self.setupComplete : setupComplete // ignore: cast_nullable_to_non_nullable
 as bool,monthlyFamilyIncome: freezed == monthlyFamilyIncome ? _self.monthlyFamilyIncome : monthlyFamilyIncome // ignore: cast_nullable_to_non_nullable
 as double?,bio: freezed == bio ? _self.bio : bio // ignore: cast_nullable_to_non_nullable
@@ -167,10 +168,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'full_name')  String fullName, @JsonKey(name: 'school')  String? school, @JsonKey(name: 'course')  String course, @JsonKey(name: 'year_level')  int yearLevel, @JsonKey(name: 'gpa')  double gpa, @JsonKey(name: 'region')  String region, @JsonKey(name: 'province')  String? province, @JsonKey(name: 'city_municipality')  String? cityMunicipality, @JsonKey(name: 'setup_complete')  bool setupComplete, @JsonKey(name: 'monthly_family_income')  double? monthlyFamilyIncome, @JsonKey(name: 'bio', fromJson: optionalTextFromJson)  String? bio, @JsonKey(name: 'portfolio_links', fromJson: portfolioLinksFromJson, toJson: portfolioLinksToJson)  List<PortfolioLink> portfolioLinks, @JsonKey(name: 'showcase_items', fromJson: showcaseItemsFromJson, toJson: showcaseItemsToJson)  List<ShowcaseItem> showcaseItems)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'full_name')  String fullName, @JsonKey(name: 'school')  String? school, @JsonKey(name: 'course')  String course, @JsonKey(name: 'year_level')  int yearLevel, @JsonKey(name: 'gpa')  double gpa, @JsonKey(name: 'region')  String region, @JsonKey(name: 'province')  String? province, @JsonKey(name: 'city_municipality')  String? cityMunicipality, @JsonKey(name: 'barangay')  String? barangay, @JsonKey(name: 'setup_complete')  bool setupComplete, @JsonKey(name: 'monthly_family_income')  double? monthlyFamilyIncome, @JsonKey(name: 'bio', fromJson: optionalTextFromJson)  String? bio, @JsonKey(name: 'portfolio_links', fromJson: portfolioLinksFromJson, toJson: portfolioLinksToJson)  List<PortfolioLink> portfolioLinks, @JsonKey(name: 'showcase_items', fromJson: showcaseItemsFromJson, toJson: showcaseItemsToJson)  List<ShowcaseItem> showcaseItems)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ApplicantProfile() when $default != null:
-return $default(_that.id,_that.fullName,_that.school,_that.course,_that.yearLevel,_that.gpa,_that.region,_that.province,_that.cityMunicipality,_that.setupComplete,_that.monthlyFamilyIncome,_that.bio,_that.portfolioLinks,_that.showcaseItems);case _:
+return $default(_that.id,_that.fullName,_that.school,_that.course,_that.yearLevel,_that.gpa,_that.region,_that.province,_that.cityMunicipality,_that.barangay,_that.setupComplete,_that.monthlyFamilyIncome,_that.bio,_that.portfolioLinks,_that.showcaseItems);case _:
   return orElse();
 
 }
@@ -188,10 +189,10 @@ return $default(_that.id,_that.fullName,_that.school,_that.course,_that.yearLeve
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'full_name')  String fullName, @JsonKey(name: 'school')  String? school, @JsonKey(name: 'course')  String course, @JsonKey(name: 'year_level')  int yearLevel, @JsonKey(name: 'gpa')  double gpa, @JsonKey(name: 'region')  String region, @JsonKey(name: 'province')  String? province, @JsonKey(name: 'city_municipality')  String? cityMunicipality, @JsonKey(name: 'setup_complete')  bool setupComplete, @JsonKey(name: 'monthly_family_income')  double? monthlyFamilyIncome, @JsonKey(name: 'bio', fromJson: optionalTextFromJson)  String? bio, @JsonKey(name: 'portfolio_links', fromJson: portfolioLinksFromJson, toJson: portfolioLinksToJson)  List<PortfolioLink> portfolioLinks, @JsonKey(name: 'showcase_items', fromJson: showcaseItemsFromJson, toJson: showcaseItemsToJson)  List<ShowcaseItem> showcaseItems)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'full_name')  String fullName, @JsonKey(name: 'school')  String? school, @JsonKey(name: 'course')  String course, @JsonKey(name: 'year_level')  int yearLevel, @JsonKey(name: 'gpa')  double gpa, @JsonKey(name: 'region')  String region, @JsonKey(name: 'province')  String? province, @JsonKey(name: 'city_municipality')  String? cityMunicipality, @JsonKey(name: 'barangay')  String? barangay, @JsonKey(name: 'setup_complete')  bool setupComplete, @JsonKey(name: 'monthly_family_income')  double? monthlyFamilyIncome, @JsonKey(name: 'bio', fromJson: optionalTextFromJson)  String? bio, @JsonKey(name: 'portfolio_links', fromJson: portfolioLinksFromJson, toJson: portfolioLinksToJson)  List<PortfolioLink> portfolioLinks, @JsonKey(name: 'showcase_items', fromJson: showcaseItemsFromJson, toJson: showcaseItemsToJson)  List<ShowcaseItem> showcaseItems)  $default,) {final _that = this;
 switch (_that) {
 case _ApplicantProfile():
-return $default(_that.id,_that.fullName,_that.school,_that.course,_that.yearLevel,_that.gpa,_that.region,_that.province,_that.cityMunicipality,_that.setupComplete,_that.monthlyFamilyIncome,_that.bio,_that.portfolioLinks,_that.showcaseItems);case _:
+return $default(_that.id,_that.fullName,_that.school,_that.course,_that.yearLevel,_that.gpa,_that.region,_that.province,_that.cityMunicipality,_that.barangay,_that.setupComplete,_that.monthlyFamilyIncome,_that.bio,_that.portfolioLinks,_that.showcaseItems);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -208,10 +209,10 @@ return $default(_that.id,_that.fullName,_that.school,_that.course,_that.yearLeve
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id, @JsonKey(name: 'full_name')  String fullName, @JsonKey(name: 'school')  String? school, @JsonKey(name: 'course')  String course, @JsonKey(name: 'year_level')  int yearLevel, @JsonKey(name: 'gpa')  double gpa, @JsonKey(name: 'region')  String region, @JsonKey(name: 'province')  String? province, @JsonKey(name: 'city_municipality')  String? cityMunicipality, @JsonKey(name: 'setup_complete')  bool setupComplete, @JsonKey(name: 'monthly_family_income')  double? monthlyFamilyIncome, @JsonKey(name: 'bio', fromJson: optionalTextFromJson)  String? bio, @JsonKey(name: 'portfolio_links', fromJson: portfolioLinksFromJson, toJson: portfolioLinksToJson)  List<PortfolioLink> portfolioLinks, @JsonKey(name: 'showcase_items', fromJson: showcaseItemsFromJson, toJson: showcaseItemsToJson)  List<ShowcaseItem> showcaseItems)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id, @JsonKey(name: 'full_name')  String fullName, @JsonKey(name: 'school')  String? school, @JsonKey(name: 'course')  String course, @JsonKey(name: 'year_level')  int yearLevel, @JsonKey(name: 'gpa')  double gpa, @JsonKey(name: 'region')  String region, @JsonKey(name: 'province')  String? province, @JsonKey(name: 'city_municipality')  String? cityMunicipality, @JsonKey(name: 'barangay')  String? barangay, @JsonKey(name: 'setup_complete')  bool setupComplete, @JsonKey(name: 'monthly_family_income')  double? monthlyFamilyIncome, @JsonKey(name: 'bio', fromJson: optionalTextFromJson)  String? bio, @JsonKey(name: 'portfolio_links', fromJson: portfolioLinksFromJson, toJson: portfolioLinksToJson)  List<PortfolioLink> portfolioLinks, @JsonKey(name: 'showcase_items', fromJson: showcaseItemsFromJson, toJson: showcaseItemsToJson)  List<ShowcaseItem> showcaseItems)?  $default,) {final _that = this;
 switch (_that) {
 case _ApplicantProfile() when $default != null:
-return $default(_that.id,_that.fullName,_that.school,_that.course,_that.yearLevel,_that.gpa,_that.region,_that.province,_that.cityMunicipality,_that.setupComplete,_that.monthlyFamilyIncome,_that.bio,_that.portfolioLinks,_that.showcaseItems);case _:
+return $default(_that.id,_that.fullName,_that.school,_that.course,_that.yearLevel,_that.gpa,_that.region,_that.province,_that.cityMunicipality,_that.barangay,_that.setupComplete,_that.monthlyFamilyIncome,_that.bio,_that.portfolioLinks,_that.showcaseItems);case _:
   return null;
 
 }
@@ -223,7 +224,7 @@ return $default(_that.id,_that.fullName,_that.school,_that.course,_that.yearLeve
 @JsonSerializable()
 
 class _ApplicantProfile extends ApplicantProfile {
-  const _ApplicantProfile({required this.id, @JsonKey(name: 'full_name') this.fullName = '', @JsonKey(name: 'school') this.school, @JsonKey(name: 'course') this.course = '', @JsonKey(name: 'year_level') this.yearLevel = 1, @JsonKey(name: 'gpa') this.gpa = 0.0, @JsonKey(name: 'region') this.region = '', @JsonKey(name: 'province') this.province, @JsonKey(name: 'city_municipality') this.cityMunicipality, @JsonKey(name: 'setup_complete') this.setupComplete = false, @JsonKey(name: 'monthly_family_income') this.monthlyFamilyIncome, @JsonKey(name: 'bio', fromJson: optionalTextFromJson) this.bio, @JsonKey(name: 'portfolio_links', fromJson: portfolioLinksFromJson, toJson: portfolioLinksToJson)  List<PortfolioLink> portfolioLinks = const <PortfolioLink>[], @JsonKey(name: 'showcase_items', fromJson: showcaseItemsFromJson, toJson: showcaseItemsToJson)  List<ShowcaseItem> showcaseItems = const <ShowcaseItem>[]}): _portfolioLinks = portfolioLinks,_showcaseItems = showcaseItems,super._();
+  const _ApplicantProfile({required this.id, @JsonKey(name: 'full_name') this.fullName = '', @JsonKey(name: 'school') this.school, @JsonKey(name: 'course') this.course = '', @JsonKey(name: 'year_level') this.yearLevel = 1, @JsonKey(name: 'gpa') this.gpa = 0.0, @JsonKey(name: 'region') this.region = '', @JsonKey(name: 'province') this.province, @JsonKey(name: 'city_municipality') this.cityMunicipality, @JsonKey(name: 'barangay') this.barangay, @JsonKey(name: 'setup_complete') this.setupComplete = false, @JsonKey(name: 'monthly_family_income') this.monthlyFamilyIncome, @JsonKey(name: 'bio', fromJson: optionalTextFromJson) this.bio, @JsonKey(name: 'portfolio_links', fromJson: portfolioLinksFromJson, toJson: portfolioLinksToJson)  List<PortfolioLink> portfolioLinks = const <PortfolioLink>[], @JsonKey(name: 'showcase_items', fromJson: showcaseItemsFromJson, toJson: showcaseItemsToJson)  List<ShowcaseItem> showcaseItems = const <ShowcaseItem>[]}): _portfolioLinks = portfolioLinks,_showcaseItems = showcaseItems,super._();
   factory _ApplicantProfile.fromJson(Map<String, dynamic> json) => _$ApplicantProfileFromJson(json);
 
 @override final  String id;
@@ -235,6 +236,7 @@ class _ApplicantProfile extends ApplicantProfile {
 @override@JsonKey(name: 'region') final  String region;
 @override@JsonKey(name: 'province') final  String? province;
 @override@JsonKey(name: 'city_municipality') final  String? cityMunicipality;
+@override@JsonKey(name: 'barangay') final  String? barangay;
 @override@JsonKey(name: 'setup_complete') final  bool setupComplete;
 @override@JsonKey(name: 'monthly_family_income') final  double? monthlyFamilyIncome;
 @override@JsonKey(name: 'bio', fromJson: optionalTextFromJson) final  String? bio;
@@ -266,16 +268,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ApplicantProfile&&(identical(other.id, id) || other.id == id)&&(identical(other.fullName, fullName) || other.fullName == fullName)&&(identical(other.school, school) || other.school == school)&&(identical(other.course, course) || other.course == course)&&(identical(other.yearLevel, yearLevel) || other.yearLevel == yearLevel)&&(identical(other.gpa, gpa) || other.gpa == gpa)&&(identical(other.region, region) || other.region == region)&&(identical(other.province, province) || other.province == province)&&(identical(other.cityMunicipality, cityMunicipality) || other.cityMunicipality == cityMunicipality)&&(identical(other.setupComplete, setupComplete) || other.setupComplete == setupComplete)&&(identical(other.monthlyFamilyIncome, monthlyFamilyIncome) || other.monthlyFamilyIncome == monthlyFamilyIncome)&&(identical(other.bio, bio) || other.bio == bio)&&const DeepCollectionEquality().equals(other._portfolioLinks, _portfolioLinks)&&const DeepCollectionEquality().equals(other._showcaseItems, _showcaseItems));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ApplicantProfile&&(identical(other.id, id) || other.id == id)&&(identical(other.fullName, fullName) || other.fullName == fullName)&&(identical(other.school, school) || other.school == school)&&(identical(other.course, course) || other.course == course)&&(identical(other.yearLevel, yearLevel) || other.yearLevel == yearLevel)&&(identical(other.gpa, gpa) || other.gpa == gpa)&&(identical(other.region, region) || other.region == region)&&(identical(other.province, province) || other.province == province)&&(identical(other.cityMunicipality, cityMunicipality) || other.cityMunicipality == cityMunicipality)&&(identical(other.barangay, barangay) || other.barangay == barangay)&&(identical(other.setupComplete, setupComplete) || other.setupComplete == setupComplete)&&(identical(other.monthlyFamilyIncome, monthlyFamilyIncome) || other.monthlyFamilyIncome == monthlyFamilyIncome)&&(identical(other.bio, bio) || other.bio == bio)&&const DeepCollectionEquality().equals(other._portfolioLinks, _portfolioLinks)&&const DeepCollectionEquality().equals(other._showcaseItems, _showcaseItems));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,fullName,school,course,yearLevel,gpa,region,province,cityMunicipality,setupComplete,monthlyFamilyIncome,bio,const DeepCollectionEquality().hash(_portfolioLinks),const DeepCollectionEquality().hash(_showcaseItems));
+int get hashCode => Object.hash(runtimeType,id,fullName,school,course,yearLevel,gpa,region,province,cityMunicipality,barangay,setupComplete,monthlyFamilyIncome,bio,const DeepCollectionEquality().hash(_portfolioLinks),const DeepCollectionEquality().hash(_showcaseItems));
 
 @override
 String toString() {
-  return 'ApplicantProfile(id: $id, fullName: $fullName, school: $school, course: $course, yearLevel: $yearLevel, gpa: $gpa, region: $region, province: $province, cityMunicipality: $cityMunicipality, setupComplete: $setupComplete, monthlyFamilyIncome: $monthlyFamilyIncome, bio: $bio, portfolioLinks: $portfolioLinks, showcaseItems: $showcaseItems)';
+  return 'ApplicantProfile(id: $id, fullName: $fullName, school: $school, course: $course, yearLevel: $yearLevel, gpa: $gpa, region: $region, province: $province, cityMunicipality: $cityMunicipality, barangay: $barangay, setupComplete: $setupComplete, monthlyFamilyIncome: $monthlyFamilyIncome, bio: $bio, portfolioLinks: $portfolioLinks, showcaseItems: $showcaseItems)';
 }
 
 
@@ -286,7 +288,7 @@ abstract mixin class _$ApplicantProfileCopyWith<$Res> implements $ApplicantProfi
   factory _$ApplicantProfileCopyWith(_ApplicantProfile value, $Res Function(_ApplicantProfile) _then) = __$ApplicantProfileCopyWithImpl;
 @override @useResult
 $Res call({
- String id,@JsonKey(name: 'full_name') String fullName,@JsonKey(name: 'school') String? school,@JsonKey(name: 'course') String course,@JsonKey(name: 'year_level') int yearLevel,@JsonKey(name: 'gpa') double gpa,@JsonKey(name: 'region') String region,@JsonKey(name: 'province') String? province,@JsonKey(name: 'city_municipality') String? cityMunicipality,@JsonKey(name: 'setup_complete') bool setupComplete,@JsonKey(name: 'monthly_family_income') double? monthlyFamilyIncome,@JsonKey(name: 'bio', fromJson: optionalTextFromJson) String? bio,@JsonKey(name: 'portfolio_links', fromJson: portfolioLinksFromJson, toJson: portfolioLinksToJson) List<PortfolioLink> portfolioLinks,@JsonKey(name: 'showcase_items', fromJson: showcaseItemsFromJson, toJson: showcaseItemsToJson) List<ShowcaseItem> showcaseItems
+ String id,@JsonKey(name: 'full_name') String fullName,@JsonKey(name: 'school') String? school,@JsonKey(name: 'course') String course,@JsonKey(name: 'year_level') int yearLevel,@JsonKey(name: 'gpa') double gpa,@JsonKey(name: 'region') String region,@JsonKey(name: 'province') String? province,@JsonKey(name: 'city_municipality') String? cityMunicipality,@JsonKey(name: 'barangay') String? barangay,@JsonKey(name: 'setup_complete') bool setupComplete,@JsonKey(name: 'monthly_family_income') double? monthlyFamilyIncome,@JsonKey(name: 'bio', fromJson: optionalTextFromJson) String? bio,@JsonKey(name: 'portfolio_links', fromJson: portfolioLinksFromJson, toJson: portfolioLinksToJson) List<PortfolioLink> portfolioLinks,@JsonKey(name: 'showcase_items', fromJson: showcaseItemsFromJson, toJson: showcaseItemsToJson) List<ShowcaseItem> showcaseItems
 });
 
 
@@ -303,7 +305,7 @@ class __$ApplicantProfileCopyWithImpl<$Res>
 
 /// Create a copy of ApplicantProfile
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? fullName = null,Object? school = freezed,Object? course = null,Object? yearLevel = null,Object? gpa = null,Object? region = null,Object? province = freezed,Object? cityMunicipality = freezed,Object? setupComplete = null,Object? monthlyFamilyIncome = freezed,Object? bio = freezed,Object? portfolioLinks = null,Object? showcaseItems = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? fullName = null,Object? school = freezed,Object? course = null,Object? yearLevel = null,Object? gpa = null,Object? region = null,Object? province = freezed,Object? cityMunicipality = freezed,Object? barangay = freezed,Object? setupComplete = null,Object? monthlyFamilyIncome = freezed,Object? bio = freezed,Object? portfolioLinks = null,Object? showcaseItems = null,}) {
   return _then(_ApplicantProfile(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,fullName: null == fullName ? _self.fullName : fullName // ignore: cast_nullable_to_non_nullable
@@ -314,6 +316,7 @@ as int,gpa: null == gpa ? _self.gpa : gpa // ignore: cast_nullable_to_non_nullab
 as double,region: null == region ? _self.region : region // ignore: cast_nullable_to_non_nullable
 as String,province: freezed == province ? _self.province : province // ignore: cast_nullable_to_non_nullable
 as String?,cityMunicipality: freezed == cityMunicipality ? _self.cityMunicipality : cityMunicipality // ignore: cast_nullable_to_non_nullable
+as String?,barangay: freezed == barangay ? _self.barangay : barangay // ignore: cast_nullable_to_non_nullable
 as String?,setupComplete: null == setupComplete ? _self.setupComplete : setupComplete // ignore: cast_nullable_to_non_nullable
 as bool,monthlyFamilyIncome: freezed == monthlyFamilyIncome ? _self.monthlyFamilyIncome : monthlyFamilyIncome // ignore: cast_nullable_to_non_nullable
 as double?,bio: freezed == bio ? _self.bio : bio // ignore: cast_nullable_to_non_nullable

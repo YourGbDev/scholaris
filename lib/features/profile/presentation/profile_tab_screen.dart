@@ -18,6 +18,7 @@ import 'package:scholaris/shared/widgets/responsive_container.dart';
 import 'package:scholaris/shared/widgets/scholaris_logo.dart';
 import 'package:scholaris/shared/widgets/state_views.dart';
 
+import '../models/residency.dart';
 import '../models/student_profile.dart';
 import '../providers/avatar_provider.dart';
 import '../providers/profile_setup_provider.dart';
@@ -439,8 +440,12 @@ class ProfileTabScreen extends ConsumerWidget {
   }
 
   Widget _buildLocationCard(BuildContext context, StudentProfile profile) {
+    final barangayCity = [
+      cleanPlaceName(profile.barangay),
+      cleanPlaceName(profile.cityMunicipality),
+    ].whereType<String>().join(', ');
     final address = [
-      profile.cityMunicipality,
+      barangayCity,
       profile.province,
     ].whereType<String>().where((value) => value.trim().isNotEmpty).join(', ');
     return _buildDetailsCard(context, 
@@ -449,7 +454,7 @@ class ProfileTabScreen extends ConsumerWidget {
       onEdit: () => context.go('/profile-setup/financial'),
       children: [
         _buildGridItem(context, 
-          label: 'City / municipality & province',
+          label: 'Barangay, city / municipality & province',
           value: address.isNotEmpty ? address : 'Not added (optional)',
           subtitle: '',
         ),

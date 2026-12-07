@@ -16,6 +16,18 @@ import 'package:scholaris/features/provider/presentation/workspace/ws_tokens.dar
 
 import 'ws_admin_users_table.dart';
 
+/// Workspace dialog scrim. Translucent black is depth, so it is shared by
+/// light and dark mode (see `scholarisDarkVariant`); it matches
+/// `showWsConfirm`.
+const _kDialogBarrier = Color(0x40171717);
+
+/// Human label for a stored account or verification status value.
+String _statusLabel(String raw) {
+  if (raw.isEmpty) return 'Not specified';
+  final words = raw.replaceAll('_', ' ');
+  return words[0].toUpperCase() + words.substring(1);
+}
+
 /// Shows a neutral success message once a dialog resolved with `true`.
 Future<void> _then(
   BuildContext context,
@@ -96,7 +108,7 @@ Future<void> showAdminUserDetails(
     ('Account ID', u.id),
     ('Email', u.email ?? 'Not specified'),
     ('Role', adminUserRoleLabel(u.role)),
-    ('Account status', u.status),
+    ('Account status', _statusLabel(u.status)),
     if (u.role == 'student') ...[
       ('Profile setup', u.setupComplete ? 'Completed' : 'Pending completion'),
       if (u.course.isNotEmpty) ('Course', u.course),
@@ -107,8 +119,8 @@ Future<void> showAdminUserDetails(
         ('Monthly income', wsPeso(u.monthlyFamilyIncome!)),
     ] else if (u.role == 'provider') ...[
       ('Organization name', v?.orgName ?? 'Independent provider'),
-      ('Provider type', v?.providerType ?? 'Individual'),
-      ('Verification status', v?.status ?? 'unverified'),
+      ('Provider type', _statusLabel(v?.providerType ?? 'individual')),
+      ('Verification status', _statusLabel(v?.status ?? 'unverified')),
       if (v?.submittedAt != null) ('Submitted', wsShortDate(v!.submittedAt!)),
     ],
     if (u.region.isNotEmpty) ('Region', u.region),
@@ -119,7 +131,7 @@ Future<void> showAdminUserDetails(
   ];
   return showDialog<void>(
     context: context,
-    barrierColor: const Color(0x40171717),
+    barrierColor: _kDialogBarrier,
     builder: (dialogContext) => WsDialog(
       title: adminUserDisplayName(u, v),
       subtitle: adminUserRoleLabel(u.role),
@@ -247,7 +259,7 @@ class _ActionDialogState extends State<_ActionDialog> {
 Future<bool?> _showAction(BuildContext context, _ActionDialog dialog) =>
     showDialog<bool>(
       context: context,
-      barrierColor: const Color(0x40171717),
+      barrierColor: _kDialogBarrier,
       builder: (_) => dialog,
     );
 
@@ -349,7 +361,7 @@ Future<void> showAdminEditUser(
   context,
   showDialog<bool>(
     context: context,
-    barrierColor: const Color(0x40171717),
+    barrierColor: _kDialogBarrier,
     builder: (_) => _EditDialog(user: user, ref: ref),
   ),
   'Role and status updated.',
@@ -447,7 +459,7 @@ Future<void> showAdminCreateUser(BuildContext context, WidgetRef ref) => _then(
   context,
   showDialog<bool>(
     context: context,
-    barrierColor: const Color(0x40171717),
+    barrierColor: _kDialogBarrier,
     builder: (_) => _CreateDialog(ref: ref),
   ),
   'User account created. The user must verify their email and reset their password before signing in.',

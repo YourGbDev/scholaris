@@ -163,6 +163,21 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('NCR'), findsOneWidget);
+    // Stored status values read as sentence-case labels, not raw enums.
+    expect(
+      find.descendant(
+        of: find.byType(WsDialog),
+        matching: find.text('Active'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(WsDialog),
+        matching: find.text('active'),
+      ),
+      findsNothing,
+    );
     expect(find.text('Edit role / status'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Close'));
@@ -402,7 +417,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Verify Locked badge is displayed
-      expect(find.text('Locked (3+ Failed Logins)'), findsOneWidget);
+      expect(find.text('Locked (3+ failed logins)'), findsOneWidget);
 
       // Open popup menu on student user (3rd user)
       await tester.tap(find.byTooltip('User actions').at(2));

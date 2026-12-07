@@ -25,6 +25,8 @@ import '../services/matching_power_service.dart';
 import 'matching_power_sheet.dart';
 import 'widgets/avatar_display.dart';
 import 'widgets/avatar_selector_sheet.dart';
+import 'widgets/showcase_card.dart';
+import 'widgets/sponsor_opt_in_card.dart';
 
 class ProfileTabScreen extends ConsumerWidget {
   const ProfileTabScreen({
@@ -159,6 +161,13 @@ class ProfileTabScreen extends ConsumerWidget {
 
           // Verified Credentials Section (3 Stitch Cards)
           _buildVerifiedCredentials(context, profile),
+          const SizedBox(height: 12),
+
+          // Optional showcase and sponsor discoverability (never counted
+          // toward profile completeness).
+          ShowcaseCard(profile: profile),
+          const SizedBox(height: 12),
+          SponsorOptInCard(profile: profile),
           const SizedBox(height: 24),
 
           // Documents & Quick Actions Section

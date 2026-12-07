@@ -18,6 +18,7 @@ import 'package:scholaris/features/applications/models/application.dart';
 import 'package:scholaris/features/applications/providers/applications_provider.dart';
 import 'package:scholaris/features/home/presentation/home_screen.dart';
 import 'package:scholaris/features/profile/models/student_profile.dart';
+import 'package:scholaris/features/profile/presentation/widgets/scholarship_invitations_section.dart';
 import 'package:scholaris/features/profile/providers/profile_setup_provider.dart';
 import 'package:scholaris/features/scholarships/models/scholarship.dart';
 import 'package:scholaris/features/scholarships/providers/scholarships_provider.dart';
@@ -45,6 +46,15 @@ Future<void> showStudentNotificationsSheet(BuildContext context) {
     ),
     builder: (ctx) => const StudentNotificationsSheet(),
   );
+}
+
+/// Where a saved notification row leads. Sponsor invitations point at a
+/// scholarship; every other notification targets an application.
+String? notificationTargetRoute({String? type, String? targetId}) {
+  if (targetId == null) return null;
+  return type == 'scholarship_invitation'
+      ? '/scholarship/$targetId'
+      : '/application/$targetId';
 }
 
 final studentNotificationsProvider =
@@ -124,8 +134,11 @@ class StudentNotificationsSheet extends ConsumerWidget {
               ref.invalidate(studentNotificationsProvider);
               if (!context.mounted) return;
               Navigator.of(context).pop();
-              final target = row['target_id'] as String?;
-              if (target != null) context.push('/application/$target');
+              final route = notificationTargetRoute(
+                type: row['type'] as String?,
+                targetId: row['target_id'] as String?,
+              );
+              if (route != null) context.push(route);
             } catch (_) {
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
@@ -260,20 +273,26 @@ class StudentNotificationsSheet extends ConsumerWidget {
               padding: EdgeInsets.all(24),
               child: Center(child: CircularProgressIndicator()),
             )
-          else if (items.isEmpty)
-            _buildEmptyState(context)
           else
             Flexible(
-              child: ListView.separated(
+              child: ListView(
                 shrinkWrap: true,
                 physics: const AppleBouncingScrollPhysics(),
-                itemCount: items.length,
-                separatorBuilder: (context, index) =>
-                    Divider(height: 1, color: context.colors.divider),
-                itemBuilder: (ctx, index) {
-                  final item = items[index];
-                  return _buildNotificationCard(context, item);
-                },
+                children: [
+                  ScholarshipInvitationsSection(
+                    onOpenScholarship: (scholarshipId) {
+                      Navigator.of(context).pop();
+                      context.push('/scholarship/$scholarshipId');
+                    },
+                  ),
+                  if (items.isEmpty)
+                    _buildEmptyState(context)
+                  else
+                    for (var i = 0; i < items.length; i++) ...[
+                      if (i > 0) Divider(height: 1, color: context.colors.divider),
+                      _buildNotificationCard(context, items[i]),
+                    ],
+                ],
               ),
             ),
         ],

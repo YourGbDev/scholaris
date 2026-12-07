@@ -3345,7 +3345,7 @@ String _yearLevelsLabel(List<int>? levels) {
 
 String _incomeBracketLabel(double? maxMonthlyIncome) {
   if (maxMonthlyIncome == null) return 'All income levels';
-  return 'Max monthly income ₱${maxMonthlyIncome.toStringAsFixed(0)}';
+  return 'Max monthly income ${formatPeso(maxMonthlyIncome)}';
 }
 
 String _grantValue(Scholarship scholarship) {

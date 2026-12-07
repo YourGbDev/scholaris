@@ -380,8 +380,8 @@ void main() {
       await tester.pumpAndSettle();
 
       // Before: 1 pending, 1 approved.
-      expect(find.text('2 Total'), findsOneWidget);
-      expect(find.text('1 Submitted'), findsOneWidget);
+      expect(find.text('All (2)'), findsOneWidget);
+      expect(find.text('Submitted (1)'), findsOneWidget);
 
       await tester.tap(find.text('DOST-SEI Undergraduate Scholarship'));
       await tester.pumpAndSettle();
@@ -396,9 +396,9 @@ void main() {
       await tester.pageBack();
       await tester.pumpAndSettle();
 
-      expect(find.text('2 Total'), findsOneWidget);
-      expect(find.text('0 Submitted'), findsOneWidget);
-      expect(find.text('1 Approved'), findsOneWidget);
+      expect(find.text('All (2)'), findsOneWidget);
+      expect(find.text('Submitted (0)'), findsOneWidget);
+      expect(find.text('Approved (1)'), findsOneWidget);
       expect(find.text('Withdrawn (1)'), findsOneWidget);
     });
 

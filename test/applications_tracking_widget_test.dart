@@ -656,9 +656,60 @@ void main() {
       await tester.pumpWidget(_wrap(applications: applications));
       await tester.pumpAndSettle();
 
-      expect(find.text('4 Total'), findsOneWidget);
-      expect(find.text('3 Submitted'), findsOneWidget);
-      expect(find.text('1 Approved'), findsOneWidget);
+      expect(find.text('All (4)'), findsOneWidget);
+      expect(find.text('Submitted (1)'), findsOneWidget);
+      expect(find.text('Under review (1)'), findsOneWidget);
+      expect(find.text('Approved (1)'), findsOneWidget);
+    });
+
+    testWidgets('progress step "Submitted" stays on one line on narrow phones', (
+      tester,
+    ) async {
+      for (final width in [390.0, 320.0]) {
+        tester.view.physicalSize = Size(width, 1400);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        final applications = FakeApplicationDataSource();
+        await _seedApplication(
+          applications,
+          'user-a',
+          scholarshipId: 'sch-dost',
+          status: 'under_review',
+        );
+
+        await tester.pumpWidget(_wrap(applications: applications));
+        await tester.pumpAndSettle();
+
+        final stepLabel = find.text('Submitted​');
+        expect(stepLabel, findsOneWidget, reason: 'width=$width');
+        // Single line: one text line tall, never split mid-word.
+        final box = tester.renderObject<RenderBox>(stepLabel);
+        expect(box.size.height, lessThan(20), reason: 'width=$width');
+        expect(tester.takeException(), isNull, reason: 'width=$width');
+      }
+    });
+
+    testWidgets('no duplicate summary pill row sits above the filter chips', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(800, 1400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final applications = FakeApplicationDataSource();
+      await _seedApplication(
+        applications,
+        'user-a',
+        scholarshipId: 'sch-dost',
+        status: 'submitted',
+      );
+      await tester.pumpWidget(_wrap(applications: applications));
+      await tester.pumpAndSettle();
+
+      expect(find.text('1 Total'), findsNothing);
+      expect(find.text('1 Submitted'), findsNothing);
+      expect(find.text('All (1)'), findsOneWidget);
     });
 
     testWidgets('summary stays consistent while a filter is active', (
@@ -690,9 +741,9 @@ void main() {
       await tester.pumpAndSettle();
 
       // Summary reflects the full list, not just the filtered slice.
-      expect(find.text('2 Total'), findsOneWidget);
-      expect(find.text('1 Submitted'), findsOneWidget);
-      expect(find.text('1 Approved'), findsOneWidget);
+      expect(find.text('All (2)'), findsOneWidget);
+      expect(find.text('Submitted (1)'), findsOneWidget);
+      expect(find.text('Approved (1)'), findsOneWidget);
     });
   });
 
@@ -795,7 +846,6 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('All (2)'), findsOneWidget);
-      expect(find.text('2 Total'), findsOneWidget);
       expect(find.text('Submitted (1)'), findsOneWidget);
       expect(find.text('Approved (1)'), findsOneWidget);
       expect(tester.takeException(), isNull);

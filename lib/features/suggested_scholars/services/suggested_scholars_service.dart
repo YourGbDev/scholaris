@@ -13,6 +13,7 @@
 
 import 'package:flutter/foundation.dart';
 
+import '../../profile/models/residency.dart';
 import '../../scholarships/models/scholarship.dart';
 import '../../scholarships/services/matching_engine.dart';
 import '../models/suggested_scholar.dart';
@@ -23,6 +24,15 @@ const Set<EligibilityCriterion> kScoutableCriteria = {
   EligibilityCriterion.yearLevel,
   EligibilityCriterion.course,
   EligibilityCriterion.region,
+};
+
+/// LGU residency criteria (migration 0054). The database filters candidates
+/// by them, but never returns the scholar's city or barangay to the sponsor,
+/// so they cannot be re-checked here. They are reported as matched because
+/// every candidate the server returns already meets them.
+const Set<EligibilityCriterion> kServerEnforcedCriteria = {
+  EligibilityCriterion.city,
+  EligibilityCriterion.barangay,
 };
 
 @immutable
@@ -75,7 +85,9 @@ class SuggestedScholarsService {
     final restricted = restrictedCriteria(scholarship);
     final sensitive = [
       for (final c in restricted)
-        if (!kScoutableCriteria.contains(c)) c,
+        if (!kScoutableCriteria.contains(c) &&
+            !kServerEnforcedCriteria.contains(c))
+          c,
     ];
     final seen = <String>{};
     final matches = <SuggestedScholarMatch>[];
@@ -91,7 +103,9 @@ class SuggestedScholarsService {
           scholar: scholar,
           matchedCriteria: [
             for (final c in restricted)
-              if (kScoutableCriteria.contains(c)) c,
+              if (kScoutableCriteria.contains(c) ||
+                  kServerEnforcedCriteria.contains(c))
+                c,
           ],
           toConfirmOnApplication: sensitive,
         ),
@@ -116,6 +130,8 @@ class SuggestedScholarsService {
       EligibilityCriterion.yearLevel,
     if (s.requiredCourses?.isNotEmpty ?? false) EligibilityCriterion.course,
     if (s.locationRestriction != null) EligibilityCriterion.region,
+    if (isPlaceRestricted(s.requiredCities)) EligibilityCriterion.city,
+    if (isPlaceRestricted(s.requiredBarangays)) EligibilityCriterion.barangay,
     if (s.maxMonthlyIncome != null) EligibilityCriterion.income,
     if (s.forPwd == true) EligibilityCriterion.pwd,
     if (s.forIndigenous == true) EligibilityCriterion.indigenous,

@@ -20,6 +20,12 @@ _Scholarship _$ScholarshipFromJson(Map<String, dynamic> json) => _Scholarship(
       ?.map((e) => e as String)
       .toList(),
   locationRestriction: json['location_restriction'] as String?,
+  requiredCities: (json['required_cities'] as List<dynamic>?)
+      ?.map((e) => e as String)
+      .toList(),
+  requiredBarangays: (json['required_barangays'] as List<dynamic>?)
+      ?.map((e) => e as String)
+      .toList(),
   forIndigenous: json['for_indigenous'] as bool? ?? false,
   forPwd: json['for_pwd'] as bool? ?? false,
   slots: (json['slots'] as num?)?.toInt(),
@@ -46,6 +52,8 @@ Map<String, dynamic> _$ScholarshipToJson(_Scholarship instance) =>
       'required_year_levels': instance.requiredYearLevels,
       'required_courses': instance.requiredCourses,
       'location_restriction': instance.locationRestriction,
+      'required_cities': instance.requiredCities,
+      'required_barangays': instance.requiredBarangays,
       'for_indigenous': instance.forIndigenous,
       'for_pwd': instance.forPwd,
       'slots': instance.slots,

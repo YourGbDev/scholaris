@@ -110,11 +110,9 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
     _urlController = TextEditingController(text: init?.applicationUrl ?? '');
 
     _deadline = init?.deadline ?? DateTime.now().add(const Duration(days: 60));
-    _selectedYearLevels =
-        (init?.requiredYearLevels != null &&
-            init!.requiredYearLevels!.isNotEmpty)
-        ? init.requiredYearLevels!.toSet()
-        : {1, 2, 3, 4, 5};
+    // No selection means "Any year level" (stored as null), which includes
+    // senior high Grades 11-12 as well as college years 1-5.
+    _selectedYearLevels = {...?init?.requiredYearLevels};
     _forIndigenous = init?.forIndigenous ?? false;
     _forPwd = init?.forPwd ?? false;
     _isActive = init?.isActive ?? true;
@@ -249,7 +247,7 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
         'slots': slots,
         'max_monthly_income': income,
         'required_year_levels': yearLevelsList.isEmpty
-            ? [1, 2, 3, 4, 5]
+            ? null
             : yearLevelsList,
         'required_courses': courses,
         'location_restriction': _locationController.text.trim().isEmpty
@@ -476,6 +474,19 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
                   letterSpacing: -0.15,
                 ),
               ),
+              const SizedBox(height: 4),
+              Text(
+                _selectedYearLevels.isEmpty
+                    ? 'Any year level (Grades 11–12 and college). Select levels to restrict.'
+                    : 'Only the selected year levels can apply. Clear all for any year level.',
+                style: AppTypography.style(
+                  AppTextRole.caption,
+                  fontSize: 12,
+                  color: context.adapt(Colors.black54),
+                  height: 1.4,
+                  letterSpacing: 0,
+                ),
+              ),
               const SizedBox(height: 6),
               Wrap(
                 spacing: 8,
@@ -500,9 +511,7 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
                         if (selected) {
                           _selectedYearLevels.add(lvl);
                         } else {
-                          if (_selectedYearLevels.length > 1) {
-                            _selectedYearLevels.remove(lvl);
-                          }
+                          _selectedYearLevels.remove(lvl);
                         }
                       });
                     },

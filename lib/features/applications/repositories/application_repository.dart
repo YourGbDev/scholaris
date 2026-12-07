@@ -242,7 +242,9 @@ class SupabaseApplicationDataSource implements ApplicationDataSource {
 
   @override
   Future<void> insertDisbursement(Map<String, dynamic> row) async {
-    await _client.from('disbursements').insert(row);
+    // Clients have no direct INSERT on disbursements (migration 0051); the
+    // admin-only RPC validates the application and derives the actor.
+    await _client.rpc('record_disbursement', params: disbursementRpcParams(row));
   }
 
   @override
@@ -256,6 +258,19 @@ class SupabaseApplicationDataSource implements ApplicationDataSource {
         .maybeSingle();
   }
 }
+
+/// Maps a disbursement row to `public.record_disbursement` parameters.
+/// `released_by`/`released_at` are server-owned and never sent.
+Map<String, dynamic> disbursementRpcParams(Map<String, dynamic> row) => {
+      'p_application_id': row['application_id'],
+      'p_scholarship_id': row['scholarship_id'],
+      'p_recipient_id': row['recipient_id'],
+      'p_amount': row['amount'],
+      'p_status': row['status'] ?? 'pending',
+      'p_payment_method': row['payment_method'],
+      'p_reference_number': row['reference_number'],
+      'p_notes': row['notes'],
+    };
 
 class ApplicationRepository {
   ApplicationRepository({

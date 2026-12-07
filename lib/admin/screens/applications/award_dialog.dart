@@ -61,16 +61,18 @@ class _AwardDialogState extends State<_AwardDialog> {
     final item = widget.item;
     try {
       final supabase = Supabase.instance.client;
-      await supabase.from('disbursements').insert({
-        'application_id': item.id,
-        'scholarship_id': item.scholarshipId,
-        'recipient_id': item.userId,
-        'amount': item.scholarshipAmount ?? 0,
-        'status': 'pending',
-        'payment_method': _method,
-        'reference_number':
+      // Admin-only RPC (migration 0051): checks an active admin, locks the
+      // application and validates its status, recipient and scholarship.
+      await supabase.rpc('record_disbursement', params: {
+        'p_application_id': item.id,
+        'p_scholarship_id': item.scholarshipId,
+        'p_recipient_id': item.userId,
+        'p_amount': item.scholarshipAmount ?? 0,
+        'p_status': 'pending',
+        'p_payment_method': _method,
+        'p_reference_number':
             _reference.text.trim().isEmpty ? null : _reference.text.trim(),
-        'notes': _notes.text.trim().isEmpty ? null : _notes.text.trim(),
+        'p_notes': _notes.text.trim().isEmpty ? null : _notes.text.trim(),
       });
 
       // Officially advance the application from approved to awarded

@@ -9,6 +9,7 @@ import 'package:scholaris/features/scholarships/models/scholarship.dart';
 import 'package:scholaris/features/scholarships/providers/scholarships_provider.dart';
 import 'package:scholaris/features/scholarships/repositories/scholarship_repository.dart';
 
+import 'package:scholaris/features/profile/models/academic_level.dart';
 import 'helpers/fake_scholarship_data_source.dart';
 import 'package:scholaris/features/schools/providers/school_provider.dart';
 import 'package:scholaris/features/schools/models/school.dart';
@@ -129,6 +130,76 @@ void main() {
       expect(created['provider'], 'Future Foundation');
       expect(created['slots'], 25);
       expect(created['created_by'], 'prov-1');
+      // No year level selected means "Any year level" (Grades 11-12 and
+      // college), stored as null rather than college years only.
+      expect(created['required_year_levels'], isNull);
+    });
+
+    testWidgets('selected Grade 11–12 year levels are saved',
+        (tester) async {
+      configureViewport(tester);
+      final fakeDs = FakeScholarshipDataSource([]);
+      await tester.pumpWidget(buildApp(dataSource: fakeDs));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Any year level (Grades 11–12 and college). Select levels to restrict.'),
+        findsOneWidget,
+      );
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Scholarship Title *'),
+        'SHS Grant',
+      );
+      final grade11 = find.widgetWithText(FilterChip, 'Grade 11');
+      final grade12 = find.widgetWithText(FilterChip, 'Grade 12');
+      await tester.ensureVisible(grade11);
+      await tester.tap(grade11);
+      await tester.pumpAndSettle();
+      await tester.tap(grade12);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Publish Listing'));
+      await tester.pumpAndSettle();
+      expect(fakeDs.rows.single['required_year_levels'], [11, 12]);
+    });
+
+    testWidgets('edit mode lets the provider clear year levels back to any',
+        (tester) async {
+      configureViewport(tester);
+      final existing = Scholarship(
+        id: 'sch-shs',
+        title: 'Restricted Grant',
+        minGpa: 2.5,
+        deadline: DateTime(2030, 12, 1),
+        requiredYearLevels: const [1],
+        isActive: true,
+        createdBy: 'prov-1',
+      );
+      final fakeDs = FakeScholarshipDataSource([
+        {
+          'id': 'sch-shs',
+          'title': 'Restricted Grant',
+          'min_gpa': 2.5,
+          'deadline': '2030-12-01',
+          'required_year_levels': [1],
+          'is_active': true,
+          'created_by': 'prov-1',
+        }
+      ]);
+      await tester.pumpWidget(
+        buildApp(dataSource: fakeDs, initialScholarship: existing),
+      );
+      await tester.pumpAndSettle();
+
+      final year1 = find.widgetWithText(FilterChip, yearLevelLabel(1));
+      await tester.ensureVisible(year1);
+      await tester.tap(year1);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Update Listing'));
+      await tester.pumpAndSettle();
+
+      final updated = fakeDs.rows.firstWhere((r) => r['id'] == 'sch-shs');
+      expect(updated['required_year_levels'], isNull);
     });
 
     testWidgets('renders edit mode and pre-fills existing data', (tester) async {

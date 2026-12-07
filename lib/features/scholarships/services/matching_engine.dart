@@ -38,8 +38,10 @@ class MatchingEngine {
     if (!isGpaEligible(student.gpa, scholarship.minGpa, student.gpaScale)) {
       failed.add(EligibilityCriterion.gpa);
     }
-    if (scholarship.requiredYearLevels != null &&
-        !scholarship.requiredYearLevels!.contains(student.yearLevel)) {
+    // Null or empty year levels mean "Any year level": senior high Grades
+    // 11-12 and college years 1-5 all qualify.
+    final years = scholarship.requiredYearLevels;
+    if (years != null && years.isNotEmpty && !years.contains(student.yearLevel)) {
       failed.add(EligibilityCriterion.yearLevel);
     }
     if (scholarship.requiredCourses != null &&
@@ -55,6 +57,14 @@ class MatchingEngine {
     final limit = scholarship.maxMonthlyIncome;
     if (limit != null && (income == null || income > limit)) {
       failed.add(EligibilityCriterion.income);
+    }
+    // Targeted programs: a PWD-only or indigenous-only scholarship requires
+    // the matching self-declared profile attribute.
+    if (scholarship.forPwd == true && !student.hasDisability) {
+      failed.add(EligibilityCriterion.pwd);
+    }
+    if (scholarship.forIndigenous == true && !student.isIndigenous) {
+      failed.add(EligibilityCriterion.indigenous);
     }
     return failed;
   }

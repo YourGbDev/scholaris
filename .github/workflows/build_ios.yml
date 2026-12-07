@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       captcha_enabled:
-        description: 'Enable the Scholaris CAPTCHA in this build'
+        description: 'CAPTCHA is mandatory in every IPA (AGENTS.md); kept for existing commands, false fails the run'
         required: true
         default: true
         type: boolean
@@ -26,6 +26,12 @@ jobs:
     timeout-minutes: 45
 
     steps:
+      - name: Require CAPTCHA (mandatory for every IPA)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.captcha_enabled != true && inputs.captcha_enabled != 'true' }}
+        run: |
+          echo "::error::CAPTCHA is mandatory for every Scholaris IPA (AGENTS.md). Re-run with captcha_enabled=true."
+          exit 1
+
       - name: Checkout Repository
         uses: actions/checkout@v4
 
@@ -65,7 +71,7 @@ jobs:
       - name: Build iOS App (.app)
         run: >-
           flutter build ios --release --no-codesign -v
-          --dart-define=SCHOLARIS_CAPTCHA_ENABLED=${{ github.event_name != 'workflow_dispatch' || inputs.captcha_enabled == true || inputs.captcha_enabled == 'true' }}
+          --dart-define=SCHOLARIS_CAPTCHA_ENABLED=true
           --dart-define=SCHOLARIS_CAPTCHA_SITE_KEY=0x4AAAAAAFq-mSfnVs6Xvvjo
           --dart-define=SCHOLARIS_CAPTCHA_PAGE_URL=https://scholaris-captcha.pages.dev/captcha_challenge
           --dart-define=SCHOLARIS_DOCUMENT_UPLOAD=${{ github.event_name != 'workflow_dispatch' || inputs.document_upload == true || inputs.document_upload == 'true' }}

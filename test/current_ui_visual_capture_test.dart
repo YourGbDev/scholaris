@@ -1,3 +1,6 @@
+@Tags(['capture'])
+library;
+
 import 'package:flutter/services.dart';
 
 // Matched desktop captures of the current Home UI; not native font proof.

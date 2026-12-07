@@ -1,3 +1,6 @@
+@Tags(['capture'])
+library;
+
 // Light/dark captures of key screens for visual review (desktop rendering,
 // Inter; not native SF Pro proof). Writes PNGs only when run with
 // --dart-define=DARK_CAPTURE_DIR=<folder>; otherwise it just checks that each

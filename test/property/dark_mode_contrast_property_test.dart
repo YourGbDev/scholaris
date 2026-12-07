@@ -152,8 +152,8 @@ void main() {
     );
 
     forAll<Color>(
-      'saturated light-mode inks keep >= 3:1 on the dark card '
-      '(WCAG large-text / UI-component floor)',
+      'saturated light-mode inks keep >= 4.5:1 (WCAG AA) on the dark card '
+      'and canvas',
       (r) {
         // Mid/dark saturated hues, opaque.
         final h = doubleIn(r, 0, 360);
@@ -166,24 +166,25 @@ void main() {
       },
       (c) {
         final v = scholarisDarkVariant(c);
-        expect(
-          _contrast(v, ScholarisColors.dark.surface),
-          greaterThanOrEqualTo(3.0),
-          reason: 'variant $v of ink $c',
-        );
+        for (final bg in [
+          ScholarisColors.dark.surface,
+          ScholarisColors.dark.canvas,
+        ]) {
+          expect(
+            _contrast(v, bg),
+            greaterThanOrEqualTo(4.5),
+            reason: 'variant $v of ink $c on $bg',
+          );
+        }
       },
       runs: 300,
+      seeds: const [
+        Color(0xFF0000FF),
+        Color(0xFF211191),
+        Color(0xFF3B0764),
+        Color(0xFF1E3A8A),
+      ],
     );
-
-    test('DOCUMENTED LIMITATION: saturated blue/violet inks fall below 4.5:1 '
-        '(AA body text) on the dark card', () {
-      // Found by the property above: the fixed lift (lightness ~0.60) is
-      // darker, perceptually, for hues near 240deg. Pinned, not hidden; worst
-      // case sampled is ~3.16:1 (pure blue). Fix would be hue-aware lifting.
-      final v = scholarisDarkVariant(const Color(0xFF211191));
-      final ratio = _contrast(v, ScholarisColors.dark.surface);
-      expect(ratio, inInclusiveRange(3.0, 4.5));
-    });
 
     test('known anchors', () {
       expect(scholarisDarkVariant(const Color(0xFF0F4D2E)),

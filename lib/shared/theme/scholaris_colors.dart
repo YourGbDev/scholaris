@@ -263,6 +263,15 @@ Color scholarisDarkVariant(Color light) {
   return _darkVariants[key] ??= _computeDarkVariant(light);
 }
 
+// Slightly above 4.5 to absorb 8-bit rounding in toColor().
+const double _inkMinContrast = 4.55;
+
+double _contrastRatio(Color a, Color b) {
+  final la = a.computeLuminance(), lb = b.computeLuminance();
+  final hi = la > lb ? la : lb, lo = la > lb ? lb : la;
+  return (hi + 0.05) / (lo + 0.05);
+}
+
 Color _computeDarkVariant(Color c) {
   final a = c.a;
   if (a == 0) return c;
@@ -306,9 +315,16 @@ Color _computeDarkVariant(Color c) {
     out = hsl.withLightness(flip(l)).withSaturation(s * 0.5);
   } else if (l < 0.62) {
     // Saturated ink or status color: lift it so it reads on dark surfaces.
-    out = hsl
+    var lifted = hsl
         .withLightness((0.60 + (0.5 - l) * 0.2).clamp(0.52, 0.72))
         .withSaturation((s * 0.75).clamp(0.0, 0.85));
+    // Blue/violet hues are perceptually darker at equal HSL lightness, so keep
+    // lifting until the ink clears WCAG AA (4.5:1) on the dark card.
+    while (lifted.lightness < 0.95 &&
+        _contrastRatio(lifted.toColor(), dark.surface) < _inkMinContrast) {
+      lifted = lifted.withLightness((lifted.lightness + 0.01).clamp(0.0, 1.0));
+    }
+    out = lifted;
   } else {
     // Pale tint: a muted dark well of the same hue.
     out = hsl.withLightness(flip(l)).withSaturation((s * 0.45).clamp(0.0, 0.5));

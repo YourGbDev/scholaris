@@ -15,14 +15,16 @@ String get kAppName => 'Scholaris';
 
 /// Scholarship amount formatting helper — 50000 → "₱50,000".
 String formatPeso(double amount) {
-  final whole = amount.round().toString();
+  final rounded = amount.round();
+  final negative = rounded < 0;
+  final whole = rounded.abs().toString();
   final buffer = StringBuffer();
   for (int i = 0; i < whole.length; i++) {
     final fromEnd = whole.length - 1 - i;
     buffer.write(whole[i]);
     if (fromEnd > 0 && fromEnd % 3 == 0) buffer.write(',');
   }
-  return '₱$buffer';
+  return negative ? '-₱$buffer' : '₱$buffer';
 }
 
 /// Compact currency formatting helper — 150000 → "₱150k", 1500000 → "₱1.5M".

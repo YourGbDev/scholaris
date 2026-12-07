@@ -3,9 +3,9 @@
 // Found by these tests: formatCompactPeso(999500) used to render "₱1000k"
 // (and 1,999,999 rendered "₱2.0M"). Fixed in constants.dart.
 //
-// Known, unfixed (out of scope): formatPeso mis-groups NEGATIVE amounts
-// (e.g. -100 -> "₱-,100") because the minus sign is counted as a digit.
-// Scholarship amounts are never negative, so tests below use amount >= 0.
+// Also found: formatPeso mis-grouped NEGATIVE amounts (-100 -> "₱-,100")
+// because the minus sign counted as a digit. Now "-₱100"; "-0" normalizes to
+// "₱0". Negative coverage lives in the 'negative amounts' tests below.
 
 import 'dart:math';
 
@@ -45,7 +45,25 @@ void main() {
       );
     });
 
+    forAll<double>('negative amounts: "-₱" + grouped digits, no "-₱0"', (r) {
+      return -_genAmount(r);
+    }, (a) {
+      final s = formatPeso(a);
+      if (a.round() == 0) {
+        expect(s, '₱0');
+      } else {
+        expect(s, startsWith('-'));
+        expect(s.substring(1), matches(_grouped));
+        expect(s, isNot(contains('-,')));
+        expect(s, isNot(contains('₱-')));
+        expect(formatPeso(-a), s.substring(1));
+      }
+    }, runs: 500, seeds: [-0.0, -0.4, -0.5, -100.0, -999.0, -1000.0, -1234567.0]);
+
     test('boundaries', () {
+      expect(formatPeso(-100), '-₱100');
+      expect(formatPeso(-1000), '-₱1,000');
+      expect(formatPeso(-0.0), '₱0');
       expect(formatPeso(0), '₱0');
       expect(formatPeso(999), '₱999');
       expect(formatPeso(1000), '₱1,000');

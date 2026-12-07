@@ -21,6 +21,7 @@ import 'package:scholaris/features/home/presentation/home_screen.dart';
 import 'package:scholaris/features/profile/models/academic_level.dart';
 import 'package:scholaris/features/profile/models/avatar_item.dart';
 import 'package:scholaris/features/profile/models/profile_validator.dart';
+import 'package:scholaris/features/profile/models/residency.dart';
 import 'package:scholaris/features/profile/models/student_profile.dart';
 import 'package:scholaris/features/profile/presentation/widgets/avatar_display.dart';
 import 'package:scholaris/features/profile/presentation/widgets/profile_setup_account_switch.dart';
@@ -53,6 +54,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
   late final TextEditingController _incomeController;
   late final TextEditingController _provinceController;
   late final TextEditingController _cityController;
+  late final TextEditingController _barangayController;
   late final TextEditingController _guardianNameController;
   late final TextEditingController _guardianMobileController;
 
@@ -113,6 +115,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
     _incomeController = TextEditingController(text: state.monthlyFamilyIncome);
     _provinceController = TextEditingController(text: state.province);
     _cityController = TextEditingController(text: state.cityMunicipality);
+    _barangayController = TextEditingController(text: state.barangay);
     _guardianNameController = TextEditingController(text: state.guardianName);
     _guardianMobileController = TextEditingController(
       text: state.guardianMobile,
@@ -162,6 +165,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
     _incomeController.text = state.monthlyFamilyIncome;
     _provinceController.text = state.province;
     _cityController.text = state.cityMunicipality;
+    _barangayController.text = state.barangay;
     _guardianNameController.text = state.guardianName;
     _guardianMobileController.text = state.guardianMobile;
     _selectedGpaScale = state.gpaScale;
@@ -177,6 +181,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
     _incomeController.dispose();
     _provinceController.dispose();
     _cityController.dispose();
+    _barangayController.dispose();
     _guardianNameController.dispose();
     _guardianMobileController.dispose();
     _schoolSearchController.dispose();
@@ -811,6 +816,18 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
           hintText: 'e.g. Quezon City, Manila, Cebu City',
           prefixIcon: Icons.location_city_outlined,
           helperText: 'Unlocks dedicated City Hall LGU grants (e.g., QC Youth Development Scholarship).',
+        ),
+        const SizedBox(height: 12),
+        _textField(
+          label: 'Barangay',
+          controller: _barangayController,
+          onChanged: notifier.setBarangay,
+          optional: true,
+          hintText: 'e.g. Brgy. Cogon',
+          prefixIcon: Icons.home_work_outlined,
+          helperText:
+              'Optional. Helps match barangay-level LGU scholarships.',
+          validator: (value) => validatePlaceName(value, field: 'Barangay'),
         ),
         const SizedBox(height: 12),
 

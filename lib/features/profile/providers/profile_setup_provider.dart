@@ -12,6 +12,7 @@ import 'package:flutter/foundation.dart';
 import '../../auth/controllers/auth_controller.dart';
 import '../models/academic_level.dart';
 import '../models/profile_validator.dart';
+import '../models/residency.dart';
 import '../models/student_profile.dart';
 import '../repositories/profile_repository.dart';
 
@@ -33,6 +34,7 @@ class ProfileSetupState {
     this.region,
     this.province = '',
     this.cityMunicipality = '',
+    this.barangay = '',
     this.hasDisability = false,
     this.isIndigenous = false,
     this.guardianName = '',
@@ -68,6 +70,7 @@ class ProfileSetupState {
   final String? region;
   final String province;
   final String cityMunicipality;
+  final String barangay;
   final bool hasDisability;
   final bool isIndigenous;
 
@@ -108,6 +111,7 @@ class ProfileSetupState {
     String? region,
     String? province,
     String? cityMunicipality,
+    String? barangay,
     bool? hasDisability,
     bool? isIndigenous,
     String? guardianName,
@@ -139,6 +143,7 @@ class ProfileSetupState {
       region: region ?? this.region,
       province: province ?? this.province,
       cityMunicipality: cityMunicipality ?? this.cityMunicipality,
+      barangay: barangay ?? this.barangay,
       hasDisability: hasDisability ?? this.hasDisability,
       isIndigenous: isIndigenous ?? this.isIndigenous,
       guardianName: guardianName ?? this.guardianName,
@@ -226,6 +231,7 @@ class ProfileSetupNotifier extends StateNotifier<ProfileSetupState> {
       region: profile.region,
       province: profile.province ?? '',
       cityMunicipality: profile.cityMunicipality ?? '',
+      barangay: profile.barangay ?? '',
       hasDisability: profile.hasDisability,
       isIndigenous: profile.isIndigenous,
       guardianName: profile.guardianName ?? '',
@@ -256,6 +262,7 @@ class ProfileSetupNotifier extends StateNotifier<ProfileSetupState> {
         s.region == null &&
         s.province.isEmpty &&
         s.cityMunicipality.isEmpty &&
+        s.barangay.isEmpty &&
         !s.hasDisability &&
         !s.isIndigenous;
   }
@@ -316,6 +323,7 @@ class ProfileSetupNotifier extends StateNotifier<ProfileSetupState> {
       region: state.region,
       province: state.province,
       cityMunicipality: state.cityMunicipality,
+      barangay: state.barangay,
       hasDisability: state.hasDisability,
       isIndigenous: state.isIndigenous,
       guardianName: state.guardianName,
@@ -385,6 +393,8 @@ class ProfileSetupNotifier extends StateNotifier<ProfileSetupState> {
 
   void setCityMunicipality(String value) =>
       state = state.copyWith(cityMunicipality: value);
+
+  void setBarangay(String value) => state = state.copyWith(barangay: value);
 
   void setHasDisability(bool value) =>
       state = state.copyWith(hasDisability: value);
@@ -516,6 +526,7 @@ class ProfileSetupNotifier extends StateNotifier<ProfileSetupState> {
         region: current.region!.trim(),
         province: _blankToNull(current.province),
         cityMunicipality: _blankToNull(current.cityMunicipality),
+        barangay: cleanPlaceName(current.barangay),
         gpa: double.parse(current.gpa),
         gpaScale: current.gpaScale,
         profileSetupStep: 3,
@@ -582,6 +593,7 @@ class ProfileSetupNotifier extends StateNotifier<ProfileSetupState> {
             region: s.region ?? '',
             province: _blankToNull(s.province),
             cityMunicipality: _blankToNull(s.cityMunicipality),
+            barangay: cleanPlaceName(s.barangay),
             monthlyFamilyIncome: s.incomeUndisclosed
                 ? null
                 : double.tryParse(s.monthlyFamilyIncome),

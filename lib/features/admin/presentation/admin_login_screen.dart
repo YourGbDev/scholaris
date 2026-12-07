@@ -242,7 +242,7 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                'Access Restricted',
+                'Access restricted',
                 style: AppTypography.style(
                   AppTextRole.sectionTitle,
                   color: context.colors.textPrimary,
@@ -268,7 +268,7 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
             child: Text(
-              'Acknowledge',
+              'Got it',
               style: AppTypography.style(
                 AppTextRole.button,
                 color: context.colors.brand,
@@ -329,7 +329,7 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
     label,
     style: AppTypography.style(
       AppTextRole.label,
-      fontSize: 11,
+      fontSize: 12,
       height: 1.4,
       letterSpacing: 0,
       color: context.colors.textPrimary,
@@ -444,10 +444,10 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
                                   FocusScope.of(context).nextFocus(),
                               validator: (value) {
                                 if (value == null || value.trim().isEmpty) {
-                                  return 'Admin email is required';
+                                  return 'Enter your admin email';
                                 }
                                 if (!value.contains('@')) {
-                                  return 'Please enter a valid email address';
+                                  return 'Enter a valid email address';
                                 }
                                 return null;
                               },
@@ -495,7 +495,7 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
                               onFieldSubmitted: (_) => _submitIfAvailable(),
                               validator: (value) =>
                                   value == null || value.isEmpty
-                                  ? 'Password is required'
+                                  ? 'Enter your password'
                                   : null,
                             ),
                             const SizedBox(height: 28),
@@ -541,7 +541,7 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
                               'Only authorized administrators can access this workspace.',
                               style: AppTypography.style(
                                 AppTextRole.caption,
-                                fontSize: 10.5,
+                                fontSize: 12,
                                 color: context.colors.textSecondary,
                                 height: 1.4,
                                 letterSpacing: 0,

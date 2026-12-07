@@ -36,7 +36,7 @@ class AdminSettingsScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Padding(
-                padding: EdgeInsets.only(top: 1),
+                padding: const EdgeInsets.only(top: 1),
                 child: Icon(
                   Icons.info_outline_rounded,
                   size: 16,
@@ -46,9 +46,8 @@ class AdminSettingsScreen extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'Settings configuration will be available once the '
-                  'platform_settings table is provisioned. These controls are '
-                  'planned for v2 and cannot be changed yet.',
+                  'Platform settings are not editable yet. The controls below '
+                  'are planned and cannot be changed for now.',
                   style: WsText.small(context.adapt(WsColors.n600)),
                 ),
               ),
@@ -61,7 +60,7 @@ class AdminSettingsScreen extends StatelessWidget {
         const _Group(
           title: 'Platform',
           rows: [
-            _SettingRow.toggle('Registration open / closed'),
+            _SettingRow.toggle('Registration open or closed'),
             _SettingRow.toggle('Maintenance mode'),
             _SettingRow.value('Maximum applications per student'),
           ],

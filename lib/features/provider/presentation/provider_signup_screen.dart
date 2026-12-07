@@ -1339,7 +1339,7 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
         ),
         const SizedBox(height: 14),
         Text(
-          'Thank you, ${_indivLegalNameCtrl.text.trim()}. Your individual benefactor account has been registered. You can immediately access your Benefactor Console while our compliance committee reviews your submitted PhilSys/Government credentials.',
+          'Thank you, ${_indivLegalNameCtrl.text.trim()}. Your account is created. You can open your console now while the Scholaris team reviews your ID. You can publish scholarships once you are verified.',
           textAlign: TextAlign.center,
           style: AppTypography.style(
             AppTextRole.body,
@@ -1368,7 +1368,7 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
-                  'Access Individual Provider Console',
+                  'Open your console',
                   style: AppTypography.style(
                     AppTextRole.button,
                     fontSize: 14,
@@ -1415,7 +1415,7 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
             currentStep: 1,
             totalSteps: 4,
             stepTitle: 'Step 1 — Organization Details',
-            subtitle: 'Institutional identity and Philippine regulatory registration numbers.',
+            subtitle: 'Organization name, type, and registration number.',
           ),
           const SizedBox(height: 20),
 
@@ -2101,7 +2101,7 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
         ),
         const SizedBox(height: 14),
         Text(
-          'Your institutional dossier for ${_orgNameCtrl.text.trim()} has been dispatched to the Scholaris accreditation engine. You may immediately explore the Provider Console while our clearance auditors review your SEC & BIR documents.',
+          '${_orgNameCtrl.text.trim()} has been submitted for review. You can look around the console now while the Scholaris team checks your SEC and BIR documents. You can publish scholarships once you are verified.',
           textAlign: TextAlign.center,
           style: AppTypography.style(
             AppTextRole.body,
@@ -2130,7 +2130,7 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
-                  'Access Organization Console',
+                  'Open your console',
                   style: AppTypography.style(
                     AppTextRole.button,
                     fontSize: 14,
@@ -2666,7 +2666,7 @@ class _ProviderSignupScreenState extends ConsumerState<ProviderSignupScreen> {
         ),
         const SizedBox(height: 4),
         Text(
-          '© 2026 Scholaris Philippines • Provider Accreditation Framework',
+          '© 2026 Scholaris Philippines • Provider verification',
           style: AppTypography.style(
             AppTextRole.caption,
             fontSize: 10,

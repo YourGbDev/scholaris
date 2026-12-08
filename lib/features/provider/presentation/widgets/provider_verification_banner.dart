@@ -486,7 +486,8 @@ class _ProviderResubmitDialogState
                         child: Text(
                           selectedName,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
+                          style: AppTypography.style(
+                            AppTextRole.caption,
                             fontSize: 12,
                             color: context.adapt(WsColors.brand600),
                           ),
@@ -509,7 +510,10 @@ class _ProviderResubmitDialogState
             OutlinedButton.icon(
               onPressed: _submitting ? null : onPick,
               icon: const Icon(Icons.upload_file, size: 14),
-              label: const Text('Upload new', style: TextStyle(fontSize: 12)),
+              label: Text(
+                'Upload new',
+                style: AppTypography.style(AppTextRole.button, fontSize: 12),
+              ),
             ),
         ],
       ),
@@ -554,7 +558,8 @@ class _ProviderResubmitDialogState
                         const SizedBox(height: 4),
                         Text(
                           note,
-                          style: TextStyle(
+                          style: AppTypography.style(
+                            AppTextRole.body,
                             fontSize: 13,
                             color: context.adapt(WsColors.red700),
                           ),
@@ -566,7 +571,11 @@ class _ProviderResubmitDialogState
                 ],
                 Text(
                   'Please correct your information below. Once submitted, your accreditation application will return to pending review.',
-                  style: TextStyle(fontSize: 13, color: context.adapt(WsColors.n600)),
+                  style: AppTypography.style(
+                    AppTextRole.body,
+                    fontSize: 13,
+                    color: context.adapt(WsColors.n600),
+                  ),
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
@@ -616,7 +625,11 @@ class _ProviderResubmitDialogState
                 const SizedBox(height: 4),
                 Text(
                   'Select replacement files to update your accreditation dossier. Existing files will be preserved if not replaced.',
-                  style: TextStyle(fontSize: 12, color: context.adapt(WsColors.n500)),
+                  style: AppTypography.style(
+                    AppTextRole.caption,
+                    fontSize: 12,
+                    color: context.adapt(WsColors.n500),
+                  ),
                 ),
                 const SizedBox(height: 12),
                 if (isOrg) ...[
@@ -697,7 +710,8 @@ class _ProviderResubmitDialogState
                   const SizedBox(height: 12),
                   Text(
                     _error!,
-                    style: TextStyle(
+                    style: AppTypography.style(
+                      AppTextRole.caption,
                       color: context.adapt(WsColors.red700),
                       fontSize: 12,
                     ),

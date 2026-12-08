@@ -2,8 +2,6 @@
 //
 // Provider-scoped state management for scholarship listings.
 // Supports full CRUD: create, edit, toggle active/closed, and delete.
-import 'dart:convert';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
@@ -157,48 +155,25 @@ final filteredProviderScholarshipsProvider =
   });
 });
 
-/// Fetches student profiles for all applicant userIds present in incoming applications.
+/// Fetches applicant profiles for every applicant in incoming applications,
+/// exclusively from the privacy-safe `provider_applicant_profiles` view.
+///
+/// Failures propagate as an error state; they are never swallowed into an
+/// empty map. Applicants the view does not return (RLS, draft/withdrawn
+/// exclusion) are simply absent: no profile is reconstructed from
+/// student-written `applications.notes`, and no GPA, year level, region or
+/// completion state is invented.
 final providerApplicantProfilesProvider =
     FutureProvider<Map<String, ApplicantProfile>>((ref) async {
   final apps = await ref.watch(incomingApplicationsProvider.future);
-  final userIds = apps.map((a) => a.userId).toSet();
+  final userIds = {
+    for (final app in apps)
+      if (app.status != ApplicationStatus.draft &&
+          app.status != ApplicationStatus.withdrawn)
+        app.userId,
+  };
   if (userIds.isEmpty) return {};
   final profileRepo = ref.watch(profileRepositoryProvider);
-  List<ApplicantProfile> results;
-  try {
-    results = await profileRepo.fetchApplicantProfiles(userIds);
-  } catch (_) {
-    results = const [];
-  }
-  final map = <String, ApplicantProfile>{};
-  for (final profile in results) {
-    map[profile.id] = profile;
-  }
-
-  // Gracefully fallback to student metadata in application notes if database RLS
-  // isolates the profiles table
-  for (final app in apps) {
-    if (app.status == ApplicationStatus.draft ||
-        app.status == ApplicationStatus.withdrawn) {
-      continue;
-    }
-    if (!map.containsKey(app.userId) && app.notes != null && app.notes!.trim().startsWith('{')) {
-      try {
-        final decoded = jsonDecode(app.notes!) as Map<String, dynamic>;
-        map[app.userId] = ApplicantProfile(
-          id: app.userId,
-          fullName: decoded['full_name'] as String? ?? '',
-          school: decoded['school'] as String?,
-          course: decoded['course'] as String? ?? '',
-          gpa: (decoded['gpa'] as num?)?.toDouble() ?? 1.5,
-          yearLevel: (decoded['year_level'] as num?)?.toInt() ?? 1,
-          region: decoded['region'] as String? ?? 'NCR',
-          monthlyFamilyIncome: (decoded['monthly_family_income'] as num?)?.toDouble(),
-          setupComplete: true,
-        );
-      } catch (_) {}
-    }
-  }
-
-  return map;
+  final results = await profileRepo.fetchApplicantProfiles(userIds);
+  return {for (final profile in results) profile.id: profile};
 });

@@ -55,6 +55,14 @@ String _confirmNote(List<EligibilityCriterion> criteria) {
       'so the student confirms them on the application.';
 }
 
+/// First name only; sponsors see full names after a student applies.
+/// Empty when the profile has no usable name.
+String scholarFirstName(String fullName) {
+  final trimmed = fullName.trim();
+  if (trimmed.isEmpty) return '';
+  return trimmed.split(RegExp(r'\s+')).first;
+}
+
 class SuggestedScholarsSheet extends ConsumerWidget {
   const SuggestedScholarsSheet({super.key, required this.scholarship});
 
@@ -81,8 +89,13 @@ class SuggestedScholarsSheet extends ConsumerWidget {
         children: [
           Text(
             'Students who chose to be suggested to sponsors and meet this '
-            "program's academic criteria. Names are shown only to you. An "
-            'invitation is optional for the student, who decides whether to apply.',
+            "program's academic criteria. An invitation is optional for the "
+            'student, who decides whether to apply.',
+            style: WsText.small(context.adapt(WsColors.n500)),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Only first names are shown until a student applies.',
             style: WsText.small(context.adapt(WsColors.n500)),
           ),
           const SizedBox(height: 16),
@@ -149,9 +162,8 @@ class _ScholarRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final name = scholar.fullName.trim().isEmpty
-        ? 'Unnamed student'
-        : scholar.fullName.trim();
+    final first = scholarFirstName(scholar.fullName);
+    final name = first.isEmpty ? 'Unnamed student' : first;
     final academic = [
       if (scholar.school?.trim().isNotEmpty ?? false) scholar.school!.trim(),
       if (scholar.course.trim().isNotEmpty) scholar.course.trim(),
@@ -279,8 +291,13 @@ class _InviteAction extends ConsumerWidget {
               InviteScholarDialog(scholarship: scholarship, scholar: scholar),
         );
         if (sent == true) {
+          final first = scholarFirstName(scholar.fullName);
           messenger?.showSnackBar(
-            SnackBar(content: Text('Invitation sent to ${scholar.fullName}.')),
+            SnackBar(
+              content: Text(
+                first.isEmpty ? 'Invitation sent.' : 'Invitation sent to $first.',
+              ),
+            ),
           );
         }
       },
@@ -352,9 +369,8 @@ class _InviteScholarDialogState extends ConsumerState<InviteScholarDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final name = widget.scholar.fullName.trim().isEmpty
-        ? 'this student'
-        : widget.scholar.fullName.trim();
+    final first = scholarFirstName(widget.scholar.fullName);
+    final name = first.isEmpty ? 'this student' : first;
     return PopScope(
       canPop: !_busy,
       child: WsDialog(

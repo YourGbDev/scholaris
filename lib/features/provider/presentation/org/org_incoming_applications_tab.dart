@@ -12,10 +12,10 @@ import '../../../applications/providers/applications_provider.dart';
 import '../../../auth/controllers/auth_controller.dart';
 import '../../../profile/models/applicant_profile.dart';
 import '../../../scholarships/models/scholarship.dart';
-import '../../../scholarships/providers/scholarships_provider.dart';
 import '../../intelligence/applicant_view.dart';
 import '../../providers/organization_team_provider.dart';
 import '../../providers/provider_scholarships_provider.dart';
+import '../../providers/provider_sub_role_provider.dart';
 import '../widgets/masterlist_export_sheet.dart';
 import '../workspace/ws_components.dart';
 import '../workspace/ws_format.dart';
@@ -130,7 +130,11 @@ class _OrgIncomingApplicationsTabState
   @override
   Widget build(BuildContext context) {
     final incomingAppsAsync = ref.watch(incomingApplicationsProvider);
-    final scholarshipsAsync = ref.watch(scholarshipsProvider);
+    // The org's own programs, including closed/inactive ones, so applicants of
+    // closed programs still resolve (and reach the masterlist export).
+    final scholarshipsAsync = ref.watch(providerScholarshipsProvider);
+    final identity = ref.watch(providerSubRoleProvider);
+    final canExport = identity.isOrgAdmin || identity.isIndividualBenefactor;
 
     if (incomingAppsAsync.hasError && incomingAppsAsync.valueOrNull == null) {
       return WsPage(
@@ -308,17 +312,18 @@ class _OrgIncomingApplicationsTabState
                 small: true,
                 onPressed: () => setState(() => _selectedScholarshipId = null),
               ),
-            WsButton(
-              label: 'Export masterlist',
-              icon: Icons.ios_share_rounded,
-              small: true,
-              onPressed: () => showMasterlistExportSheet(
-                context,
-                scholarships: scholarships,
-                applications: apps,
-                profiles: profiles,
+            if (canExport)
+              WsButton(
+                label: 'Export masterlist',
+                icon: Icons.ios_share_rounded,
+                small: true,
+                onPressed: () => showMasterlistExportSheet(
+                  context,
+                  scholarships: scholarships,
+                  applications: apps,
+                  profiles: profiles,
+                ),
               ),
-            ),
             WsButton(
               label: 'Refresh',
               icon: Icons.refresh_rounded,

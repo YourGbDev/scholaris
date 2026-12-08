@@ -502,11 +502,12 @@ class _AttentionRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (bg, fg) = switch (item.tone) {
-      WsTone.success => (context.adapt(WsColors.brand50), context.adapt(WsColors.brand700)),
-      WsTone.warning => (context.adapt(WsColors.amber50), context.adapt(WsColors.amber700)),
-      WsTone.info => (context.adapt(WsColors.sky50), context.adapt(WsColors.sky600)),
-      _ => (context.adapt(WsColors.n100), context.adapt(WsColors.n700)),
+    // Neutral tile; only the icon ink carries meaning (success/warning).
+    final bg = context.adapt(WsColors.n100);
+    final fg = switch (item.tone) {
+      WsTone.success => context.adapt(WsColors.brand700),
+      WsTone.warning => context.adapt(WsColors.amber700),
+      _ => context.adapt(WsColors.n700),
     };
     final icon = Container(
       width: 32,

@@ -15,6 +15,7 @@ import 'package:scholaris/features/applications/models/application.dart';
 import 'package:scholaris/features/applications/providers/applications_provider.dart';
 import 'package:scholaris/features/profile/models/applicant_profile.dart';
 import 'package:scholaris/features/scholarships/models/scholarship.dart';
+import 'package:scholaris/shared/utils/constants.dart';
 import 'package:scholaris/shared/widgets/logout_confirmation_dialog.dart';
 
 import '../../intelligence/applicant_view.dart';
@@ -572,8 +573,10 @@ class _OrgCommandPaletteDialogState
       flatItems.add(
         _PaletteActionItem(
           title: name,
-          subtitle:
-              '${p?.course ?? "Undergraduate"} • ${p?.school ?? "Accredited University"}',
+          subtitle: [
+            for (final v in [p?.course, p?.school])
+              if (v != null && v.trim().isNotEmpty) v.trim(),
+          ].join(' • '),
           icon: Icons.person_outline_rounded,
           trailingBadge: s?.title,
           section: 'APPLICANTS',
@@ -588,7 +591,7 @@ class _OrgCommandPaletteDialogState
         _PaletteActionItem(
           title: s.title,
           subtitle:
-              '₱${s.awardAmount} / scholar • ${s.slots != null ? "${s.slots} slots" : "Uncapped"}',
+              '${formatPeso(s.awardAmount.toDouble())} / scholar • ${s.slots != null ? "${s.slots} slots" : "Uncapped"}',
           icon: Icons.school_outlined,
           section: 'GRANT PROGRAMS',
           onSelect: () => widget.onSelectTab(2),

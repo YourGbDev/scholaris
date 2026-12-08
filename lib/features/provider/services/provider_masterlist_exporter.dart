@@ -26,6 +26,26 @@ import '../../scholarships/models/scholarship.dart';
 /// Label used when an applicant has not provided a barangay or school.
 const String kMasterlistUnspecified = 'Unspecified';
 
+/// Award cell/summary label when a scholarship has no usable award amount.
+/// The exporter never substitutes a default peso figure.
+const String kMasterlistAwardNotSpecified = 'Not specified';
+
+/// UTF-8 byte-order mark. Prepended to downloaded CSV files so Excel shows
+/// ñ and other non-ASCII names correctly; never part of clipboard text.
+const String kUtf8Bom = '﻿';
+
+/// The scholarship's per-scholar award, or null when it is not a finite,
+/// positive amount. A missing or unusable amount is reported as
+/// [kMasterlistAwardNotSpecified], never replaced with an invented figure.
+double? masterlistAwardAmount(Scholarship scholarship) {
+  final amount = scholarship.amount;
+  return amount.isFinite && amount > 0 ? amount : null;
+}
+
+/// Award text for summaries: pesos, or [kMasterlistAwardNotSpecified].
+String formatAwardAmount(double? amount) =>
+    amount == null ? kMasterlistAwardNotSpecified : formatPesos(amount);
+
 /// Exact CSV header row, in column order.
 const List<String> kMasterlistCsvHeaders = [
   'Application ID',
@@ -98,8 +118,9 @@ class MasterlistRow {
   final String scholarshipId;
   final String scholarshipTitle;
 
-  /// The scholarship's per-scholar award amount in pesos.
-  final double awardAmount;
+  /// The scholarship's per-scholar award amount in pesos, or null when the
+  /// scholarship has no usable amount (see [masterlistAwardAmount]).
+  final double? awardAmount;
   final DateTime? submittedAt;
 
   bool get isApproved => kMasterlistApprovedStatuses.contains(status);
@@ -116,7 +137,9 @@ class MasterlistRow {
     gpa == null ? '' : gpa!.toStringAsFixed(2),
     masterlistStatusLabel(status),
     scholarshipTitle,
-    awardAmount.toStringAsFixed(2),
+    awardAmount == null
+        ? kMasterlistAwardNotSpecified
+        : awardAmount!.toStringAsFixed(2),
     submittedAt == null ? '' : formatPhilippineDateTime(submittedAt!),
   ];
 }
@@ -135,7 +158,7 @@ class BarangayBreakdown {
   final int applicantCount;
   final int approvedCount;
 
-  /// Sum of award amounts for approved/awarded applications.
+  /// Sum of known award amounts for approved/awarded applications.
   final double committedPesos;
 
   @override
@@ -209,20 +232,31 @@ class ProviderMasterlist {
   int get approvedCount => rows.where((r) => r.isApproved).length;
   double get committedPesos => rows
       .where((r) => r.isApproved)
-      .fold(0.0, (sum, r) => sum + r.awardAmount);
+      .fold(0.0, (sum, r) => sum + (r.awardAmount ?? 0));
+
+  /// Approved/awarded rows whose scholarship has no usable award amount;
+  /// these are excluded from [committedPesos] rather than estimated.
+  int get approvedWithoutAwardCount =>
+      rows.where((r) => r.isApproved && r.awardAmount == null).length;
 
   /// RFC 4180 CSV with a header row and CRLF record endings. Set
-  /// [excelBom] to prepend a UTF-8 byte-order mark so Excel shows ñ and
-  /// other non-ASCII names correctly.
+  /// [excelBom] to prepend a UTF-8 byte-order mark ([kUtf8Bom]) so Excel
+  /// shows ñ and other non-ASCII names correctly.
   String toCsv({bool excelBom = false}) {
     final buffer = StringBuffer();
-    if (excelBom) buffer.write('﻿');
+    if (excelBom) buffer.write(kUtf8Bom);
     buffer.write(csvRecord(kMasterlistCsvHeaders));
     for (final row in rows) {
       buffer.write(csvRecord(row.toCells()));
     }
     return buffer.toString();
   }
+
+  /// CSV for a downloaded `.csv` file: UTF-8 BOM first.
+  String toDownloadCsv() => toCsv(excelBom: true);
+
+  /// CSV for the clipboard: no BOM (it would paste as a stray character).
+  String toClipboardCsv() => toCsv();
 
   /// Plain-text summary for printing or pasting into a memo. [generatedAt]
   /// is shown in Philippine time.
@@ -242,13 +276,26 @@ class ProviderMasterlist {
       ..writeln()
       ..writeln('Scholarships:');
     for (final s in scholarships) {
-      b.writeln('  - ${s.title} (award ${formatPesos(s.amount)} per scholar)');
+      final award = masterlistAwardAmount(s);
+      b.writeln(
+        award == null
+            ? '  - ${s.title} (award amount $kMasterlistAwardNotSpecified)'
+            : '  - ${s.title} (award ${formatPesos(award)} per scholar)',
+      );
     }
     b
       ..writeln()
       ..writeln('Applicants (excluding drafts and withdrawn): $applicantCount')
       ..writeln('Approved / awarded scholars: $approvedCount')
-      ..writeln('Committed amount: ${formatPesos(committedPesos)}')
+      ..writeln('Committed amount: ${formatPesos(committedPesos)}');
+    final unpriced = approvedWithoutAwardCount;
+    if (unpriced > 0) {
+      b.writeln(
+        '  (excludes $unpriced approved scholar(s) whose award amount is '
+        '${kMasterlistAwardNotSpecified.toLowerCase()})',
+      );
+    }
+    b
       ..writeln()
       ..writeln('By barangay')
       ..writeln('-----------');
@@ -325,7 +372,7 @@ class ProviderMasterlistExporter {
           status: app.status,
           scholarshipId: scholarship.id,
           scholarshipTitle: scholarship.title,
-          awardAmount: scholarship.amount,
+          awardAmount: masterlistAwardAmount(scholarship),
           submittedAt: app.appliedAt,
         ),
       );
@@ -418,7 +465,7 @@ class _Group {
     applicants++;
     if (r.isApproved) {
       approved++;
-      committed += r.awardAmount;
+      committed += r.awardAmount ?? 0;
     }
   }
 }

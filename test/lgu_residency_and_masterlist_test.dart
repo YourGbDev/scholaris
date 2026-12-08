@@ -806,6 +806,66 @@ void main() {
       expect(text, contains('RA 10173'));
     });
 
+    test('missing or unusable award amount is never replaced with a figure', () {
+      // A scholarship row without a usable amount (0, negative, NaN) must
+      // export "Not specified", not an invented peso default.
+      for (final bad in [0.0, -1.0, double.nan, double.infinity]) {
+        final unpriced = _scholarship(id: 'np', title: 'Unpriced Grant', amount: bad);
+        final m = exporter.build(
+          scholarships: [unpriced, sch1],
+          applications: [
+            _app('n1', 'u1', ApplicationStatus.approved, scholarshipId: 'np'),
+            _app('n2', 'u2', ApplicationStatus.approved),
+          ],
+          profiles: profiles,
+        );
+        final unpricedRow = m.rows.firstWhere((r) => r.applicationId == 'n1');
+        expect(unpricedRow.awardAmount, isNull);
+        expect(unpricedRow.toCells()[10], kMasterlistAwardNotSpecified);
+        final csv = m.toCsv();
+        expect(csv, isNot(contains('50000')));
+        final parsedRow = _parseCsv(csv).firstWhere((r) => r.first == 'n1');
+        expect(parsedRow[10], kMasterlistAwardNotSpecified);
+        // Only the known 10,000 award is committed.
+        expect(m.committedPesos, 10000);
+        expect(m.approvedWithoutAwardCount, 1);
+        final text = m.toSummaryText(generatedAt: DateTime.utc(2026, 12, 7));
+        expect(text, contains('Unpriced Grant (award amount Not specified)'));
+        expect(text, contains('Committed amount: PHP 10,000.00'));
+        expect(text, contains('excludes 1 approved scholar(s)'));
+        expect(text, isNot(contains('50,000')));
+      }
+    });
+
+    test('download CSV carries a UTF-8 BOM; clipboard CSV never does', () {
+      final m = exporter.build(
+        scholarships: [sch1],
+        applications: [_app('b1', 'n', ApplicationStatus.submitted)],
+        profiles: {'n': _profile('n', name: 'Niño Peña')},
+      );
+      final download = m.toDownloadCsv();
+      final clipboard = m.toClipboardCsv();
+      expect(download.startsWith(kUtf8Bom), isTrue);
+      expect(kUtf8Bom.codeUnits, [0xFEFF]);
+      expect(clipboard.contains(kUtf8Bom), isFalse);
+      expect(download, '$kUtf8Bom$clipboard');
+      expect(clipboard, contains('Niño Peña'));
+    });
+
+    test('formula escaping is preserved in download and clipboard CSV', () {
+      final m = exporter.build(
+        scholarships: [_scholarship(id: 'f', title: '=HYPERLINK("x")')],
+        applications: [_app('f1', 'f', ApplicationStatus.submitted, scholarshipId: 'f')],
+        profiles: {'f': _profile('f', name: '@SUM(A1:A2)', school: '+cmd')},
+      );
+      for (final csv in [m.toClipboardCsv(), m.toDownloadCsv().substring(1)]) {
+        final row = _parseCsv(csv)[1];
+        expect(row[1], "'@SUM(A1:A2)");
+        expect(row[2], "'+cmd");
+        expect(row[9], "'=HYPERLINK(\"x\")");
+      }
+    });
+
     test('formatPesos groups thousands', () {
       expect(formatPesos(0), 'PHP 0.00');
       expect(formatPesos(1234567.5), 'PHP 1,234,567.50');

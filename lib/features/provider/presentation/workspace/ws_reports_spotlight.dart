@@ -320,7 +320,7 @@ class _GwaChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (bg, ink, edge) = switch (tone) {
-      WsTone.success => (context.adapt(WsColors.brand50), context.adapt(WsColors.brand700), context.adapt(WsColors.brand200)),
+      WsTone.success => (context.adapt(WsColors.n100), context.adapt(WsColors.brand700), context.adapt(WsColors.n200)),
       WsTone.muted => (context.adapt(Colors.white), context.adapt(WsColors.n500), context.adapt(WsColors.n200)),
       _ => (context.adapt(WsColors.n100), context.adapt(WsColors.n700), context.adapt(WsColors.n200)),
     };

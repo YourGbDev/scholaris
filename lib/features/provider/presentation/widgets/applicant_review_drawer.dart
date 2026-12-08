@@ -34,6 +34,8 @@ import '../../../suggested_scholars/presentation/showcase_section.dart';
 import '../../../scholarships/models/scholarship.dart';
 import '../../../../shared/theme/app_motion.dart';
 import '../../providers/provider_sub_role_provider.dart';
+import '../../../scholarships/providers/scholarship_capacity_provider.dart';
+import '../../../../shared/utils/constants.dart';
 import '../org/org_provider_theme.dart';
 import '../workspace/ws_tokens.dart';
 
@@ -494,6 +496,10 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
 
       container.invalidate(incomingApplicationsProvider);
       container.invalidate(supportLedgerProvider);
+      container.invalidate(
+        scholarshipCapacityProvider(widget.application.scholarshipId),
+      );
+      container.invalidate(allScholarshipCapacitiesProvider);
       widget.onStatusChanged?.call();
       if (navigator.mounted && route?.isCurrent == true) navigator.pop();
       if (!messenger.mounted) return;
@@ -621,7 +627,7 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
             : 'Not disclosed';
 
         // Grant title from real scholarship record
-        final scholarshipTitle = scholarship?.title ?? 'Scholarship Grant';
+        final scholarshipTitle = scholarship?.title ?? 'Scholarship program';
         final allocationAmount =
             scholarship?.formattedAmount ?? 'Grant allocation pending';
 
@@ -984,9 +990,10 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
                       const SizedBox(width: 6),
                       Text(
                         '•',
-                        style: TextStyle(
-                          color: context.adapt(WsColors.n500),
+                        style: AppTypography.style(
+                          AppTextRole.caption,
                           fontSize: 12,
+                          color: context.adapt(WsColors.n500),
                           letterSpacing: 0.15,
                         ),
                       ),
@@ -1566,7 +1573,7 @@ class _ApplicantReviewDrawerState extends ConsumerState<ApplicantReviewDrawer> {
               _buildTrustPill(
                 icon: Icons.receipt_long_outlined,
                 text: profile.monthlyFamilyIncome != null
-                    ? 'Income: self-declared (₱${((profile.monthlyFamilyIncome!) / 1000).toStringAsFixed(0)}k/mo)'
+                    ? 'Income: self-declared (${formatPeso(profile.monthlyFamilyIncome!)}/mo)'
                     : 'Income: not disclosed',
                 iconColor: context.adapt(WsColors.n600),
                 bgColor: context.adapt(WsColors.n100),

@@ -478,12 +478,14 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
                 label: 'Eligible cities / municipalities (optional)',
                 hint: 'e.g. Ormoc City (blank = any city)',
                 helperText: 'Separate several places with commas',
+                validator: (v) => _validatePlaceList(v, 'City / municipality'),
               ),
               const SizedBox(height: 16),
               _buildTextField(
                 controller: _barangaysController,
                 label: 'Eligible barangays (optional)',
                 hint: 'e.g. Cogon, Linao (blank = any barangay)',
+                validator: (v) => _validatePlaceList(v, 'Barangay'),
               ),
               ListenableBuilder(
                 listenable: Listenable.merge([
@@ -787,6 +789,23 @@ class _ScholarshipFormScreenState extends ConsumerState<ScholarshipFormScreen> {
         ),
       ],
     );
+  }
+
+  /// Maximum number of places a comma-separated residency list may hold
+  /// (mirrors the database CHECK so providers see a friendly message).
+  static const int _maxPlaceEntries = 50;
+
+  String? _validatePlaceList(String? raw, String field) {
+    final parts = (raw ?? '').split(',');
+    for (final part in parts) {
+      final error = validatePlaceName(part, field: field);
+      if (error != null) return error;
+    }
+    final cleaned = cleanPlaceList(parts);
+    if (cleaned != null && cleaned.length > _maxPlaceEntries) {
+      return 'List up to $_maxPlaceEntries entries (you entered ${cleaned.length}).';
+    }
+    return null;
   }
 
   Widget _buildTextField({

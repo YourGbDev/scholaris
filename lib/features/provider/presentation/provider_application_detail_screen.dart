@@ -8,6 +8,7 @@ import 'package:scholaris/shared/theme/app_typography.dart';
 import 'package:flutter/material.dart';
 
 import 'widgets/applicant_review_drawer.dart';
+import 'workspace/ws_tokens.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -358,12 +359,11 @@ class _ProviderApplicationDetailScreenState
                   Icon(Icons.sync_rounded, size: 15, color: context.adapt(Colors.white)),
                   const SizedBox(width: 6),
                   Text(
-                    'STAGE: ${ApplicationStatusUi.of(app.status).label.toUpperCase()}',
+                    'Stage: ${ApplicationStatusUi.of(app.status, context: context).label}',
                     style: AppTypography.style(
                       AppTextRole.badge,
                       fontSize: 11,
                       color: context.adapt(Colors.white),
-                      letterSpacing: 0.5,
                       height: 1.2,
                     ),
                   ),
@@ -1091,18 +1091,7 @@ class _ProviderApplicationDetailScreenState
   }) {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: context.adapt(Colors.white),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: context.adapt(Colors.black).withValues(alpha: 0.05)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
+      decoration: wsPanel(context: context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

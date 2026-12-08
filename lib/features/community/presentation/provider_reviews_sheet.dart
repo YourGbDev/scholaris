@@ -76,8 +76,13 @@ class ProviderReviewsSheet extends ConsumerWidget {
           const SizedBox(height: WsSpace.x4),
           summary.when(
             data: (s) => _SummaryPanel(summary: s),
-            loading: () => const SizedBox.shrink(),
-            error: (_, _) => const SizedBox.shrink(),
+            loading: () => const _SummaryStatus(message: 'Loading review summary…'),
+            error: (e, _) => _SummaryStatus(
+              message: e is ReviewsCommunityException
+                  ? e.message
+                  : 'The review summary could not be loaded.',
+              onRetry: retry,
+            ),
           ),
           const SizedBox(height: WsSpace.x4),
           reviews.when(
@@ -128,6 +133,42 @@ class ProviderReviewsSheet extends ConsumerWidget {
       ref.invalidate(scholarshipReviewsProvider(scholarshipId));
       if (context.mounted) showWsToast(context, 'Reply published.');
     }
+  }
+}
+
+/// Quiet loading / error line shown in place of the summary panel.
+class _SummaryStatus extends StatelessWidget {
+  const _SummaryStatus({required this.message, this.onRetry});
+  final String message;
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(WsSpace.x4),
+      decoration: BoxDecoration(
+        color: context.adapt(WsColors.n50),
+        borderRadius: BorderRadius.circular(WsRadius.panel),
+        border: Border.all(color: context.adapt(WsColors.n200)),
+      ),
+      child: Wrap(
+        spacing: WsSpace.x3,
+        runSpacing: WsSpace.x2,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              message,
+              style: WsText.small(context.adapt(WsColors.n600)),
+            ),
+          ),
+          if (onRetry != null)
+            WsButton(label: 'Retry', small: true, onPressed: onRetry),
+        ],
+      ),
+    );
   }
 }
 

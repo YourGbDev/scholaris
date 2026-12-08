@@ -6,6 +6,10 @@ import 'package:scholaris/features/applications/models/application.dart';
 import 'package:scholaris/features/auth/controllers/auth_controller.dart';
 import 'package:scholaris/features/profile/models/applicant_profile.dart';
 import 'package:scholaris/features/provider/models/provider_verification.dart';
+import 'package:scholaris/features/applications/providers/applications_provider.dart';
+import 'package:scholaris/features/provider/presentation/org/org_incoming_applications_tab.dart';
+import 'package:scholaris/features/provider/providers/provider_scholarships_provider.dart';
+import 'package:scholaris/features/provider/providers/provider_sub_role_provider.dart';
 import 'package:scholaris/features/provider/presentation/scholarship_form_screen.dart';
 import 'package:scholaris/features/provider/presentation/widgets/masterlist_export_sheet.dart';
 import 'package:scholaris/features/provider/providers/provider_verification_provider.dart';
@@ -15,6 +19,20 @@ import 'package:scholaris/features/scholarships/repositories/scholarship_reposit
 import 'package:scholaris/shared/theme/app_theme.dart';
 
 import 'helpers/fake_scholarship_data_source.dart';
+
+class _FakeIncoming extends IncomingApplicationsNotifier {
+  _FakeIncoming(this._apps);
+  final List<Application> _apps;
+  @override
+  Future<List<Application>> build() async => _apps;
+}
+
+class _FakeProviderScholarships extends ProviderScholarshipsNotifier {
+  _FakeProviderScholarships(this._items);
+  final List<Scholarship> _items;
+  @override
+  Future<List<Scholarship>> build() async => _items;
+}
 
 final _scholarship = Scholarship(
   id: 's1',
@@ -167,6 +185,68 @@ void main() {
     });
   });
 
+  group('Org applications tab export', () {
+    final closed = Scholarship(
+      id: 's2',
+      title: 'Closed Mayor Grant',
+      minGpa: 2.0,
+      deadline: DateTime(2020, 1, 1),
+      amount: 5000,
+      isActive: false,
+    );
+    final tabApps = [
+      _app('a1', 'u1', ApplicationStatus.approved),
+      Application(
+        id: 'a6',
+        userId: 'u2',
+        scholarshipId: 's2',
+        status: ApplicationStatus.submitted,
+        appliedAt: DateTime.utc(2026, 11, 2),
+      ),
+    ];
+
+    Widget tab(ProviderSubRole role) => ProviderScope(
+      overrides: [
+        providerSubRoleProvider.overrideWithValue(
+          ProviderIdentityInfo(
+            role: role,
+            name: 'Tester',
+            initials: 'T',
+            roleSubtitle: '',
+            topEyebrow: '',
+          ),
+        ),
+        incomingApplicationsProvider.overrideWith(() => _FakeIncoming(tabApps)),
+        providerScholarshipsProvider.overrideWith(
+          () => _FakeProviderScholarships([_scholarship, closed]),
+        ),
+        providerApplicantProfilesProvider.overrideWith((ref) async => _profiles),
+      ],
+      child: MaterialApp(
+        theme: scholarisTheme(),
+        home: const Scaffold(body: OrgIncomingApplicationsTab()),
+      ),
+    );
+
+    testWidgets('org admin export includes closed-program applicants', (t) async {
+      _size(t, const Size(1280, 1600));
+      await t.pumpWidget(tab(ProviderSubRole.orgAdmin));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Export masterlist'));
+      await t.pumpAndSettle();
+      // Linao belongs to the applicant of the closed (inactive) program.
+      expect(find.text('Linao'), findsOneWidget);
+      expect(find.text('Cogon'), findsOneWidget);
+    });
+
+    testWidgets('evaluators do not see the export button', (t) async {
+      _size(t, const Size(1280, 1600));
+      await t.pumpWidget(tab(ProviderSubRole.evaluator));
+      await t.pumpAndSettle();
+      expect(find.text('Export masterlist'), findsNothing);
+    });
+  });
+
   group('MasterlistExportSheet', () {
     testWidgets('filters and shows barangay and school numbers', (t) async {
       _size(t, const Size(1280, 1600));
@@ -213,7 +293,9 @@ void main() {
       expect(find.text('CSV copied — ready to paste or save as .csv'),
           findsOneWidget);
       final csv = copied!;
-      expect(csv.startsWith('\uFEFFApplication ID,Applicant Name'), isTrue);
+      // Clipboard text carries no BOM (it would corrupt the first header).
+      expect(csv.startsWith('\uFEFF'), isFalse);
+      expect(csv.startsWith('Application ID,Applicant Name'), isTrue);
       expect(csv, contains('Ana Cruz'));
       expect(csv, isNot(contains('Draft Dan')));
       expect(csv, isNot(contains('Wd Wes')));

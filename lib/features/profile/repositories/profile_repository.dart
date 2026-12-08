@@ -126,6 +126,9 @@ class SupabaseProfileDataSource
   }
 }
 
+/// Maximum number of applicant ids sent in one batched view query.
+const int applicantProfileBatchSize = 100;
+
 class ProfileRepository {
   ProfileRepository({
     ProfileDataSource? dataSource,
@@ -199,7 +202,8 @@ class ProfileRepository {
   }
 
   /// Fetches several applicant profiles for providers via the same secure view.
-  /// Uses one batched query when the data source supports it; otherwise falls
+  /// Uses batched queries of at most [applicantProfileBatchSize] ids when the
+  /// data source supports it (any batch failure propagates); otherwise falls
   /// back to per-id reads, skipping individual failures. Ids the view does not
   /// return (RLS, draft/withdrawn exclusion) are simply absent.
   Future<List<ApplicantProfile>> fetchApplicantProfiles(
@@ -208,13 +212,24 @@ class ProfileRepository {
     if (ids.isEmpty) return const [];
     final source = _dataSource;
     if (source is BatchApplicantProfileSource) {
-      final rows =
-          await (source as BatchApplicantProfileSource).fetchApplicantProfiles(ids);
-      return [
-        for (final row in rows)
-          if (row['id'] is String && ids.contains(row['id']))
-            ApplicantProfile.fromJson(Map<String, dynamic>.from(row)),
-      ];
+      final batchSource = source as BatchApplicantProfileSource;
+      final wanted = ids.toSet();
+      final byId = <String, ApplicantProfile>{};
+      // Chunked so a large applicant pool never exceeds the request URL
+      // length of a single `id=in.(...)` filter. Errors propagate.
+      for (var i = 0; i < ids.length; i += applicantProfileBatchSize) {
+        final end = i + applicantProfileBatchSize < ids.length
+            ? i + applicantProfileBatchSize
+            : ids.length;
+        final rows = await batchSource.fetchApplicantProfiles(ids.sublist(i, end));
+        for (final row in rows) {
+          final id = row['id'];
+          if (id is String && wanted.contains(id)) {
+            byId[id] = ApplicantProfile.fromJson(Map<String, dynamic>.from(row));
+          }
+        }
+      }
+      return byId.values.toList();
     }
     final results = await Future.wait(ids.map((id) async {
       try {

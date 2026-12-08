@@ -151,7 +151,7 @@ void main() {
   });
 
   group('providerApplicantProfilesProvider', () {
-    test('resolves other profiles when one throws and skips draft notes fallback', () async {
+    test('per-id fallback resolves other profiles and never uses draft notes', () async {
       final appSource = FakeApplicationDataSource();
       appSource.scholarshipIndex['sch-1'] = {'id': 'sch-1', 'created_by': 'prov-1'};
       await appSource.insertApplication('app-err', {'user_id': 'applicant-err', 'scholarship_id': 'sch-1', 'status': 'submitted'});
@@ -199,13 +199,118 @@ void main() {
       // Draft applicant is absent from the view and gets no notes fallback.
       expect(profiles.containsKey('applicant-draft'), isFalse);
     });
+
+    test('a failed profile fetch surfaces as an error, never an empty map', () async {
+      final appSource = FakeApplicationDataSource();
+      appSource.scholarshipIndex['sch-1'] = {'id': 'sch-1', 'created_by': 'prov-1'};
+      await appSource.insertApplication('app-1', {'user_id': 'applicant-1', 'scholarship_id': 'sch-1', 'status': 'submitted', 'notes': '{"full_name": "Notes Name", "gpa": 1.0}'});
+      final profileSource = _BatchProfileDataSource()..batchError = Exception('view unavailable');
+      final container = ProviderContainer(overrides: [
+        currentUserIdProvider.overrideWithValue('prov-1'),
+        applicationRepositoryProvider.overrideWith((ref) => ApplicationRepository(dataSource: appSource, currentUserId: () => 'prov-1')),
+        profileRepositoryProvider.overrideWith((ref) => ProfileRepository(dataSource: profileSource, currentUserId: () => 'prov-1')),
+      ]);
+      addTearDown(container.dispose);
+      final sub = container.listen(providerApplicantProfilesProvider, (_, _) {});
+      addTearDown(sub.close);
+      await expectLater(
+        container.read(providerApplicantProfilesProvider.future),
+        throwsA(isA<Exception>().having((e) => '$e', 'message', contains('view unavailable'))),
+      );
+      expect(container.read(providerApplicantProfilesProvider).hasError, isTrue);
+    });
+
+    test('never reconstructs a profile from student-written applications.notes', () async {
+      final appSource = FakeApplicationDataSource();
+      appSource.scholarshipIndex['sch-1'] = {'id': 'sch-1', 'created_by': 'prov-1'};
+      // Submitted application whose applicant the secure view does not return,
+      // with forged/partial JSON in notes.
+      await appSource.insertApplication('app-forged', {'user_id': 'applicant-hidden', 'scholarship_id': 'sch-1', 'status': 'submitted', 'notes': '{"full_name": "Forged Name", "gpa": 1.0, "region": "NCR"}'});
+      await appSource.insertApplication('app-partial', {'user_id': 'applicant-partial', 'scholarship_id': 'sch-1', 'status': 'under_review', 'notes': '{"full_name": "Partial"}'});
+      await appSource.insertApplication('app-real', {'user_id': 'applicant-real', 'scholarship_id': 'sch-1', 'status': 'submitted', 'notes': '{"full_name": "Wrong Name", "gpa": 1.0}'});
+      final profileSource = _BatchProfileDataSource();
+      await profileSource.upsertProfile('applicant-real', {'full_name': 'View Name', 'course': 'BS CS', 'year_level': 3, 'gpa': 2.25, 'region': 'Region VIII', 'setup_complete': false});
+      final container = ProviderContainer(overrides: [
+        currentUserIdProvider.overrideWithValue('prov-1'),
+        applicationRepositoryProvider.overrideWith((ref) => ApplicationRepository(dataSource: appSource, currentUserId: () => 'prov-1')),
+        profileRepositoryProvider.overrideWith((ref) => ProfileRepository(dataSource: profileSource, currentUserId: () => 'prov-1')),
+      ]);
+      addTearDown(container.dispose);
+      final profiles = await container.read(providerApplicantProfilesProvider.future);
+      expect(profiles.keys, ['applicant-real']);
+      final real = profiles['applicant-real']!;
+      // Values come only from the view, not from notes, and nothing is invented.
+      expect(real.fullName, 'View Name');
+      expect(real.gpa, 2.25);
+      expect(real.yearLevel, 3);
+      expect(real.region, 'Region VIII');
+      expect(real.setupComplete, isFalse);
+    });
+
+    test('large applicant pools are fetched in chunks of at most 100 ids', () async {
+      final appSource = FakeApplicationDataSource();
+      appSource.scholarshipIndex['sch-1'] = {'id': 'sch-1', 'created_by': 'prov-1'};
+      final profileSource = _BatchProfileDataSource();
+      for (var i = 0; i < 250; i++) {
+        await appSource.insertApplication('app-$i', {'user_id': 'applicant-$i', 'scholarship_id': 'sch-1', 'status': 'submitted'});
+        await profileSource.upsertProfile('applicant-$i', {'full_name': 'Student $i', 'course': 'BS CS', 'year_level': 1, 'gpa': 2.0, 'region': 'NCR', 'setup_complete': true});
+      }
+      final container = ProviderContainer(overrides: [
+        currentUserIdProvider.overrideWithValue('prov-1'),
+        applicationRepositoryProvider.overrideWith((ref) => ApplicationRepository(dataSource: appSource, currentUserId: () => 'prov-1')),
+        profileRepositoryProvider.overrideWith((ref) => ProfileRepository(dataSource: profileSource, currentUserId: () => 'prov-1')),
+      ]);
+      addTearDown(container.dispose);
+      final profiles = await container.read(providerApplicantProfilesProvider.future);
+      expect(profileSource.batchCalls.map((c) => c.length), [100, 100, 50]);
+      expect(profileSource.batchCalls.expand((c) => c).toSet(), hasLength(250));
+      expect(profiles, hasLength(250));
+    });
   });
+
+  group('ApplicationRepository.fetchIncomingApplications chunking', () {
+    test('more than 100 scholarship ids are queried in chunks and merged newest-first', () async {
+      final appSource = _RecordingApplicationDataSource();
+      for (var i = 0; i < 230; i++) {
+        appSource.scholarshipIndex['sch-$i'] = {'id': 'sch-$i', 'created_by': 'prov-1'};
+      }
+      await appSource.insertApplication('x', {'user_id': 'u-old', 'scholarship_id': 'sch-5', 'status': 'submitted', 'applied_at': '2026-01-01T00:00:00Z'});
+      await appSource.insertApplication('x', {'user_id': 'u-new', 'scholarship_id': 'sch-220', 'status': 'submitted', 'applied_at': '2026-06-01T00:00:00Z'});
+      await appSource.insertApplication('x', {'user_id': 'u-draft', 'scholarship_id': 'sch-150', 'status': 'draft'});
+      final repo = ApplicationRepository(dataSource: appSource, currentUserId: () => 'prov-1');
+      final apps = await repo.fetchIncomingApplications();
+      expect(appSource.chunkSizes, [100, 100, 30]);
+      expect(apps.map((a) => a.userId), ['u-new', 'u-old', 'u-draft']);
+    });
+
+    test('a failing chunk propagates instead of returning partial data', () async {
+      final appSource = _RecordingApplicationDataSource()..failOnCall = 2;
+      for (var i = 0; i < 150; i++) {
+        appSource.scholarshipIndex['sch-$i'] = {'id': 'sch-$i', 'created_by': 'prov-1'};
+      }
+      final repo = ApplicationRepository(dataSource: appSource, currentUserId: () => 'prov-1');
+      await expectLater(repo.fetchIncomingApplications(), throwsA(isA<StateError>()));
+    });
+  });
+}
+
+class _RecordingApplicationDataSource extends FakeApplicationDataSource {
+  final List<int> chunkSizes = [];
+  int? failOnCall;
+
+  @override
+  Future<List<Map<String, dynamic>>> fetchApplicationsForScholarships(List<String> scholarshipIds) {
+    chunkSizes.add(scholarshipIds.length);
+    if (failOnCall == chunkSizes.length) throw StateError('chunk failed');
+    return super.fetchApplicationsForScholarships(scholarshipIds);
+  }
 }
 
 class _BatchProfileDataSource extends FakeProfileDataSource
     implements BatchApplicantProfileSource {
   final List<List<String>> batchCalls = [];
   int singleCalls = 0;
+  Object? batchError;
 
   @override
   Future<Map<String, dynamic>?> fetchApplicantProfile(String userId) {
@@ -216,6 +321,7 @@ class _BatchProfileDataSource extends FakeProfileDataSource
   @override
   Future<List<Map<String, dynamic>>> fetchApplicantProfiles(List<String> userIds) async {
     batchCalls.add(List.of(userIds));
+    if (batchError != null) throw batchError!;
     return [
       for (final e in rows.entries)
         if (userIds.contains(e.key)) {'id': e.key, ...e.value},

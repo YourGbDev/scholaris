@@ -1347,7 +1347,7 @@ class _ProviderLoginScreenState extends ConsumerState<ProviderLoginScreen> {
             ),
             Text(
               '•',
-              style: TextStyle(fontSize: 10, color: context.adapt(Color(0xFF707971))),
+              style: AppTypography.style(AppTextRole.caption, fontSize: 10, color: context.adapt(const Color(0xFF707971))),
             ),
             Text(
               'Privacy',
@@ -1361,7 +1361,7 @@ class _ProviderLoginScreenState extends ConsumerState<ProviderLoginScreen> {
             ),
             Text(
               '•',
-              style: TextStyle(fontSize: 10, color: context.adapt(Color(0xFF707971))),
+              style: AppTypography.style(AppTextRole.caption, fontSize: 10, color: context.adapt(const Color(0xFF707971))),
             ),
             Text(
               'Terms',
@@ -1375,7 +1375,7 @@ class _ProviderLoginScreenState extends ConsumerState<ProviderLoginScreen> {
             ),
             Text(
               '•',
-              style: TextStyle(fontSize: 10, color: context.adapt(Color(0xFF707971))),
+              style: AppTypography.style(AppTextRole.caption, fontSize: 10, color: context.adapt(const Color(0xFF707971))),
             ),
             Text(
               isOrg ? 'Security Disclosure' : 'Program Terms',

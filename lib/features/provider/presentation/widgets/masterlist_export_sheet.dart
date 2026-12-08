@@ -168,7 +168,9 @@ class _MasterlistExportSheetState extends State<MasterlistExportSheet> {
                   onPressed: empty
                       ? null
                       : () => _copy(
-                          masterlist.toCsv(excelBom: true),
+                          // Clipboard text must not carry a BOM; it would show
+                          // up as a stray character in the first header cell.
+                          masterlist.toCsv().replaceFirst('﻿', ''),
                           'CSV copied — ready to paste or save as .csv',
                         ),
                   icon: const Icon(Icons.table_view_rounded, size: 18),

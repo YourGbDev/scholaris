@@ -193,7 +193,7 @@ class _OrgScholarshipsTabState extends ConsumerState<OrgScholarshipsTab> {
     final apps = (appsAsync.valueOrNull ?? const <Application>[])
         .where((a) => a.status != ApplicationStatus.draft)
         .toList();
-    final canManage = !identity.isEvaluator;
+    final canManage = identity.isOrgAdmin || identity.isIndividualBenefactor;
     final dotFor = _programDots(context, scholarships);
 
     final open = _openId == null
@@ -413,7 +413,7 @@ class _OrgScholarshipsTabState extends ConsumerState<OrgScholarshipsTab> {
     final status = _status(s);
     final description = s.description?.isNotEmpty == true
         ? s.description!
-        : 'Comprehensive collegiate grant for enrolled undergraduate students across recognized Philippine higher education institutions.';
+        : 'No description added yet.';
 
     final actions = <Widget>[
       if (canManage)

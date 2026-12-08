@@ -229,14 +229,6 @@ class _IndividualSettingsTabState extends ConsumerState<IndividualSettingsTab> {
                 controller: _emailController,
                 readOnly: true,
               ),
-              const SizedBox(height: 16),
-              SettingsField(
-                label: 'Personal statement (not available yet)',
-                controller: _bioController,
-                readOnly: true,
-                maxLines: 3,
-                hint: 'Coming soon',
-              ),
               if (_saveError != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 16),

@@ -272,6 +272,9 @@ Map<String, dynamic> disbursementRpcParams(Map<String, dynamic> row) => {
       'p_notes': row['notes'],
     };
 
+/// Maximum number of scholarship ids sent in one `in.(...)` filter.
+const int scholarshipIdBatchSize = 100;
+
 class ApplicationRepository {
   ApplicationRepository({
     ApplicationDataSource? dataSource,
@@ -338,10 +341,39 @@ class ApplicationRepository {
   Future<List<Application>> fetchIncomingApplications() async {
     final providerId = _currentUserId();
     if (providerId == null) return const [];
-    final ids = await _dataSource.fetchProviderScholarshipIds(providerId);
+    final ids = (await _dataSource.fetchProviderScholarshipIds(providerId))
+        .toSet()
+        .toList();
     if (ids.isEmpty) return const [];
-    final rows = await _dataSource.fetchApplicationsForScholarships(ids);
-    return rows.map(Application.fromJson).toList();
+    if (ids.length <= scholarshipIdBatchSize) {
+      final rows = await _dataSource.fetchApplicationsForScholarships(ids);
+      return rows.map(Application.fromJson).toList();
+    }
+    // Chunked so a large portfolio never exceeds the request URL length of a
+    // single `scholarship_id=in.(...)` filter. Any chunk failure propagates.
+    final byId = <String, Application>{};
+    for (var i = 0; i < ids.length; i += scholarshipIdBatchSize) {
+      final end = i + scholarshipIdBatchSize < ids.length
+          ? i + scholarshipIdBatchSize
+          : ids.length;
+      final rows =
+          await _dataSource.fetchApplicationsForScholarships(ids.sublist(i, end));
+      for (final row in rows) {
+        final app = Application.fromJson(row);
+        byId[app.id] = app;
+      }
+    }
+    // Restore the single-query order: newest applied_at first, unsubmitted
+    // (null applied_at) rows last.
+    final merged = byId.values.toList()
+      ..sort((a, b) {
+        final x = a.appliedAt, y = b.appliedAt;
+        if (x == null && y == null) return 0;
+        if (x == null) return 1;
+        if (y == null) return -1;
+        return y.compareTo(x);
+      });
+    return merged;
   }
 
   /// All applications across the platform. Intended for administrative telemetry
@@ -593,34 +625,6 @@ class ApplicationRepository {
   /// Fetches an existing disbursement record for [applicationId], if one exists.
   Future<Map<String, dynamic>?> getDisbursement(String applicationId) async {
     return _dataSource.fetchDisbursementByApplication(applicationId);
-  }
-
-  /// Records a grant tranche disbursement in `disbursements`.
-  Future<void> recordDisbursement({
-    required String applicationId,
-    required String scholarshipId,
-    required String recipientId,
-    required double amount,
-    required String referenceNumber,
-    String paymentMethod = 'Direct Bank Remittance',
-    String? notes,
-  }) async {
-    final releasedBy = _requireUserId();
-    final row = <String, dynamic>{
-      'application_id': applicationId,
-      'scholarship_id': scholarshipId,
-      'recipient_id': recipientId,
-      'amount': amount,
-      'status': 'released',
-      'payment_method': paymentMethod,
-      'reference_number': referenceNumber,
-      'released_by': releasedBy,
-      'released_at': DateTime.now().toUtc().toIso8601String(),
-      'notes': notes,
-      'created_at': DateTime.now().toUtc().toIso8601String(),
-      'updated_at': DateTime.now().toUtc().toIso8601String(),
-    };
-    await _dataSource.insertDisbursement(row);
   }
 
   String _requireUserId() {

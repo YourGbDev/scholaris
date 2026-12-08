@@ -79,3 +79,9 @@ These rules apply to every contributor and agent, including Codex and Archi. Rea
 ## Chat guide presentation
 
 - User-approved November 3: show all three chat introduction screens whenever Chat is opened, including returning users with an old completion preference. Skip and Start chat dismiss the guide for that visit only; Help can replay it. Preserve all six bust poses and the opposite-companion pairing. Do not restore first-use-only behavior without user approval.
+
+## Skill selection & delegation
+
+- Only load installed skills (`.agents/skills/`) when they directly fit the task; never load UI or motion skills on backend, SQL, security, or data-integrity work.
+- For Scholaris UI/motion craft, pick only the 1–2 matching skills (e.g., `emil-design-eng` for interaction polish, `apple-hig` / `apple-design` for HIG and mobile feel, `animate` / `choreograph` / `gestures` / `remove-animations` / `review-animations` for motion, `break-ui` for edge-case stress testing, `fix-layout-shift` for CLS). Skip non-Flutter skills (`animate-expo`, `ask-sonner`, `mobile-native`, `pick-ui-library`, `write-swift`) unless working on those stacks.
+- Delegation (user-approved December 8): Lead Architect plans, reviews, verifies, manages Supabase/PRs, and delegates code edits to **Claude Account B** (`Opus 5.5` for DB/RLS/security/core architecture + at most **3 `Sonnet 5.5` helpers**, all at `medium`, scaling down to 1–2 helpers for smaller tasks).

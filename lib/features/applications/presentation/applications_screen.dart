@@ -788,7 +788,7 @@ class _StatusFilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final foreground = selected ? context.adapt(Colors.white) : context.adapt(Color(0xFF161C27));
+    final foreground = selected ? context.adapt(Colors.white) : context.colors.textPrimary;
     final background = selected ? context.colors.brand : context.adapt(Color(0xFFF0F0F0));
     final border = selected ? context.colors.brand : context.adapt(Color(0xFFE2E8E5));
 
@@ -1128,7 +1128,7 @@ class _ApplicationCard extends StatelessWidget {
                     style: AppTypography.style(
                       AppTextRole.cardTitle,
                       fontSize: 15,
-                      color: context.adapt(Color(0xFF161C27)),
+                      color: context.colors.textPrimary,
                       letterSpacing: -0.2,
                       height: 1.25,
                     ),
@@ -1195,7 +1195,7 @@ class _ApplicationCard extends StatelessWidget {
           child: FilledButton.tonal(
             style: FilledButton.styleFrom(
               backgroundColor: context.adapt(Color(0xFFF0F0F0)),
-              foregroundColor: context.adapt(Color(0xFF161C27)),
+              foregroundColor: context.colors.textPrimary,
               minimumSize: const Size(44, 44),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
@@ -1271,7 +1271,7 @@ class _ApplicationCard extends StatelessWidget {
                       style: AppTypography.style(
                         AppTextRole.caption,
                         fontSize: 12,
-                        color: context.adapt(Color(0xFF161C27)),
+                        color: context.colors.textPrimary,
                         height: 1.4,
                         letterSpacing: 0,
                       ),
@@ -1331,7 +1331,7 @@ class _ApplicationCard extends StatelessWidget {
             style: AppTypography.style(
               AppTextRole.body,
               fontSize: 12,
-              color: context.adapt(Color(0xFF161C27)),
+              color: context.colors.textPrimary,
               height: 1.4,
               letterSpacing: 0,
             ),
@@ -1372,7 +1372,7 @@ class _ApplicationCard extends StatelessWidget {
             FilledButton.tonalIcon(
               style: FilledButton.styleFrom(
                 backgroundColor: context.adapt(Color(0xFFF0F0F0)),
-                foregroundColor: context.adapt(Color(0xFF161C27)),
+                foregroundColor: context.colors.textPrimary,
                 minimumSize: const Size(44, 44),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
@@ -1633,7 +1633,7 @@ class _ApplicationTimelineStepper extends StatelessWidget {
                 style: AppTypography.style(
                   AppTextRole.caption,
                   fontSize: 12,
-                  color: context.adapt(Color(0xFF161C27)),
+                  color: context.colors.textPrimary,
                   height: 1.25,
                   letterSpacing: 0,
                 ),
@@ -1711,7 +1711,7 @@ class _StepNode extends StatelessWidget {
                 AppTextRole.label,
                 fontSize: 12,
                 color: isActive
-                    ? context.adapt(Color(0xFF161C27))
+                    ? context.colors.textPrimary
                     : context.adapt(Color(0xFF707971)),
                 height: 1.25,
                 letterSpacing: 0,
@@ -1764,7 +1764,7 @@ class _StepNode extends StatelessWidget {
                   AppTextRole.label,
                   fontSize: 12,
                   color: isActive
-                      ? context.adapt(Color(0xFF161C27))
+                      ? context.colors.textPrimary
                       : context.adapt(Color(0xFF707971)),
                   height: 1.25,
                   letterSpacing: 0,
@@ -1822,7 +1822,32 @@ class _EmptyApplicationsState extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final scholarshipsAsync = ref.watch(scholarshipsProvider);
-    final count = scholarshipsAsync.valueOrNull?.length ?? 38;
+    final scholarships = scholarshipsAsync.valueOrNull ?? const <Scholarship>[];
+    final count = scholarships.length;
+    final featured = scholarships.isNotEmpty ? scholarships.first : null;
+
+    String? featuredDeadlineLabel;
+    var featuredUrgent = false;
+    if (featured != null) {
+      final now = DateTime.now();
+      final today = DateTime(now.year, now.month, now.day);
+      final due = DateTime(
+        featured.deadline.year,
+        featured.deadline.month,
+        featured.deadline.day,
+      );
+      final daysLeft = due.difference(today).inDays;
+      featuredUrgent = daysLeft >= 0 && daysLeft <= 14;
+      if (daysLeft < 0) {
+        featuredDeadlineLabel = 'Deadline passed';
+      } else if (daysLeft == 0) {
+        featuredDeadlineLabel = 'Closes today';
+      } else if (daysLeft == 1) {
+        featuredDeadlineLabel = 'Closes in 1 day';
+      } else {
+        featuredDeadlineLabel = 'Closes in $daysLeft days';
+      }
+    }
 
     return SingleChildScrollView(
       physics: const AlwaysScrollableScrollPhysics(
@@ -1847,7 +1872,7 @@ class _EmptyApplicationsState extends ConsumerWidget {
                   style: AppTypography.style(
                     AppTextRole.sectionTitle,
                     fontSize: 20,
-                    color: context.adapt(Color(0xFF161C27)),
+                    color: context.colors.textPrimary,
                     height: 1.25,
                     letterSpacing: -0.3,
                   ),
@@ -1859,19 +1884,19 @@ class _EmptyApplicationsState extends ConsumerWidget {
                   style: AppTypography.style(
                     AppTextRole.sectionTitle,
                     fontSize: 13,
-                    color: context.adapt(Color(0xFF0F4D2E)),
+                    color: context.colors.brand,
                     height: 1.25,
                     letterSpacing: 0,
                   ),
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Your scholarship journey starts with your first application! Students who submit to at least 4 to 6 matched programs have an 83% higher chance of securing college funding.',
+                  'Your scholarship journey starts with your first application. Browse open programs, check each requirement, and track every submission here.',
                   textAlign: TextAlign.center,
                   style: AppTypography.style(
                     AppTextRole.body,
                     fontSize: 13,
-                    color: context.adapt(Color(0xFF404942)),
+                    color: context.colors.textSecondary,
                     height: 1.45,
                     letterSpacing: 0,
                   ),
@@ -1887,7 +1912,7 @@ class _EmptyApplicationsState extends ConsumerWidget {
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: context.colors.brand,
-                        foregroundColor: context.adapt(Colors.white),
+                        foregroundColor: context.colors.onBrand,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10),
                         ),
@@ -1913,29 +1938,31 @@ class _EmptyApplicationsState extends ConsumerWidget {
                     ),
                   ),
                 ),
-                const SizedBox(height: 12),
-                Wrap(
-                  alignment: WrapAlignment.center,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Icon(
-                      Icons.verified_rounded,
-                      size: 16,
-                      color: context.adapt(Color(0xFF0F4D2E)),
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      '$count grants eligible for your profile',
-                      style: AppTypography.style(
-                        AppTextRole.badge,
-                        fontSize: 12,
-                        color: context.adapt(kSecondary),
-                        height: 1.25,
-                        letterSpacing: 0,
+                if (count > 0) ...[
+                  const SizedBox(height: 12),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.verified_rounded,
+                        size: 16,
+                        color: context.colors.brand,
                       ),
-                    ),
-                  ],
-                ),
+                      const SizedBox(width: 6),
+                      Text(
+                        '$count open ${count == 1 ? 'scholarship' : 'scholarships'} listed',
+                        style: AppTypography.style(
+                          AppTextRole.badge,
+                          fontSize: 12,
+                          color: context.colors.textSecondary,
+                          height: 1.25,
+                          letterSpacing: 0,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),
@@ -1946,7 +1973,7 @@ class _EmptyApplicationsState extends ConsumerWidget {
               Icon(
                 Icons.flag_rounded,
                 size: 20,
-                color: context.adapt(Color(0xFF0F4D2E)),
+                color: context.colors.brand,
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -1955,7 +1982,7 @@ class _EmptyApplicationsState extends ConsumerWidget {
                   style: AppTypography.style(
                     AppTextRole.sectionTitle,
                     fontSize: 15,
-                    color: context.adapt(Color(0xFF161C27)),
+                    color: context.colors.textPrimary,
                     height: 1.25,
                     letterSpacing: 0,
                   ),
@@ -1967,41 +1994,44 @@ class _EmptyApplicationsState extends ConsumerWidget {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: context.adapt(Color(0xFFF0F0F0)),
+              color: context.colors.surfaceSubtle,
               borderRadius: BorderRadius.circular(kRadiusCard),
-              border: Border.all(color: context.adapt(Color(0xFFE2E8E5)), width: 1.0),
+              border: Border.all(color: context.colors.cardBorder, width: 1.0),
             ),
             child: Column(
               children: [
                 _RoadmapStep(
                   number: '1',
-                  color: context.adapt(Color(0xFF00351C)),
-                  title: 'Browse matched Philippine grants',
-                  description: 'Discover government & private awards from DOST-SEI, CHED Merit, and regional LGU subsidies matched to your field.',
+                  color: context.colors.brandFill,
+                  title: 'Browse open Philippine grants',
+                  description:
+                      'Explore government, school, LGU, and private scholarship listings with clear eligibility criteria.',
                 ),
                 Container(
                   width: 2,
                   height: 16,
                   margin: const EdgeInsets.only(left: 14),
-                  color: context.adapt(Color(0xFFC0C9C0)),
+                  color: context.colors.divider,
                 ),
                 _RoadmapStep(
                   number: '2',
-                  color: context.adapt(Color(0xFF0F4D2E)),
-                  title: 'One-tap credential submission',
-                  description: 'Fast-track applications using your verified Philippine university credentials, authenticated CRS grades, and uploaded TCG.',
+                  color: context.colors.brand,
+                  title: 'Attach documents from your Vault',
+                  description:
+                      'Reuse saved school, residency, and requirement files so you do not have to re-upload them for every application.',
                 ),
                 Container(
                   width: 2,
                   height: 16,
                   margin: const EdgeInsets.only(left: 14),
-                  color: context.adapt(Color(0xFFC0C9C0)),
+                  color: context.colors.divider,
                 ),
                 _RoadmapStep(
                   number: '3',
-                  color: context.adapt(Color(0xFF436084)),
-                  title: 'Track live review deliberation',
-                  description: 'Receive real-time timestamp updates as evaluation committees screen requirements, schedule interviews, and release stipends.',
+                  color: context.colors.infoInk,
+                  title: 'Track review updates',
+                  description:
+                      'Follow each application as providers review requirements, record decisions, and post updates.',
                 ),
               ],
             ),
@@ -2018,13 +2048,13 @@ class _EmptyApplicationsState extends ConsumerWidget {
                   width: 38,
                   height: 38,
                   decoration: BoxDecoration(
-                    color: context.adapt(Color(0xFFF0F0F0)),
+                    color: context.colors.surfaceSubtle,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Icon(
                     Icons.fact_check_rounded,
                     size: 20,
-                    color: context.adapt(Color(0xFF0F4D2E)),
+                    color: context.colors.brand,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -2037,7 +2067,7 @@ class _EmptyApplicationsState extends ConsumerWidget {
                         style: AppTypography.style(
                           AppTextRole.label,
                           fontSize: 12,
-                          color: context.adapt(Color(0xFF436084)),
+                          color: context.colors.infoInk,
                           letterSpacing: 0,
                           height: 1.25,
                         ),
@@ -2048,7 +2078,7 @@ class _EmptyApplicationsState extends ConsumerWidget {
                         style: AppTypography.style(
                           AppTextRole.cardTitle,
                           fontSize: 13,
-                          color: context.adapt(Color(0xFF161C27)),
+                          color: context.colors.textPrimary,
                           height: 1.25,
                           letterSpacing: 0,
                         ),
@@ -2059,7 +2089,7 @@ class _EmptyApplicationsState extends ConsumerWidget {
                         style: AppTypography.style(
                           AppTextRole.caption,
                           fontSize: 12,
-                          color: context.adapt(Color(0xFF404942)),
+                          color: context.colors.textSecondary,
                           height: 1.4,
                           letterSpacing: 0,
                         ),
@@ -2070,194 +2100,162 @@ class _EmptyApplicationsState extends ConsumerWidget {
               ],
             ),
           ),
-          const SizedBox(height: 20),
-          // Suggested For You Preview Card (Stitch lines 135-164)
-          Wrap(
-            spacing: 12,
-            runSpacing: 4,
-            alignment: WrapAlignment.spaceBetween,
-            children: [
-              Text(
-                'Suggested for you',
-                style: AppTypography.style(
-                  AppTextRole.sectionTitle,
-                  fontSize: 15,
-                  color: context.adapt(Color(0xFF161C27)),
-                  height: 1.25,
-                  letterSpacing: 0,
-                ),
-              ),
-              GestureDetector(
-                onTap: () {
-                  ref.read(homeTabIndexProvider.notifier).selectTab(1);
-                },
-                child: Text(
-                  'View all ($count)',
-                  style: AppTypography.style(
-                    AppTextRole.button,
-                    fontSize: 12,
-                    color: context.colors.brand,
-                    height: 1.25,
-                    letterSpacing: 0,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: context.colors.cardDecoration,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          if (featured != null) ...[
+            const SizedBox(height: 20),
+            Wrap(
+              spacing: 12,
+              runSpacing: 4,
+              alignment: WrapAlignment.spaceBetween,
               children: [
-                Wrap(
-                  spacing: 12,
-                  runSpacing: 8,
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text.rich(
-                      TextSpan(
-                        text: '₱40,000',
-                        style: AppTypography.style(
-                          AppTextRole.metric,
-                          fontSize: 17,
-                          color: context.adapt(Color(0xFF0F4D2E)),
-                          height: 1.25,
-                          letterSpacing: -0.15,
-                        ),
-                        children: [
-                          TextSpan(
-                            text: ' / sem',
-                            style: AppTypography.style(
-                              AppTextRole.caption,
-                              fontSize: 12,
-                              color: context.adapt(kOnSurfaceVariant),
-                              height: 1.4,
-                              letterSpacing: 0,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: context.adapt(Color(0xFFF0F0F0)),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 6,
-                            height: 6,
-                            decoration: BoxDecoration(
-                              color: context.adapt(Color(0xFF0F4D2E)),
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          const SizedBox(width: 5),
-                          Text(
-                            '98% fit',
-                            style: AppTypography.style(
-                              AppTextRole.badge,
-                              fontSize: 12,
-                              color: context.adapt(Color(0xFF0F4D2E)),
-                              height: 1.25,
-                              letterSpacing: 0,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
                 Text(
-                  'DOST-SEI Merit Scholarship 2025',
+                  'Open to explore',
                   style: AppTypography.style(
-                    AppTextRole.cardTitle,
+                    AppTextRole.sectionTitle,
                     fontSize: 15,
-                    color: context.adapt(Color(0xFF161C27)),
+                    color: context.colors.textPrimary,
                     height: 1.25,
                     letterSpacing: 0,
                   ),
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  'Department of Science and Technology',
-                  style: AppTypography.style(
-                    AppTextRole.caption,
-                    fontSize: 12,
-                    color: context.adapt(Color(0xFF404942)),
-                    height: 1.4,
-                    letterSpacing: 0,
+                GestureDetector(
+                  onTap: () {
+                    ref.read(homeTabIndexProvider.notifier).selectTab(1);
+                  },
+                  child: Text(
+                    'View all ($count)',
+                    style: AppTypography.style(
+                      AppTextRole.button,
+                      fontSize: 12,
+                      color: context.colors.brand,
+                      height: 1.25,
+                      letterSpacing: 0,
+                    ),
                   ),
                 ),
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 12,
-                  runSpacing: 8,
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
+              ],
+            ),
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: context.colors.cardDecoration,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text.rich(
+                    TextSpan(
+                      text: featured.formattedAmount,
+                      style: AppTypography.style(
+                        AppTextRole.metric,
+                        fontSize: 17,
+                        color: context.colors.brand,
+                        height: 1.25,
+                        letterSpacing: -0.15,
+                      ),
                       children: [
-                        Icon(
-                          Icons.schedule_rounded,
-                          size: 14,
-                          color: context.adapt(Color(0xFFBA1A1A)),
-                        ),
-                        const SizedBox(width: 4),
-                        Flexible(
-                          child: Text(
-                            'Closes in 6 days',
-                            style: AppTypography.style(
-                              AppTextRole.badge,
-                              fontSize: 12,
-                              color: context.adapt(Color(0xFFBA1A1A)),
-                              height: 1.25,
-                              letterSpacing: 0,
-                            ),
+                        TextSpan(
+                          text: ' ${featured.formattedFrequency}',
+                          style: AppTypography.style(
+                            AppTextRole.caption,
+                            fontSize: 12,
+                            color: context.colors.textSecondary,
+                            height: 1.4,
+                            letterSpacing: 0,
                           ),
                         ),
                       ],
                     ),
-                    FilledButton(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: context.adapt(Color(0xFFF0F0F0)),
-                        foregroundColor: context.adapt(Color(0xFF0F4D2E)),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 6,
-                        ),
-                      ),
-                      onPressed: () {
-                        ref.read(homeTabIndexProvider.notifier).selectTab(1);
-                      },
-                      child: Text(
-                        'Draft application',
-                        style: AppTypography.style(
-                          AppTextRole.button,
-                          fontSize: 12,
-                          height: 1.25,
-                          letterSpacing: 0,
-                        ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    featured.title,
+                    style: AppTypography.style(
+                      AppTextRole.cardTitle,
+                      fontSize: 15,
+                      color: context.colors.textPrimary,
+                      height: 1.25,
+                      letterSpacing: 0,
+                    ),
+                  ),
+                  if (featured.provider != null &&
+                      featured.provider!.trim().isNotEmpty) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      featured.provider!.trim(),
+                      style: AppTypography.style(
+                        AppTextRole.caption,
+                        fontSize: 12,
+                        color: context.colors.textSecondary,
+                        height: 1.4,
+                        letterSpacing: 0,
                       ),
                     ),
                   ],
-                ),
-              ],
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 8,
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      if (featuredDeadlineLabel != null)
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.schedule_rounded,
+                              size: 14,
+                              color: featuredUrgent
+                                  ? context.colors.urgentInk
+                                  : context.colors.textSecondary,
+                            ),
+                            const SizedBox(width: 4),
+                            Flexible(
+                              child: Text(
+                                featuredDeadlineLabel,
+                                style: AppTypography.style(
+                                  AppTextRole.badge,
+                                  fontSize: 12,
+                                  color: featuredUrgent
+                                      ? context.colors.urgentInk
+                                      : context.colors.textSecondary,
+                                  height: 1.25,
+                                  letterSpacing: 0,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      FilledButton(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: context.colors.surfaceSubtle,
+                          foregroundColor: context.colors.brand,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 6,
+                          ),
+                        ),
+                        onPressed: () {
+                          ref.read(homeTabIndexProvider.notifier).selectTab(1);
+                        },
+                        child: Text(
+                          'View in Discover',
+                          style: AppTypography.style(
+                            AppTextRole.button,
+                            fontSize: 12,
+                            height: 1.25,
+                            letterSpacing: 0,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );
@@ -2292,7 +2290,7 @@ class _RoadmapStep extends StatelessWidget {
             style: AppTypography.style(
               AppTextRole.label,
               fontSize: 13,
-              color: context.adapt(Colors.white),
+              color: context.colors.onBrand,
               height: 1.25,
               letterSpacing: 0,
             ),
@@ -2308,7 +2306,7 @@ class _RoadmapStep extends StatelessWidget {
                 style: AppTypography.style(
                   AppTextRole.cardTitle,
                   fontSize: 13,
-                  color: context.adapt(Color(0xFF161C27)),
+                  color: context.colors.textPrimary,
                   height: 1.25,
                   letterSpacing: 0,
                 ),
@@ -2319,7 +2317,7 @@ class _RoadmapStep extends StatelessWidget {
                 style: AppTypography.style(
                   AppTextRole.body,
                   fontSize: 12,
-                  color: context.adapt(Color(0xFF404942)),
+                  color: context.colors.textSecondary,
                   height: 1.4,
                   letterSpacing: 0,
                 ),

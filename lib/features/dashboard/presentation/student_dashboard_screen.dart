@@ -1128,7 +1128,8 @@ class _StatCard extends StatelessWidget {
                       child: Text(
                         unknown ? '—' : '$numericValue',
                         key: countKey,
-                        style: const TextStyle(
+                        style: AppTypography.style(
+                          AppTextRole.caption,
                           fontSize: 0,
                           color: Colors.transparent,
                         ),

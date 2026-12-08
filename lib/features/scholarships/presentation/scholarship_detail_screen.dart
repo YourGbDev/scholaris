@@ -510,7 +510,6 @@ class _HeroCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final providerName = scholarship.provider ?? 'Scholarship provider';
-    final codeTag = _programCodeTag(scholarship);
 
     return Container(
       decoration: context.colors.cardDecoration,
@@ -518,7 +517,7 @@ class _HeroCard extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Provider header row with Code Tag
+          // Provider header row
           Row(
             children: [
               Container(
@@ -536,44 +535,15 @@ class _HeroCard extends ConsumerWidget {
               ),
               const SizedBox(width: 8),
               Expanded(
-                // Wrap keeps the provider name whole at large text: the code
-                // pill drops to its own line instead of squeezing the name.
-                child: Wrap(
-                  spacing: 8,
-                  runSpacing: 4,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(
-                      providerName,
-                      style: AppTypography.style(
-                        AppTextRole.label,
-                        fontSize: 13,
-                        color: context.colors.textSecondary,
-                        height: 1.25,
-                        letterSpacing: 0,
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 7,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: context.adapt(kSurfaceContainer),
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      child: Text(
-                        codeTag,
-                        style: AppTypography.style(
-                          AppTextRole.badge,
-                          fontSize: 12,
-                          letterSpacing: 0.2,
-                          color: context.adapt(kOnSurfaceVariant),
-                          height: 1.25,
-                        ),
-                      ),
-                    ),
-                  ],
+                child: Text(
+                  providerName,
+                  style: AppTypography.style(
+                    AppTextRole.label,
+                    fontSize: 13,
+                    color: context.colors.textSecondary,
+                    height: 1.25,
+                    letterSpacing: 0,
+                  ),
                 ),
               ),
             ],
@@ -794,20 +764,6 @@ class _HeroCard extends ConsumerWidget {
     );
   }
 
-  String _programCodeTag(Scholarship scholarship) {
-    final title = scholarship.title.toUpperCase();
-    final provider = (scholarship.provider ?? '').toUpperCase();
-    if (provider.contains('DOST') || title.contains('DOST')) {
-      return 'DOST-2025';
-    } else if (provider.contains('CHED') || title.contains('CHED')) {
-      return 'CHED-MSRS';
-    } else if (provider.contains('GOKONGWEI')) {
-      return 'GBF-STEM';
-    }
-    final rawId = scholarship.id.toUpperCase().replaceAll('_', '-');
-    final idSnippet = rawId.length > 8 ? rawId.substring(0, 8) : rawId;
-    return '$idSnippet-25';
-  }
 }
 
 class _HeroPill extends StatelessWidget {
@@ -2056,9 +2012,12 @@ class _ApplicationMaterialsCardState
                                       });
                                     }
                                   },
-                                  child: const Text(
+                                  child: Text(
                                     'Add',
-                                    style: TextStyle(fontSize: 11),
+                                    style: AppTypography.style(
+                                      AppTextRole.button,
+                                      fontSize: 11,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -2464,42 +2423,96 @@ class _ApplySectionState extends ConsumerState<_ApplySection> {
           ),
         ),
       );
+    } on PostgrestException catch (e) {
+      if (!mounted) return;
+      _showSubmitFailure(adaptNow, _submitFailureMessage(e),
+          offerAddressUpdate: _isResidencyError(e));
     } on Exception {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Row(
-            children: [
-              Icon(
-                Icons.error_outline_rounded,
-                color: adaptNow(Colors.white),
-                size: 20,
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  'Could not submit your application. Please try again.',
-                  style: AppTypography.style(
-                    AppTextRole.body,
-                    fontSize: 13,
-                    color: adaptNow(Colors.white),
-                    height: 1.25,
-                    letterSpacing: 0,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          backgroundColor: adaptNow(Color(0xFFBA1A1A)),
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
-      );
+      _showSubmitFailure(adaptNow, _genericSubmitFailure);
     } finally {
       if (mounted) setState(() => _isApplying = false);
     }
+  }
+
+  static const _genericSubmitFailure =
+      'Could not submit your application. Please try again.';
+
+  static bool _isResidencyError(PostgrestException e) =>
+      e.code == 'P0005' || e.hint == 'residency_requirement_not_met';
+
+  /// Maps the server's submission guard errors (0051/0056) to a clear,
+  /// student-readable explanation; anything else stays generic.
+  static String _submitFailureMessage(PostgrestException e) {
+    if (_isResidencyError(e)) {
+      return 'This scholarship is limited to residents of specific cities or '
+          'barangays, and your saved address does not match. Update your '
+          'address if it is out of date.';
+    }
+    switch (e.code) {
+      case 'P0003':
+        return 'This scholarship is limited to students of specific partner '
+            'schools, and your saved school is not on the list.';
+      case 'P0004':
+        return 'This scholarship is closed. Its deadline has passed or it is '
+            'no longer accepting applications.';
+    }
+    return _genericSubmitFailure;
+  }
+
+  void _showSubmitFailure(
+    Color Function(Color) adaptNow,
+    String message, {
+    bool offerAddressUpdate = false,
+  }) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Row(
+          children: [
+            Icon(
+              Icons.error_outline_rounded,
+              color: adaptNow(Colors.white),
+              size: 20,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                message,
+                style: AppTypography.style(
+                  AppTextRole.body,
+                  fontSize: 13,
+                  color: adaptNow(Colors.white),
+                  height: 1.25,
+                  letterSpacing: 0,
+                ),
+              ),
+            ),
+          ],
+        ),
+        action: offerAddressUpdate
+            ? SnackBarAction(
+                label: 'Update your address',
+                textColor: adaptNow(Colors.white),
+                onPressed: _openAddressUpdate,
+              )
+            : null,
+        duration: Duration(seconds: offerAddressUpdate ? 8 : 4),
+        backgroundColor: adaptNow(Color(0xFFBA1A1A)),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openAddressUpdate() async {
+    if (!mounted) return;
+    await context.push('/profile-setup/personal');
+    if (!mounted) return;
+    // The address may have changed; refresh what eligibility is computed from.
+    ref.invalidate(currentProfileProvider);
+    ref.invalidate(scholarshipByIdProvider(widget.scholarship.id));
   }
 
   @override

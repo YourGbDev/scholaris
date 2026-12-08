@@ -517,7 +517,9 @@ class WsPageHeader extends StatelessWidget {
           children: [
             Expanded(child: titleBlock),
             const SizedBox(width: 24),
-            actionRow,
+            Flexible(
+              child: Align(alignment: Alignment.centerRight, child: actionRow),
+            ),
           ],
         );
       },

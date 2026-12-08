@@ -315,7 +315,33 @@ class _ReviewsQueueState extends ConsumerState<_ReviewsQueue> {
   String? _busyId;
   final Map<String, String> _errors = {};
 
+  Future<bool> _confirmHide() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      barrierColor: const Color(0x40171717),
+      builder: (ctx) => WsDialog(
+        title: 'Hide this review?',
+        width: 440,
+        footer: [
+          WsButton(label: 'Cancel', onPressed: () => Navigator.of(ctx).pop(false)),
+          WsButton(
+            label: 'Hide review',
+            variant: WsButtonVariant.danger,
+            onPressed: () => Navigator.of(ctx).pop(true),
+          ),
+        ],
+        child: Text(
+          'It will no longer be visible to students. You can restore it later.',
+          style: WsText.body(ctx.adapt(WsColors.n600)),
+        ),
+      ),
+    );
+    return ok == true;
+  }
+
   Future<void> _moderate(ScholarshipReview r, ReviewStatus status) async {
+    if (status == ReviewStatus.hidden && !await _confirmHide()) return;
+    if (!mounted) return;
     final repository = ref.read(reviewsRepositoryProvider);
     setState(() {
       _busyId = r.id;

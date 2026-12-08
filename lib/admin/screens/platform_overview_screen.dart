@@ -69,7 +69,7 @@ final platformOverviewDataProvider = FutureProvider<PlatformOverviewData>((
 
   final results = await Future.wait<dynamic>([
     fetchCount('profiles'),
-    supabase.from('scholarships').select('id, amount'),
+    supabase.from('scholarships').select('id, amount, is_active'),
     fetchCount('applications'),
     fetchCount('provider_verifications'),
     fetchCount('audit_logs'),
@@ -86,7 +86,8 @@ final platformOverviewDataProvider = FutureProvider<PlatformOverviewData>((
 
   return PlatformOverviewData(
     registeredUsers: results[0] as int,
-    activeScholarships: scholarshipsList.length,
+    activeScholarships:
+        scholarshipsList.where((row) => row['is_active'] == true).length,
     totalScholarshipValue: sumValue,
     applications: results[2] as int,
     providerVerifications: results[3] as int,
@@ -175,7 +176,7 @@ class PlatformOverviewScreen extends ConsumerWidget {
                 WsMetric(
                   label: 'Listed scholarships',
                   value: _n(d.activeScholarships),
-                  caption: 'Includes closed listings',
+                  caption: 'Active listings only',
                 ),
                 WsMetric(
                   label: 'Applications',

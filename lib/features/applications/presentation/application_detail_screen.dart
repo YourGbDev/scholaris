@@ -656,7 +656,7 @@ class _RejectedConsolingBanner extends StatelessWidget {
             style: AppTypography.style(
               AppTextRole.cardTitle,
               fontSize: 19,
-              color: context.adapt(Color(0xFF161C27)),
+              color: context.colors.textPrimary,
               height: 1.2,
               letterSpacing: -0.15,
             ),
@@ -775,7 +775,7 @@ class _FactsCard extends StatelessWidget {
             style: AppTypography.style(
               AppTextRole.sectionTitle,
               fontSize: 15,
-              color: context.adapt(Color(0xFF161C27)),
+              color: context.colors.textPrimary,
               height: 1.2,
               letterSpacing: -0.15,
             ),
@@ -851,7 +851,7 @@ class _SubmittedDocumentsCard extends ConsumerWidget {
                   style: AppTypography.style(
                     AppTextRole.sectionTitle,
                     fontSize: 14.5,
-                    color: context.adapt(Color(0xFF161C27)),
+                    color: context.colors.textPrimary,
                     height: 1.2,
                     letterSpacing: -0.15,
                   ),
@@ -958,7 +958,7 @@ class _SubmittedDocumentsCard extends ConsumerWidget {
                                   style: AppTypography.style(
                                     AppTextRole.label,
                                     fontSize: 13,
-                                    color: context.adapt(Color(0xFF161C27)),
+                                    color: context.colors.textPrimary,
                                     height: 1.2,
                                     letterSpacing: -0.15,
                                   ),
@@ -1023,7 +1023,7 @@ class _NotesCard extends StatelessWidget {
             style: AppTypography.style(
               AppTextRole.sectionTitle,
               fontSize: 15,
-              color: context.adapt(Color(0xFF161C27)),
+              color: context.colors.textPrimary,
               height: 1.2,
               letterSpacing: -0.15,
             ),
@@ -1052,7 +1052,7 @@ class _NotesCard extends StatelessWidget {
             style: AppTypography.style(
               AppTextRole.input,
               fontSize: 13.5,
-              color: context.adapt(Color(0xFF161C27)),
+              color: context.colors.textPrimary,
               height: 1.4,
               letterSpacing: 0,
             ),

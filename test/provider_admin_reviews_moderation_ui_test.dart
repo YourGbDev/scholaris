@@ -447,6 +447,9 @@ void main() {
 
       await tester.tap(find.text('Hide'));
       await tester.pumpAndSettle();
+      expect(find.text('Hide this review?'), findsOneWidget);
+      await tester.tap(find.text('Hide review'));
+      await tester.pumpAndSettle();
       expect(reviews.calls.last, {
         'op': 'moderate',
         'id': 'r1',
@@ -479,6 +482,8 @@ void main() {
       await tester.tap(find.text('Scholarship reviews'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Hide'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Hide review'));
       await tester.pumpAndSettle();
       expect(find.text('Only platform admins can moderate.'), findsOneWidget);
       expect(find.text('Published'), findsOneWidget);

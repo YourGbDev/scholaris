@@ -11,7 +11,7 @@
 //   - Dual-layer concentric halo with bookmarks icon & amber star badge
 //   - Literal Stitch copy: "Save scholarships you're interested in"
 //   - "Discover Scholarships" primary CTA button navigating to Discover tab
-//   - "Trending Grants Near You" section with DOST-SEI & Megaworld Foundation cards
+//   - "Closing soon" section built from live scholarships (omitted when none)
 //   - Live interactive bookmark buttons with Stitch toast snackbars
 // - Populated State:
 //   - Full ScholarshipCard integration with bookmark toggle & quick apply
@@ -121,7 +121,7 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
                             style: AppTypography.style(
                               AppTextRole.screenTitle,
                               fontSize: 20,
-                              color: context.adapt(Color(0xFF161C27)),
+                              color: context.colors.textPrimary,
                               letterSpacing: -0.3,
                               height: 1.4,
                             ),
@@ -204,11 +204,15 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
                       ),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: context.adapt(Color(0xFFE2E8E5))),
+                        borderSide: BorderSide(
+                          color: context.adapt(Color(0xFFE2E8E5)),
+                        ),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: context.adapt(Color(0xFFE2E8E5))),
+                        borderSide: BorderSide(
+                          color: context.adapt(Color(0xFFE2E8E5)),
+                        ),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -322,7 +326,7 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
                     style: AppTypography.style(
                       AppTextRole.sectionTitle,
                       fontSize: 15,
-                      color: context.adapt(Color(0xFF161C27)),
+                      color: context.colors.textPrimary,
                       height: 1.4,
                       letterSpacing: 0,
                     ),
@@ -397,8 +401,7 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
   Future<void> _toggleBookmark(WidgetRef ref, String id) async {
     // Snapshot the palette: this body uses colors after awaits.
     final palette = context.colors;
-    Color adaptNow(Color c) =>
-        palette.isDark ? scholarisDarkVariant(c) : c;
+    Color adaptNow(Color c) => palette.isDark ? scholarisDarkVariant(c) : c;
     try {
       final added = await ref.read(bookmarksProvider.notifier).toggle(id);
       if (mounted) {
@@ -451,6 +454,14 @@ class _SavedEmptyState extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final now = DateTime.now();
+    final suggested =
+        ((ref.watch(scholarshipsProvider).valueOrNull ?? [])
+                .where((s) => s.isActive && s.deadline.isAfter(now))
+                .toList()
+              ..sort((a, b) => a.deadline.compareTo(b.deadline)))
+            .take(2)
+            .toList();
     return SingleChildScrollView(
       physics: const AppleBouncingScrollPhysics(
         parent: AlwaysScrollableScrollPhysics(),
@@ -475,7 +486,7 @@ class _SavedEmptyState extends ConsumerWidget {
                   style: AppTypography.style(
                     AppTextRole.sectionTitle,
                     fontSize: 17,
-                    color: context.adapt(Color(0xFF161C27)),
+                    color: context.colors.textPrimary,
                     letterSpacing: -0.2,
                     height: 1.4,
                   ),
@@ -540,101 +551,92 @@ class _SavedEmptyState extends ConsumerWidget {
               ],
             ),
           ),
-          const SizedBox(height: 24),
-
-          // Trending Grants Near You Section (Stitch lines 33-87)
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Flexible(
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.local_fire_department_rounded,
-                      size: 18,
-                      color: context.colors.textSecondary,
-                    ),
-                    const SizedBox(width: 6),
-                    Flexible(
-                      child: Text(
-                        'Trending grants near you',
-                        style: AppTypography.style(
-                          AppTextRole.sectionTitle,
-                          fontSize: 14.5,
-                          color: context.adapt(Color(0xFF161C27)),
-                          height: 1.4,
-                          letterSpacing: 0,
+          if (suggested.isNotEmpty) ...[
+            const SizedBox(height: 24),
+            // Trending Grants Near You Section (Stitch lines 33-87)
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Flexible(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.local_fire_department_rounded,
+                        size: 18,
+                        color: context.colors.textSecondary,
+                      ),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          'Closing soon',
+                          style: AppTypography.style(
+                            AppTextRole.sectionTitle,
+                            fontSize: 14.5,
+                            color: context.colors.textPrimary,
+                            height: 1.4,
+                            letterSpacing: 0,
+                          ),
                         ),
                       ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2.5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: context.colors.surfaceSubtle,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: context.colors.divider),
+                  ),
+                  child: Text(
+                    'Suggested',
+                    style: AppTypography.style(
+                      AppTextRole.badge,
+                      fontSize: 10.5,
+                      color: context.colors.textSecondary,
+                      letterSpacing: 0,
+                      height: 1.4,
                     ),
-                  ],
+                  ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 2.5,
-                ),
-                decoration: BoxDecoration(
-                  color: context.colors.surfaceSubtle,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: context.colors.divider),
-                ),
-                child: Text(
-                  'Suggested',
-                  style: AppTypography.style(
-                    AppTextRole.badge,
-                    fontSize: 10.5,
-                    color: context.colors.textSecondary,
-                    letterSpacing: 0,
-                    height: 1.4,
+              ],
+            ),
+            const SizedBox(height: 12),
+
+            for (var i = 0; i < suggested.length; i++) ...[
+              if (i > 0) const SizedBox(height: 10),
+              StaggeredListItem(
+                index: i,
+                child: PressableScale(
+                  child: _SuggestedGrantCard(
+                    scholarshipId: suggested[i].id,
+                    category: suggested[i].coverage,
+                    title: suggested[i].title,
+                    provider: suggested[i].provider ?? 'Provider',
+                    amount: suggested[i].formattedAmount,
+                    frequency: ' ${suggested[i].formattedFrequency}',
+                    badgeText: _closingLabel(suggested[i].deadline),
+                    badgeIcon: Icons.schedule_rounded,
                   ),
                 ),
               ),
             ],
-          ),
-          const SizedBox(height: 12),
-
-          // Trending Grant Suggestion 1: DOST-SEI
-          StaggeredListItem(
-            index: 0,
-            child: PressableScale(
-              child: _SuggestedGrantCard(
-                scholarshipId: 'sch-dost',
-                category: 'STEM & Tech',
-                title: 'DOST-SEI Undergraduate Merit Scholarship',
-                provider: 'Department of Science and Technology',
-                amount: '₱80,000',
-                frequency: '/yr',
-                badgeText: 'Closing in 14 days',
-                badgeIcon: Icons.schedule_rounded,
-              ),
-            ),
-          ),
-          const SizedBox(height: 10),
-
-          // Trending Grant Suggestion 2: Megaworld Foundation
-          StaggeredListItem(
-            index: 1,
-            child: PressableScale(
-              child: _SuggestedGrantCard(
-                scholarshipId: 'sch-megaworld',
-                category: 'Corporate Grant',
-                title: 'Megaworld Foundation Future Tech Leaders',
-                provider: 'Megaworld Foundation, Inc.',
-                amount: '₱120,000',
-                frequency: '/yr',
-                badgeText: 'SUC Accredited',
-                badgeIcon: Icons.verified_rounded,
-              ),
-            ),
-          ),
+          ],
         ],
       ),
     );
   }
+}
+
+String _closingLabel(DateTime deadline) {
+  final days = deadline.difference(DateTime.now()).inDays;
+  if (days <= 0) return 'Closes today';
+  return days == 1 ? 'Closes in 1 day' : 'Closes in $days days';
 }
 
 class _SuggestedGrantCard extends ConsumerWidget {
@@ -726,7 +728,7 @@ class _SuggestedGrantCard extends ConsumerWidget {
                           style: AppTypography.style(
                             AppTextRole.cardTitle,
                             fontSize: 14.5,
-                            color: context.adapt(Color(0xFF161C27)),
+                            color: context.colors.textPrimary,
                             height: 1.4,
                             letterSpacing: 0,
                           ),
@@ -807,7 +809,9 @@ class _SuggestedGrantCard extends ConsumerWidget {
                                 ? Icons.bookmark_rounded
                                 : Icons.bookmark_outline_rounded,
                             size: 18,
-                            color: isSaved ? context.adapt(kAccent) : context.colors.textSecondary,
+                            color: isSaved
+                                ? context.adapt(kAccent)
+                                : context.colors.textSecondary,
                           ),
                         ),
                       ),
@@ -847,14 +851,18 @@ class _SuggestedGrantCard extends ConsumerWidget {
                             letterSpacing: 0,
                           ),
                         ),
-                        Text(
-                          frequency,
-                          style: AppTypography.style(
-                            AppTextRole.caption,
-                            fontSize: 11,
-                            color: context.adapt(Color(0xFF404942)),
-                            height: 1.4,
-                            letterSpacing: 0,
+                        Flexible(
+                          child: Text(
+                            frequency,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.style(
+                              AppTextRole.caption,
+                              fontSize: 11,
+                              color: context.adapt(Color(0xFF404942)),
+                              height: 1.4,
+                              letterSpacing: 0,
+                            ),
                           ),
                         ),
                       ],
@@ -872,7 +880,11 @@ class _SuggestedGrantCard extends ConsumerWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(badgeIcon, size: 12, color: context.colors.textSecondary),
+                          Icon(
+                            badgeIcon,
+                            size: 12,
+                            color: context.colors.textSecondary,
+                          ),
                           const SizedBox(width: 3),
                           Text(
                             badgeText,

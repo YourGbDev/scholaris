@@ -129,7 +129,7 @@ void main() {
       expect(find.text('Back to Console'), findsOneWidget);
       expect(find.text('Maya Santos Dela Cruz'), findsOneWidget);
       expect(find.text('Insufficient Pool Data'), findsOneWidget);
-      expect(find.text('STAGE: SUBMITTED'), findsOneWidget);
+      expect(find.text('Stage: Submitted'), findsOneWidget);
 
       // Section 1: Academic Credentials
       expect(find.text('Academic Credentials'), findsOneWidget);

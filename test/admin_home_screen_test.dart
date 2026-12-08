@@ -10,7 +10,9 @@ import 'package:scholaris/admin/screens/audit_trail_screen.dart';
 import 'package:scholaris/admin/screens/platform_overview_screen.dart';
 import 'package:scholaris/admin/screens/reports_analytics_screen.dart';
 import 'package:scholaris/features/admin/presentation/admin_home_screen.dart';
+import 'package:scholaris/features/admin/presentation/admin_scholarships_provider.dart';
 import 'package:scholaris/features/applications/providers/applications_provider.dart';
+import 'package:scholaris/features/scholarships/models/scholarship.dart';
 import 'package:scholaris/features/applications/repositories/application_repository.dart';
 import 'package:scholaris/features/auth/controllers/auth_controller.dart';
 import 'package:scholaris/features/profile/providers/profile_setup_provider.dart';
@@ -164,6 +166,17 @@ void main() {
               },
             ]),
           ),
+        ),
+        adminScholarshipsProvider.overrideWith(
+          (ref) async => [
+            Scholarship.fromJson({
+              ...FakeScholarshipDataSource.defaultRows.first,
+              'id': 'sch-0001',
+              'title': 'Test Science Grant',
+              'provider': 'DOST-SEI',
+              'is_active': true,
+            }),
+          ],
         ),
         applicationRepositoryProvider.overrideWith(
           (ref) => ApplicationRepository(

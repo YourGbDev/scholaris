@@ -15,6 +15,22 @@ import 'package:scholaris/features/provider/presentation/workspace/ws_tokens.dar
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:scholaris/shared/theme/scholaris_colors.dart';
 
+/// Readable label for a stored audit action key. Known actions get a past-
+/// tense phrase; anything else becomes sentence case ("user_created" →
+/// "User created"). Blank values never throw.
+String formatAuditActionLabel(String action) {
+  const known = {
+    'provider_verify': 'Provider verified',
+    'scholarship_create': 'Program created',
+    'scholarship_flagged': 'Program flagged',
+    'status_transition_approved': 'Application approved',
+    'role_and_status_updated': 'Role and status updated',
+  };
+  final label = known[action] ?? action.replaceAll('_', ' ').trim();
+  if (label.isEmpty) return action;
+  return label[0].toUpperCase() + label.substring(1);
+}
+
 // =============================================================================
 // 1. Domain Model: AuditLogEntry
 // =============================================================================
@@ -171,18 +187,7 @@ class _AuditTrailScreenState extends ConsumerState<AuditTrailScreen> {
   /// Readable label for a stored action/role key. Known actions get a past-
   /// tense phrase; anything else becomes sentence case ("user_created" →
   /// "User created"). Exports keep the raw key.
-  String _formatActionName(String action) {
-    const known = {
-      'provider_verify': 'Provider verified',
-      'scholarship_create': 'Program created',
-      'scholarship_flagged': 'Program flagged',
-      'status_transition_approved': 'Application approved',
-      'role_and_status_updated': 'Role and status updated',
-    };
-    final label = known[action] ?? action.replaceAll('_', ' ').trim();
-    if (label.isEmpty) return action;
-    return label[0].toUpperCase() + label.substring(1);
-  }
+  String _formatActionName(String action) => formatAuditActionLabel(action);
 
   void _resetPaging() => _visible = _pageSize;
 

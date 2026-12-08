@@ -185,6 +185,7 @@ String _method(String? pm) {
       return 'Check';
     default:
       final words = pm.replaceAll('_', ' ').trim();
+      if (words.isEmpty) return 'Not specified';
       return '${words[0].toUpperCase()}${words.substring(1)}';
   }
 }
@@ -194,8 +195,11 @@ String _method(String? pm) {
   'pending' => ('Pending', WsTone.warning),
   'failed' => ('Failed', WsTone.danger),
   'cancelled' => ('Cancelled', WsTone.muted),
-  '' => ('Unknown', WsTone.neutral),
-  _ => ('${status[0].toUpperCase()}${status.substring(1)}', WsTone.neutral),
+  _ when status.trim().isEmpty => ('Unknown', WsTone.neutral),
+  _ => (
+    '${status.trim()[0].toUpperCase()}${status.trim().substring(1)}',
+    WsTone.neutral,
+  ),
 };
 
 class DisbursementsOversightScreen extends ConsumerStatefulWidget {

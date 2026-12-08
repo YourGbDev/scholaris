@@ -171,10 +171,6 @@ class ProfileTabScreen extends ConsumerWidget {
           SponsorOptInCard(profile: profile),
           const SizedBox(height: 24),
 
-          // Documents & Quick Actions Section
-          _buildDocumentsAndQuickActions(context),
-          const SizedBox(height: 24),
-
           // Account & Settings Section
           _buildAccountSection(
             context,
@@ -534,86 +530,6 @@ class ProfileTabScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildDocumentsAndQuickActions(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        StudentTabReveal(
-          order: 0,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 2),
-            child: Text(
-              'Documents & quick actions',
-              style: AppTypography.style(
-                AppTextRole.sectionTitle,
-                fontSize: 17,
-                color: context.colors.onSurface,
-                height: 1.25,
-                letterSpacing: -0.15,
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 12),
-
-        _buildComingSoonRow(context, 
-          Icons.card_membership_outlined,
-          'Scholaris Passport',
-        ),
-        const SizedBox(height: 12),
-        _buildComingSoonRow(context, Icons.sync_rounded, 'University transcript sync'),
-      ],
-    );
-  }
-
-  Widget _buildComingSoonRow(BuildContext context, IconData icon, String title) {
-    return Semantics(
-      enabled: false,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        // Quiet inset row, not a full content card.
-        decoration: BoxDecoration(
-          color: context.colors.surfaceSubtle,
-          borderRadius: BorderRadius.circular(kRadiusInput),
-        ),
-        child: Row(
-          children: [
-            Icon(icon, size: 20, color: context.colors.textSecondary),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: AppTypography.style(
-                      AppTextRole.cardTitle,
-                      fontSize: 13,
-                      color: context.colors.textSecondary,
-                      height: 1.4,
-                      letterSpacing: 0,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    'Coming soon',
-                    style: AppTypography.style(
-                      AppTextRole.badge,
-                      fontSize: 12,
-                      color: context.colors.textSecondary,
-                      height: 1.4,
-                      letterSpacing: 0,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   Widget _buildAccountSection(
     BuildContext context, {
     required bool showVault,
@@ -726,11 +642,21 @@ class ProfileTabScreen extends ConsumerWidget {
               key: const ValueKey('profile-logout-button'),
               onPressed: () async {
                 // Red appears only on the confirm action inside the dialog.
+                final messenger = ScaffoldMessenger.of(context);
                 final confirmed = await showLogoutConfirmationDialog(context);
                 if (confirmed) {
                   try {
                     await Supabase.instance.client.auth.signOut();
-                  } catch (_) {}
+                  } catch (e) {
+                    debugPrint('Sign-out failed: $e');
+                    messenger.showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          'Could not sign out. Check your connection and try again.',
+                        ),
+                      ),
+                    );
+                  }
                 }
               },
               icon: const Icon(Icons.logout_rounded, size: 18),

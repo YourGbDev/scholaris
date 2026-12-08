@@ -1,6 +1,6 @@
-// "Confirm award and schedule disbursement" dialog. Same writes as before:
-// insert the disbursement, advance the application to awarded, record the
-// status history, and notify the student.
+// "Confirm award and schedule disbursement" dialog. All writes (released
+// disbursement, approved -> awarded, status history, student notification)
+// happen atomically in the award_application RPC (migration 0057).
 
 import 'package:scholaris/shared/theme/scholaris_colors.dart';
 import 'package:flutter/material.dart';
@@ -54,75 +54,58 @@ class _AwardDialogState extends State<_AwardDialog> {
 
   Future<void> _submit() async {
     if (_busy) return;
+    final item = widget.item;
+    final amount = item.scholarshipAmount;
+    if (amount == null || amount <= 0) {
+      setState(() => _error =
+          'This scholarship has no award amount recorded. Add a positive amount to the scholarship before confirming the award.');
+      return;
+    }
     setState(() {
       _busy = true;
       _error = null;
     });
-    final item = widget.item;
     try {
-      final supabase = Supabase.instance.client;
-      // Admin-only RPC (migration 0051): checks an active admin, locks the
-      // application and validates its status, recipient and scholarship.
-      await supabase.rpc('record_disbursement', params: {
+      // Admin-only RPC (migration 0057): one transaction that checks an
+      // active admin, locks the approved application, records the released
+      // disbursement, advances it to awarded, writes the status history and
+      // notifies the student. Any failure rolls every write back.
+      await Supabase.instance.client.rpc('award_application', params: {
         'p_application_id': item.id,
-        'p_scholarship_id': item.scholarshipId,
-        'p_recipient_id': item.userId,
-        'p_amount': item.scholarshipAmount ?? 0,
-        'p_status': 'pending',
+        'p_amount': amount,
         'p_payment_method': _method,
         'p_reference_number':
             _reference.text.trim().isEmpty ? null : _reference.text.trim(),
         'p_notes': _notes.text.trim().isEmpty ? null : _notes.text.trim(),
       });
-
-      // Officially advance the application from approved to awarded
-      // (migration 0009 admin policy).
-      try {
-        await supabase
-            .from('applications')
-            .update({
-              'status': 'awarded',
-              'updated_at': DateTime.now().toUtc().toIso8601String(),
-            })
-            .eq('id', item.id);
-      } catch (appErr) {
-        debugPrint('[ApplicationsOversight] Award update note: $appErr');
-      }
-
-      // Status history ledger.
-      try {
-        await supabase.from('application_status_history').insert({
-          'application_id': item.id,
-          'changed_by': supabase.auth.currentUser?.id,
-          'from_status': 'approved',
-          'to_status': 'awarded',
-          'remarks':
-              'Award officially confirmed and disbursement scheduled by administrator',
-        });
-      } catch (_) {}
-
-      // Persistent notification for the student.
-      try {
-        final title = item.scholarshipTitle ?? 'Scholarship';
-        await supabase.from('notifications').insert({
-          'user_id': item.userId,
-          'title': 'Scholarship Officially Awarded! 🎓',
-          'message':
-              'Congratulations! Your grant for "$title" has been officially confirmed by the administration and disbursement is scheduled.',
-          'type': 'application_update',
-          'target_id': item.id,
-        });
-      } catch (_) {}
-
       if (mounted) Navigator.of(context).pop(true);
     } catch (e) {
+      debugPrint('[ApplicationsOversight] award_application failed: $e');
       if (mounted) {
         setState(() {
           _busy = false;
-          _error = 'Failed to confirm award and disbursement: $e';
+          _error = _awardErrorMessage(e);
         });
       }
     }
+  }
+
+  static String _awardErrorMessage(Object e) {
+    if (e is PostgrestException) {
+      switch (e.code) {
+        case '42501':
+          return 'Only an active administrator can confirm awards. Sign in again with an administrator account.';
+        case 'P0002':
+          return 'This application no longer exists. Refresh the list and try again.';
+        case '23514':
+          return 'Only approved applications can be awarded. This application may already have been awarded or changed. Refresh the list.';
+        case '22023':
+          return 'The award amount must be greater than zero.';
+        case '23505':
+          return 'A disbursement has already been recorded for this application.';
+      }
+    }
+    return 'Could not confirm the award. Check your connection and try again.';
   }
 
   @override
@@ -215,6 +198,7 @@ class _AwardDialogState extends State<_AwardDialog> {
             style: WsText.body(context.adapt(WsColors.n900)),
             decoration: wsInputDecoration(
               hint: 'Internal disbursement notes or instructions',
+              context: context,
             ),
           ),
           if (_error != null) ...[

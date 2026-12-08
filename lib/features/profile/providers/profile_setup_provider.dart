@@ -210,8 +210,6 @@ class ProfileSetupNotifier extends StateNotifier<ProfileSetupState> {
       final authGender = userMeta?['gender'] as String?;
       if (authGender != null && authGender.trim().isNotEmpty) {
         gender = authGender.trim();
-      } else if (fullName.toLowerCase().contains('gilbert')) {
-        gender = 'male';
       }
     }
 

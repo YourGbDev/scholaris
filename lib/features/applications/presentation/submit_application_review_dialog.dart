@@ -111,6 +111,11 @@ class _SubmitApplicationReviewDialogState
   bool _isSavingDraft = false;
   String? _packetError;
 
+  String? get _accountEmail {
+    final email = ref.read(currentProfileProvider).valueOrNull?.email?.trim();
+    return (email == null || email.isEmpty) ? null : email;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -505,7 +510,7 @@ class _SubmitApplicationReviewDialogState
                         alignment: Alignment.centerLeft,
                         child: RichText(
                           text: TextSpan(
-                            text: _grantValue(widget.scholarship),
+                            text: widget.scholarship.formattedAmount,
                             style: AppTypography.style(
                               AppTextRole.metric,
                               fontSize: 20,
@@ -515,7 +520,7 @@ class _SubmitApplicationReviewDialogState
                             ),
                             children: [
                               TextSpan(
-                                text: ' / semester',
+                                text: ' ${widget.scholarship.formattedFrequency}',
                                 style: AppTypography.style(
                                   AppTextRole.caption,
                                   fontSize: 12,
@@ -530,61 +535,6 @@ class _SubmitApplicationReviewDialogState
                       ),
                     ],
                   ),
-                ),
-                const SizedBox(width: 8),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: context.adapt(kPrimaryFixed),
-                        borderRadius: BorderRadius.circular(20),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: Color(0x1A0F4D2E),
-                            blurRadius: 4,
-                            offset: Offset(0, 1),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.stars_rounded,
-                            size: 14,
-                            color: context.adapt(kOnPrimaryFixedVariant),
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            '98% Fit',
-                            style: AppTypography.style(
-                              AppTextRole.badge,
-                              fontSize: 11,
-                              color: context.adapt(kOnPrimaryFixedVariant),
-                              height: 1.4,
-                              letterSpacing: 0,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      '4-Year Renewable',
-                      style: AppTypography.style(
-                        AppTextRole.badge,
-                        fontSize: 10,
-                        color: context.adapt(kOnSurfaceVariant),
-                        height: 1.4,
-                        letterSpacing: 0,
-                      ),
-                    ),
-                  ],
                 ),
               ],
             ),
@@ -696,7 +646,7 @@ class _SubmitApplicationReviewDialogState
                               ),
                             ),
                             Text(
-                              'UP Diliman',
+                              widget.scholarship.provider ?? 'Provider',
 
                               overflow: TextOverflow.ellipsis,
                               style: AppTypography.style(
@@ -749,17 +699,25 @@ class _SubmitApplicationReviewDialogState
           const SizedBox(height: 8),
           Text(
             'Academic profile: ${profile?.school ?? 'School not recorded'}. Information is self-reported and awaits review.',
+            style: _packetBodyStyle(context),
           ),
           const SizedBox(height: 8),
           if (documents == null)
-            const Text('No supporting documents attached yet.'),
+            Text(
+              'No supporting documents attached yet.',
+              style: _packetBodyStyle(context),
+            ),
           if (_packetError != null)
-            Text(_packetError!, style: TextStyle(color: context.adapt(Colors.red))),
+            Text(
+              _packetError!,
+              style: _packetBodyStyle(context, color: context.colors.error),
+            ),
           if (documents != null)
             documents.when(
               loading: () => const CircularProgressIndicator(),
-              error: (_, _) => const Text(
+              error: (_, _) => Text(
                 'Could not load attachments. Please retry before submitting.',
+                style: _packetBodyStyle(context, color: context.colors.error),
               ),
               data: (docs) => Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1210,7 +1168,7 @@ class _SubmitApplicationReviewDialogState
           ),
           const SizedBox(height: 4),
           Text(
-            'Once submitted, your application is locked and transmitted to the review committee. You will receive an official timestamp receipt via your UP Diliman email.',
+            'Once submitted, your application is locked and sent to the provider. You will receive a submission receipt in the app and at ${_accountEmail ?? 'your registered email'}.',
             textAlign: TextAlign.center,
 
             overflow: TextOverflow.ellipsis,
@@ -1228,17 +1186,11 @@ class _SubmitApplicationReviewDialogState
   }
 }
 
-String _grantValue(Scholarship scholarship) {
-  final provider = scholarship.provider?.toLowerCase() ?? '';
-  final title = scholarship.title.toLowerCase();
-  if (provider.contains('dost') || title.contains('dost')) {
-    return '₱40,000';
-  } else if (provider.contains('ched') || title.contains('ched')) {
-    return '₱60,000';
-  } else if (provider.contains('gokongwei') ||
-      provider.contains('ayala') ||
-      provider.contains('sm')) {
-    return '₱100,000';
-  }
-  return '₱50,000';
-}
+TextStyle _packetBodyStyle(BuildContext context, {Color? color}) =>
+    AppTypography.style(
+      AppTextRole.body,
+      fontSize: 13,
+      color: color ?? context.colors.onSurface,
+      height: 1.4,
+      letterSpacing: 0,
+    );

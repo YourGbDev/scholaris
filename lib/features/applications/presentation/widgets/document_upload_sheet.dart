@@ -411,7 +411,7 @@ class _DocumentUploadSheetState extends ConsumerState<DocumentUploadSheet> {
                         style: AppTypography.style(
                           AppTextRole.sectionTitle,
                           fontSize: 17,
-                          color: context.adapt(Color(0xFF161C27)),
+                          color: context.colors.textPrimary,
                           height: 1.25,
                           letterSpacing: -0.15,
                         ),
@@ -451,7 +451,7 @@ class _DocumentUploadSheetState extends ConsumerState<DocumentUploadSheet> {
               loading: () => const LinearProgressIndicator(),
               error: (e, _) => Text(
                 'Could not load applications: $e',
-                style: TextStyle(color: context.adapt(Colors.red), fontSize: 12),
+                style: AppTypography.style(AppTextRole.caption, fontSize: 12, color: context.colors.error),
               ),
               data: (apps) {
                 if (apps.isEmpty) {
@@ -509,7 +509,7 @@ class _DocumentUploadSheetState extends ConsumerState<DocumentUploadSheet> {
                             style: AppTypography.style(
                               AppTextRole.input,
                               fontSize: 13.5,
-                              color: context.adapt(Color(0xFF161C27)),
+                              color: context.colors.textPrimary,
                               height: 1.25,
                               letterSpacing: 0,
                             ),
@@ -657,7 +657,7 @@ class _DocumentUploadSheetState extends ConsumerState<DocumentUploadSheet> {
                               style: AppTypography.style(
                                 AppTextRole.bodyEmphasis,
                                 fontSize: 13.5,
-                                color: context.adapt(Color(0xFF161C27)),
+                                color: context.colors.textPrimary,
                                 height: 1.25,
                                 letterSpacing: 0,
                               ),

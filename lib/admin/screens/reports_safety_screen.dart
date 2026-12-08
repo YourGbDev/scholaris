@@ -78,7 +78,11 @@ class _ReportsSafetyScreenState extends ConsumerState<ReportsSafetyScreen> {
       await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
     } catch (e) {
       if (ctx.mounted) {
-        showWsToast(ctx, 'Could not open evidence: $e', error: true);
+        showWsToast(
+          ctx,
+          'Could not open the evidence file. Please try again.',
+          error: true,
+        );
       }
     }
   }
@@ -301,6 +305,7 @@ class _ReportsSafetyScreenState extends ConsumerState<ReportsSafetyScreen> {
               segments: const [
                 WsSegment(_View.safety, 'Safety reports'),
                 WsSegment(_View.support, 'Payment & support'),
+                WsSegment(_View.moderation, 'Moderation'),
               ],
               value: _view,
               onChanged: (v) => setState(() => _view = v),
@@ -696,7 +701,8 @@ class _ReviewDialogState extends ConsumerState<_ReviewDialog> {
       if (!mounted) return;
       setState(() {
         _saving = false;
-        _error = 'Failed to record review: $e';
+        _error =
+            'The review could not be recorded. Check your connection and try again.';
       });
     }
   }
@@ -750,6 +756,7 @@ class _ReviewDialogState extends ConsumerState<_ReviewDialog> {
           enabled: !_saving,
           style: WsText.body(context.adapt(WsColors.n900)),
           decoration: wsInputDecoration(
+            context: context,
             hint:
                 'Explain the inquiry findings, registrar verification, or resolution for this report.',
           ),

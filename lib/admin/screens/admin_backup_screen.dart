@@ -235,8 +235,8 @@ class _AdminBackupScreenState extends ConsumerState<AdminBackupScreen> {
         WsPageHeader(
           title: 'Backups',
           subtitle:
-              'Encrypted daily database backups, mirrored off-site, with a '
-              'verified recovery test.',
+              'Manual snapshot reference of recorded backup archives. This is '
+              'not live automated status; check the secure host for current runs.',
           actions: [
             WsButton(
               label: 'How backups run',
@@ -249,9 +249,9 @@ class _AdminBackupScreenState extends ConsumerState<AdminBackupScreen> {
         WsMetricStrip(
           metrics: [
             WsMetric(
-              label: 'Latest backup',
+              label: 'Latest recorded backup',
               value: wsShortDate(latest.createdAt),
-              caption: 'Daily at 02:00 UTC',
+              caption: 'Manual record, not live',
             ),
             WsMetric(
               label: 'Archives on record',
@@ -263,11 +263,10 @@ class _AdminBackupScreenState extends ConsumerState<AdminBackupScreen> {
               value: 'AES-256-GCM',
               caption: 'Keys stay on the secure host',
             ),
-            WsMetric(
-              label: 'Recovery test',
-              value: 'Passed',
-              caption: 'Oct 29, 2026',
-              captionTone: WsTone.success,
+            const WsMetric(
+              label: 'Last recorded recovery test',
+              value: 'Oct 29, 2026',
+              caption: 'Reported result, not re-run',
             ),
           ],
         ),
@@ -278,14 +277,17 @@ class _AdminBackupScreenState extends ConsumerState<AdminBackupScreen> {
             _StatusRow(
               title: 'Automated schedule',
               detail:
-                  'Runs every day at 02:00 UTC (10:00 AM Philippine time). '
-                  'Archives are encrypted before they leave the host.',
-              badge: WsBadge('Active', tone: WsTone.success),
+                  'Configured to run every day at 02:00 UTC (10:00 AM '
+                  'Philippine time). This console does not monitor the host, '
+                  'so current run status is not shown here.',
+              badge: WsBadge('Not live-verified', tone: WsTone.muted),
             ),
             _StatusRow(
               title: 'Off-site mirror',
-              detail: 'Every archive is copied to off-site cloud storage.',
-              badge: WsBadge('Active', tone: WsTone.success),
+              detail:
+                  'Archives on record below were mirrored off-site when they '
+                  'were logged. Live mirror health is not reported here.',
+              badge: WsBadge('Not live-verified', tone: WsTone.muted),
             ),
             _StatusRow(
               title: 'Hosting plan backups',

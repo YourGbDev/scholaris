@@ -7,42 +7,35 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'admin_audit_logs_provider.dart';
 import 'admin_users_provider.dart';
 
-/// Fetches all scholarships across all providers (both active and inactive) for admin oversight.
+/// Fetches all scholarships across all providers (active and inactive) for
+/// admin oversight. Errors propagate so the view shows a retryable error
+/// instead of a partial (active-only) list.
 final adminScholarshipsProvider = FutureProvider<List<Scholarship>>((ref) async {
-  try {
-    final client = Supabase.instance.client;
-    final rows = await client
-        .from('scholarships')
-        .select()
-        .order('created_at', ascending: false);
-    return List<Map<String, dynamic>>.from(rows)
-        .map(Scholarship.fromJson)
-        .toList();
-  } catch (_) {
-    // Fallback if offline or testing
-    final repo = ref.watch(scholarshipRepositoryProvider);
-    return repo.fetchActive();
-  }
+  final rows = await Supabase.instance.client
+      .from('scholarships')
+      .select()
+      .order('created_at', ascending: false);
+  return List<Map<String, dynamic>>.from(rows)
+      .map(Scholarship.fromJson)
+      .toList();
 });
 
-/// Fetches count of submitted/reviewed applications per scholarship for real demand metric.
+/// Count of applications per scholarship that a provider can actually see
+/// (drafts and withdrawn applications are excluded). Errors propagate rather
+/// than returning an empty map that would read as zero demand.
 final adminScholarshipDemandProvider = FutureProvider<Map<String, int>>((ref) async {
-  try {
-    final client = Supabase.instance.client;
-    final rows = await client
-        .from('applications')
-        .select('id, scholarship_id');
-    final Map<String, int> counts = {};
-    for (final r in rows) {
-      final sId = r['scholarship_id'] as String?;
-      if (sId != null && sId.isNotEmpty) {
-        counts[sId] = (counts[sId] ?? 0) + 1;
-      }
+  final rows = await Supabase.instance.client
+      .from('applications')
+      .select('scholarship_id')
+      .not('status', 'in', '(draft,withdrawn)');
+  final counts = <String, int>{};
+  for (final r in rows) {
+    final sId = r['scholarship_id'] as String?;
+    if (sId != null && sId.isNotEmpty) {
+      counts[sId] = (counts[sId] ?? 0) + 1;
     }
-    return counts;
-  } catch (_) {
-    return {};
   }
+  return counts;
 });
 
 /// Map of provider ID -> profile metadata for resolving provider organization names

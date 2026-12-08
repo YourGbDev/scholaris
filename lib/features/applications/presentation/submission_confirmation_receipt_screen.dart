@@ -43,6 +43,7 @@ class SubmissionConfirmationReceiptScreen extends ConsumerStatefulWidget {
 class _SubmissionConfirmationReceiptScreenState
     extends ConsumerState<SubmissionConfirmationReceiptScreen> {
   bool _copied = false;
+  final DateTime _openedAt = DateTime.now();
 
   void _copyReceiptId() {
     final rid = widget.receiptId;
@@ -299,24 +300,16 @@ class _SubmissionConfirmationReceiptScreenState
                   color: context.adapt(Color(0xFFE6EDE8)),
                 ),
                 const SizedBox(width: 6),
-                Text(
-                  'Oct 10, 2025 • 4:19 PM PHT ',
-                  style: AppTypography.style(
-                    AppTextRole.caption,
-                    fontSize: 12,
-                    color: context.adapt(Colors.white),
-                    height: 1.25,
-                    letterSpacing: 0,
-                  ),
-                ),
-                Text(
-                  '(5 days ahead)',
-                  style: AppTypography.style(
-                    AppTextRole.badge,
-                    fontSize: 12,
-                    color: context.adapt(Color(0xFFE6EDE8)),
-                    height: 1.25,
-                    letterSpacing: 0,
+                Flexible(
+                  child: Text(
+                    _receiptTimestamp(_openedAt),
+                    style: AppTypography.style(
+                      AppTextRole.caption,
+                      fontSize: 12,
+                      color: context.adapt(Colors.white),
+                      height: 1.25,
+                      letterSpacing: 0,
+                    ),
                   ),
                 ),
               ],
@@ -498,19 +491,16 @@ class _SubmissionConfirmationReceiptScreenState
           ),
           const Divider(height: 14),
           _receiptRow(
-            label: 'Endowment value',
-            value:
-                '${_grantValue(widget.scholarship)} / year + monthly stipend',
-            subvalue: '(4-year renewable)',
+            label: 'Award value',
+            value: widget.scholarship.formattedAmount,
+            subvalue: widget.scholarship.formattedFrequency,
             valueColor: context.colors.brand,
             valueRole: AppTextRole.metric,
           ),
           const Divider(height: 14),
           _receiptRow(
-            label: 'Review committee',
-            value:
-                '${widget.scholarship.provider ?? "Provider"} screening board',
-            subvalue: '#PH-84-192',
+            label: 'Provider',
+            value: widget.scholarship.provider ?? 'Provider',
           ),
           const Divider(height: 14),
           _receiptRow(
@@ -519,109 +509,6 @@ class _SubmissionConfirmationReceiptScreenState
                 ? userName
                 : 'Profile unavailable',
             subvalue: userSchool,
-          ),
-          const SizedBox(height: 14),
-
-          // Verified Attachments Card
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: context.adapt(kSurfaceContainerLow),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'Verified attachments (4 of 4)',
-                      style: AppTypography.style(
-                        AppTextRole.label,
-                        fontSize: 12,
-                        color: context.adapt(kOnSurfaceVariant),
-                        letterSpacing: 0,
-                        height: 1.25,
-                      ),
-                    ),
-                    Icon(
-                      Icons.check_circle_rounded,
-                      size: 16,
-                      color: context.colors.brand,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Expanded(child: _attachmentBullet('Research essay.pdf')),
-                    Expanded(
-                      child: _attachmentBullet('UP Diliman TCG/Transcript'),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _attachmentBullet(
-                        '2 recommendation letters (faculty)',
-                      ),
-                    ),
-                    Expanded(
-                      child: _attachmentBullet(
-                        'PSA birth certificate and BIR ITR',
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-
-          // SHA-256 Ledger Audit Badge
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Flexible(
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.lock_rounded,
-                      size: 14,
-                      color: context.colors.brand,
-                    ),
-                    const SizedBox(width: 4),
-                    Flexible(
-                      child: Text(
-                        'SHA-256: e3b0c44298fc1c...8b456',
-                        style: AppTypography.style(
-                          AppTextRole.caption,
-                          fontSize: 12,
-                          color: context.adapt(kOnSurfaceVariant),
-                          height: 1.4,
-                          letterSpacing: 0,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                'Scholaris vault sealed',
-                style: AppTypography.style(
-                  AppTextRole.badge,
-                  fontSize: 12,
-                  color: context.colors.brand,
-                  height: 1.25,
-                  letterSpacing: 0,
-                ),
-              ),
-            ],
           ),
         ],
       ),
@@ -684,35 +571,6 @@ class _SubmissionConfirmationReceiptScreenState
     );
   }
 
-  Widget _attachmentBullet(String label) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 5,
-          height: 5,
-          decoration: BoxDecoration(
-            color: context.colors.brand,
-            shape: BoxShape.circle,
-          ),
-        ),
-        const SizedBox(width: 6),
-        Flexible(
-          child: Text(
-            label,
-            style: AppTypography.style(
-              AppTextRole.label,
-              fontSize: 12,
-              color: context.colors.onSurface,
-              height: 1.4,
-              letterSpacing: 0,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
   // --- SECTION 3: Review Timeline Milestones --------------------------------
   Widget _buildEvaluationRoadmapCard() {
     return Container(
@@ -744,66 +602,35 @@ class _SubmissionConfirmationReceiptScreenState
                   ),
                 ],
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                decoration: BoxDecoration(
-                  color: context.adapt(kSurfaceContainer),
-                  borderRadius: BorderRadius.circular(4),
-                ),
-                child: Text(
-                  'Stage 1 of 4',
-                  style: AppTypography.style(
-                    AppTextRole.badge,
-                    fontSize: 12,
-                    color: context.adapt(kOnSurfaceVariant),
-                    height: 1.25,
-                    letterSpacing: 0,
-                  ),
-                ),
-              ),
             ],
           ),
           const SizedBox(height: 16),
 
-          // 4 Milestones
           _roadmapStep(
             icon: Icons.check_rounded,
             iconBg: context.colors.brand,
             iconColor: context.adapt(Colors.white),
-            title: 'Packet received and authenticated',
-            tag: 'Today',
+            title: 'Application submitted',
+            tag: 'Done',
             tagBg: context.adapt(kPrimaryFixed),
             tagColor: context.adapt(kOnPrimaryFixedVariant),
-            caption: 'Oct 10, 2025 • Timestamp certified via UP Registrar link',
+            caption: 'Your packet has been sent to ${widget.scholarship.provider ?? 'the provider'}.',
             isFirst: true,
-          ),
-          _roadmapStep(
-            icon: Icons.sync_rounded,
-            iconBg: context.adapt(kSecondary),
-            iconColor: context.adapt(Colors.white),
-            title: 'Compliance and priority S&T audit',
-            tag: 'Active',
-            tagBg: context.adapt(kSecondaryFixed),
-            tagColor: context.adapt(kOnSecondaryFixedVariant),
-            caption: 'Oct 11 - Oct 14 • Automated STEM priority course & citizenship check',
           ),
           _roadmapStep(
             icon: Icons.circle_outlined,
             iconBg: context.adapt(kSurfaceContainerHighest),
             iconColor: context.adapt(kOutline),
-            title: 'DOST technical committee review',
-            caption: 'Oct 16 - Nov 05 • Deliberation and scoring of essays',
+            title: 'Provider review',
+            caption: 'Timing is set by the provider. Check the tracker for changes.',
             opacity: 0.7,
           ),
           _roadmapStep(
             icon: Icons.circle_outlined,
             iconBg: context.adapt(kSurfaceContainerHighest),
             iconColor: context.adapt(kOutline),
-            title: 'Final award allocation and notice of award (NOA)',
-            tag: 'Target',
-            tagBg: context.adapt(kSurfaceContainer),
-            tagColor: context.adapt(kOnSurfaceVariant),
-            caption: 'Nov 15, 2025 • Formal NOA delivered via Scholaris portal & LandBank disbursement schedule',
+            title: 'Decision',
+            caption: 'The result will appear in your Scholaris tracker and notifications.',
             isLast: true,
             opacity: 0.7,
           ),
@@ -837,7 +664,7 @@ class _SubmissionConfirmationReceiptScreenState
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Dispatch guarantees',
+                        'Stay updated',
                         style: AppTypography.style(
                           AppTextRole.cardTitle,
                           fontSize: 12,
@@ -847,7 +674,7 @@ class _SubmissionConfirmationReceiptScreenState
                         ),
                       ),
                       Text(
-                        'Copy emailed to applicant & SMS notice to +63 917 **** 421',
+                        'Status updates will appear in your tracker and notifications.',
                         style: AppTypography.style(
                           AppTextRole.caption,
                           fontSize: 12,
@@ -1030,17 +857,13 @@ class _SubmissionConfirmationReceiptScreenState
   }
 }
 
-String _grantValue(Scholarship scholarship) {
-  final provider = scholarship.provider?.toLowerCase() ?? '';
-  final title = scholarship.title.toLowerCase();
-  if (provider.contains('dost') || title.contains('dost')) {
-    return '₱80,000';
-  } else if (provider.contains('ched') || title.contains('ched')) {
-    return '₱60,000';
-  } else if (provider.contains('gokongwei') ||
-      provider.contains('ayala') ||
-      provider.contains('sm')) {
-    return '₱100,000';
-  }
-  return '₱50,000';
+String _receiptTimestamp(DateTime t) {
+  const months = [
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  ];
+  final hour12 = t.hour % 12 == 0 ? 12 : t.hour % 12;
+  final minute = t.minute.toString().padLeft(2, '0');
+  final suffix = t.hour >= 12 ? 'PM' : 'AM';
+  return '${months[t.month - 1]} ${t.day}, ${t.year} • $hour12:$minute $suffix';
 }

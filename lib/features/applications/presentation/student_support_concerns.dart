@@ -312,8 +312,9 @@ class _ReportConcernDialogState extends ConsumerState<_ReportConcernDialog> {
                 if (_error != null)
                   Text(
                     _error!,
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.error,
+                    style: AppTypography.style(
+                      AppTextRole.caption,
+                      color: context.colors.error,
                     ),
                   ),
               ],

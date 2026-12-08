@@ -269,17 +269,11 @@ void main() {
         findsOneWidget,
       );
 
-      // Documents & Quick Actions
-      expect(find.text('Documents & quick actions'), findsOneWidget);
-      expect(find.text('Scholaris Passport'), findsOneWidget);
-      expect(find.text('University transcript sync'), findsOneWidget);
-
-      expect(find.text('Coming soon'), findsNWidgets(2));
-      final passport = find.ancestor(
-        of: find.text('Scholaris Passport'),
-        matching: find.byType(InkWell),
-      );
-      expect(passport, findsNothing);
+      // Dead "coming soon" rows were removed.
+      expect(find.text('Documents & quick actions'), findsNothing);
+      expect(find.text('Scholaris Passport'), findsNothing);
+      expect(find.text('University transcript sync'), findsNothing);
+      expect(find.text('Coming soon'), findsNothing);
     });
 
     testWidgets('renders cleanly on narrow 360px screen with no overflow', (

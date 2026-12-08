@@ -178,6 +178,7 @@ class _FlagDialogState extends State<_FlagDialog> {
           enabled: !_busy,
           style: WsText.body(context.adapt(WsColors.n900)),
           decoration: wsInputDecoration(
+            context: context,
             hint: 'For example: quota allocation audit or residency clause inquiry',
           ),
         ),

@@ -62,7 +62,7 @@ void main() {
       final title = tester.widget<Text>(find.text('Precision Scholarship'));
       final amount = tester.widget<Text>(
         find.byWidgetPredicate(
-          (w) => w is Text && w.data?.contains('monthly stipend') == true,
+          (w) => w is Text && w.data == '₱50,000',
         ),
       );
       expect(title.style!.fontWeight, FontWeight.w700);

@@ -419,7 +419,7 @@ class _RecentRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                entry.action.replaceAll('_', ' '),
+                formatAuditActionLabel(entry.action),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: WsText.rowTitle(context.adapt(WsColors.n900)),

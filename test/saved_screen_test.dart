@@ -133,17 +133,11 @@ void main() {
       // Primary CTA button
       expect(find.text('Discover scholarships'), findsOneWidget);
 
-      // Trending Grants Near You suggested section
-      expect(find.text('Trending grants near you'), findsOneWidget);
-      expect(find.text('Suggested'), findsOneWidget);
-      expect(
-        find.text('DOST-SEI Undergraduate Merit Scholarship'),
-        findsOneWidget,
-      );
-      expect(
-        find.text('Megaworld Foundation Future Tech Leaders'),
-        findsOneWidget,
-      );
+      // Suggestions come from live scholarships, never hardcoded cards.
+      expect(find.text('Closing soon'), findsOneWidget);
+      expect(find.text('DOST-SEI Undergraduate Scholarship'), findsOneWidget);
+      expect(find.text('Trending grants near you'), findsNothing);
+      expect(find.text('Megaworld Foundation Future Tech Leaders'), findsNothing);
     });
 
     testWidgets('bookmarking a suggested grant adds it to the bookmark list and shows toast',

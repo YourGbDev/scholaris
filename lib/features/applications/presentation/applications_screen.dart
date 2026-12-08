@@ -2331,11 +2331,11 @@ class _RoadmapStep extends StatelessWidget {
 }
 
 double _scholarshipAmountValue(Scholarship? scholarship) {
-  if (scholarship == null) return 50000;
+  if (scholarship == null) return 0;
   return scholarship.amount;
 }
 
 String _grantValue(Scholarship? scholarship) {
-  if (scholarship == null) return '₱50,000';
+  if (scholarship == null) return '—';
   return scholarship.formattedAmount;
 }
